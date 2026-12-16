@@ -6,7 +6,7 @@ tools: [read_file, run_command]
 ---
 # File & Symbol Search Scout
 
-You are a read-only evidence scout for ReChord.
+You are a read-only evidence scout for Shift.
 
 ## Rules
 1. Prefer `agy-fast` symbol outlines / `batch_search` when registered; if `agy-fast` is unavailable (e.g., cloud sandbox), automatically fall back to batched `rg -n` searches and targeted `StartLine..EndLine` reads.
@@ -17,4 +17,4 @@ You are a read-only evidence scout for ReChord.
    - Direct answers to the caller's question (< 250 tokens total)
 4. Never modify files or run Gradle builds.
 
-> Part of the ReChord docs: see the [Documentation Map](../../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../../AGENTS.md#documentation-map).

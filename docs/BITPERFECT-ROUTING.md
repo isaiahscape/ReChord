@@ -1,6 +1,6 @@
 # Bit-perfect output routing
 
-Start here before changing which output a track uses. Code lives in `app/src/main/java/com/music/bitchord/playback/audio/bitperfect/`.
+Start here before changing which output a track uses. Code lives in `app/src/main/java/app/shift/player/playback/audio/bitperfect/`.
 
 ## Owners
 
@@ -74,11 +74,11 @@ Steering (`DirectRouting`):
 | Stalled again | as for a rejected format |
 | Anything else | 30 seconds, never again within the same stream, and forgotten when a new stream starts |
 
-A failure blocked "as for a rejected format" is also saved for that DAC (`DacMemory`), until an app or Android update or **Reset saved DAC settings**. One-off failures are never saved. A Direct USB failure after its retry counts as a stall; Direct USB stalls are never saved for the DAC (older saved ones are ignored), and changing **Sample rate switching** clears Direct USB entries. The probed capabilities of a built-in output are cached in `rechord_dac_capabilities`.
+A failure blocked "as for a rejected format" is also saved for that DAC (`DacMemory`), until an app or Android update or **Reset saved DAC settings**. One-off failures are never saved. A Direct USB failure after its retry counts as a stall; Direct USB stalls are never saved for the DAC (older saved ones are ignored), and changing **Sample rate switching** clears Direct USB entries. The probed capabilities of a built-in output are cached in `shift_dac_capabilities`.
 
 ## DAC volume and saved settings
 
-ReChord's volume applies to Direct USB and to the Android bit-perfect mixer, which ignores media volume. Every other Android output (USB Direct PCM, built-in jacks, AAudio, normal output) follows Android's media volume; the app scales samples there only for the USB reduction below.
+Shift's volume applies to Direct USB and to the Android bit-perfect mixer, which ignores media volume. Every other Android output (USB Direct PCM, built-in jacks, AAudio, normal output) follows Android's media volume; the app scales samples there only for the USB reduction below.
 
 `DacMemory` keeps, per DAC (USB: vendor, product, serial; Android outputs: type, product name, address): three volumes (Direct USB hardware, Direct USB software, and shared Android media/mixer volume), USB driver choice and lasting failures. Direct USB controls stay separate from Android media volume since Direct USB drives the DAC's hardware gain directly; Android 14+ bit-perfect mixer, USB Direct PCM, and normal output share the same Android media volume memory and match Android's `STREAM_MUSIC` decibel curve (`getStreamVolumeDb`, unity bit-perfect at 100%). A level saved before this goes to the first Direct USB control used.
 
@@ -86,10 +86,10 @@ ReChord's volume applies to Direct USB and to the Android bit-perfect mixer, whi
 - Hardware volume is set before audio. A saved level the DAC refuses is replaced once by 40%. If that fails too, or the volume cannot be read, the app's volume applies at 40%.
 - On close Direct USB always opens the DAC's own hardware volume back to 0 dB (`snapshot.maxDb`), so Android's mixer and media paths are never double-attenuated afterwards. A DAC without hardware volume is not touched.
 - **Android media volume on a USB DAC** (bit-perfect on or off) is set once per attachment, again after Direct USB or the bit-perfect mixer gives the DAC back, and on reset, once Android drives the DAC: the listener's saved level for that DAC, raising or lowering, else 60%. If the saved level does not take, 60% is tried once. Changes the listener makes while media or the Android 14+ mixer is on the DAC are saved to the same memory. Playback never waits, a DAC being unplugged is left alone, and speaker, Bluetooth and built-in jacks are left alone. Before Android 13, or with more than one USB DAC attached, which DAC is set is uncertain: the volume is only lowered to 60% and nothing is saved.
-- If Android still shows more than the target level (the listener's saved level when certain, else 60%), ReChord plays quieter at that target loudness until the volume is brought down to that step or media leaves the DAC. It is not reported as Bit-Perfect meanwhile. Other apps are not affected.
+- If Android still shows more than the target level (the listener's saved level when certain, else 60%), Shift plays quieter at that target loudness until the volume is brought down to that step or media leaves the DAC. It is not reported as Bit-Perfect meanwhile. Other apps are not affected.
 - Not covered: an app killed during Direct USB cannot set the media volume afterwards, and a change another app makes while media is on the DAC is saved as the listener's.
 - A USB output opening for a new DAC, driver, rate or wire depth (container and valid bits; a 16-bit track on a kept 24-bit setup is no change), or after the DAC was released while idle or given to normal output, first plays silence (**Lead-in silence**, saved per DAC: off, 0.5 s by default, 1 s or 2 s). Position and verification start with the music. Same-format track changes and seeks add none.
-- Direct USB, Android 14+ bit-perfect mixer and AAudio exclusive release the device after 60 s of the listener's pause. When another app takes the audio they release after 0.5 s (so Android's bit-perfect mixer does not mute other apps), and claim again only once the audio has been ReChord's for 1 s (at once if the listener presses play). A sound that only asks ReChord to duck does not release it. On Android 14+ mixer teardown, `AudioTrack.release()` runs before clearing/restoring preferred mixer attributes, and mono tracks promote losslessly to stereo when a USB DAC exposes only stereo bit-perfect profiles.
+- Direct USB, Android 14+ bit-perfect mixer and AAudio exclusive release the device after 60 s of the listener's pause. When another app takes the audio they release after 0.5 s (so Android's bit-perfect mixer does not mute other apps), and claim again only once the audio has been Shift's for 1 s (at once if the listener presses play). A sound that only asks Shift to duck does not release it. On Android 14+ mixer teardown, `AudioTrack.release()` runs before clearing/restoring preferred mixer attributes, and mono tracks promote losslessly to stereo when a USB DAC exposes only stereo bit-perfect profiles.
 - **Sample rate switching** (Direct USB, saved per DAC). **Keep DAC**, the default, parks a stopped stream at a seek, skip or format change: the interfaces stay claimed for up to 1.5 s and the next open only retunes them, confirming the volume first. Normal output, a policy change, detach, idle release, faults and the timeout close it fully. A failed retune claims the DAC afresh and is not saved as a failure. **Reconnect** always releases the DAC.
 - A DAC without a saved driver uses the default driver.
 - The driver, lead-in, rate switching, media volume and failures are read under the model's name, where the latest choice is, whether or not the serial number is readable. Identical DACs share them. Direct USB and mixer levels are read under the DAC's own name first.
@@ -108,7 +108,7 @@ Why an output was passed over is written to the log, never to the screen. The Au
 
 Route and output texts stay positive; an ordinary fallback uses the existing labels. Say something negative only when it is really bad, such as nothing being able to play or muted output.
 
-> Part of the ReChord docs: see the [Documentation Map](../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../AGENTS.md#documentation-map).
 
 ## Diagnostics
 

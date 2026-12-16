@@ -1,5 +1,5 @@
-name: ReChord Preview APK
-run-name: ReChord Preview APK · ${{ github.ref_name }} (#${{ github.run_number }})
+name: Shift Preview APK
+run-name: Shift Preview APK · ${{ github.ref_name }} (#${{ github.run_number }})
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: rechord-preview-apk-${{ github.ref }}
+  group: shift-preview-apk-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -111,8 +111,10 @@ jobs:
           STATS_API_URL: ${{ vars.STATS_API_URL }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDevRelease -PbitchordArm64Only=true -Pbitchord.bundleWear=false \
-            -Pbitchord.buildNumber="${GITHUB_RUN_NUMBER}" \
+          automix="$(sed -nE 's/^version=([0-9]+).*$/\1/p' app/src/main/assets/automix.properties)"
+          ./gradlew :app:assembleDevRelease -PshiftArm64Only=true -Pshift.bundleWear=false \
+            -Pshift.buildNumber="${GITHUB_RUN_NUMBER}" \
+            -Pshift.automixUrl="https://github.com/$GITHUB_REPOSITORY/releases/download/automix-$automix" \
             --build-cache --parallel --max-workers=4 --stacktrace
 
       - name: Verify Preview signature, package and version
@@ -139,9 +141,9 @@ jobs:
             exit 1
           fi
           info=$("$TOOLS/aapt" dump badging "${apks[0]}")
-          grep -q "package: name='com.rechord.preview' " <<< "$info"
-          version=$(sed -nE 's/^extra\["bitchordVersionName"\] = "([^"]+)"$/\1/p' build.gradle.kts)
-          suffix=$(sed -nE 's/^extra\["bitchordBetaSuffix"\] = "([^"]*)"$/\1/p' build.gradle.kts)
+          grep -q "package: name='app.shift.player.preview' " <<< "$info"
+          version=$(sed -nE 's/^extra\["shiftVersionName"\] = "([^"]+)"$/\1/p' build.gradle.kts)
+          suffix=$(sed -nE 's/^extra\["shiftBetaSuffix"\] = "([^"]*)"$/\1/p' build.gradle.kts)
           expected_version="${version}${suffix:+-$suffix}"
           if [ -z "$version" ] || ! grep -Fq "versionName='$expected_version'" <<< "$info"; then
             echo "::error::Preview APK version does not match Gradle ($expected_version)"
@@ -149,7 +151,7 @@ jobs:
           fi
           build_date=$(date -u +%Y%m%d)
           mkdir -p preview-assets
-          apk_out="preview-assets/ReChord-Preview-v${expected_version}-b${GITHUB_RUN_NUMBER}-${build_date}-arm64.apk"
+          apk_out="preview-assets/Shift-Preview-v${expected_version}-b${GITHUB_RUN_NUMBER}-${build_date}-arm64.apk"
           cp "${apks[0]}" "$apk_out"
           echo "apk_path=$apk_out" >> "$GITHUB_OUTPUT"
           echo "Preview signer, package and version verified: $(basename "$apk_out")"

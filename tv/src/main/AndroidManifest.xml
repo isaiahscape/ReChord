@@ -71,7 +71,7 @@
         android:required="false" />
 
     <application
-        android:name=".BitChordApplication"
+        android:name=".ShiftApplication"
         android:allowBackup="true"
         android:appCategory="audio"
         android:banner="@drawable/tv_banner"
@@ -83,7 +83,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.BitChord"
+        android:theme="@style/Theme.Shift"
         tools:targetApi="34">
 
         <!--
@@ -96,15 +96,9 @@
             android:name="com.samsung.android.support.ongoing_activity"
             android:value="true" />
 
-        <!-- The tap on a "new songs in this playlist" notification. See PlaylistSync. -->
-        <receiver
-            android:name="com.music.bitchord.download.PlaylistSyncApproval"
-            android:exported="false" />
-
         <!--
           TV-only hooks into shared code, in place before any component starts.
-          WorkManager comes up on first use instead of at every launch, since the
-          one thing using it is a setting that is off by default.
+          WorkManager comes up on first use instead of at every launch.
         -->
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -112,7 +106,7 @@
             android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="com.music.bitchord.data.TvStartup"
+                android:name="app.shift.player.data.TvStartup"
                 android:value="androidx.startup" />
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"
@@ -170,7 +164,7 @@
                   the assistant, Android Auto's media list and the OEM pickers
                   that put up "Complete action using" all ask for
                   MAIN/APP_MUSIC by name and list whoever answers — a launcher
-                  entry alone is not enough, which is why BitChord was missing
+                  entry alone is not enough, which is why Shift was missing
                   from that dialog while every other player on the device was in
                   it.
                 -->
@@ -199,93 +193,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
-            <!--
-              YouTube Music links: a song, an album, a playlist or an artist,
-              tapped anywhere on the device.
-
-              Not autoVerify. Verification is a claim to *own* these domains,
-              which BitChord doesn't — and on Android 12+ an app that has
-              verified them (the YouTube Music app itself) takes the link
-              without a dialog either way. Declaring the filter is what puts
-              BitChord in the "Open with" list once the user turns YT Music's
-              "Open supported links" off; the SEND filter below is the path
-              that always works, because sharing asks rather than routing.
-
-              One host, not a family of them. Every entry here becomes a line
-              the user has to tick under "Supported web addresses", so a
-              plausible-looking host that never appears in a real link (a `www.`
-              form of this one, say) is a line to tick by mistake instead of the
-              one that matters.
-
-              Schemes and paths still multiply out: every scheme × every path
-              prefix listed here is one accepted shape.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="music.youtube.com" />
-                <data android:pathPrefix="/watch" />
-                <data android:pathPrefix="/playlist" />
-                <data android:pathPrefix="/browse" />
-                <data android:pathPrefix="/channel" />
-                <data android:pathPrefix="/search" />
-            </intent-filter>
-            <!--
-              youtu.be short links, which are a bare video id and nothing else.
-              Kept in their own filter because the path there *is* the id, so it
-              can't share the path prefixes above.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="youtu.be" />
-            </intent-filter>
-
-            <!-- Public Listen Together invites. autoVerify makes a tap open
-                 BitChord directly once the domain publishes its assetlinks
-                 association for the production signing certificate. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="bitchord.kushagrasingh.in"
-                    android:pathPattern="/invite/......" />
-            </intent-filter>
-
-            <!-- Custom scheme for Listen Together invites on custom server deployments. -->
+            <!-- Listen Together invites, opened by the party server's invite page. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="bitchord"
+                    android:scheme="shift"
                     android:host="party" />
-            </intent-filter>
-
-            <!--
-              Share → BitChord, from YT Music's own share sheet or from
-              anywhere a link can be sent. The text is whatever the sending app
-              wrote around the URL, so the URL is picked out of it rather than
-              parsed whole.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity-alias>
 
         <!--
           Android TV / Google TV remote-first interface.
-          Reached through the ".MainActivity" alias above (launcher, links, share).
+          Reached through the ".MainActivity" alias above (launcher, voice search, party invites).
           Landscape, TV theme, and singleTask to prevent duplicate playback tasks.
         -->
         <activity
@@ -297,7 +218,7 @@
             android:label="@string/app_name"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
-            android:theme="@style/Theme.BitChord.Tv" />
+            android:theme="@style/Theme.Shift.Tv" />
 
         <service
             android:name=".playback.PlaybackService"
@@ -416,7 +337,7 @@
         <!-- Where the Cast framework asks how this app wants to cast. -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.music.bitchord.playback.cast.CastOptionsProvider" />
+            android:value="app.shift.player.playback.cast.CastOptionsProvider" />
     </application>
 
 </manifest>

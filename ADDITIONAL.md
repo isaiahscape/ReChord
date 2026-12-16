@@ -1,9 +1,9 @@
 # Additional Documentation
 
-Additional ReChord project and development documentation is indexed here.
+Additional Shift project and development documentation is indexed here.
 
 ## Engineering & Standards
-- [ReChord Engineering Standards](docs/RECHORD-STANDARDS.md): Canonical guide for coding, UI, Compose performance, playback logic, diagnostics, and release delivery.
+- [Shift Engineering Standards](docs/STANDARDS.md): Canonical guide for coding, UI, Compose performance, playback logic, diagnostics, and release delivery.
 - [Agent Instructions](AGENTS.md): Branch, planning, verification, and CI rules for coding agents.
 
 ## Features & Architecture

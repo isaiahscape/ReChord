@@ -1,8 +1,8 @@
-ReChord is licensed under the GNU General Public License v3.0 (GPL-3.0).
+Shift is licensed under the GNU General Public License v3.0 (GPL-3.0).
 See LICENSE for the full license text.
 
 This NOTICE file records upstream projects, design/behavioral inspirations, and
-third-party components included or adapted in ReChord's source tree, in
+third-party components included or adapted in Shift's source tree, in
 accordance with GNU GPL-3.0 sections 4, 5, and 13 and each component's license.
 
 ================================================================================
@@ -17,6 +17,18 @@ ReChord is a modified derivative work forked from BitChord (including the
 upstream Android TV module by Nithyanantha). ReChord's modifications are
 maintained in 2026 by @dabestakoh and contributors and are distributed under
 the same GNU GPL-3.0 license.
+
+================================================================================
+ReChord — GNU GPL-3.0 (the version Shift is modified from)
+================================================================================
+Source:    https://github.com/dabestakoh/ReChord
+Copyright: Copyright (C) 2026 @dabestakoh and contributors (see MAINTAINERS.md)
+License:   GNU General Public License v3.0 (GPL-3.0)
+
+Shift is a modified version of ReChord. Its modifications, begun in December
+2026, are maintained by @isaiahscape and contributors and are distributed under
+the same GNU GPL-3.0 license. Among them: the name and package names, the
+removal of the online music platforms, and the interface outside Now Playing.
 
 ================================================================================
 Mochy Music — GNU GPL-3.0 (Design Inspiration)
@@ -40,15 +52,15 @@ License:   GNU General Public License v3.0 (GPL-3.0)
 Original inspiration and adapted concepts for ReChord's Audio Fidelity UI and
 score, shared skeleton loading behavior, and cold-startup optimization
 behavior, along with adapted utilities in:
-  - app/src/main/java/com/music/bitchord/ui/components/AudioPipelineDialog.kt
+  - app/src/main/java/app/shift/player/ui/components/AudioPipelineDialog.kt
     (Fidelity score card; see docs/features/audio-fidelity-ui-optimization.md)
-  - app/src/main/java/com/music/bitchord/BitChordApplication.kt
+  - app/src/main/java/app/shift/player/ShiftApplication.kt
     (Early SharedPreferences warmup on startup)
-  - app/src/main/java/com/music/bitchord/ui/components/GlassMotion.kt
+  - app/src/main/java/app/shift/player/ui/components/GlassMotion.kt
     (Navigation glass capture freeze clock)
-  - sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/components/LazyKeys.kt
+  - sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/components/LazyKeys.kt
     (Occurrence keys for duplicate feed entries)
-  - shared/src/commonMain/kotlin/com/music/bitchord/data/model/Models.kt
+  - shared/src/commonMain/kotlin/app/shift/player/data/model/Models.kt
     (Display sizing)
 
 ================================================================================
@@ -59,7 +71,7 @@ Copyright: Copyright (C) 2026 zarzet
 License:   GNU Lesser General Public License v3.0 only (LGPL-3.0-only)
 
 Bit-perfect USB DAC and exclusive AAudio output files adapted in:
-  - app/src/main/java/com/music/bitchord/playback/audio/bitperfect/**
+  - app/src/main/java/app/shift/player/playback/audio/bitperfect/**
   - app/src/main/cpp/bitperfect/**
 Each adapted file preserves its upstream source reference and license header.
 
@@ -69,10 +81,9 @@ Echo Music — GNU GPL-3.0
 Source:    https://github.com/EchoMusicApp/Echo-Music
 License:   GNU General Public License v3.0 (GPL-3.0)
 
-Floating navigation bar and Liquid Glass integration adapted in:
-  - app/src/main/java/com/music/bitchord/ui/components/GlassNavBar.kt
-  - app/src/main/java/com/music/bitchord/ui/components/LiquidGlass.kt
-  - app/src/main/java/com/music/bitchord/ui/components/floatingtabbar/FloatingTabBar.kt
+Liquid Glass integration adapted in:
+  - app/src/main/java/app/shift/player/ui/components/LiquidGlass.kt
+Versions before Shift 1.0.0 also carried its floating navigation bar.
 
 ================================================================================
 Kyant0/backdrop — Apache License 2.0
@@ -82,8 +93,21 @@ Copyright: Copyright (C) 2025 Kyant0
 License:   Apache License 2.0
 
 Vendored Liquid Glass AGSL backdrop engine under:
-  - app/src/main/java/com/music/bitchord/ui/components/backdrop/**
+  - app/src/main/java/app/shift/player/ui/components/backdrop/**
 Upstream copyright and Apache-2.0 headers are preserved in each file.
+
+================================================================================
+Jetpack Compose Material 3 1.3.1 — Apache License 2.0
+================================================================================
+Source:    https://android.googlesource.com/platform/frameworks/support
+Copyright: Copyright (C) The Android Open Source Project
+License:   Apache License 2.0
+
+The sheet and spinner Now Playing uses, copied from 1.3.1 and trimmed:
+  - app/src/main/java/app/shift/player/ui/player/sheet/**
+  - app/src/main/res/values/player_sheet.xml, values-v30/player_sheet.xml
+  - sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/player/PlayerSpinner.kt
+Upstream copyright and Apache-2.0 headers are preserved in each Kotlin file.
 
 ================================================================================
 compose-floating-tab-bar & GlassSelectionPill — Apache-2.0 / MIT
@@ -91,8 +115,7 @@ compose-floating-tab-bar & GlassSelectionPill — Apache-2.0 / MIT
 Sources:
   - https://github.com/elyesmansour/compose-floating-tab-bar (Apache-2.0)
   - GlassSelectionPill — Copyright (C) 2025 Ahmed Gamil (MIT)
-Location:
-  - app/src/main/java/com/music/bitchord/ui/components/floatingtabbar/**
+Carried by versions before Shift 1.0.0; their code is no longer in this tree.
 
 ================================================================================
 AutoMix — GNU AGPL-3.0 (Combined under GPLv3 Section 13)
@@ -102,9 +125,9 @@ Copyright: Copyright (C) 2026 David Finnegan
 License:   GNU Affero General Public License v3.0 (AGPL-3.0)
 
 Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13.
-See web/app/src/playback/automix/NOTICE.md and LICENSE for details, as well as:
-  - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/LoopMix.kt
-  - web/app/src/playback/automix/** (includes essentia.js AGPL-3.0 and idb ISC)
+The AGPL-3.0 text is in docs/licenses/AGPL-3.0.txt. Ported, by way of
+BitChord's web player, in:
+  - shared/src/commonMain/kotlin/app/shift/player/playback/smart/LoopMix.kt
 
 ================================================================================
 Orchard — GNU AGPL-3.0 (Combined under GPLv3 Section 13)
@@ -113,9 +136,10 @@ Source:    https://github.com/SFG5453/Orchard
 Copyright: Copyright (C) 2026 SFG545
 License:   GNU Affero General Public License v3.0 (AGPL-3.0)
 
-Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13:
-  - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TrackAnalysis.kt
-  - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TransitionPlanner.kt
+Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13.
+The AGPL-3.0 text is in docs/licenses/AGPL-3.0.txt:
+  - shared/src/commonMain/kotlin/app/shift/player/playback/smart/TrackAnalysis.kt
+  - shared/src/commonMain/kotlin/app/shift/player/playback/smart/TransitionPlanner.kt
 
 ================================================================================
 Convx — GNU GPL-3.0
@@ -123,9 +147,8 @@ Convx — GNU GPL-3.0
 Source:    https://github.com/cosmictaserdev-creator/Convx
 License:   GNU General Public License v3.0 (GPL-3.0)
 
-Module loading and QuickJS execution utilities ported in:
-  - app/src/main/java/com/music/bitchord/data/sources/module/ModuleManager.kt
-  - app/src/main/java/com/music/bitchord/data/sources/module/QuickJsExecutor.kt
+iOS-style list overscroll adapted in:
+  - app/src/main/java/app/shift/player/ui/utils/IosOverscroll.kt
 
 ================================================================================
 Native Audio Libraries & Decoders
@@ -144,11 +167,13 @@ See native/third_party/README.md and app/src/main/cpp/dsd/dst/NOTICE.md:
 ================================================================================
 Fonts, Lyrics Animation & Community Providers
 ================================================================================
+  - Google Sans Flex and Inter Fonts — SIL Open Font License 1.1
+    (app/src/main/assets/OFL-GoogleSansFlex.txt, OFL-Inter.txt)
   - Vazirmatn Font — SIL Open Font License 1.1
     (sharedUi/src/commonMain/composeResources/files/OFL-Vazirmatn.txt)
   - Lyrics animation reference: binimum/am-lyrics
     https://github.com/binimum/am-lyrics
-  - Community lyrics providers supported by BitChord / ReChord:
+  - Community lyrics providers supported by BitChord / ReChord / Shift:
     lrc.red, BiniLyrics (binimum), BetterLyrics (better-lyrics/better-lyrics),
     LyricsPlus (ibratabian17/YouLyPlus), SimpMusic (maxrave-dev/SimpMusic),
     Unison (unison.boidu.dev), LRCLIB (lrclib.net), KuGou, Megalobiz, Genius.

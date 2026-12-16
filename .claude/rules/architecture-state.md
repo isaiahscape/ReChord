@@ -1,7 +1,7 @@
 ---
 paths:
-  - "app/src/main/java/com/music/bitchord/playback/**/*.kt"
-  - "app/src/main/java/com/music/bitchord/wear/**/*.kt"
+  - "app/src/main/java/app/shift/player/playback/**/*.kt"
+  - "app/src/main/java/app/shift/player/wear/**/*.kt"
   - "shared/**/*.kt"
 ---
 # Architecture, State & Playback Rules

@@ -509,7 +509,7 @@ public:
             const int got = tryControl(true, 1, 0x100, index, current, 4, false, kPollTimeoutMs);
             if (got == 4 && std::memcmp(current, rate, 4) == 0) return;
             if (got == LIBUSB_ERROR_PIPE) {
-                __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                     "UAC2 clock GET_CUR stalled after SET_CUR; proceeding");
                 return;
             }
@@ -632,7 +632,7 @@ public:
                 uint8_t current[3] = {};
                 const int got = tryControl(true, 0x81, 0x100, ep.address, current, 3, true);
                 if (got == LIBUSB_ERROR_PIPE || (got >= 0 && got < 3)) {
-                    __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                    __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                         "UAC1 endpoint GET_CUR unsupported (rc=%d); proceeding", got);
                 } else {
                     check(got);
@@ -696,7 +696,7 @@ public:
             libusb_handle_events_timeout(context, &timeout);
         }
         if (any()) {
-            __android_log_print(ANDROID_LOG_WARN, "ReChordUsb", "drain timed out with pending transfers");
+            __android_log_print(ANDROID_LOG_WARN, "ShiftUsb", "drain timed out with pending transfers");
             return false;
         }
         return true;
@@ -1122,7 +1122,7 @@ public:
                     lastCleanSince = std::chrono::steady_clock::now();
                     __android_log_print(
                         ANDROID_LOG_WARN,
-                        "ReChordUsb",
+                        "ShiftUsb",
                         "hard USB iso fault (status=%d, detail=%d, probe=%d) — stepping ring to %zu/%zu",
                         static_cast<int>(rec.status),
                         rec.faultDetail,
@@ -1148,7 +1148,7 @@ public:
                     lastCleanSince = now;
                     __android_log_print(
                         ANDROID_LOG_WARN,
-                        "ReChordUsb",
+                        "ShiftUsb",
                         "soft USB iso glitch (detail=%d, streak=%d/%d, win=%d/%d, pkts=%d) — ring %zu/%zu without teardown",
                         rec.faultDetail,
                         consecutiveBadUrbs,
@@ -1222,7 +1222,7 @@ public:
                             ++streamFaults;
                             __android_log_print(
                                 ANDROID_LOG_WARN,
-                                "ReChordUsb",
+                                "ShiftUsb",
                                 "xHCI ring drained cleanly (0 slots in flight) — fast refilling (%d/3, total %d/6)",
                                 softRefills,
                                 streamFaults);
@@ -1236,7 +1236,7 @@ public:
                             hadInFlight = false;
                         } else {
                             softRefills = 0;
-                            __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                            __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                                 "hardware xHCI underrun (0 slots in flight) — recovering USB interface");
                             countFault("USB audio stream kept stopping", false);
                             recover(lock);
@@ -1375,7 +1375,7 @@ public:
                                 require(!clockReprogrammed, "USB clock did not change");
                                 clockReprogrammed = true;
                                 state.stats[6].fetch_add(1, std::memory_order_relaxed);
-                                __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                                __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                                     "clock reads another rate while streaming; reprogramming it");
                                 countFault("USB clock rate changed", false);
                                 recover(lock);
@@ -1388,7 +1388,7 @@ public:
                             require(!clockReprogrammed, "USB clock did not change");
                             clockReprogrammed = true;
                             state.stats[6].fetch_add(1, std::memory_order_relaxed);
-                            __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                            __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                                 "feedback says the clock is off its rate; reprogramming it");
                             countFault("USB clock did not change", false);
                             recover(lock);
@@ -1423,7 +1423,7 @@ public:
                             }
                             if (now - lastUnderrunLog >= std::chrono::seconds(1)) {
                                 lastUnderrunLog = now;
-                                __android_log_print(ANDROID_LOG_WARN, "ReChordUsb", "underrun: available=%zu total=%zu", available, total);
+                                __android_log_print(ANDROID_LOG_WARN, "ShiftUsb", "underrun: available=%zu total=%zu", available, total);
                             }
                         }
                         const float targetGain = state.softwareGain.load(std::memory_order_acquire);
@@ -1451,7 +1451,7 @@ public:
                                 ringController.onSubmitCap(inFlight);
                                 publishRingStats();
                                 state.stats[8].fetch_add(1, std::memory_order_relaxed);
-                                __android_log_print(ANDROID_LOG_WARN, "ReChordUsb",
+                                __android_log_print(ANDROID_LOG_WARN, "ShiftUsb",
                                                     "xHCI ring capped at %zu slots (~%zums, rc=%d)",
                                                     ringController.active(), ringController.active() * 4, submitted);
                                 break;
@@ -1475,7 +1475,7 @@ public:
                         lastCleanSince = std::chrono::steady_clock::now();
                         __android_log_print(
                             ANDROID_LOG_WARN,
-                            "ReChordUsb",
+                            "ShiftUsb",
                             "USB iso submit failed (rc=%d, inFlight=%zu) — ring %zu/%zu",
                             submitError,
                             inFlight,
@@ -1590,10 +1590,10 @@ public:
         std::promise<std::pair<int, Format>> opened;
         auto result = opened.get_future();
         worker = std::thread([this, fd, initialMaxSlots, candidates = std::move(candidates), opened = std::move(opened)]() mutable {
-            pthread_setname_np(pthread_self(), "ReChordUsbOut");
+            pthread_setname_np(pthread_self(), "ShiftUsbOut");
             workerTid.store(static_cast<int>(gettid()), std::memory_order_release);
             if (setpriority(PRIO_PROCESS, 0, -19) != 0 && setpriority(PRIO_PROCESS, 0, -16) != 0) {
-                __android_log_print(ANDROID_LOG_WARN, "ReChordUsb", "Could not raise USB worker priority: errno=%d", errno);
+                __android_log_print(ANDROID_LOG_WARN, "ShiftUsb", "Could not raise USB worker priority: errno=%d", errno);
             }
             std::unique_ptr<Session> session;
             try {
@@ -1853,7 +1853,7 @@ std::vector<Candidate> decode(const jint *v, jsize length) {
 }
 } // namespace
 
-#define JNI_USB(name) Java_com_music_bitchord_playback_audio_bitperfect_usb_UsbDirectNative_##name
+#define JNI_USB(name) Java_app_shift_player_playback_audio_bitperfect_usb_UsbDirectNative_##name
 
 extern "C" {
 JNIEXPORT jlong JNICALL JNI_USB(open)(JNIEnv *env, jobject, jint fd, jintArray candidates, jint maxSlots) {

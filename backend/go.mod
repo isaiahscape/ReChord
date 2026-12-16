@@ -1,4 +1,4 @@
-module github.com/KabirSinghBhatia/BitChord/backend
+module github.com/isaiahscape/shift/backend
 
 go 1.27.0
 

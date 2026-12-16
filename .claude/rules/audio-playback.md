@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/src/main/java/com/music/bitchord/playback/**/*.kt"
+  - "app/src/main/java/app/shift/player/playback/**/*.kt"
   - "app/src/main/cpp/bitperfect/**"
 ---
 # Audio Playback, DSP & USB DAC Rules

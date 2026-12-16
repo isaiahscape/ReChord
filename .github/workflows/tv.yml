@@ -74,12 +74,12 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Build the TV dev APK
-        run: ./gradlew :tv:assembleDevDebug
+        run: ./gradlew :tv:testDevDebugUnitTest :tv:assembleDevDebug
 
       - name: Upload the TV dev APK
         uses: actions/upload-artifact@v4
         with:
-          name: bitchord-tv-dev-debug
+          name: shift-tv-dev-debug
           path: tv/build/outputs/apk/dev/debug/*universal*.apk
 
       - name: Upload build reports

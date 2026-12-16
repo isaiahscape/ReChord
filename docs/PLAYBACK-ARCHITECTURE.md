@@ -1,6 +1,6 @@
 # Playback architecture
 
-Phone playback in `app/src/main/java/com/music/bitchord/playback/`. `PlaybackService` owns the players, the session and the order things start and stop in; each job lives in its own unit.
+Phone playback in `app/src/main/java/app/shift/player/playback/`. `PlaybackService` owns the players, the session and the order things start and stop in; each job lives in its own unit.
 
 ## Path of a track
 
@@ -17,11 +17,10 @@ decoder -> BitPerfectRoutingSink -> normal sink (effects) or exclusive output ->
 | `output/` | Output routing, triggers, the coordinator, player rebuild order, output error ladder |
 | `audio/` | Effects (`SessionDsp`), negotiation; `audio/bitperfect/` the exclusive outputs and DAC memory |
 | `player/` | Building players (`PlayerFactory`), what a track change does (`TrackChangeDispatcher`) |
-| `queue/` | `SessionQueue` state; one file each for saving, bounded context, AutoPlay and undo |
-| `resolve/` | Turning a queue item into a stream, and measuring it |
-| `recovery/` | Failed tracks: retry, another source, skip; load policies |
-| `upgrade/`, `version/` | Quality upgrade and version swap on the spare player |
-| `cache/` | Read-ahead, Direct Source window, music-only and length checks |
+| `queue/` | `SessionQueue` state; one file each for saving, bounded context, continuing to the next album, the AutoPlay tail and undo |
+| `resolve/` | Turning an add-on queue item into a stream, and measuring it. An id that names no file or add-on track fails once as unavailable |
+| `recovery/` | Failed tracks: retry, skip; load policies |
+| `cache/` | Read-ahead |
 | `progress/` | Once-a-second sample and sleep timer |
 | `library/` | Android Auto catalog and session command handling |
 | `session/` | Session player, commands, notification buttons, audio effect session |
@@ -29,6 +28,17 @@ decoder -> BitPerfectRoutingSink -> normal sink (effects) or exclusive output ->
 | `render/` | Decoder and renderer selection |
 
 Still in `PlaybackService`: the player and analytics listeners, crossfade wiring and AutoMix artwork, player handoff, widget publishing, settings observers, the rebuild steps and each unit's host object.
+
+## Where a track comes from
+
+| Queue item | Opened by |
+|---|---|
+| Device file (`content://`, `file://`) | Media3, directly |
+| SMB (`smb://`) | `SmbDataSource` |
+| WebDAV (`http(s)://` with the saved login) | Media3's HTTP source |
+| Add-on (`shift://source`) | `PlaybackStreamResolver`, through `SourceResolver` |
+
+There is no other kind of source.
 
 ## How units connect
 
@@ -46,6 +56,6 @@ Every trigger goes `OutputTriggers` -> `requestOutputReconfiguration` -> `Output
 
 ## Adding behaviour
 
-Put it in the unit that owns the job, or a new one. `PlaybackArchitectureTest` fails if the service grows past its line budget or output calls spread.
+Put it in the unit that owns the job, or a new one. `PlaybackArchitectureTest` fails if the service grows past its 2,000 line budget or output calls spread.
 
-> Part of the ReChord docs: see the [Documentation Map](../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../AGENTS.md#documentation-map).

@@ -1,11 +1,8 @@
 <resources>
-    <string name="app_name">ReChord</string>
+    <string name="app_name">Shift</string>
     <string name="playback_channel_name">Сейчас играет</string>
-    <string name="download_channel_name">Загрузки</string>
-    <string name="download_channel_description">Песни сохраняются в папку «Музыка»</string>
     <string name="download_notification_title">Загрузка</string>
     <string name="download_notification_starting">Начало</string>
-    <string name="download_notification_queued">%1$s · ещё %2$d в очереди</string>
     <string name="upload_channel_name">Загрузки на сервер</string>
     <string name="upload_channel_description">Песни, отправляемые на ваш сервер WebDAV</string>
     <string name="upload_notification_title">Отправка</string>
@@ -24,32 +21,21 @@
     <string name="search">Поиск</string>
     <string name="clear_search">Очистить поиск</string>
     <string name="library">Библиотека</string>
-    <string name="home">Главная</string>
     <string name="play">Играть</string>
-    <string name="explore">Обзор</string>
-    <string name="listen_now">Слушать сейчас</string>
     <string name="downloads">Загрузки</string>
     <string name="downloaded_songs">Загруженные песни</string>
     <string name="local_music">Локальная музыка</string>
     <string name="audio_files_on_device">Аудиофайлы на устройстве</string>
-    <string name="on_device">На устройстве</string>
     <string name="playlists">Плейлисты</string>
     <string name="new_playlist">Новый плейлист</string>
-    <string name="saved_to_youtube_music">Сохранено в YouTube Music</string>
-    <string name="sign_in">Войти</string>
-    <string name="sign_out">Выйти</string>
-    <string name="signed_in">Вход выполнен</string>
-    <string name="not_signed_in">Вход не выполнен</string>
     <string name="retry">Повторить</string>
     <string name="shuffle">Перемешать</string>
+    <string name="repeat">Повтор</string>
+    <string name="continue_next_album_short">Следующий альбом</string>
     <string name="more">Ещё</string>
     <string name="add_to_playlist">Добавить в плейлист</string>
-    <string name="add_to_library">Добавить в библиотеку</string>
-    <string name="remove_from_library">Убрать из библиотеки</string>
     <string name="download_all">Загрузить всё</string>
     <string name="top_songs">Топ песен</string>
-    <string name="suggested">Рекомендации</string>
-    <string name="song_count">%1$d песня</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d песня</item>
         <item quantity="few">%1$d песни</item>
@@ -95,16 +81,9 @@
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="albums">Альбомы</string>
-    <string name="no_album_metadata">Ни один из этих треков не указывает свой альбом.</string>
-    <string name="search_empty">Ищите миллионы песен на YouTube Music.</string>
-    <string name="recent_searches">Недавние запросы</string>
     <string name="clear">Очистить</string>
-    <string name="search_hint">Исполнители, песни, тексты и многое другое</string>
-    <string name="recent_search_edit">Изменить «%1$s»</string>
-    <string name="recent_search_remove">Удалить «%1$s» из недавних запросов</string>
     <string name="storage_required_save">Для сохранения песен нужен доступ к хранилищу</string>
     <string name="storage_required_read">Для чтения локальных аудиофайлов нужно разрешение на доступ к хранилищу</string>
-    <string name="sharing_coming_soon">Функция «Поделиться» скоро появится</string>
     <string name="already_downloaded">Уже загружено</string>
     <plurals name="downloading_song_count">
         <item quantity="one">Загрузка %1$d песни</item>
@@ -113,11 +92,6 @@
         <item quantity="other">Загрузка %1$d песни</item>
     </plurals>
     <string name="source">Источники</string>
-    <string name="lossless_audio">Аудио без потерь</string>
-    <string name="prefer_lossless">Предпочитать без потерь</string>
-    <string name="lossless_source_subtitle">FLAC и ALAC прямо из источника</string>
-    <string name="overridden">Переопределено</string>
-    <string name="add_module_source">Добавить источник-модуль</string>
     <string name="remove_source">Удалить этот источник</string>
     <string name="test">Проверить</string>
     <string name="testing">Проверка…</string>
@@ -130,18 +104,15 @@
     <string name="selected">Выбрано</string>
     <string name="password">Пароль</string>
     <string name="username">Имя пользователя</string>
-    <string name="login_failed">Не удалось войти</string>
     <string name="song_cache_cleared">Кэш песен очищен</string>
     <string name="image_cache_cleared">Кэш изображений очищен</string>
     <string name="no_equalizer">На этом устройстве нет системного эквалайзера</string>
-    <string name="no_dolby_atmos">На этом устройстве нет панели Dolby Atmos</string>
-    <string name="dolby_atmos_open_failed">Не удалось открыть настройки Dolby Atmos</string>
     <string name="update_available">Доступно обновление: v%1$s</string>
     <string name="software_update">Обновление ПО</string>
-    <string name="update_available_body">ReChord %1$s доступен для загрузки.</string>
-    <string name="update_downloading_body">Загрузка ReChord %1$s…</string>
-    <string name="update_ready_body">ReChord %1$s готов к установке.</string>
-    <string name="update_failed_body">Не удалось загрузить ReChord %1$s.</string>
+    <string name="update_available_body">Shift %1$s доступен для загрузки.</string>
+    <string name="update_downloading_body">Загрузка Shift %1$s…</string>
+    <string name="update_ready_body">Shift %1$s готов к установке.</string>
+    <string name="update_failed_body">Не удалось загрузить Shift %1$s.</string>
     <string name="download_now">Загрузить сейчас</string>
     <string name="install_now">Установить сейчас</string>
     <string name="later">Позже</string>
@@ -149,10 +120,6 @@
     <string name="try_again">Повторить попытку</string>
     <string name="open_releases_page">Открыть страницу релизов</string>
     <string name="whats_new">Что нового</string>
-    <string name="log_copied">Журнал скопирован · %1$d строк</string>
-    <string name="sign_in_youtube_music">Войти в YouTube Music</string>
-    <string name="sign_in_discord">Войти в Discord</string>
-    <string name="personalized_recommendations">Получайте персональные рекомендации</string>
     <string name="play_next">Следующим</string>
     <string name="queue">Очередь</string>
     <string name="source_setup_required">Нажмите, чтобы завершить настройку</string>
@@ -169,7 +136,6 @@
     <string name="widget_previous">Назад</string>
     <string name="widget_artwork">Обложка альбома</string>
     <string name="widget_nothing_played">Пока ничего не воспроизводилось</string>
-    <string name="widget_open_bitchord">Открыть ReChord</string>
     <string name="widget_preview_title">Название песни</string>
     <string name="widget_preview_artist">Исполнитель</string>
     <string name="widget_pill_label">Сейчас играет 4×1</string>
@@ -180,7 +146,6 @@
     <string name="spatial_audio">Пространственный звук</string>
     <string name="spatial_audio_subtitle">Расширяет стереодорожки для более глубокого погружения</string>
     <string name="spatial_audio_atmos_subtitle">Приостановлено для этого трека — Dolby Atmos уже пространственный</string>
-    <string name="animated_cover_cellular">Воспроизводить анимированную обложку через мобильные данные</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Ваши любимые песни, исполнители, альбомы и жанры</string>
     <string name="work_out_genres">Определять жанры</string>
@@ -191,7 +156,7 @@
     <string name="reset_listening_stats">Сбросить статистику прослушивания</string>
     <string name="reset_listening_stats_subtitle">Удаляет всю статистику Replay, сохранённую на этом устройстве</string>
     <string name="reset_listening_stats_title">Сбросить статистику прослушивания?</string>
-    <string name="reset_listening_stats_warning">Это навсегда удалит всю статистику ReChord Replay, сохранённую на этом устройстве. Ваши треки, плейлисты и настройки останутся нетронутыми.</string>
+    <string name="reset_listening_stats_warning">Это навсегда удалит всю статистику Shift Replay, сохранённую на этом устройстве. Ваши треки, плейлисты и настройки останутся нетронутыми.</string>
     <string name="reset_listening_stats_include_local">Также сбросить историю локальной музыки</string>
     <string name="reset_listening_stats_confirm">Сбросить</string>
     <string name="reset_listening_stats_done">Статистика прослушивания сброшена</string>
@@ -203,7 +168,7 @@
     <string name="cancel_all">Отменить всё</string>
     <string name="language">Язык</string>
     <string name="app_language">Язык приложения</string>
-    <string name="app_language_description">Выберите язык, используемый в ReChord.</string>
+    <string name="app_language_description">Выберите язык, используемый в Shift.</string>
     <string name="english">Английский</string>
     <string name="spanish">Испанский</string>
     <string name="french">Французский</string>
@@ -214,7 +179,6 @@
     <string name="hindi">Хинди</string>
     <string name="japanese">Японский</string>
     <string name="russian">Русский</string>
-    <string name="chinese">Китайский (упрощённый)</string>
     <string name="chinese_simplified">Китайский (упрощённый)</string>
     <string name="chinese_traditional">Китайский (традиционный)</string>
     <string name="hebrew">Иврит</string>
@@ -223,8 +187,6 @@
     <string name="thai">Тайский</string>
     <string name="korean">Корейский</string>
     <string name="show_all">Показать все</string>
-    <string name="grid_view">Сетка</string>
-    <string name="list_view">Список</string>
     <string name="switch_to_grid_view">Переключить на сетку</string>
     <string name="switch_to_list_view">Переключить на список</string>
     <string name="audio_quality">Качество звука</string>
@@ -233,7 +195,6 @@
     <string name="storage">Хранилище</string>
     <string name="your_data">Резервное копирование и восстановление</string>
     <string name="miscellaneous">Разное</string>
-    <string name="lossless_hq_audio">Без потерь / HQ-аудио</string>
     <string name="on_wifi">По Wi-Fi</string>
     <string name="on_mobile_data">По мобильным данным</string>
     <string name="in_use">Используется</string>
@@ -256,7 +217,6 @@
     <string name="disable_blend_effects">Отключить эффекты смешивания</string>
     <string name="disable_blend_effects_subtitle">Показывает значки, текст и тёмные меню плеера чисто белыми, не окрашивая их в цвета обложки</string>
     <string name="full_screen_cover_art">Обложка на весь экран</string>
-    <string name="animated_cover_art">Анимированная обложка</string>
     <string name="synced_lyrics">Синхронизированный текст</string>
     <string name="synced_lyrics_subtitle">Подсвечивает слова в плеере по мере исполнения</string>
     <string name="lyrics_sources">Источники текстов</string>
@@ -266,11 +226,9 @@
     <string name="clear_image_cache">Очистить кэш изображений</string>
     <string name="clear_image_cache_subtitle">Освобождает место, занятое обложками альбомов</string>
     <string name="play_next_on_swipe">Играть следующим при свайпе</string>
-    <string name="dont_repeat_songs">Не повторять песни в текущей сессии</string>
     <string name="stop_music_on_close">Останавливать музыку при закрытии из недавних</string>
     <string name="stop_music_on_close_subtitle">Останавливает воспроизведение при удалении приложения из недавних</string>
     <string name="hide_volume_bar">Скрыть полосу громкости</string>
-    <string name="hide_volume_bar_subtitle">Убирает ползунок громкости с главного плеера</string>
     <string name="hide_status_bar_in_player">Скрывать строку состояния в плеере</string>
     <string name="hide_status_bar_in_player_subtitle">Скрывает часы, батарею и значки уведомлений, пока открыт главный плеер</string>
     <string name="hide_song_status">Скрыть статус песни</string>
@@ -287,8 +245,6 @@
     <string name="full_screen_cover_art_subtitle">Растягивает обложку до краёв плеера вместо квадратного варианта</string>
     <string name="full_screen_detail_cover">Обложка альбома/плейлиста на весь экран</string>
     <string name="full_screen_detail_cover_subtitle">Растягивает обложки альбомов и плейлистов до краёв страницы вместо рамки</string>
-    <string name="animated_cover_art_subtitle">Воспроизводит зацикленное видео, которое есть у некоторых релизов вместо неподвижной обложки</string>
-    <string name="dont_repeat_songs_subtitle">Автовоспроизведение не будет предлагать уже сыгранную или предложенную в этой сессии песню</string>
     <string name="download_quality_subtitle">%1$s за трек, независимо от соединения</string>
     <string name="filter_non_music_audio">Фильтровать немузыкальное аудио</string>
     <string name="filter_non_music_audio_subtitle">Скрывает клипы короче 30 секунд, файлы WAV, голосовые заметки, записи и системные звуки</string>
@@ -296,13 +252,12 @@
     <string name="high_performance_mode">Режим высокой производительности</string>
     <string name="high_performance_subtitle">Использует полную анимацию и размытие, а также запрашивает более высокую частоту обновления экрана</string>
     <string name="high_performance_active">Запрошена частота %1$d Гц. Android может снизить её при необходимости.</string>
-    <string name="beta">Бета</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="high_performance_before_enabling">Перед включением</string>
-    <string name="high_performance_battery_warning">Сначала установите для использования батареи ReChord значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
+    <string name="high_performance_battery_warning">Сначала установите для использования батареи Shift значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
     <string name="open_battery_settings">Открыть настройки батареи</string>
     <string name="enable_high_performance_title">Включить режим высокой производительности?</string>
-    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи ReChord установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
+    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи Shift установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
     <string name="enable">Включить</string>
     <string name="not_yet">Не сейчас</string>
     <string name="activity">Активность</string>
@@ -314,7 +269,6 @@
     <string name="activity_watching">Смотрит</string>
     <string name="add_to_queue">Добавить в очередь</string>
     <string name="after_this_song">После этой песни</string>
-    <string name="always_on">Всегда включено</string>
     <string name="api_token">API-токен</string>
     <string name="audio_quality_connection">Через %1$s</string>
     <string name="back_in_future_version">Вернётся в будущей версии</string>
@@ -324,7 +278,6 @@
     <string name="connected_presence_off">Подключено, Presence отключён</string>
     <string name="copy_log">Скопировать журнал</string>
     <string name="couldnt_find">Не удалось найти %1$s</string>
-    <string name="couldnt_open_link">Не удалось открыть эту ссылку</string>
     <string name="create_playlist">Создать плейлист</string>
     <string name="customize_card">Настроить карточку</string>
     <string name="customize_card_subtitle">Статус, текст и обе кнопки</string>
@@ -333,16 +286,15 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Аккаунт Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} и {album_name} заменяются данными текущего трека.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Первая кнопка открывает песню в YouTube Music, а вторая — этот проект.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Кнопка открывает этот проект.</string>
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_show_audio_quality">Показывать качество звука</string>
     <string name="discord_show_audio_quality_subtitle">Характеристики Hi-Res, lossless и Dolby в карточке статуса</string>
-    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В ReChord ничего не вводится.</string>
+    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Shift ничего не вводится.</string>
     <string name="discord_token">Токен Discord</string>
     <string name="discord_token_description">Вставьте токен своего аккаунта Discord. Он хранится в зашифрованном виде на этом устройстве и отправляется только в Discord.</string>
     <string name="discord_token_rejected">Discord отклонил этот токен.</string>
     <string name="discord_token_warning">Discord не предоставляет API, позволяющий приложениям задавать ваш статус, поэтому эта функция выполняет вход в ваш аккаунт и использует протокол Discord. Ваш токен хранится в зашифрованном виде на этом устройстве и отправляется только в Discord. Он даёт доступ ко всему вашему аккаунту, а автоматизация аккаунта нарушает условия использования Discord. Используйте эту функцию, только если принимаете этот риск.</string>
-    <string name="dislike">Не нравится</string>
     <string name="done">Готово</string>
     <string name="download">Загрузить</string>
     <string name="download_quality_dialog_subtitle">Для файлов, хранящихся на этом устройстве</string>
@@ -352,7 +304,6 @@
     <string name="enter_token_instead">Ввести токен вручную</string>
     <string name="enter_token_instead_subtitle">Используйте это, если страница входа не загружается</string>
     <string name="enter_token_to_enable">Введите токен, чтобы включить</string>
-    <string name="first_button">Первая кнопка</string>
     <string name="got_it">Понятно</string>
     <string name="pause">Пауза</string>
     <string name="shuffle_on">Перемешивание включено</string>
@@ -367,25 +318,15 @@
     <string name="wifi_only_download_refusal">Загрузки ограничены сетью Wi-Fi. Отключите это в настройках, чтобы использовать мобильные данные.</string>
     <string name="pinned_playlist_limit">Можно закрепить не более %1$d плейлистов</string>
     <string name="downloaded_playlist">Загруженный плейлист</string>
-    <string name="library_sign_in_description">Войдите в свой аккаунт Google, чтобы видеть понравившиеся песни, плейлисты и историю YouTube Music.</string>
     <string name="downloads_progress">Загрузки · %1$d%%</string>
     <string name="downloads_finished">Загрузки · завершено</string>
     <string name="downloading_progress">Загрузка · %1$d%%</string>
     <string name="starting">Начало</string>
-    <string name="saved_to_bitchord_folder">Сохранено в Музыка/ReChord</string>
+    <string name="saved_to_music_folder">Сохранено в Музыка/Shift</string>
     <string name="nothing_downloading">Ничего не загружается</string>
-    <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
-    <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
-    <string name="library_empty">В библиотеке пока ничего нет</string>
-    <string name="history_sign_in_required">Войдите, чтобы увидеть, что вы слушали</string>
     <string name="history_empty">Пока ничего не воспроизводилось</string>
-    <string name="no_results">Нет результатов</string>
     <string name="downloaded_playlist_empty">На этом устройстве не осталось ничего из этого плейлиста</string>
     <string name="no_local_audio_found">На этом устройстве не найдено аудиофайлов</string>
-    <string name="no_internet_connection">Нет подключения к интернету</string>
-    <string name="youtube_request_rejected">YouTube Music отклонил запрос. Попробуйте войти снова.</string>
-    <string name="something_went_wrong">Что-то пошло не так</string>
-    <string name="playlist_edit_failed">Не удалось обновить плейлист. Попробуйте ещё раз.</string>
     <string name="unknown_artist">Неизвестный исполнитель</string>
     <plurals name="downloads_failed_count">
         <item quantity="one">Загрузки · %1$d файл не загружен</item>
@@ -413,20 +354,9 @@
         <item quantity="many">Загружены все %1$d песен</item>
     </plurals>
     <string name="your_playlists">Ваши плейлисты</string>
-    <string name="who_can_see_it">Кто может это видеть</string>
-    <string name="about_artist">Об исполнителе</string>
-    <string name="about_album">Об альбоме</string>
     <string name="nothing_matches">Здесь ничего не соответствует запросу «%1$s»</string>
     <string name="close_search">Закрыть поиск</string>
     <string name="less">Меньше</string>
-    <string name="song_count_with_minutes">%1$s, %2$d мин</string>
-    <string name="song_count_with_duration">%1$s, %2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d мин</string>
-    <plurals name="hour_count">
-        <item quantity="one">%1$d час</item>
-        <item quantity="few">%1$d часа</item>
-        <item quantity="many">%1$d часов</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="one">%1$d песня будет сыграна следующей</item>
         <item quantity="few">%1$d песни будут сыграны следующими</item>
@@ -442,7 +372,6 @@
         <item quantity="few">Журнал скопирован · %1$d строки</item>
         <item quantity="many">Журнал скопирован · %1$d строк</item>
     </plurals>
-    <string name="integrate_spotify_canvas">Настроить Spotify Canvas</string>
     <string name="lead_with_song">Сначала песня</string>
     <string name="lead_with_song_subtitle">Помещает название на жирную строку вместо исполнителя</string>
     <string name="like">Нравится</string>
@@ -450,7 +379,6 @@
     <string name="listenbrainz_token_description">Вставьте токен пользователя ListenBrainz, чтобы включить скробблинг.</string>
     <string name="listening_history">История прослушивания</string>
     <string name="lyrics_sources_order">Перетащите источники, чтобы изменить порядок. Порядок определяет выбор между одинаково подходящими текстами.</string>
-    <string name="monthly_listeners">%1$s слушателей в месяц</string>
     <string name="name">Название</string>
     <string name="no_playlists_yet">Пока нет плейлистов. Используйте строку выше, чтобы создать новый.</string>
     <string name="no_tracks_here">Здесь нет треков</string>
@@ -465,8 +393,6 @@
     <string name="playlist_name">Название плейлиста</string>
     <string name="presence">Presence</string>
     <string name="preview">Предпросмотр</string>
-    <string name="prioritize_syllable_lyrics">Приоритизировать текст по слогам</string>
-    <string name="prioritize_syllable_lyrics_subtitle">Продолжать поиск после нахождения совпадения по строкам, чтобы найти текст по словам</string>
     <string name="quality_hourly">%1$s · %2$s</string>
     <string name="quality_per_track">%1$s · %2$s за трек</string>
     <string name="queued">В очереди</string>
@@ -479,48 +405,25 @@
     <string name="playlist_reordered">Порядок плейлиста сохранён</string>
     <string name="save_order">Сохранить</string>
     <string name="reset_order">Сбросить</string>
-    <string name="not_interested">Не интересно</string>
-    <string name="tune_radio_to_this">Настроить радио под этот трек</string>
     <string name="reset_to_default">Сбросить по умолчанию</string>
     <string name="rich_presence_footer">Показывать, что вы слушаете, в вашем профиле Discord.</string>
     <string name="save_name">Сохранить название</string>
     <string name="saved_to_downloads">Сохранено в Загрузки</string>
-    <string name="saved_to_youtube_music_account">Сохранено в вашем аккаунте YouTube Music</string>
     <string name="scrobbling_footer">Отправляйте свои прослушивания в Last.fm и ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm и ListenBrainz приостановлены для этого релиза и вернутся позже. Существующие подключения остаются сохранёнными.</string>
-    <string name="search_this_folder">Искать в этой папке</string>
     <string name="search_this_list">Искать в этом списке</string>
-    <string name="second_button">Вторая кнопка</string>
     <string name="share">Поделиться</string>
     <string name="sharing_as">Публикация от имени @%1$s</string>
     <string name="sharing_listens">Публикация ваших прослушиваний</string>
     <string name="show_what_playing">Показывать, что я сейчас слушаю</string>
-    <string name="signed_in_as">Вход выполнен как %1$s</string>
-    <string name="signing_in">Выполняется вход…</string>
     <string name="sleep_timer">Таймер сна</string>
     <string name="sleep_timer_custom">Свой</string>
     <string name="start_sleep_timer">Запустить таймер</string>
     <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
-    <string name="sources_order_footer">Если у источника нет трека или он недоступен, ReChord пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
+    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Shift пробует следующий. Плагины проверяются сверху вниз.</string>
     <string name="sources_order_header">Источники, пробуются в этом порядке</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
-    <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
-    <string name="enable_jiosaavn">Включить JioSaavn?</string>
-    <string name="enable_anyway">Всё равно включить</string>
     <string name="sources_subtitle">Откуда поступает аудио и в каком порядке</string>
-    <string name="source_matching">Сопоставление источников</string>
-    <string name="upgrade_length_slack">Допуск по длительности</string>
-    <string name="upgrade_length_slack_subtitle">Максимальная разница в длительности для замещающего потока</string>
-    <string name="upgrade_length_slack_footer">Больший допуск принимает больше совпадений из источников; меньший — строже. По умолчанию 5 секунды.</string>
-    <string name="seconds_short">%1$d с</string>
-    <string name="spdc_token">Токен sp_dc</string>
-    <string name="spotify_canvas_setup">Настроить Spotify</string>
-    <string name="spotify_canvas_setup_description">Чтобы использовать Spotify Canvas, укажите свой cookie sp_dc от Spotify.</string>
-    <string name="spotify_canvas_setup_steps">1. Войдите на open.spotify.com в браузере.\n2. Откройте инструменты разработчика, затем Application и Cookies.\n3. Скопируйте значение cookie sp_dc.\n4. Вставьте его ниже.</string>
-    <string name="spotify_canvas_auto_hide">Автоскрытие элементов управления</string>
-    <string name="spotify_canvas_auto_hide_subtitle">Сворачивает половину плеера через 5 секунд, пока играет Spotify Canvas</string>
-    <string name="prioritize_spotify_canvas">Приоритет Spotify Canvas</string>
-    <string name="prioritize_spotify_canvas_subtitle">Пробовать Spotify раньше Apple Music и других источников анимированных обложек</string>
     <string name="status">Статус</string>
     <string name="status_dialog_message">Что показывает ваш аккаунт, пока Presence активен.</string>
     <string name="status_dnd">Не беспокоить</string>
@@ -529,13 +432,10 @@
     <string name="status_idle_detail">Янтарный полумесяц, отображается как «отошёл»</string>
     <string name="status_online">В сети</string>
     <string name="status_online_detail">Зелёная точка</string>
-    <string name="subscribers">%1$s подписчиков</string>
     <string name="tap_to_connect">Нажмите, чтобы подключить</string>
-    <string name="tap_to_sign_in">Нажмите, чтобы войти</string>
     <string name="tap_to_sign_in_discord">Нажмите, чтобы войти через Discord</string>
     <string name="token">Токен</string>
     <string name="turn_off_timer">Выключить таймер</string>
-    <string name="undo_dislike">Отменить «не нравится»</string>
     <string name="verb_competing">Участвует в</string>
     <string name="verb_listening">Слушает</string>
     <string name="verb_playing">Играет</string>
@@ -548,7 +448,7 @@
     <string name="biggest_day_note">Ваш самый насыщенный день был %1$s — %2$s прослушивания.</string>
     <string name="close_replay">Закрыть Replay</string>
     <string name="couldnt_draw_picture">Не удалось создать изображение</string>
-    <string name="default_replay_holder">Слушатель ReChord</string>
+    <string name="default_replay_holder">Слушатель Shift</string>
     <string name="different_albums">Разные альбомы</string>
     <string name="genres_pending">Жанры появятся по мере роста вашей истории прослушивания</string>
     <string name="hour_am">%1$d утра</string>
@@ -560,7 +460,6 @@
     <string name="lyrics_share_story">Преобразовать в сторис</string>
     <string name="lyrics_share_story_revert">Преобразовать в карточку</string>
     <string name="listening_shape">Ваша модель прослушивания</string>
-    <string name="member_since">Участник с</string>
     <string name="member_since_value">Участник с %1$s</string>
     <string name="midday">полдень</string>
     <string name="midnight">полночь</string>
@@ -570,7 +469,6 @@
     <string name="minutes_short">%1$d мин</string>
     <string name="not_enough_listening">Пока недостаточно данных о прослушивании</string>
     <string name="not_enough_this_month">Прослушайте ещё немного песен в этом месяце, чтобы открыть свой Replay.</string>
-    <string name="pinned">Закреплено</string>
     <string name="replay_across"> в </string>
     <string name="replay_album_end"> приковал ваше внимание.</string>
     <string name="replay_album_focus">Один альбом</string>
@@ -578,7 +476,7 @@
     <string name="replay_artist_end"> не отпускал вас.</string>
     <string name="replay_artist_focus">Один исполнитель</string>
     <string name="replay_artist_start">Весь месяц </string>
-    <string name="replay_empty_description">Слушайте немного больше, и ReChord превратит вашу историю в Replay.</string>
+    <string name="replay_empty_description">Слушайте немного больше, и Shift превратит вашу историю в Replay.</string>
     <string name="replay_genre_end"> определили ваше звучание.</string>
     <string name="replay_genre_focus">Ваши жанры</string>
     <string name="replay_genre_start">Вместе </string>
@@ -589,14 +487,12 @@
     <string name="replay_intro_start">Ваш </string>
     <string name="replay_minutes_end"> с музыкой.</string>
     <string name="replay_minutes_start">Вы провели </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="one">%1$s минуту</item>
         <item quantity="few">%1$s минуты</item>
         <item quantity="many">%1$s минут</item>
         <item quantity="other">%1$s минуты</item>
     </plurals>
-    <string name="replay_mostly_around">, в основном около %1$s.</string>
     <string name="replay_private_counting">Формируется приватно на основе истории прослушивания на этом устройстве</string>
     <string name="replay_share_card_description">Аккуратная карточка с главными моментами вашего прослушивания.</string>
     <string name="replay_share_summary_description">Полная картина: песни, исполнители, альбомы, жанры и привычки.</string>
@@ -615,7 +511,6 @@
     <string name="top_song">Топ-песня</string>
     <string name="when_you_listen_the_most">Когда вы слушаете больше всего</string>
     <string name="your_biggest_day">Ваш самый насыщенный день: %1$s</string>
-    <string name="your_listening_experience">Ваш опыт прослушивания</string>
     <string name="your_lyrics_card">Ваша карточка с текстом</string>
     <string name="your_replay">Ваш Replay</string>
     <plurals name="replay_artist_count">
@@ -639,17 +534,13 @@
     <string name="sort_title_ascending">По алфавиту (А — Я)</string>
     <string name="sort_title_descending">По алфавиту (Я — А)</string>
     <string name="sort_date_added">По дате добавления (сначала новые)</string>
-    <string name="sort_date_modified">По дате изменения (сначала новые)</string>
-    <string name="use_all_audio_folders">Использовать все папки с аудио</string>
-    <string name="use_all_audio_folders_subtitle">Снять ограничение по папкам и сканировать музыку по всему устройству</string>
     <string name="album">альбом</string>
     <string name="artist">исполнитель</string>
     <string name="webdav">WebDAV</string>
     <string name="webdav_subtitle">Музыка на вашем сервере</string>
     <string name="webdav_not_configured">Подключите сервер в разделе «Источники»</string>
     <string name="webdav_empty">На сервере WebDAV не найдено аудиофайлов. Проверьте URL в настройках.</string>
-    <string name="webdav_description">Укажите ReChord музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
-    <string name="webdav_server_url">URL сервера</string>
+    <string name="webdav_description">Укажите Shift музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Отключить</string>
     <string name="webdav_test_failed">Не удалось подключиться: %1$s</string>
@@ -665,7 +556,7 @@
     <string name="smb_subtitle">Музыка в общей папке</string>
     <string name="smb_not_configured">Подключите общую папку в разделе «Источники»</string>
     <string name="smb_empty">В общей папке SMB не найдено аудиофайлов. Проверьте сервер в разделе «Источники».</string>
-    <string name="smb_description">Укажите ReChord общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
+    <string name="smb_description">Укажите Shift общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
     <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
     <string name="smb_share_hint">Имя ресурса, например Music</string>
     <string name="smb_folder_hint">Папка (необязательно)</string>
@@ -682,16 +573,15 @@
     <string name="delete_download">Удалить загрузку</string>
     <string name="delete_playlist_confirmation">Удалить «%1$s»? Нажмите ещё раз для подтверждения.</string>
     <string name="delete_download_confirmation">Удалить «%1$s» с этого устройства? Нажмите ещё раз для подтверждения.</string>
-    <string name="running">Выполняется</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">не загружено</string>
-    <string name="version_cut_fetching">загрузка</string>
-    <string name="version_cut_measuring">анализ</string>
-    <string name="version_cut_aligned">выровнено</string>
     <string name="automix_enabled_subtitle">Рассчитывает время и смешивает каждый переход на основе самих треков. Отключите, если телефон нагревается или воспроизведение прерывается.</string>
     <string name="automix_disabled_subtitle">Автоматически рассчитывает время и смешивает переходы без ползунка. Производительность может отличаться на медленных устройствах.</string>
-    <string name="advanced_automix">Расширенный автомикс</string>
-    <string name="advanced_automix_subtitle">Сводит как диджей: держит биты синхронно, делает каждый переход в долю и режет между треками, которые не сочетаются. Без дополнительной обработки.</string>
+    <string name="automix_addon_needed">При первом включении скачивает плагин размером %1$d МБ.</string>
+    <string name="automix_addon_downloading">Скачивание плагина · %1$d%%</string>
+    <string name="automix_addon_failed">Не удалось скачать плагин. Проверьте подключение и включите Automix, чтобы попробовать снова.</string>
+    <string name="automix_addon_no_space">Недостаточно свободного места. Плагину нужно около %1$d МБ.</string>
+    <string name="automix_addon_remove">Удалить плагин Automix</string>
+    <string name="automix_addon_remove_subtitle">Освобождает %1$d МБ. При повторном включении Automix плагин скачается снова.</string>
+    <string name="automix_addon_unsupported">Automix недоступен на этом телефоне.</string>
     <string name="no_lyrics_sources_enabled">Ничего. Текст песен не будет загружаться.</string>
     <string name="song_cache_large_subtitle">Хранит на диске до %1$s загруженного аудио. Это может занять заметную часть свободного места.</string>
     <string name="song_cache_limit_subtitle">Хранит загруженное аудио на диске для мгновенной перемотки и повторного прослушивания</string>
@@ -700,8 +590,6 @@
     <string name="swipe_plays_next">Свайп песни ставит её следующей</string>
     <string name="swipe_adds_to_queue">Если отключено, свайп добавляет песню в конец очереди</string>
     <string name="import_backup_warning">Это заменит настройки и историю прослушивания на этом устройстве содержимым файла. Сначала экспортируйте текущие данные, если хотите их сохранить.</string>
-    <string name="youtube_music_account">Аккаунт YouTube Music</string>
-    <string name="tap_to_sign_in_google">Нажмите, чтобы войти через Google</string>
     <string name="export_succeeded">Экспортированы настройки и %1$s</string>
     <string name="export_failed">Ошибка экспорта: %1$s</string>
     <string name="import_succeeded">Импортировано %1$s из v%2$s</string>
@@ -715,11 +603,11 @@
     </plurals>
     <string name="no_local_albums">Здесь пока ничего нет из альбома или плейлиста. Загрузите полный альбом или плейлист, и он появится здесь.</string>
     <string name="no_local_albums_device">Альбомов пока нет. Песни группируются в альбомы по тегам, поэтому файлы без тега альбома остаются в разделе «Песни».</string>
-    <string name="no_tracks_device">Музыка не найдена. Выберите места поиска в меню «Управление папками» и проверьте, что ReChord может читать вашу музыку.</string>
+    <string name="no_tracks_device">Музыка не найдена. Выберите места поиска в меню «Управление папками» и проверьте, что Shift может читать вашу музыку.</string>
     <string name="local_invert_selection">Инвертировать выбор</string>
     <string name="local_recently_added_note">Последние добавленные песни: %1$d</string>
     <string name="play_your_replay">Воспроизвести ваш Replay</string>
-    <string name="counted_on_device_with_bitchord">Подсчитано на этом устройстве с помощью ReChord</string>
+    <string name="counted_on_device">Подсчитано на этом устройстве с помощью Shift</string>
     <string name="this_month">Этот месяц</string>
     <string name="this_year">Этот год</string>
     <string name="all_time">За всё время</string>
@@ -728,22 +616,15 @@
     <string name="listen_together">Слушать вместе</string>
     <string name="listen_together_subtitle">Поделитесь кодом и слушайте одну музыку синхронно</string>
     <string name="listen_together_in_party">В вечеринке · %1$s</string>
-    <string name="listen_together_sign_in_footer">Для совместного прослушивания нужен аккаунт, чтобы все участники видели, кто ещё слушает.</string>
-    <string name="listen_together_server">Сервер вечеринки</string>
     <string name="listen_together_server_online">В сети · %1$d мс</string>
-    <string name="listen_together_server_online_fallback">В сети (резервный по умолчанию) · %1$d мс</string>
     <string name="listen_together_server_offline">Сейчас недоступен</string>
     <string name="listen_together_server_checking">Проверка…</string>
-    <string name="listen_together_server_unknown">Нажмите, чтобы проверить</string>
     <string name="listen_together_custom_server">Использовать свой сервер</string>
     <string name="listen_together_custom_server_footer">Оставьте пустым, чтобы использовать встроенный сервер. Если у вас своя копия, все участники должны указать один и тот же адрес.</string>
     <string name="listen_together_using_default">Используется встроенный сервер</string>
     <string name="listen_together_remove_server">Удалить сервер</string>
     <string name="listen_together_switched_to_default">Переключено на сервер по умолчанию</string>
-    <string name="listen_together_custom_server_saved">Свой сервер сохранён</string>
     <string name="listen_together_create">Создать вечеринку</string>
-    <string name="listen_together_create_subtitle">Получите код, чтобы поделиться с друзьями</string>
-    <string name="listen_together_create_footer">Вы получите код из шести символов. Присоединиться может любой, у кого он есть, — до %1$d устройств, включая ваше.</string>
     <string name="listen_together_profile">Ваш профиль на вечеринке</string>
     <string name="listen_together_nickname_hint">Никнейм для этой вечеринки</string>
     <string name="listen_together_party_size">Размер вечеринки</string>
@@ -752,25 +633,13 @@
     <string name="listen_together_remove">Удалить</string>
     <string name="listen_together_activity">Недавние действия</string>
     <string name="listen_together_activity_footer">Только этот сеанс · сначала новые · до 100 действий</string>
-    <string name="listen_together_activity_played">Запустил воспроизведение</string>
-    <string name="listen_together_activity_paused">Поставил на паузу</string>
-    <string name="listen_together_activity_seeked">Перемотал трек</string>
-    <string name="listen_together_activity_skipped">Переключил вперёд</string>
-    <string name="listen_together_activity_went_back">Вернулся назад</string>
-    <string name="listen_together_activity_added">Добавил в очередь</string>
-    <string name="listen_together_activity_removed_track">Удалил трек из очереди</string>
-    <string name="listen_together_activity_cleared">Очистил следующие треки</string>
-    <string name="listen_together_activity_reordered">Изменил порядок очереди</string>
-    <string name="listen_together_activity_removed_member">Удалил слушателя</string>
-    <string name="listen_together_activity_changed_size">Изменил размер вечеринки</string>
-    <string name="listen_together_activity_updated">Обновил вечеринку</string>
     <string name="listen_together_join">Присоединиться к вечеринке</string>
     <string name="listen_together_join_action">Присоединиться</string>
     <string name="listen_together_code_hint">Шесть букв или цифр</string>
     <string name="listen_together_code">Код вечеринки</string>
     <string name="listen_together_code_footer">Продиктуйте или отправьте его. Буквы O и I не используются, поэтому «о» — это всегда ноль.</string>
     <string name="copy_code">Копировать код</string>
-    <string name="listen_together_share_text">Слушай со мной в ReChord — код вечеринки %1$s</string>
+    <string name="listen_together_share_text">Слушай со мной в Shift — код вечеринки %1$s</string>
     <string name="listen_together_now_playing">Сейчас играет</string>
     <string name="listen_together_nothing_playing">Пока ничего не играет</string>
     <string name="listen_together_listening">Слушают · %1$d из %2$d</string>
@@ -789,12 +658,11 @@
     <string name="listen_together_join_question">Присоединиться к вечеринке %1$s?</string>
     <string name="listen_together_join_question_unnamed">Присоединиться к этой вечеринке?</string>
     <string name="listen_together_not_now">Не сейчас</string>
-    <string name="listen_together_preview_footer">Участники вечеринки увидят ваше имя и фото профиля.</string>
+    <string name="listen_together_preview_footer">Участники вечеринки увидят ваше имя.</string>
     <string name="listen_together_invite_title">Пригласите друзей на вечеринку</string>
     <string name="listen_together_share_link">Поделиться ссылкой</string>
     <string name="listen_together_scan_qr">Сканировать QR-код</string>
     <string name="listen_together_scan_qr_subtitle">Друзья могут отсканировать его, чтобы присоединиться.</string>
-    <string name="listen_together_invite">Пригласить</string>
     <string name="listen_together_host_only">Только я управляю музыкой</string>
     <string name="listen_together_host_only_subtitle">Остальные слушают вместе и могут ставить паузу на своём устройстве</string>
     <string name="listen_together_host_only_notice">Только хозяин может управлять музыкой</string>
@@ -807,9 +675,7 @@
     <string name="listen_together_custom_server_dialog_message">Эта вечеринка размещена на внешнем сервере:\n\n%1$s\n\nСменить сервер вечеринок и присоединиться к вечеринке %2$s?</string>
     <string name="listen_together_custom_server_switch_and_join">Сменить и войти</string>
     <string name="listen_together_official_server_dialog_title">Перейти на официальный сервер?</string>
-    <string name="listen_together_official_server_dialog_message">Эта вечеринка размещена на официальном сервере ReChord.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$s?</string>
-    <string name="listen_together_switch_failed_stayed_in_party">Не удалось присоединиться: %1$s. Вы остаётесь на вечеринке %2$s.</string>
-    <string name="listen_together_switch_failed">Не удалось присоединиться: %1$s.</string>
+    <string name="listen_together_official_server_dialog_message">Эта вечеринка размещена на официальном сервере Shift.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$s?</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">Неверный URL сервера. Введите правильный адрес (например, https://your-server.com)</string>
@@ -828,7 +694,6 @@
 
     <string name="vietnamese">Вьетнамский</string>
 
-    <string name="miscellaneous_footer">При включении закрытие приложения из недавних также останавливает воспроизведение музыки.</string>
 
 
     <plurals name="track_count_plural">
@@ -838,17 +703,14 @@
         <item quantity="other">%1$d треков</item>
     </plurals>
 
-    <string name="account_profiles_help">У аккаунта Google могут быть личный и брендовый профили. У каждого своя медиатека и история.</string>
 
-    <string name="accounts">Аккаунты</string>
 
-    <string name="add_account">Добавить аккаунт</string>
 
     <string name="add_addon">Добавить плагин</string>
 
-    <string name="add_addon_detail">Подключите ReChord к серверу плагина</string>
+    <string name="add_addon_detail">Подключите Shift к серверу плагина</string>
 
-    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. ReChord считает доступные треки.</string>
+    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. Shift считает доступные треки.</string>
 
 
     <string name="automix_mode_balanced">Сбалансированный</string>
@@ -874,46 +736,24 @@
 
     <string name="blur_unfocused_lyrics_subtitle">Акцентирует внимание на текущей строке</string>
 
-    <string name="brand_account">Брендовый аккаунт</string>
 
-    <string name="card_plays_format">%1$s прослушиваний</string>
 
-    <string name="card_songs_format">%1$s треков</string>
 
-    <string name="card_views_format">%1$s просмотров</string>
 
-    <string name="channel_session_unavailable">Сессия еще не найдена — сначала откройте YouTube Music</string>
 
-    <string name="channel_switch_instructions">Смените через аватар, затем нажмите \'Использовать этот канал\'</string>
 
-    <string name="choose_a_channel">Выберите канал</string>
 
-    <string name="choose_profile">Выберите профиль</string>
 
-    <string name="convert_to_audio">Конвертировать в аудио</string>
-    <string name="convert_to_video">Преобразовать в видео</string>
 
-    <string name="converting_to_audio">Конвертация в аудио…</string>
 
-    <string name="current_account">Текущий аккаунт</string>
 
-    <string name="current_profile">Текущий профиль</string>
 
-    <string name="default_youtube_profile">Стандартный профиль YouTube Music</string>
 
     <string name="dolby_atmos">Dolby Atmos</string>
 
     <string name="dolby_atmos_subtitle">Воспроизводит более объемный объемный звук, если доступно.</string>
 
-    <string name="dolby_atmos_unavailable">Это устройство не поддерживает Atmos, треки будут играть в обычном формате</string>
 
-    <string name="export_compatible_downloads">Экспорт совместимых загрузок</string>
-    <string name="sync_downloaded_playlists">Обновлять плейлисты</string>
-    <string name="sync_downloaded_playlists_subtitle">Проверяет дважды в день и загружает новые песни в загруженных плейлистах</string>
-    <string name="playlist_sync_ask_title">Новые песни в «%1$s»: %2$d</string>
-    <string name="playlist_sync_ask_text">Нажмите, чтобы загрузить</string>
-    <string name="playlist_sync_done_title">Добавлено в «%1$s»: %2$d</string>
-    <string name="playlist_updates_channel">Обновления плейлистов</string>
 
     <string name="player_theme">Тема плеера</string>
     <string name="player_theme_default">По умолчанию</string>
@@ -930,47 +770,24 @@
 
     <string name="liquid_glass_unavailable">Требуется Android 12 или новее</string>
 
-    <string name="listen_as">Слушать как</string>
 
-    <string name="lyrics_debug_logs">Отладка текстов песен</string>
 
-    <string name="lyrics_debug_logs_subtitle">Показывать запросы API в панели текстов песен</string>
 
-    <string name="manage_accounts">Управление аккаунтами</string>
 
     <string name="output_precision">Точность вывода</string>
 
-    <string name="personal">Личный</string>
 
 
-    <string name="playlist_action">Плейлист</string>
 
-    <string name="loudness_normalization">Нормализация громкости</string>
-    <string name="loudness_normalization_subtitle">Выравнивает громкость всех треков</string>
-    <string name="loudness_off_on_speaker">Отключить на динамике телефона</string>
-    <string name="loudness_off_on_speaker_subtitle">Отключает нормализацию громкости при воспроизведении через динамик телефона</string>
     <string name="play_resets_shuffle">Играть сбрасывает перемешивание</string>
     <string name="play_resets_shuffle_subtitle">Выключено: «Играть» сохраняет перемешивание как есть. Включено: запуск альбома или плейлиста выключает перемешивание, и треки идут по порядку.</string>
     <string name="continue_next_album">Переходить к следующему альбому</string>
-    <string name="continue_next_album_subtitle">По окончании альбома автоматически включать следующий перед автовоспроизведением</string>
-    <string name="loudness_target">Целевая громкость</string>
-    <string name="loudness_target_subtitle">Тише — для наушников; громче — для машины или динамика телефона</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">Громкость</string>
-    <string name="pipeline_loudness_gain">Усиление</string>
-    <string name="pipeline_loudness_measured">Измерено</string>
-    <string name="pipeline_bit_exact">Бит в бит</string>
-    <string name="loudness_measuring">Измерение…</string>
+    <string name="continue_next_album_subtitle">По окончании альбома автоматически включать следующий</string>
     <string name="loudness_gain_db">%1$s dB</string>
-    <string name="loudness_lufs">%1$s LUFS</string>
 
-    <string name="profile_unavailable">На этой странице еще нет авторизованного профиля.</string>
 
-    <string name="profiles">Профили</string>
 
-    <string name="radio_started">Радио %1$s запущено</string>
 
-    <string name="revert_to_original">Вернуть оригинал</string>
 
     <string name="scrobble_primary_artist_only">Скробблить только основного исполнителя</string>
 
@@ -978,81 +795,43 @@
 
     <string name="select_all">Выбрать все</string>
 
-    <string name="selected_account">Выбранный аккаунт</string>
 
-    <string name="shelf_100_on_repeat">На повторе</string>
 
-    <string name="shelf_artists_on_the_rise">Набирающие популярность</string>
 
-    <string name="shelf_chart">Чарты</string>
 
-    <string name="shelf_charts">Чарты</string>
 
-    <string name="shelf_commute">В дороге</string>
 
-    <string name="shelf_concerts">Концерты</string>
 
-    <string name="shelf_energy_boosters">Заряд энергии</string>
 
-    <string name="shelf_featured_playlists_for_you">Рекомендуемые плейлисты</string>
 
-    <string name="shelf_feel_good">Хорошее настроение</string>
 
-    <string name="shelf_focus">Концентрация</string>
 
-    <string name="shelf_for_you">Для вас</string>
 
-    <string name="shelf_forgotten_favorites">Забытые любимые треки</string>
 
-    <string name="shelf_from_the_community">От сообщества</string>
 
-    <string name="shelf_from_your_library">Из вашей медиатеки</string>
 
-    <string name="shelf_hits_today">Хиты сегодняшнего дня</string>
 
-    <string name="shelf_listen_again">Послушайте снова</string>
 
-    <string name="shelf_mixed_for_you">Миксы для вас</string>
 
-    <string name="shelf_new_albums_singles">Новые альбомы и синглы</string>
 
-    <string name="shelf_new_releases">Новинки</string>
 
-    <string name="shelf_party">Вечеринка</string>
 
-    <string name="shelf_quick_picks">Быстрый выбор</string>
 
-    <string name="shelf_recents">Недавние</string>
 
-    <string name="shelf_recommended_music_videos">Рекомендуемые клипы</string>
 
-    <string name="shelf_relax">Релакс</string>
 
-    <string name="shelf_romance">Романтика</string>
 
-    <string name="shelf_sad">Грусть</string>
 
-    <string name="shelf_shorts">Shorts</string>
 
-    <string name="shelf_similar_to">Похоже на %1$s</string>
 
-    <string name="shelf_single">Сингл</string>
 
-    <string name="shelf_sleep">Сон</string>
 
-    <string name="shelf_song_item">Трек</string>
 
-    <string name="shelf_top_music_videos">Лучшие клипы</string>
 
-    <string name="shelf_top_tunes_right_now">Главные треки прямо сейчас</string>
 
-    <string name="shelf_trending">В тренде</string>
 
-    <string name="shelf_trending_community_playlists">Популярные плейлисты сообщества</string>
 
-    <string name="shelf_workout">Тренировка</string>
 
-    <string name="shelf_youtube_charts">Чарты YouTube</string>
 
     <string name="sort_date_added_oldest">Дата добавления (сначала старые)</string>
 
@@ -1068,27 +847,17 @@
 
     <string name="source_already_added">Уже добавлено как %1$s</string>
 
-    <string name="source_skipped_by_quality">Не используется на %1$s · качество установлено на %2$s</string>
 
-    <string name="source_unrecognised">ReChord не удалось распознать ссылку</string>
+    <string name="source_unrecognised">Shift не удалось распознать ссылку</string>
 
-    <string name="start_radio">Запустить радио</string>
 
-    <string name="subscribe">Подписаться</string>
 
-    <string name="subscriptions">Подписки</string>
 
-    <string name="switch_account">Сменить аккаунт</string>
 
-    <string name="switch_profile_hint">Смените через аватар и используйте этот профиль.</string>
 
-    <string name="unsubscribe">Отписаться</string>
 
-    <string name="upgrade_quality">Улучшить качество</string>
 
-    <string name="use_this_channel">Использовать этот канал</string>
 
-    <string name="use_this_profile">Использовать этот профиль</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>
@@ -1097,27 +866,21 @@
 
 
 
-    <string name="auto_quick_picks">Quick picks</string>
 
     <string name="auto_recents">Recent</string>
 
     <string name="auto_liked">Liked songs</string>
 
-    <string name="auto_login_title">Sign in to YouTube on your phone</string>
 
-    <string name="auto_login_subtitle">Open ReChord on your phone to sign in</string>
 
     <string name="auto_empty_recents_title">No recent songs</string>
 
     <string name="auto_empty_recents_subtitle">Songs you play will appear here</string>
 
-    <string name="auto_empty_quick_picks_title">No suggestions</string>
 
-    <string name="auto_empty_quick_picks_subtitle">Check your connection and try again</string>
 
     <string name="auto_empty_playlists_title">No playlists available</string>
 
-    <string name="auto_empty_playlists_subtitle">Check your connection and try again</string>
 
     <string name="auto_empty_liked_title">No liked songs</string>
 
@@ -1136,20 +899,8 @@
     <string name="settings_search_empty">No settings match “%1$s”</string>
 
 
-    <string name="content_preferences">Content Preferences</string>
-    <string name="hide_recents">Hide Recents</string>
-    <string name="hide_home_videos">Hide videos from Home</string>
-    <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
-    <string name="hide_top_picks">Hide Top Picks for You</string>
-    <string name="hide_home_moods">Hide Find Your Mood</string>
-    <string name="square_video_thumbnails">Square video thumbnails</string>
-    <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
-    <string name="prefer_music_only">Prefer music-only version</string>
-    <string name="prefer_music_only_subtitle">Music videos play as their audio version, and the next track in the queue is converted ahead of time so Automix and crossfade work</string>
-    <string name="smart_version_alignment">Умное выравнивание аудио</string>
-    <string name="smart_version_alignment_subtitle">Анализирует звуковые волны, чтобы найти точно соответствующий момент воспроизведения</string>
 
-    <string name="equalizer_footer">Shapes the sound inside ReChord, before it reaches the system.</string>
+    <string name="equalizer_footer">Shapes the sound inside Shift, before it reaches the system.</string>
 
     <string name="equalizer_dynamic">Dynamic</string>
 
@@ -1203,7 +954,7 @@
 
     <string name="system_equalizer_subtitle">Your device\'s own panel</string>
 
-    <string name="system_equalizer_footer">Runs after ReChord\'s, on the whole audio session. Using both applies both.</string>
+    <string name="system_equalizer_footer">Runs after Shift\'s, on the whole audio session. Using both applies both.</string>
 
     <string name="eq_preset_flat">Flat</string>
 
@@ -1311,7 +1062,6 @@
 
 
 
-    <string name="shared_link">Shared link</string>
 
     <string name="song_will_play_next">Song will play next</string>
 
@@ -1350,59 +1100,31 @@
     <string name="lossless_output_permission">Проверить Bluetooth-кодек</string>
     <string name="lossless_output_permission_detail">Разрешите доступ к устройствам поблизости, чтобы наушники LDAC или LHDC открыли аддоны без потерь</string>
     <string name="cached_songs">Кэшированные треки</string>
-    <string name="cached_songs_subtitle">Треки из YouTube и JioSaavn в кэше треков</string>
-    <string name="cached_songs_empty">Кэшированных треков пока нет. Здесь появятся треки, которые вы слушаете из YouTube или JioSaavn.</string>
+    <string name="cached_songs_subtitle">Треки из плагинов в кэше треков</string>
+    <string name="cached_songs_empty">Кэшированных треков пока нет. Здесь появятся треки, которые вы слушаете из плагина.</string>
     <string name="cached_song_partial">Частично</string>
     <string name="remove_from_cache">Удалить из кеша</string>
     <string name="cached_song_remove">Удалить</string>
     <string name="removed_from_cache">Удалено из кеша треков</string>
     <string name="show_cache_folder">Показывать папку кэшированных треков</string>
-    <string name="show_cache_folder_subtitle">Добавляет в Библиотеку папку с треками из YouTube и JioSaavn, сохранёнными в кэше</string>
+    <string name="show_cache_folder_subtitle">Добавляет в Библиотеку папку с треками из плагинов, сохранёнными в кэше</string>
     <string name="song_cache_unlimited">Без ограничений</string>
     <string name="song_cache_unlimited_subtitle">Без ограничений. Кэшированное аудио может расти, пока не заполнится память.</string>
     <string name="clear_song_cache_title">Очистить кэш треков?</string>
     <string name="clear_song_cache_warning">Все кэшированные треки будут удалены, а папка кэшированных треков опустеет. При следующем воспроизведении они снова будут загружаться потоком.</string>
-    <string name="import_spotify">Импорт из Spotify</string>
-    <string name="import_spotify_subtitle">Из ссылки на плейлист</string>
     <string name="local_playlist_subtitle">%1$d треков · На этом устройстве</string>
     <string name="lossless_output_permission_denied">Разрешение «Устройства поблизости» выключено</string>
     <string name="lossless_output_permission_denied_detail">Нажмите, чтобы открыть настройки и разрешить «Устройства поблизости» — без него мы не сможем определить ваш кодек Bluetooth</string>
     <string name="recent_album">Недавний альбом</string>
-    <string name="recent_ep">Недавний EP</string>
-    <string name="recent_single">Недавний сингл</string>
-    <string name="spotify">Spotify</string>
-    <string name="spotify_connect_subtitle">Войдите, чтобы загрузить свои плейлисты. Воспроизведение идёт через YouTube Music.</string>
-    <string name="spotify_disconnect">Отключить</string>
-    <string name="spotify_empty_playlists">В этом аккаунте нет плейлистов</string>
-    <string name="spotify_empty_tracks">В этом плейлисте нет треков</string>
-    <string name="spotify_import_button">Импорт</string>
-    <string name="spotify_import_description">Вставьте ссылку на публичный плейлист. Треки сопоставляются на YouTube Music.</string>
-    <string name="spotify_import_description_local">Вставьте ссылку на публичный плейлист. Треки сопоставляются на YouTube Music и сохраняются на этом устройстве.</string>
-    <string name="spotify_import_done">Импортирован «%1$s»</string>
     <string name="spotify_import_empty_playlist">В этом плейлисте нет треков</string>
-    <string name="spotify_import_failed">Не удалось импортировать плейлист: %1$s</string>
-    <string name="spotify_import_fetching">Читаем плейлист Spotify…</string>
-    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
-    <string name="spotify_import_invalid">Это не ссылка на плейлист Spotify.</string>
-    <string name="spotify_import_local_fallback">Не удалось создать её на YouTube Music, поэтому «%1$s» сохранена на этом устройстве.</string>
-    <string name="spotify_import_matching">Сопоставление треков %1$d из %2$d</string>
-    <string name="spotify_import_none">Ни один из этих треков не найден на YouTube Music.</string>
-    <string name="spotify_import_title">Импорт плейлиста из Spotify</string>
-    <string name="spotify_import_unmatched">%1$d треков не найдено на YouTube Music</string>
-    <string name="spotify_library_subtitle">Ваши плейлисты Spotify</string>
-    <string name="spotify_sign_in">Войти через Spotify</string>
-    <string name="spotify_use_spdc_token">Использовать токен sp_dc</string>
-    <string name="spotify_track_unavailable">Не удалось найти этот трек на YouTube Music</string>
     <string name="artist_signatures">Подписи исполнителей</string>
-    <string name="artist_signatures_subtitle">Показывает подпись от руки, если в Apple Music нет заголовочного логотипа</string>
+    <string name="artist_signatures_subtitle">Показывает подпись исполнителя от руки, если в вашем API подписей она есть</string>
     <string name="artist_signatures_url">URL API подписей</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Не настроено — нажмите, чтобы задать URL API</string>
     <string name="artist_signatures_test_failed">Не удалось связаться с API по этому URL</string>
     <string name="search_source_addons">Аддоны</string>
     <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>
-    <string name="app_icon">Значок приложения</string>
-    <string name="app_icon_default">По умолчанию</string>
     <string name="show_queue_history">Показывать историю очереди</string>
     <string name="show_queue_history_subtitle">Показывать в очереди до 25 ранее прослушанных треков над текущим</string>
     <string name="not_enough_this_week">Послушайте на этой неделе ещё несколько треков, чтобы открыть свой Replay.</string>
@@ -1414,17 +1136,13 @@
     <string name="replay_period_monthly">Месяц</string>
     <string name="replay_period_yearly">Год</string>
     <string name="replay_period_lifetime">Всё время</string>
-    <string name="onboarding_title">Миллионы треков в ReChord</string>
+    <string name="onboarding_title">Ваша музыка в Shift</string>
     <string name="onboarding_name_prompt">Как к вам обращаться?</string>
     <string name="onboarding_name_hint">Ваше имя</string>
     <string name="onboarding_name_footer">Друзья увидят его в режиме «Слушать вместе». Позже вы сможете изменить его в Настройках.</string>
     <string name="onboarding_next">Далее</string>
-    <string name="onboarding_connect_title">Подключите аккаунт YouTube</string>
-    <string name="onboarding_connect_body">Перенесите свою библиотеку, плейлисты и миксы и устройте сессию «Слушать вместе» с друзьями.</string>
-    <string name="onboarding_sign_in_google">Войти через Google</string>
-    <string name="onboarding_skip_sign_in">Пропустить вход</string>
     <string name="onboarding_back">Назад</string>
-    <string name="wear_os_section">ReChord для Wear OS</string>
+    <string name="wear_os_section">Shift для Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Ваши часы</string>
     <string name="wear_os_value_none">Нет часов</string>
@@ -1434,7 +1152,7 @@
     <string name="wear_os_no_watch">Часы не подключены</string>
     <string name="wear_os_no_watch_subtitle">Сначала подключите часы Wear OS к этому телефону в их приложении-компаньоне.</string>
     <string name="wear_os_checking">Проверка…</string>
-    <string name="wear_os_not_installed">ReChord не установлен на этих часах</string>
+    <string name="wear_os_not_installed">Shift не установлен на этих часах</string>
     <string name="wear_os_up_to_date">Актуальная версия · %1$s</string>
     <string name="wear_os_update_available">Доступно обновление</string>
     <string name="wear_os_unknown">Установлено · не удалось проверить версию</string>
@@ -1451,7 +1169,7 @@
     <string name="wear_os_searching">Поиск часов в сети Wi-Fi…</string>
     <string name="wear_os_found">Часы найдены</string>
     <string name="wear_os_pairing">Подключение…</string>
-    <string name="wear_os_installing">Установка ReChord на часы…</string>
+    <string name="wear_os_installing">Установка Shift на часы…</string>
     <string name="wear_os_installed">Установлено. Отладку по Wi-Fi можно снова выключить.</string>
     <string name="wear_os_failed">Не получилось (%1$s). Проверьте код и повторите попытку.</string>
     <string name="wear_os_unsupported">Для установки на часы на этом телефоне нужен Android 11 или новее.</string>
@@ -1460,17 +1178,7 @@
     <string name="signed_by">Подпись: %1$s</string>
     <string name="song_info">Информация о песне</string>
     <string name="song_info_album">Альбом</string>
-    <string name="song_info_release_date">Дата выпуска</string>
-    <string name="song_info_views">Прослушивания / просмотры</string>
-    <string name="song_info_likes">Отметки «Нравится»</string>
-    <string name="song_info_comments">Комментарии</string>
     <string name="song_info_unavailable">Недоступно</string>
-    <string name="song_info_error">Не удалось загрузить часть информации.</string>
-    <string name="song_info_retry">Повторить</string>
-    <string name="no_audio_version">No audio version found for this video</string>
-    <string name="no_video_version">No video version found for this song</string>
-    <string name="video_picture_unavailable">Не удалось показать синхронизированное видео. Звук не изменился.</string>
-    <string name="version_switch_in_party">Everyone in Listen Together hears the same version</string>
     <string name="opened_file">Открытый файл</string>
     <string name="folders">Папки</string>
     <string name="folder">Папка</string>
@@ -1480,17 +1188,21 @@
     <string name="saved_on_this_device">Сохранено на этом устройстве</string>
     <string name="direct_source_stream_in_party">Отключено во время вечеринки Listen Together</string>
     <string name="direct_source_stream">Прямой поток из источника</string>
-    <string name="find_your_mood">Найдите своё настроение</string>
     <string name="progressive_blur">Плавное размытие</string>
     <string name="glass_performance">Производительность стекла</string>
-    <string name="remove_from_history">Удалить из истории</string>
-    <string name="remove_from_history_failed">Не удалось удалить из истории</string>
-    <string name="addon_blocked_title">Не удаётся воспроизвести этот трек</string>
-    <string name="addon_blocked_quality">Качество звука через %1$s установлено на «%2$s». Треки из %3$s воспроизводятся только без потерь — измените это в Настройки → Качество звука, чтобы воспроизвести этот трек.</string>
-    <string name="addon_blocked_watch">Музыка играет через часы, которые ограничивают звук ниже качества без потерь. Треки из %1$s снова заиграют, когда телефон вернёт себе воспроизведение.</string>
     <string name="download_addon_left_out_title">Загрузка без %1$s</string>
     <string name="download_addon_not_allowed">%1$s не разрешает загрузки, поэтому треки сохраняются из других ваших источников.</string>
     <string name="download_addon_needs_lossless_output">%1$s отдаёт музыку, только когда подключены проводные, USB или LDAC-наушники. Пока их нет, загрузки его пропускают, поэтому треки сохраняются из других ваших источников.</string>
+    <string name="app_background">Фон</string>
+    <string name="app_background_subtitle">Везде, кроме экрана «Сейчас играет»</string>
+    <string name="app_background_colourful">Цветной</string>
+    <string name="black_and_white">Чёрно-белый</string>
+    <string name="accent_colour">Цвет акцента</string>
+    <string name="accent_wallpaper">Обои</string>
+    <string name="match_album_art">По обложке альбома</string>
+    <string name="match_album_art_subtitle">Окрашивает нижнюю панель, мини-плеер и меню песни по обложке</string>
+    <string name="match_album_art_neutral">Не действует, пока акцентный цвет — чёрно-белый</string>
+    <string name="used_in_now_playing">Используется на экране «Сейчас играет»</string>
     <string name="font">Шрифт</string>
     <string name="font_default">По умолчанию</string>
     <string name="font_legacy">Прежний</string>
@@ -1499,8 +1211,8 @@
     <string name="font_footer">«Прежний» возвращает более жирный и плотный шрифт, который приложение использовало до того, как его привели в соответствие с Apple Music.</string>
     <string name="bit_perfect_output">Вывод Bit-Perfect</string>
     <string name="bit_perfect_bypassed_footer">Вывод Bit-Perfect готов, поэтому затенённые настройки не применяются, а версии Dolby Atmos не запрашиваются. Они снова заработают, когда ЦАП будет отключён или режим выключен.</string>
-    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость ReChord не применяются.</string>
-    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты ReChord.</string>
+    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Shift не применяются.</string>
+    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Shift.</string>
     <string name="bit_perfect_mode_usb_android">USB-ЦАП</string>
     <string name="bit_perfect_mode_usb_android_request">Запрашивает побитово точное воспроизведение декодированного звука, если Android и ЦАП поддерживают его формат PCM.</string>
     <string name="bit_perfect_usb_no_profiles">Используется стандартный USB-выход Android</string>
@@ -1510,19 +1222,15 @@
     <string name="bit_perfect_usb_request_failed">Не удалось включить побитово точный вывод USB в Android</string>
     <string name="bit_perfect_status_usb_waiting">Ожидание подтверждения поддерживаемого выхода USB от Android</string>
     <string name="bit_perfect_status_usb_pcm_changed">%1$s · Декодированный PCM был изменён перед выводом через USB</string>
-    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 открывает ЦАП с частотой и разрядностью каждого трека, без микширования и передискретизации.</string>
     <string name="bit_perfect_requires_android_14">Требуется Android 14 или новее</string>
     <string name="bit_perfect_mode_dap_exclusive">Встроенный ЦАП (AAudio, эксклюзивно)</string>
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Для музыкальных плееров с собственным ЦАП. Открывает выход на наушники или линейный выход эксклюзивно с частотой каждого трека. Эксклюзивный режим доступен не на всех устройствах.</string>
     <string name="bit_perfect_requires_android_8_1">Требуется Android 8.1 или новее</string>
     <string name="bit_perfect_mode_usb_direct">USB-ЦАП (прямой драйвер)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">ReChord сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Shift сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
     <string name="dac_volume">Громкость ЦАП</string>
-    <string name="dac_volume_subtitle">Задаётся на самом ЦАП; музыка не масштабируется</string>
-    <string name="usb_allow_fixed_volume">Разрешить ЦАП без регулировки громкости</string>
-    <string name="usb_allow_fixed_volume_subtitle">Иначе такой ЦАП играет через обычный вывод</string>
     <string name="usb_allow_fixed_volume_confirm_title">Воспроизводить на полной шкале?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">ReChord не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Shift не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
     <string name="convert_for_limited_dac">Преобразование для слабых ЦАП</string>
     <string name="convert_for_limited_dac_subtitle">USB и проводные. Пересэмплирует только тогда, когда трек превышает максимальную частоту дискретизации вашего ЦАП.</string>
     <string name="bit_perfect_confirm_title">Включить вывод Bit-Perfect?</string>
@@ -1533,45 +1241,27 @@
     <string name="bit_perfect_status_waiting">Ожидание трека без потерь на поддерживаемом выходе</string>
     <string name="bit_perfect_status_unavailable">Недоступно для этого трека (%1$s)</string>
     <string name="automix_overview">Обзор Automix</string>
-    <string name="diwali_title">ReChord поздравляет с Дивали</string>
-    <string name="diwali_subtitle">Пусть этот праздник огней наполнит ваш дом радостью, а дни — музыкой.</string>
-    <string name="diwali_cta">Давайте праздновать</string>
     <string name="usb_volume_software_active">Прямой USB · Программная громкость</string>
     <string name="usb_volume_software_inexact">Прямой USB · Программная регулировка изменяет аудиосэмплы</string>
     <string name="usb_volume_fixed">Фиксированная громкость</string>
     <string name="usb_volume_waiting">Ожидание прямого USB · Пока используется громкость мультимедиа Android</string>
     <string name="usb_volume_android">Громкость мультимедиа Android</string>
     <string name="usb_software_volume">Прямой USB: громкость приложения</string>
-    <string name="usb_software_volume_subtitle">Вкл: прямой USB остаётся активным, а ReChord задаёт громкость для ЦАП без собственной регулировки.\nВыкл: такие ЦАП воспроизводят звук через USB-аудио Android.</string>
-    <string name="usb_volume_fixed_permission">Разрешить переход на фиксированную громкость</string>
+    <string name="usb_software_volume_subtitle">Вкл: прямой USB остаётся активным, а Shift задаёт громкость для ЦАП без собственной регулировки.\nВыкл: такие ЦАП воспроизводят звук через USB-аудио Android.</string>
     <string name="bit_perfect_standard_output">Стандартный аудиовыход</string>
     <string name="local_album_artists">Исполнители альбомов</string>
     <string name="local_recently_added">Недавно добавленные</string>
-    <string name="local_existing_library">Существующая медиатека</string>
     <string name="local_singles_other">Синглы и другие треки</string>
     <string name="local_refresh_index">Обновить музыкальную библиотеку</string>
     <string name="local_scan_running">Обновление музыкальной библиотеки…</string>
     <string name="local_scan_unavailable">Источник музыки недоступен · Повторить</string>
-    <string name="home_featured_carousel">Карусель рекомендаций</string>
-    <string name="home_show_carousel">Показывать карусель</string>
-    <string name="home_continue_listening">Продолжить прослушивание</string>
-    <string name="home_new_from_artists">Новинки от ваших исполнителей</string>
-    <string name="home_song_recommendations">Рекомендуемые треки</string>
-    <string name="home_artist_recommendations">Рекомендуемые исполнители</string>
-    <string name="home_shelves">Разделы главной страницы</string>
-    <string name="home_recently_played">Недавно прослушанные</string>
-    <string name="home_trending">В тренде</string>
     <string name="diagnostics">Диагностика</string>
     <string name="export_diagnostic_log">Экспортировать журнал диагностики</string>
     <string name="diagnostic_report_error">Не удалось открыть или экспортировать отчёт о диагностике.</string>
     <string name="now_playing_layout">Вид проигрывателя</string>
-    <string name="settings_app_appearance">Оформление приложения</string>
-    <string name="settings_now_playing_skin">Скин плеера</string>
-    <string name="settings_lyrics_all_skins">Тексты (Все скины)</string>
     <string name="poster_live_lyrics_subtitle">Показывать синхронный текст на экране Постера</string>
     <string name="lyrics_style">Стиль текста песни</string>
     <string name="lyrics_style_scope">Применяется в расширенном режиме текста. У постера свой эффект.</string>
-    <string name="video_mode">Режим видео</string>
     <string name="vinyl_appearance">Внешний вид винила</string>
     <string name="poster_visualizer">Curved rim visualizer</string>
     <string name="poster_visualizer_subtitle">Show live audio bars along the curved Poster edge</string>
@@ -1591,17 +1281,11 @@
     </plurals>
     <string name="sleep_timer_fade_out">Затухание перед паузой</string>
     <string name="sleep_timer_fade_out_subtitle">Плавно уменьшает громкость в последние 30 секунд</string>
-    <string name="disable_spotify_canvas">Отключить Spotify Canvas</string>
-    <string name="disable_spotify_canvas_subtitle">Никогда не использовать Spotify Canvas. Анимированные обложки берутся из других источников</string>
-    <string name="lyrics_share_canvas">Canvas</string>
     <string name="lyrics_share_video">Видео</string>
     <string name="lyrics_share_image">Изображение</string>
     <string name="lyrics_share_saving">Сохранение…</string>
-    <string name="lyrics_share_gradient">Градиент</string>
-    <string name="lyrics_share_show_logo">Показывать логотип ReChord</string>
+    <string name="lyrics_share_show_logo">Показывать логотип Shift</string>
     <string name="sort_track_number">Номер трека</string>
-    <string name="download_liked_songs">Скачивать понравившиеся треки</string>
-    <string name="download_liked_songs_subtitle">Скачивает понравившиеся треки и каждый трек, который вам понравится в дальнейшем</string>
     <string name="queue_removed_song">Удалено: %1$s</string>
     <string name="queue_undo_action">Отменить</string>
     <string name="queue_cleared">Очередь очищена</string>
@@ -1613,11 +1297,11 @@
     <string name="automix_mini_art_transition">Переход обложки в мини-плеере</string>
     <string name="automix_mini_art_transition_subtitle">Показывает переходы обложек в мини-плеере во время AutoMix в стандартном стиле.</string>
     <string name="show_best_part">Кнопка «Лучший момент»</string>
-    <string name="show_best_part_subtitle">Кнопка на обложке, перематывающая к самой популярной части трека</string>
+    <string name="show_best_part_subtitle">Кнопка на обложке, переходящая к припеву, когда в тексте видно, где он</string>
     <string name="replay_year_open">Открыть ваш Replay %1$s</string>
     <string name="replay_year_building">Собираем ваш год…</string>
     <string name="replay_year_opener_start">Ваш</string>
-    <string name="replay_year_opener_end">в ReChord</string>
+    <string name="replay_year_opener_end">в Shift</string>
     <string name="replay_year_opener_detail">Давайте вспомним, что вы слушали.</string>
     <string name="replay_year_minutes_start">В этом году вы слушали</string>
     <string name="replay_year_minutes_days_start">Это</string>
@@ -1777,7 +1461,6 @@
     <string name="sort_duration_longest">Длительность (дольше)</string>
     <string name="sort_duration_shortest">Длительность (короче)</string>
     <string name="sort_filename">Имя файла</string>
-    <string name="sort_sample_rate">Частота дискретизации (выше)</string>
     <string name="sort_title">Название</string>
     <string name="sort_year">Год</string>
     <string name="sort_duration">Длительность</string>
@@ -1819,13 +1502,12 @@
     <string name="local_delete_done">Deleted from device</string>
     <string name="local_delete_failed">Could not delete file(s)</string>
     <string name="local_all_files_prompt_title">Allow file management access?</string>
-    <string name="local_all_files_prompt_message">Granting All files access lets ReChord edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
+    <string name="local_all_files_prompt_message">Granting All files access lets Shift edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
     <string name="local_all_files_open_settings">Open Settings</string>
     <string name="local_all_files_continue_prompt">Ask each time</string>
     <string name="local_tab_hi_res">Hi-Res</string>
     <string name="local_filter_hi_res_only">Только Hi-Res</string>
     <string name="no_hi_res_tracks">Здесь нет Hi-Res треков</string>
-    <string name="playlist_updating">Обновление</string>
     <string name="advanced_audio">Advanced audio</string>
     <string name="advanced_audio_subtitle">USB driver, headphone jack mode, and precision overrides</string>
     <string name="usb_dac_driver">USB DAC driver</string>
@@ -1852,7 +1534,7 @@
     <string name="dac_volume_software">Программная громкость</string>
     <string name="download_save_to">Сохранять в</string>
     <string name="download_save_to_subtitle">Существующие загрузки останутся на месте. Пакеты офлайн-потоков всегда остаются приватными, а копии в нескольких папках занимают дополнительное место.</string>
-    <string name="download_save_mode_music">Music/ReChord</string>
+    <string name="download_save_mode_music">Music/Shift</string>
     <string name="download_save_mode_music_detail">Видно в файловых менеджерах и других музыкальных приложениях (по умолчанию)</string>
     <string name="download_save_mode_custom">Выбрать папку</string>
     <string name="download_save_mode_custom_detail">Выберите любую папку во внутренней памяти или на SD-карте</string>
@@ -1890,7 +1572,7 @@
     <string name="vinyl_landscape_full_disc">Полный диск в горизонтальном режиме</string>
     <string name="vinyl_landscape_full_disc_subtitle">Показывать всю пластинку целиком вместо обрезанного портретного стиля</string>
     <string name="keep_screen_on">Не выключать экран</string>
-    <string name="keep_screen_on_subtitle">Предотвращает выключение экрана во время работы с ReChord</string>
+    <string name="keep_screen_on_subtitle">Предотвращает выключение экрана во время работы с Shift</string>
     <string name="keep_screen_on_off">Выкл</string>
     <string name="keep_screen_on_now_playing">Сейчас играет</string>
     <string name="keep_screen_on_always">Всегда</string>
@@ -1919,10 +1601,6 @@
     <string name="local_folder_excluded">Папка %1$s исключена из медиатеки</string>
     <string name="local_respect_nomedia_title">Пропускать папки .nomedia</string>
     <string name="local_respect_nomedia_subtitle">Игнорировать папки с файлом .nomedia при сканировании</string>
-    <string name="app_mode_title">Режим приложения</string>
-    <string name="app_mode_subtitle">Выберите онлайн-стриминг с локальной музыкой или только локальные файлы</string>
-    <string name="app_mode_online_local">Онлайн и локально</string>
-    <string name="app_mode_local_only">Только локально</string>
     <string name="playback_fade">Плавное затухание при воспроизведении, паузе и переключении</string>
     <string name="playback_fade_subtitle">Плавно изменяет громкость при запуске, паузе или переключении треков</string>
     <string name="change_artwork">Изменить обложку</string>
@@ -1930,16 +1608,10 @@
     <string name="change_cover">Изменить обложку</string>
     <string name="reset_cover">Сбросить обложку</string>
     <string name="choose_from_device">Выбрать с устройства</string>
-    <string name="search_artwork_hint">Поиск исполнителя или альбома</string>
-    <string name="artwork_source_all">Все</string>
-    <string name="artwork_source_itunes">iTunes</string>
-    <string name="artwork_source_deezer">Deezer</string>
-    <string name="artwork_source_ytm">YouTube Music</string>
     <string name="artwork_updating_progress">Обновление %1$d / %2$d треков…</string>
     <string name="artwork_updated">Обложка обновлена</string>
-    <string name="artwork_updated_app_only">Обложка сохранена в ReChord</string>
+    <string name="artwork_updated_app_only">Обложка сохранена в Shift</string>
     <string name="artwork_update_failed">Не удалось обновить обложку</string>
-    <string name="artwork_no_results">Обложки не найдены</string>
     <string name="artwork_apply">Применить</string>
     <string name="artwork_tracks_count">%1$d треков</string>
     <string name="artwork_reset_done">Обложка сброшена</string>
@@ -1947,18 +1619,15 @@
     <string name="local_switch_to_hub">Переключить на меню</string>
     <string name="detail_mesh_background">Фон сетки обложки</string>
     <string name="detail_mesh_background_subtitle">Использовать многоцветную сетку обложки плеера на страницах альбомов и исполнителей</string>
-    <string name="support_developer">Поддержать разработчика</string>
-    <string name="support_developer_subtitle">Угостить кофе</string>
     <string name="credits">Благодарности</string>
     <string name="discord_artwork_source">Источник обложек альбомов</string>
     <string name="discord_artwork_source_subtitle">Онлайн-каталог для обложек локальных треков</string>
     <string name="discord_artwork_source_dialog_message">Выберите онлайн-каталог для поиска обложек при воспроизведении локальных или сетевых файлов.</string>
     <string name="discord_artwork_source_auto">Авто</string>
-    <string name="discord_artwork_source_auto_detail">Сначала Apple Music, затем Deezer, затем YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Сначала Apple Music, затем Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Искать обложки в Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Искать обложки в Deezer</string>
-    <string name="discord_artwork_source_youtube_music_detail">Искать обложки в YouTube Music</string>
-    <string name="discord_artwork_source_off_detail">Показывать значок ReChord без поиска обложек</string>
+    <string name="discord_artwork_source_off_detail">Показывать значок Shift без поиска обложек</string>
     <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Резервная копия в Google Диске</string>
     <string name="drive_backup_unavailable">Для резервного копирования в Google Диск нужны сервисы Google Play, которых нет на этом устройстве.</string>
@@ -2023,5 +1692,6 @@
     <string name="drive_backup_row_subtitle">Копирование и синхронизация Replay между устройствами</string>
     <string name="drive_over_cellular">Синхронизировать по мобильной сети</string>
     <string name="drive_over_cellular_subtitle">Если выключено, автосинхронизация ждёт Wi-Fi</string>
-    <string name="radio">Радио</string>
+    <string name="onboarding_add_server">Добавить сервер или плагин</string>
+    <string name="onboarding_skip">Пропустить пока</string>
 </resources>

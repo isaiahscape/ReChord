@@ -10,12 +10,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // NewPipeExtractor is published via JitPack.
+        // The SF Symbols port and libadb-android are published via JitPack.
         maven("https://jitpack.io")
     }
 }
 
-rootProject.name = "BitChord"
+rootProject.name = "Shift"
 include(":shared")
 include(":sharedUi")
 
