@@ -154,14 +154,13 @@ fun ReorderPlaylistPage(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            // The page's filled pill — white with dark text, as its Play is.
             Button(
                 onClick = { onSave(baseline.map { it.song }, order.map { it.song }) },
                 enabled = changed && !saving,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                    disabledContainerColor = Color.White.copy(alpha = 0.16f),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = palette.onBackground.copy(alpha = 0.12f),
                     disabledContentColor = palette.onBackgroundVariant,
                 ),
             ) {

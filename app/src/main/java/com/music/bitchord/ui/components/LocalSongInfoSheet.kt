@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -128,13 +129,16 @@ internal fun LocalSongInfoDialog(
             val dialogWidth = if (isLandscape) (maxWidth * 0.90f).coerceAtMost(640.dp) else maxWidth.coerceAtMost(480.dp)
             val dialogMaxHeight = (maxHeight * 0.92f).coerceAtMost(if (isLandscape) 480.dp else 700.dp)
 
+            val edge = if (LocalThinEdges.current) BorderStroke(1.dp, scheme.outline) else null
             Surface(
                 modifier = Modifier
                     .width(dialogWidth)
                     .heightIn(max = dialogMaxHeight),
                 shape = RoundedCornerShape(24.dp),
-                color = scheme.surface,
+                // Told from the page by an edge over the player, and by its fill elsewhere.
+                color = if (LocalThinEdges.current) scheme.surface else scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
+                border = edge,
                 tonalElevation = 0.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -178,7 +182,7 @@ internal fun LocalSongInfoDialog(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
+                    HorizontalDivider(color = lineColor().copy(alpha = 0.6f))
                     Spacer(Modifier.height(8.dp))
 
                     // Scrollable detail sections
@@ -282,6 +286,7 @@ internal fun LocalSongInfoDialog(
                         FilledTonalButton(
                             onClick = { editingTags = true },
                             shape = CircleShape,
+                            border = edge,
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = scheme.onSurface.copy(alpha = 0.06f),
                                 contentColor = scheme.onSurface,
@@ -315,7 +320,7 @@ private fun InfoSectionCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(scheme.onSurface.copy(alpha = 0.06f))
-            .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+            .thinEdge(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

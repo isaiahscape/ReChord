@@ -2,6 +2,7 @@ package com.music.bitchord
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.music.bitchord.data.settings.AppAccent
 import com.music.bitchord.data.settings.AppBackground
 import com.music.bitchord.ui.theme.CoverColors
@@ -71,6 +72,16 @@ class ExpressiveColorsTest {
             assertReads("$name error on $surface", scheme.error, color)
         }
         assertReads("$name onSurfaceVariant on surfaceVariant", scheme.onSurfaceVariant, scheme.surfaceVariant)
+    }
+
+    /** Cards are `surfaceContainerHigh`: what lies on one without being text still has to show. */
+    @Test
+    fun linesAndTracksShowOnACard() = eachScheme { name, _, scheme ->
+        val card = scheme.surfaceContainerHigh
+        val track = scheme.onSurface.copy(alpha = 0.2f).compositeOver(card)
+        assertReads("$name slider track", track, card, atLeast = 1.25)
+        assertReads("$name divider", scheme.outlineVariant, card, atLeast = 1.15)
+        assertTrue("$name card", contrastRatio(card, scheme.background) > 1.05)
     }
 
     @Test

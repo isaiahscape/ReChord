@@ -192,10 +192,10 @@ fun PlaylistPickerSheet(
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 16.dp),
                     )
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(thickness = 0.5.dp, color = lineColor())
                 } else if (song != null) {
                     SheetTrackHeader(song)
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(thickness = 0.5.dp, color = lineColor())
                 }
                 SheetHeading(
                     stringResource(if (song != null || songs.isNotEmpty()) R.string.add_to_playlist else R.string.your_playlists)
@@ -434,7 +434,7 @@ private fun NewPlaylistForm(
                 }
             },
         )
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(thickness = 0.5.dp, color = lineColor())
 
         Row(
             modifier = Modifier
@@ -541,7 +541,7 @@ internal fun RenamePlaylistForm(
                 modifier = Modifier.weight(1f),
             )
         }
-        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(thickness = 0.5.dp, color = lineColor())
 
         Row(
             modifier = Modifier

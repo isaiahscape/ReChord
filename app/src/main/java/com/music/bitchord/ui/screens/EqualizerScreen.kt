@@ -700,7 +700,7 @@ private fun BandFader(
     onChange: (Float) -> Unit,
 ) {
     val haptics = rememberHaptics()
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
     val fillColor = accentColor
     val knobColor = MaterialTheme.colorScheme.background
     val latest by rememberUpdatedState(value)
@@ -858,7 +858,7 @@ private fun BalanceControl(
     onChange: (Float) -> Unit,
 ) {
     val haptics = rememberHaptics()
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
     val fillColor = MaterialTheme.colorScheme.primary
     val knobColor = MaterialTheme.colorScheme.background
     // See [TonePad]: the gesture block outlives the composition that made it.

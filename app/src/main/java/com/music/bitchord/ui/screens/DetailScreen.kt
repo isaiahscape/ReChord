@@ -2345,8 +2345,7 @@ private fun DetailSearchField(
             .padding(bottom = SEARCH_FIELD_GAP)
             .height(SEARCH_FIELD_HEIGHT)
             .clip(PILL_SHAPE)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
-            .thinEdge(0.5.dp, Color.White.copy(alpha = 0.10f), PILL_SHAPE)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2850,7 +2849,8 @@ private fun ActionPill(
         !filled -> palette.onBackground
         // The theme's own pair where the page has no cover to take colours from.
         fill == MaterialTheme.colorScheme.primary -> MaterialTheme.colorScheme.onPrimary
-        fill.luminance() > 0.4f -> Color.Black
+        // Where black and white read equally well; past it black reads better.
+        fill.luminance() > 0.179f -> Color.Black
         else -> Color.White
     }
     Row(
@@ -2952,7 +2952,7 @@ private fun CircleIconButton(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
             // The glass rim the floating bars wear, with Liquid Glass on. Rim
             // only: over the page's flat tint a blurred fill would look the same.
             .liquidGlassRim(CircleShape)
@@ -3367,10 +3367,10 @@ private fun TopReleaseCard(
             .fillMaxWidth()
             .padding(horizontal = ARTIST_CONTENT_GUTTER)
             .padding(bottom = 22.dp)
-            // A light veil rather than the dark glass: Apple's containers read
-            // slightly white against the page, and a dark panel reads as a hole.
+            // A veil of the text's own colour, so it shows on a white page as
+            // well as on a black one.
             .clip(shape)
-            .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), shape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = LIGHT_FILL_ALPHA), shape)
             .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), shape)
             .clip(shape)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)

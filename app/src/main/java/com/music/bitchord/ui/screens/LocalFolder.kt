@@ -2062,10 +2062,9 @@ internal fun LocalFolderSelectionBar(
             .then(
                 if (reduceDynamicBlur) {
                     Modifier
-                        .background(scheme.surface, shape)
-                        .thinEdge(1.dp, scheme.outlineVariant, shape)
+                        .background(scheme.surfaceContainerHigh, shape)
                 } else {
-                    Modifier.lightweightLiquidGlass(shape, fallbackColor = scheme.surface)
+                    Modifier.lightweightLiquidGlass(shape, fallbackColor = scheme.surfaceContainerHigh)
                 },
             )
             .padding(horizontal = 4.dp),

@@ -188,7 +188,7 @@ internal fun LocalFolderPickerDialog(
                     .heightIn(max = dialogMaxHeight)
                     .liquidGlassRim(dialogShape),
                 shape = dialogShape,
-                color = scheme.surface,
+                color = scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
                 tonalElevation = 0.dp,
             ) {
@@ -1025,7 +1025,7 @@ internal fun LocalMusicEffectsAndDialogs(
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = onDismissClearConfirm,
-            containerColor = scheme.surface,
+            containerColor = scheme.surfaceContainerHigh,
             titleContentColor = scheme.onSurface,
             textContentColor = scheme.onSurfaceVariant,
             tonalElevation = 0.dp,

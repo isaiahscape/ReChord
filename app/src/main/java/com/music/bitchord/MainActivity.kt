@@ -259,7 +259,6 @@ import com.music.bitchord.ui.components.TopFadeBlur
 import com.music.bitchord.ui.components.FloatingBarsTapGuard
 import com.music.bitchord.ui.components.BottomTab
 import com.music.bitchord.ui.components.FLOATING_BAR_MAX_WIDTH
-import com.music.bitchord.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
 import com.music.bitchord.ui.components.FrostedTopBar
 import com.music.bitchord.ui.components.GlassMotion
 import com.music.bitchord.ui.components.LocalAppBackdrop
@@ -559,7 +558,6 @@ private fun BitChordApp(
     // What folds [GlassNavBar] between its expanded and inline shapes. Held here
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
-    val navBarScroll = rememberFloatingTabBarScrollConnection()
     val artworkScroll = remember {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -2147,7 +2145,6 @@ private fun BitChordApp(
                         glassActive = glassActive,
                         glassSamplesBackdrop = glassSamplesBackdrop,
                         appBackdrop = appBackdrop,
-                        navBarScroll = navBarScroll,
                     ),
                     label = "content",
                 ) { destination ->
@@ -3600,12 +3597,15 @@ private fun BitChordApp(
                 if (queuePlaylistCompletion === completion) queuePlaylistSongs = null
             }
             key(completion) {
-                QueuePlaylistPicker(
-                    songs = targets,
-                    onNotice = { message -> Toast.makeText(context, message, Toast.LENGTH_LONG).show() },
-                    onComplete = { finish(true) },
-                    onDismiss = { finish(false) },
-                )
+                // Opened from the player's queue, and drawn as the player is.
+                PlayerTheme {
+                    QueuePlaylistPicker(
+                        songs = targets,
+                        onNotice = { message -> Toast.makeText(context, message, Toast.LENGTH_LONG).show() },
+                        onComplete = { finish(true) },
+                        onDismiss = { finish(false) },
+                    )
+                }
             }
         }
 
@@ -3615,35 +3615,37 @@ private fun BitChordApp(
         // it straight onto the form, which is what a "New playlist" tile means.
         if (offlinePlaylistTarget.isNotEmpty() || creatingOfflinePlaylist) {
             val targets = offlinePlaylistTarget
-            PlaylistPickerSheet(
-                playlists = devicePlaylistChoices(),
-                song = targets.singleOrNull(),
-                songs = if (targets.size > 1) targets else emptyList(),
-                startCreating = targets.isEmpty(),
-                onDismiss = {
-                    offlinePlaylistTarget = emptyList()
-                    creatingOfflinePlaylist = false
-                },
-                onAdd = { picked ->
-                    if (targets.isNotEmpty()) {
-                        val result = OfflinePlaylists.add(picked.mapTo(HashSet()) { it.playlistId }, targets)
-                        showQueueNotice(
-                            when {
-                                result.added > 1 -> context.resources.getQuantityString(
-                                    R.plurals.added_to_playlists_notice, result.added, result.added,
-                                )
-                                result.added == 1 -> context.getString(R.string.song_added_to_playlist)
-                                result.alreadyThere > 0 -> context.getString(R.string.song_already_in_playlist)
-                                else -> context.getString(R.string.failed)
-                            },
-                        )
-                    }
-                },
-                onCreate = { title ->
-                    OfflinePlaylists.create(title, targets)
-                    if (targets.isNotEmpty()) showQueueNotice(context.getString(R.string.song_added_to_playlist))
-                },
-            )
+            PlayerThemeIf(playerRaised) {
+                PlaylistPickerSheet(
+                    playlists = devicePlaylistChoices(),
+                    song = targets.singleOrNull(),
+                    songs = if (targets.size > 1) targets else emptyList(),
+                    startCreating = targets.isEmpty(),
+                    onDismiss = {
+                        offlinePlaylistTarget = emptyList()
+                        creatingOfflinePlaylist = false
+                    },
+                    onAdd = { picked ->
+                        if (targets.isNotEmpty()) {
+                            val result = OfflinePlaylists.add(picked.mapTo(HashSet()) { it.playlistId }, targets)
+                            showQueueNotice(
+                                when {
+                                    result.added > 1 -> context.resources.getQuantityString(
+                                        R.plurals.added_to_playlists_notice, result.added, result.added,
+                                    )
+                                    result.added == 1 -> context.getString(R.string.song_added_to_playlist)
+                                    result.alreadyThere > 0 -> context.getString(R.string.song_already_in_playlist)
+                                    else -> context.getString(R.string.failed)
+                                },
+                            )
+                        }
+                    },
+                    onCreate = { title ->
+                        OfflinePlaylists.create(title, targets)
+                        if (targets.isNotEmpty()) showQueueNotice(context.getString(R.string.song_added_to_playlist))
+                    },
+                )
+            }
         }
 
         // ---- Album / playlist actions ----
@@ -5201,6 +5203,13 @@ private fun floatingBarsRoom(hasSong: Boolean): Dp {
     return maxOf(bars + below + 20.dp, if (hasSong) 210.dp else 140.dp)
 }
 
+/** Keeps what is opened over the player in the player's look, for as long as it is open. */
+@Composable
+private fun PlayerThemeIf(overPlayer: Boolean, content: @Composable () -> Unit) {
+    val fromPlayer = remember { overPlayer }
+    if (fromPlayer) PlayerTheme(content) else content()
+}
+
 /** Off, the whole queue, this song: Now Playing's button and the song menu's. */
 private fun Player.cycleRepeat() {
     val next = when (repeatMode) {
@@ -5580,7 +5589,6 @@ private fun mainContentModifier(
     glassActive: Boolean,
     glassSamplesBackdrop: Boolean,
     appBackdrop: com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop,
-    navBarScroll: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
 ): Modifier = Modifier
     .clipToBounds()
     .nestedScroll(artworkScroll)
@@ -5598,7 +5606,6 @@ private fun mainContentModifier(
                         Modifier
                     },
                 )
-                .nestedScroll(navBarScroll)
         } else {
             Modifier
         },
@@ -5695,7 +5702,7 @@ private fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
         return ContentTransform(
             targetContentEnter = slideInHorizontally(slide) { -it / PAGE_GIVE },
             initialContentExit = slideOutHorizontally(slide) { it / PAGE_TRAVEL } + fadeOut(fade),
-            targetContentZIndex = 0f,
+            targetContentZIndex = target.depth.toFloat(),
         )
     }
     val from = if (initial is AppDestination.Tab && target is AppDestination.Tab && target.index < initial.index) -1 else 1
@@ -5703,7 +5710,8 @@ private fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
         targetContentEnter = slideInHorizontally(slide) { from * it / PAGE_TRAVEL } + fadeIn(fade),
         initialContentExit = slideOutHorizontally(slide) { -from * it / PAGE_GIVE } +
             ExitTransition.KeepUntilTransitionsFinished,
-        targetContentZIndex = 1f,
+        // As deep as it lies: a page under two others stays under both while they leave.
+        targetContentZIndex = target.depth.toFloat(),
     )
 }
 

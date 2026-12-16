@@ -629,7 +629,7 @@ private fun SleepOption(label: String, selected: Boolean, onClick: () -> Unit) {
 
 /** Live "m:ss" until the sleep timer fires, or null when none is running. */
 @Composable
-private fun sleepTimerCountdown(): String? {
+internal fun sleepTimerCountdown(): String? {
     val deadline by SleepTimer.deadline.collectAsStateWithLifecycle()
     val remaining by produceState<Long?>(initialValue = SleepTimer.remainingMs(), deadline) {
         while (deadline != null) {

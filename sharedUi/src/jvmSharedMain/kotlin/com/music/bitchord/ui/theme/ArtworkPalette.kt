@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import coil3.compose.LocalPlatformContext
+import com.music.bitchord.ui.components.lineColor
 import com.music.bitchord.ui.graphics.ColorUtils
 import com.music.bitchord.ui.graphics.forPixelAccess
 import com.music.bitchord.ui.graphics.paletteSwatches
@@ -122,7 +123,7 @@ fun rememberArtworkPalette(
         accent = scheme.primary,
         onBackground = scheme.onBackground,
         onBackgroundVariant = scheme.onSurfaceVariant,
-        divider = scheme.outline,
+        divider = lineColor(),
     )
 
     val spec: AnimationSpec<Color> = if (reduceAnimation || knownUpFront) {

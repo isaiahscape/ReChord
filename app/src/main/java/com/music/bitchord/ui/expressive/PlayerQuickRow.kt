@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +47,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.SleepTimer
+import com.music.bitchord.ui.components.sleepTimerCountdown
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 
@@ -68,6 +70,8 @@ private class QuickButton(
     /** On or off, or null for one that only opens something. */
     val on: Boolean?,
     val lit: Boolean = on == true,
+    /** What it is set to, shown in place of the name while there is something to say. */
+    val state: String? = null,
     val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
@@ -133,6 +137,7 @@ internal fun PlayerQuickRow(actions: PlayerQuickActions, onSleepTimer: () -> Uni
                 which = Quick.SLEEP,
                 icon = MenuIcons.SleepTimer,
                 label = stringResource(R.string.sleep_timer),
+                state = sleepTimerCountdown() ?: stringResource(R.string.after_this_song).takeIf { sleepAfterTrack },
                 on = null,
                 lit = sleepAt != null || sleepAfterTrack,
                 onClick = onSleepTimer,
@@ -225,6 +230,7 @@ private fun RowScope.QuickButtonView(
             )
             .semantics(mergeDescendants = true) {
                 contentDescription = button.label
+                button.state?.let { stateDescription = it }
                 button.on?.let { toggleableState = ToggleableState(it) }
             }
             .alpha(if (button.enabled) 1f else 0.4f),
@@ -239,7 +245,7 @@ private fun RowScope.QuickButtonView(
         )
         if (round > 0f) {
             Text(
-                text = button.label,
+                text = button.state ?: button.label,
                 color = { if (lit > 0.5f) colors.value.onPill else colors.value.content },
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
