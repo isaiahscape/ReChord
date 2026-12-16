@@ -1,38 +1,4 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
-buildscript {
-    repositories {
-        google()
-    }
-    dependencies {
-        /*
-         * A floor under the D8/R8 that AGP bundles. Gradle's conflict resolution
-         * picks the higher version, and AGP 9.3 brings its own 9.3, so today this
-         * line changes nothing; it keeps the fix below if AGP is ever moved back.
-         *
-         * 8.10.x miscompiles `NowPlayingScreen`, which is large enough — 36
-         * parameters, ~5,500 dex instructions, registers past v287 — to hit a
-         * register-allocation bug in debug-mode dexing. Resolving phis at one of
-         * the join points emits `const/16 v29, #int 48` over the register already
-         * holding the `MeshPalette` from `rememberArtworkColors`, and the
-         * `MeshGradientBackground` call downstream then reads it back as a
-         * reference:
-         *
-         *   [0x116d] copy-reference v16<-v29 type=PositiveByteConstant
-         *
-         * ART's verifier rejects the whole class for that, so the dev build died
-         * with a VerifyError the moment the player composed. The JVM bytecode
-         * kotlinc produces is valid — the fault is entirely in the dex lowering,
-         * and it is fixed as of 8.11.32. 8.13.x is the newest 8.x line, and also
-         * the first to read Kotlin 2.3 @Metadata: 8.10.9 caps out at 2.2.0 and
-         * warns "malformed kotlin.Metadata" on every class this project compiles.
-         *
-         * Only debug dexing is affected — release-mode allocation keeps the
-         * palette in place, which is why prod builds were fine and only dev
-         * crashed.
-         */
-        classpath("com.android.tools:r8:8.13.23")
-    }
-}
 /*
  * The version of the phone app and of the watch app that ships inside it, in
  * one place. The watch has to move with the phone: it is installed and updated
@@ -66,6 +32,13 @@ extra["bitchordVersionName"] = "1.21.3"
  */
 extra["bitchordBetaSuffix"] = ""
 
+/*
+ * AGP brings its own D8/R8 (9.3.28 here). Do not put another one on the
+ * buildscript classpath: it wins over AGP's own, and one from 8.x breaks dexing.
+ * Nor go back below 8.11.32, whose debug dexing miscompiles `NowPlayingScreen`
+ * (registers past v287): ART's verifier then rejects the class, and the dev
+ * build dies with a VerifyError the moment the player composes.
+ */
 plugins {
     id("com.android.application") version "9.3.3" apply false
     id("com.android.library") version "9.3.3" apply false

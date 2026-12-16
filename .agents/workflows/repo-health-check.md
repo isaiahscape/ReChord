@@ -11,7 +11,7 @@ Designed to run on `flash_lite` (on-demand `/repo-health-check` or Desktop App A
    ```
    Flag any stray untracked APKs, scratch files, or unexpected modifications.
 2. **Build & Dependency Drift:**
-   - Check root `build.gradle.kts` (`bitchordVersionCode`, `bitchordVersionName`, `r8:8.13.23` pin) and `gradle/` (`gradle/libs.versions.toml` is not used; check `gradle-wrapper.properties`).
+   - Check root `build.gradle.kts` (`bitchordVersionCode`, `bitchordVersionName`, no `r8` pin) and `gradle/` (`gradle/libs.versions.toml` is not used; check `gradle-wrapper.properties`).
    - Check recent GitHub Actions status (`gh run list --branch $(git branch --show-current) --limit 3`) **or** run fast targeted compile:
      `.\gradlew.bat :app:compileDevDebugKotlin --console=plain --quiet --build-cache --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx4096m" "-Dkotlin.daemon.jvm.options=-Xmx4096m"`
 3. **Output Format (Strict ≤10 lines, caveman-terse):**
