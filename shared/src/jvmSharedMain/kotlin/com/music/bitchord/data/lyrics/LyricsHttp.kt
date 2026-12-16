@@ -48,6 +48,23 @@ internal fun lyricsGet(url: String, extended: Boolean = false): String? =
 internal fun lyricsPost(url: String, json: String, bearer: String? = null): String? =
     lyricsExchange(url, client, json, bearer)
 
+/** What a server said, whatever it said; [retryAfterSeconds] when it asked to be left alone for a while. */
+internal class LyricsReply(val code: Int, val body: String, val retryAfterSeconds: Long? = null)
+
+/**
+ * A GET whose refusals matter: unlike [lyricsGet] it tells a server that has no
+ * such song from one that is down or busy. Null when nothing came back at all.
+ */
+internal fun lyricsAsk(url: String): LyricsReply? = runCatching {
+    val request = Request.Builder().url(url)
+        .header("User-Agent", LYRICS_AGENT)
+        .header("Accept", "application/json")
+        .build()
+    extendedClient.newCall(request).execute().use { response ->
+        LyricsReply(response.code, response.body.string(), response.header("Retry-After")?.trim()?.toLongOrNull())
+    }
+}.getOrNull()
+
 private fun lyricsExchange(
     url: String,
     transport: okhttp3.OkHttpClient,

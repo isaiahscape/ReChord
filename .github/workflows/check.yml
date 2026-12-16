@@ -115,6 +115,13 @@ jobs:
           ./gradlew :app:testDevDebugUnitTest --tests "com.music.bitchord.DexRegisterBudgetTest" \
             --build-cache --max-workers=3
 
+      # Not a reason to fail anything: the servers are other people's.
+      - name: Ask the real lyrics servers
+        continue-on-error: true
+        env:
+          LYRICS_LIVE: "1"
+        run: ./gradlew :shared:jvmTest --tests "com.music.bitchord.data.lyrics.LyricsPlusTest" --max-workers=3
+
       - name: Build the Automix add-on and check it
         run: |
           ./gradlew :app:automixPacks --build-cache --max-workers=3
