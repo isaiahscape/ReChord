@@ -1582,4 +1582,6 @@
     <string name="drive_over_cellular_subtitle">Se disattivato, le sincronizzazioni automatiche attendono il Wi-Fi</string>
     <string name="onboarding_add_server">Aggiungi un server o un componente aggiuntivo</string>
     <string name="onboarding_skip">Salta per ora</string>
+    <string name="settings_group_your_music">La tua musica</string>
+    <string name="settings_group_this_phone">Questo telefono</string>
 </resources>

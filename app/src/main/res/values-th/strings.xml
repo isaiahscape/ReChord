@@ -1617,4 +1617,6 @@
     <string name="drive_over_cellular_subtitle">เมื่อปิด การซิงค์อัตโนมัติจะรอ Wi-Fi</string>
     <string name="onboarding_add_server">เพิ่มเซิร์ฟเวอร์หรือแอดออน</string>
     <string name="onboarding_skip">ข้ามไปก่อน</string>
+    <string name="settings_group_your_music">เพลงของคุณ</string>
+    <string name="settings_group_this_phone">โทรศัพท์เครื่องนี้</string>
 </resources>

@@ -1612,4 +1612,6 @@
     <string name="drive_over_cellular_subtitle">オフの場合、自動同期は Wi-Fi 接続を待ちます</string>
     <string name="onboarding_add_server">サーバーまたはアドオンを追加</string>
     <string name="onboarding_skip">今はスキップ</string>
+    <string name="settings_group_your_music">あなたの音楽</string>
+    <string name="settings_group_this_phone">このスマートフォン</string>
 </resources>

@@ -1694,4 +1694,6 @@
     <string name="drive_over_cellular_subtitle">Если выключено, автосинхронизация ждёт Wi-Fi</string>
     <string name="onboarding_add_server">Добавить сервер или плагин</string>
     <string name="onboarding_skip">Пропустить пока</string>
+    <string name="settings_group_your_music">Ваша музыка</string>
+    <string name="settings_group_this_phone">Этот телефон</string>
 </resources>

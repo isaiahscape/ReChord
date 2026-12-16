@@ -1645,4 +1645,6 @@
     <string name="drive_over_cellular_subtitle">כשכבוי, סנכרונים אוטומטיים ממתינים ל-Wi-Fi</string>
     <string name="onboarding_add_server">הוספת שרת או תוסף</string>
     <string name="onboarding_skip">דילוג לעת עתה</string>
+    <string name="settings_group_your_music">המוזיקה שלך</string>
+    <string name="settings_group_this_phone">הטלפון הזה</string>
 </resources>

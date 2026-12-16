@@ -1488,4 +1488,6 @@
     <string name="drive_over_cellular_subtitle">When off, automatic syncs wait for Wi-Fi</string>
     <string name="onboarding_add_server">Add a server or addon</string>
     <string name="onboarding_skip">Skip for now</string>
+    <string name="settings_group_your_music">Your music</string>
+    <string name="settings_group_this_phone">This phone</string>
 </resources>

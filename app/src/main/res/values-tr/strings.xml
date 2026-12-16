@@ -1600,4 +1600,6 @@
     <string name="drive_over_cellular_subtitle">Kapalıyken otomatik eşitlemeler Wi-Fi\'ı bekler</string>
     <string name="onboarding_add_server">Sunucu veya eklenti ekle</string>
     <string name="onboarding_skip">Şimdilik atla</string>
+    <string name="settings_group_your_music">Müziğin</string>
+    <string name="settings_group_this_phone">Bu telefon</string>
 </resources>

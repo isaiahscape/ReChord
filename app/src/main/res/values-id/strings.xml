@@ -1611,4 +1611,6 @@
     <string name="drive_over_cellular_subtitle">Jika nonaktif, sinkronisasi otomatis menunggu Wi-Fi</string>
     <string name="onboarding_add_server">Tambah server atau addon</string>
     <string name="onboarding_skip">Lewati dulu</string>
+    <string name="settings_group_your_music">Musik Anda</string>
+    <string name="settings_group_this_phone">Ponsel ini</string>
 </resources>

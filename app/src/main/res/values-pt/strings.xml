@@ -1645,4 +1645,6 @@
     <string name="drive_over_cellular_subtitle">Quando desativado, as sincronizações automáticas aguardam o Wi-Fi</string>
     <string name="onboarding_add_server">Adicionar um servidor ou extensão</string>
     <string name="onboarding_skip">Pular por enquanto</string>
+    <string name="settings_group_your_music">Sua música</string>
+    <string name="settings_group_this_phone">Este telefone</string>
 </resources>

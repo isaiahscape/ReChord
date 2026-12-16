@@ -1611,4 +1611,6 @@
     <string name="drive_over_cellular_subtitle">关闭时，自动同步会等待 Wi-Fi</string>
     <string name="onboarding_add_server">添加服务器或插件</string>
     <string name="onboarding_skip">暂时跳过</string>
+    <string name="settings_group_your_music">你的音乐</string>
+    <string name="settings_group_this_phone">此手机</string>
 </resources>

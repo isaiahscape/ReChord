@@ -1551,4 +1551,6 @@
     <string name="drive_over_cellular_subtitle">Khi tắt, đồng bộ tự động sẽ chờ Wi-Fi</string>
     <string name="onboarding_add_server">Thêm máy chủ hoặc tiện ích mở rộng</string>
     <string name="onboarding_skip">Bỏ qua tạm thời</string>
+    <string name="settings_group_your_music">Nhạc của bạn</string>
+    <string name="settings_group_this_phone">Điện thoại này</string>
 </resources>

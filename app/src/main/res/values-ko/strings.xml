@@ -1477,4 +1477,6 @@
     <string name="drive_over_cellular_subtitle">끄면 자동 동기화가 Wi-Fi를 기다립니다</string>
     <string name="onboarding_add_server">서버 또는 애드온 추가</string>
     <string name="onboarding_skip">나중에 하기</string>
+    <string name="settings_group_your_music">내 음악</string>
+    <string name="settings_group_this_phone">이 휴대전화</string>
 </resources>

@@ -1643,4 +1643,6 @@
     <string name="drive_over_cellular_subtitle">बंद होने पर, ऑटो सिंक Wi-Fi का इंतज़ार करते हैं</string>
     <string name="onboarding_add_server">सर्वर या एडऑन जोड़ें</string>
     <string name="onboarding_skip">अभी के लिए छोड़ें</string>
+    <string name="settings_group_your_music">आपका संगीत</string>
+    <string name="settings_group_this_phone">यह फ़ोन</string>
 </resources>

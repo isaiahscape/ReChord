@@ -1610,4 +1610,6 @@
     <string name="drive_over_cellular_subtitle">關閉時，自動同步會等待 Wi-Fi</string>
     <string name="onboarding_add_server">新增伺服器或外掛</string>
     <string name="onboarding_skip">暫時略過</string>
+    <string name="settings_group_your_music">你的音樂</string>
+    <string name="settings_group_this_phone">此手機</string>
 </resources>

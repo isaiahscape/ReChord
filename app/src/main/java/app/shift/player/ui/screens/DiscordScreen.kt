@@ -29,7 +29,7 @@ import androidx.compose.material.icons.rounded.SmartButton
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -281,7 +281,7 @@ fun DiscordScreen(
                 subtitle = if (connected) null else stringResource(R.string.connect_account_first),
                 enabled = connected,
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = rpcEnabled && connected,
                         onCheckedChange = AppSettings::setDiscordRpcEnabled,
                         enabled = connected,
@@ -296,7 +296,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.lead_with_song_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = useDetails,
                         onCheckedChange = AppSettings::setDiscordUseDetails,
                         enabled = connected && rpcEnabled,
@@ -311,7 +311,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.discord_show_audio_quality_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = showAudioQuality,
                         onCheckedChange = AppSettings::setDiscordShowAudioQuality,
                         enabled = connected && rpcEnabled,
@@ -335,7 +335,7 @@ fun DiscordScreen(
                 subtitle = stringResource(R.string.customize_card_subtitle),
                 enabled = connected && rpcEnabled,
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = advancedMode,
                         onCheckedChange = AppSettings::setDiscordAdvancedMode,
                         enabled = connected && rpcEnabled,
@@ -378,7 +378,7 @@ fun DiscordScreen(
                         icon = SfIcons.SmartButton,
                         title = buttonText.ifEmpty { DiscordRPC.DEFAULT_BUTTON },
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = buttonVisible,
                                 onCheckedChange = AppSettings::setDiscordButtonVisible,
                             )
@@ -580,9 +580,8 @@ private fun RichPresencePreview(
 
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Text(
-            text = "$verb $heading".uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.W700,
+            text = "$verb $heading",
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.height(12.dp))

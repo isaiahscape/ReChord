@@ -111,7 +111,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -122,6 +122,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import app.shift.player.ui.icons.ShiftIcons
+import app.shift.player.data.sources.SourceRegistry
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -395,50 +402,16 @@ fun SettingsScreen(
             .verticalScroll(scrollState)
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(section?.title ?: R.string.settings))
-        if (section == null) {
-            SearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                onSubmit = {},
-                placeholder = stringResource(R.string.settings_search_hint),
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
-            )
+        if (section != null) {
+            SettingsPageTitle(stringResource(section.title))
+        } else {
+            SettingsMainHeading(query = searchQuery, onQueryChange = { searchQuery = it })
 
-            SearchableSettingsGroup(search) {
-                val accountTitle = stringResource(R.string.account_integrations)
-                // What the row opens is the scrobbling screen, so the services it
-                // signs into are worth typing at this field even though none of
-                // them is named on the row itself.
-                row(accountTitle, "discord", "scrobbling", "last.fm", "listenbrainz") {
-                    SettingsRow(
-                        icon = SfIcons.Person,
-                        title = accountTitle,
-                        subtitle = if (AppSettings.scrobblingAvailable) {
-                            "${stringResource(R.string.discord)} · ListenBrainz"
-                        } else {
-                            stringResource(R.string.discord)
-                        },
-                        onClick = onAccountScrobbling,
-                    )
-                }
-                val listenTogetherTitle = stringResource(R.string.listen_together)
-                row(listenTogetherTitle, "jam", "party", "sync", "friends") {
-                    SettingsRow(
-                        icon = SfIcons.Groups,
-                        title = listenTogetherTitle,
-                        subtitle = party.code?.let {
-                            stringResource(R.string.listen_together_in_party, it)
-                        } ?: stringResource(R.string.listen_together_subtitle),
-                        badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
-                        onClick = onListenTogether,
-                    )
-                }
-            }
-
+            // Nameless while searching: a header answers for all its rows, and
+            // "music" would turn up the account.
             SearchableSettingsGroup(
                 search,
-                header = stringResource(R.string.audio_quality),
+                header = if (searching) null else stringResource(R.string.settings_group_your_music),
             ) {
                 val sourceTitle = stringResource(R.string.source)
                 val sourceSubtitle = stringResource(R.string.sources_subtitle)
@@ -453,14 +426,64 @@ fun SettingsScreen(
                     SettingsRow(
                         icon = SfIcons.Extension,
                         title = sourceTitle,
-                        subtitle = sourceSubtitle,
+                        subtitle = sourcesSummary(),
+                        subtitleMaxLines = 1,
+                        onDisc = true,
                         onClick = onSources,
                     )
                 }
-                // One line on purpose: it qualifies the row above rather than
-                // being a setting of its own, so it reads as part of Sources.
+                val listenTogetherTitle = stringResource(R.string.listen_together)
+                row(listenTogetherTitle, "jam", "party", "sync", "friends") {
+                    SettingsRow(
+                        icon = SfIcons.Groups,
+                        title = listenTogetherTitle,
+                        subtitle = party.code?.let {
+                            stringResource(R.string.listen_together_in_party, it)
+                        } ?: stringResource(R.string.listen_together_subtitle),
+                        badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
+                        subtitleMaxLines = 2,
+                        onDisc = true,
+                        live = party.inParty,
+                        onClick = onListenTogether,
+                    )
+                }
+                val accountTitle = stringResource(R.string.account_integrations)
+                // What the row opens is the scrobbling screen, so the services it
+                // signs into are worth typing at this field even though none of
+                // them is named on the row itself.
+                row(accountTitle, "discord", "scrobbling", "last.fm", "listenbrainz") {
+                    SettingsRow(
+                        icon = SfIcons.Person,
+                        title = accountTitle,
+                        subtitle = if (AppSettings.scrobblingAvailable) {
+                            "${stringResource(R.string.discord)} · ListenBrainz"
+                        } else {
+                            stringResource(R.string.discord)
+                        },
+                        onDisc = true,
+                        onClick = onAccountScrobbling,
+                    )
+                }
+            }
+
+            // The categories, each a page of its own — until there is a query,
+            // when their rows answer here instead (below).
+            if (!searching) {
+                SettingsCategoryList(
+                    prefs = prefs,
+                    onOpen = onOpenSection,
+                    onWearOs = onWearOs.takeIf { watchAvailable },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.AUDIO_QUALITY)) {
+            SearchableSettingsGroup(
+                search,
+                header = stringResource(R.string.audio_quality),
+            ) {
                 val directSourceTitle = stringResource(R.string.direct_source_stream)
-                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", divided = false) {
+                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", "source") {
                     // Off for the length of a party: holding every fetch until a
                     // track is about to play would leave this phone behind the
                     // others at each sync — see [DirectSourceGate.isActive].
@@ -510,24 +533,13 @@ fun SettingsScreen(
                         title = dolbyAtmosTitle,
                         subtitle = stringResource(R.string.dolby_atmos_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = dolbyAtmos,
                                 onCheckedChange = AppSettings::setDolbyAtmos,
                             )
                         },
                         onClick = { AppSettings.setDolbyAtmos(!dolbyAtmos) },
                     )
-                }
-            }
-
-            // The categories, each a page of its own — until there is a query,
-            // when their rows answer here instead (below).
-            if (!searching) {
-                SettingsCategoryList(onOpen = onOpenSection)
-                if (watchAvailable) {
-                    SettingsGroup {
-                        WearOsSettingsRow(onClick = onWearOs)
-                    }
                 }
             }
         }
@@ -619,7 +631,7 @@ fun SettingsScreen(
                             else -> bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
                         },
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = bitPerfectEnabled,
                                 onCheckedChange = AppSettings::setBitPerfectEnabled,
                             )
@@ -871,7 +883,7 @@ fun SettingsScreen(
                     title = playResetsShuffleTitle,
                     subtitle = stringResource(R.string.play_resets_shuffle_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = playResetsShuffle,
                             onCheckedChange = AppSettings::setPlayResetsShuffle,
                         )
@@ -887,7 +899,7 @@ fun SettingsScreen(
                     title = continueNextAlbumTitle,
                     subtitle = stringResource(R.string.continue_next_album_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = continueNextAlbum,
                             onCheckedChange = AppSettings::setContinueNextAlbum,
                         )
@@ -995,7 +1007,7 @@ fun SettingsScreen(
                             stringResource(R.string.skip_silence_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = skipSilence,
                                 onCheckedChange = AppSettings::setSkipSilence,
                             )
@@ -1011,7 +1023,7 @@ fun SettingsScreen(
                     title = sleepTimerFadeOutTitle,
                     subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = sleepTimerFadeOut,
                             onCheckedChange = AppSettings::setSleepTimerFadeOut,
                         )
@@ -1039,7 +1051,7 @@ fun SettingsScreen(
                             stringResource(R.string.spatial_audio_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = spatialAudio,
                                 onCheckedChange = AppSettings::setSpatialAudio,
                             )
@@ -1101,7 +1113,7 @@ fun SettingsScreen(
                         title = reduceAnimationTitle,
                         subtitle = stringResource(R.string.reduce_animation_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = reduceAnimation,
                                 onCheckedChange = AppSettings::setReduceAnimation,
                             )
@@ -1116,7 +1128,7 @@ fun SettingsScreen(
                         title = reduceDynamicBlurTitle,
                         subtitle = stringResource(R.string.reduce_dynamic_blur_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = reduceDynamicBlur,
                                 onCheckedChange = AppSettings::setReduceDynamicBlur,
                             )
@@ -1131,7 +1143,7 @@ fun SettingsScreen(
                         title = disableBlendEffectsTitle,
                         subtitle = stringResource(R.string.disable_blend_effects_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = disableBlendEffects,
                                 onCheckedChange = AppSettings::setDisableBlendEffects,
                             )
@@ -1153,7 +1165,7 @@ fun SettingsScreen(
                         ),
                         enabled = liquidGlassSupported,
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = liquidGlass,
                                 onCheckedChange = AppSettings::setLiquidGlass,
                                 enabled = liquidGlassSupported,
@@ -1196,7 +1208,7 @@ fun SettingsScreen(
                         title = fullScreenDetailCoverTitle,
                         subtitle = stringResource(R.string.full_screen_detail_cover_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = fullBleedDetailArtwork,
                                 onCheckedChange = AppSettings::setFullBleedDetailArtwork,
                             )
@@ -1211,7 +1223,7 @@ fun SettingsScreen(
                         title = detailMeshBackgroundTitle,
                         subtitle = stringResource(R.string.detail_mesh_background_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = detailMeshBackground,
                                 onCheckedChange = AppSettings::setDetailMeshBackground,
                             )
@@ -1226,7 +1238,7 @@ fun SettingsScreen(
                         title = artistSignaturesTitle,
                         subtitle = stringResource(R.string.artist_signatures_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = signatureApiEnabled,
                                 onCheckedChange = AppSettings::setSignatureApiEnabled,
                             )
@@ -1335,7 +1347,7 @@ fun SettingsScreen(
                         title = showTotalDurationTitle,
                         subtitle = stringResource(R.string.show_total_duration_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = showTotalDuration,
                                 onCheckedChange = AppSettings::setShowTotalDuration,
                             )
@@ -1352,7 +1364,7 @@ fun SettingsScreen(
                         title = syncedLyricsTitle,
                         subtitle = stringResource(R.string.synced_lyrics_subtitle),
                         trailing = {
-                            IosSwitch(
+                            ExpressiveSwitch(
                                 checked = syncedLyrics,
                                 onCheckedChange = AppSettings::setSyncedLyrics,
                             )
@@ -1368,7 +1380,7 @@ fun SettingsScreen(
                             title = hideLyricsTitle,
                             subtitle = stringResource(R.string.hide_lyrics_preview_subtitle),
                             trailing = {
-                                IosSwitch(
+                                ExpressiveSwitch(
                                     checked = hideLyricsPreview,
                                     onCheckedChange = AppSettings::setHideLyricsPreview,
                                 )
@@ -1397,7 +1409,7 @@ fun SettingsScreen(
                             title = lyricsBlurTitle,
                             subtitle = stringResource(R.string.blur_unfocused_lyrics_subtitle),
                             trailing = {
-                                IosSwitch(
+                                ExpressiveSwitch(
                                     checked = lyricsBlur,
                                     onCheckedChange = AppSettings::setLyricsBlur,
                                 )
@@ -1442,7 +1454,7 @@ fun SettingsScreen(
                             title = autoRomanizeTitle,
                             subtitle = stringResource(R.string.auto_romanize_lyrics_subtitle),
                             trailing = {
-                                IosSwitch(
+                                ExpressiveSwitch(
                                     checked = autoRomanizeLyrics,
                                     onCheckedChange = AppSettings::setAutoRomanizeLyrics,
                                 )
@@ -1466,7 +1478,7 @@ fun SettingsScreen(
                         stringResource(R.string.high_performance_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = highPerformanceMode,
                             onCheckedChange = { enabled ->
                                 if (enabled) {
@@ -1511,17 +1523,7 @@ fun SettingsScreen(
 
         if (shows(SettingsCategory.LOCAL_MUSIC)) SearchableSettingsGroup(search, header = stringResource(R.string.local_music)) {
             val localMusicFolderTitle = stringResource(R.string.local_music_folder)
-            val folderSummary = when (localMusicScanMode) {
-                app.shift.player.data.settings.LocalMusicScanMode.NOT_CONFIGURED ->
-                    stringResource(R.string.local_not_scanned_yet)
-                app.shift.player.data.settings.LocalMusicScanMode.ALL_FOLDERS ->
-                    stringResource(R.string.all_audio_folders)
-                app.shift.player.data.settings.LocalMusicScanMode.SPECIFIC_FOLDERS -> when (localMusicFolders.size) {
-                    0 -> stringResource(R.string.local_no_folders_selected)
-                    1 -> localMusicFolders.first().label
-                    else -> stringResource(R.string.local_start_scan_folders, localMusicFolders.size)
-                }
-            }
+            val folderSummary = localFoldersSummary(localMusicScanMode, localMusicFolders)
             row(localMusicFolderTitle, "folder", "offline", "files", "sd", "usb", "ssd") {
                 SettingsRow(
                     icon = SfIcons.Folder,
@@ -1619,7 +1621,7 @@ fun SettingsScreen(
                     title = filterNonMusicAudioTitle,
                     subtitle = stringResource(R.string.filter_non_music_audio_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = filterNonMusicAudio,
                             onCheckedChange = AppSettings::setFilterNonMusicAudio,
                         )
@@ -1658,7 +1660,7 @@ fun SettingsScreen(
                     title = respectNomediaTitle,
                     subtitle = stringResource(R.string.local_respect_nomedia_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = localMusicRespectNomedia,
                             onCheckedChange = AppSettings::setLocalMusicRespectNomedia,
                         )
@@ -1833,7 +1835,7 @@ fun SettingsScreen(
                         stringResource(R.string.replay_genres_disabled_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = replayGenres,
                             onCheckedChange = AppSettings::setReplayGenres,
                         )
@@ -1921,7 +1923,7 @@ fun SettingsScreen(
                         stringResource(R.string.swipe_adds_to_queue)
                     },
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = swipeToPlayNext,
                             onCheckedChange = AppSettings::setSwipeToPlayNext,
                         )
@@ -1936,7 +1938,7 @@ fun SettingsScreen(
                     title = stopMusicOnCloseTitle,
                     subtitle = stringResource(R.string.stop_music_on_close_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = stopOnTaskRemoved,
                             onCheckedChange = AppSettings::setStopOnTaskRemoved,
                         )
@@ -1951,7 +1953,7 @@ fun SettingsScreen(
                     title = hideStatusBarTitle,
                     subtitle = stringResource(R.string.hide_status_bar_in_player_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = hideStatusBarInPlayer,
                             onCheckedChange = AppSettings::setHideStatusBarInPlayer,
                         )
@@ -1966,7 +1968,7 @@ fun SettingsScreen(
                     title = showQueueHistoryTitle,
                     subtitle = stringResource(R.string.show_queue_history_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = showQueueHistory,
                             onCheckedChange = AppSettings::setShowQueueHistory,
                         )
@@ -1981,7 +1983,7 @@ fun SettingsScreen(
                     title = hideSongStatusTitle,
                     subtitle = stringResource(R.string.hide_song_status_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = hideSongStatus,
                             onCheckedChange = AppSettings::setHideSongStatus,
                         )
@@ -1996,7 +1998,7 @@ fun SettingsScreen(
                     title = bestPartTitle,
                     subtitle = stringResource(R.string.show_best_part_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = bestPart,
                             onCheckedChange = AppSettings::setShowBestPart,
                         )
@@ -2011,7 +2013,7 @@ fun SettingsScreen(
                     title = showNerdStatsTitle,
                     subtitle = stringResource(R.string.show_nerd_stats_subtitle),
                     trailing = {
-                        IosSwitch(
+                        ExpressiveSwitch(
                             checked = nerdStats,
                             onCheckedChange = AppSettings::setShowNerdStats,
                         )
@@ -2676,7 +2678,7 @@ private fun AutomixSettingsRow(title: String, on: Boolean) {
             else -> stringResource(R.string.automix_disabled_subtitle)
         },
         enabled = pack != AutomixPack.State.Unsupported,
-        trailing = { IosSwitch(checked = on || coming != null, onCheckedChange = { if (pack != AutomixPack.State.Unsupported) toggle() }) },
+        trailing = { ExpressiveSwitch(checked = on || coming != null, onCheckedChange = { if (pack != AutomixPack.State.Unsupported) toggle() }) },
         onClick = toggle,
     )
     if (!on && pack == AutomixPack.State.Ready && AutomixPack.installedMb > 0) {
@@ -2718,17 +2720,18 @@ private fun AccentSettingsRow(title: String) {
     val options = AppAccent.entries.filter { it != AppAccent.WALLPAPER || AppSettings.hasWallpaperColours }
     SettingsRow(icon = Icons.Rounded.Palette, title = title)
     ExpressiveChoice(
-        options = options.map { option ->
-            when (option) {
-                AppAccent.WALLPAPER -> stringResource(R.string.accent_wallpaper)
-                AppAccent.SHIFT -> "Shift"
-                AppAccent.BLACK_AND_WHITE -> stringResource(R.string.black_and_white)
-            }
-        },
+        options = options.map { it.localizedLabel() },
         selectedIndex = options.indexOf(accent),
         onSelect = { AppSettings.setAppAccent(options[it]) },
         modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
     )
+}
+
+@Composable
+private fun AppAccent.localizedLabel(): String = when (this) {
+    AppAccent.WALLPAPER -> stringResource(R.string.accent_wallpaper)
+    AppAccent.SHIFT -> "Shift"
+    AppAccent.BLACK_AND_WHITE -> stringResource(R.string.black_and_white)
 }
 
 @Composable
@@ -2745,7 +2748,7 @@ private fun MatchAlbumArtSettingsRow(title: String) {
                 R.string.match_album_art_subtitle
             },
         ),
-        trailing = { IosSwitch(checked = match, onCheckedChange = AppSettings::setMatchAlbumArt) },
+        trailing = { ExpressiveSwitch(checked = match, onCheckedChange = AppSettings::setMatchAlbumArt) },
         onClick = { AppSettings.setMatchAlbumArt(!match) },
     )
 }
@@ -2982,13 +2985,16 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GroupShape = RoundedCornerShape(28.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
-internal val ICON_SIZE = 22.dp
-internal val ICON_GAP = 14.dp
+internal val ICON_SIZE = 24.dp
+internal val ICON_GAP = 16.dp
 
-/** Where a row's text starts — dividers are inset to match, as on iOS. */
+/** The disc behind the glyph of the few rows that are about something connected. */
+private val ICON_DISC = 44.dp
+
+/** Where a row's text starts — dividers are inset to match. */
 internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
 
 /**
@@ -3107,14 +3113,14 @@ private inline fun SearchableSettingsGroup(
 internal fun SettingsPageTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.displayLarge,
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 14.dp),
     )
 }
 
 /**
- * One inset card of rows, with an uppercase header above and an optional
+ * One inset card of rows, with a header above and an optional
  * plain-language [footer] below. Rows are separated by [RowDivider].
  */
 @Composable
@@ -3127,14 +3133,14 @@ internal fun SettingsGroup(
 ) {
     if (header != null) {
         Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
+            text = header,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET,
+                start = GROUP_INSET + 20.dp,
+                end = GROUP_INSET + 20.dp,
                 top = 26.dp,
-                bottom = 8.dp,
+                bottom = 10.dp,
             ),
         )
     } else {
@@ -3155,9 +3161,9 @@ internal fun SettingsGroup(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET + 4.dp,
-                top = 8.dp,
+                start = GROUP_INSET + 20.dp,
+                end = GROUP_INSET + 20.dp,
+                top = 10.dp,
             ),
         )
     }
@@ -3166,8 +3172,8 @@ internal fun SettingsGroup(
 @Composable
 internal fun RowDivider(startInset: Dp = TEXT_INSET) {
     HorizontalDivider(
-        modifier = Modifier.padding(start = startInset),
-        thickness = 0.5.dp,
+        modifier = Modifier.padding(start = startInset, end = ROW_INSET),
+        thickness = 1.dp,
         color = MaterialTheme.colorScheme.outlineVariant,
     )
 }
@@ -3193,6 +3199,11 @@ internal fun SettingsRow(
     iconPainter: Painter? = null,
     onClick: (() -> Unit)? = null,
     titleMaxLines: Int = 1,
+    subtitleMaxLines: Int = 5,
+    /** Puts the glyph on a disc: for what the app is connected to rather than how it behaves. */
+    onDisc: Boolean = false,
+    /** A dot before the subtitle: it is connected right now. */
+    live: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val hasLeadingIcon = iconPainter != null || icon != null
@@ -3201,22 +3212,24 @@ internal fun SettingsRow(
             .fillMaxWidth()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
+            .heightIn(min = 60.dp)
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconPainter != null) {
+        if (onDisc && icon != null) {
+            IconOnDisc(icon)
+        } else if (iconPainter != null) {
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(ICON_SIZE),
             )
         } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(ICON_SIZE),
             )
         }
@@ -3240,13 +3253,24 @@ internal fun SettingsRow(
             if (subtitleContent != null) {
                 subtitleContent()
             } else if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 5,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (live) {
+                        Box(
+                            Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = subtitleMaxLines,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         Spacer(Modifier.width(16.dp))
@@ -3264,6 +3288,24 @@ internal fun SettingsRow(
             }
             Chevron()
         }
+    }
+}
+
+@Composable
+private fun IconOnDisc(icon: ImageVector) {
+    Box(
+        modifier = Modifier
+            .size(ICON_DISC)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(ICON_SIZE),
+        )
     }
 }
 
@@ -3314,7 +3356,7 @@ internal fun SettingsSubRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3345,7 +3387,7 @@ internal fun SettingsSubRow(
             }
         }
         Spacer(Modifier.width(16.dp))
-        IosSwitch(
+        ExpressiveSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
@@ -3400,7 +3442,7 @@ internal fun SliderRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3507,12 +3549,13 @@ internal fun SegmentedControl(
 
 /**
  * The groups of Settings that are pages of their own, in the order the main
- * page lists them. Integrations, Listen Together and Audio quality aren't here:
- * they stay on the main page, where they always were.
+ * page lists them. Sources, Listen Together and the account aren't here: they
+ * are what the app is connected to, and have a group of their own above.
  */
 enum class SettingsCategory(@param:StringRes val title: Int) {
-    DOWNLOADS(R.string.downloads),
+    AUDIO_QUALITY(R.string.audio_quality),
     PLAYBACK(R.string.playback),
+    DOWNLOADS(R.string.downloads),
     APPEARANCE(R.string.appearance),
     PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
@@ -3526,6 +3569,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
 
     val icon: ImageVector
         get() = when (this) {
+            AUDIO_QUALITY -> SfIcons.Tune
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
             APPEARANCE -> SfIcons.Appearance
@@ -3559,21 +3603,168 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     LYRICS_STYLE(R.string.lyrics_style),
 }
 
-/** The main page's list of categories: a glyph and a name each, and a chevron into it. */
+/** Every category with what it is set to now, and the watch where this build carries its app. */
 @Composable
-private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
-    SettingsGroup {
+private fun SettingsCategoryList(
+    prefs: SettingsPrefs,
+    onOpen: (SettingsCategory) -> Unit,
+    onWearOs: (() -> Unit)?,
+) {
+    SettingsGroup(header = stringResource(R.string.settings_group_this_phone)) {
         SettingsCategory.entries.forEachIndexed { index, category ->
             if (index > 0) RowDivider()
             SettingsRow(
                 icon = category.icon,
                 title = stringResource(category.title),
+                subtitle = categorySummary(category, prefs),
+                subtitleMaxLines = 1,
                 onClick = { onOpen(category) },
             )
+        }
+        if (onWearOs != null) {
+            RowDivider()
+            WearOsSettingsRow(onClick = onWearOs)
         }
     }
 }
 
+/** A category in one line: its settings as they stand, or the main things in it where none has a value worth reading. */
+@Composable
+private fun categorySummary(category: SettingsCategory, prefs: SettingsPrefs): String? = when (category) {
+    SettingsCategory.AUDIO_QUALITY -> summaryOf(
+        prefs.wifiQuality.localizedLabel(),
+        prefs.cellularQuality.localizedLabel(),
+    )
+    SettingsCategory.PLAYBACK -> summaryOf(
+        when {
+            prefs.smartFade -> "Automix"
+            prefs.crossfade > 0 -> "${stringResource(R.string.crossfade)} ${prefs.crossfade} s"
+            else -> null
+        },
+        prefs.bitPerfectMode.takeIf { it != BitPerfectMode.OFF }?.localizedLabel(),
+    ) ?: summaryOf(stringResource(R.string.crossfade), stringResource(R.string.equalizer))
+    SettingsCategory.DOWNLOADS -> summaryOf(
+        prefs.downloadQuality.localizedLabel(),
+        if (prefs.wifiOnlyDownloads) stringResource(R.string.download_wifi_only) else null,
+    )
+    SettingsCategory.APPEARANCE -> {
+        val accent by AppSettings.appAccent.collectAsStateWithLifecycle()
+        summaryOf(prefs.theme.localizedLabel(), accent.localizedLabel())
+    }
+    SettingsCategory.PERFORMANCE -> summaryOf(
+        stringResource(R.string.high_performance_mode),
+        if (prefs.highPerformanceMode) "${prefs.performanceRefreshRate} Hz" else stringResource(R.string.off),
+    )
+    SettingsCategory.LOCAL_MUSIC -> localFoldersSummary(prefs.localMusicScanMode, prefs.localMusicFolders)
+    SettingsCategory.STORAGE -> summaryOf(
+        stringResource(R.string.song_cache_limit),
+        if (prefs.cacheLimitBytes == AppSettings.UNLIMITED_CACHE_LIMIT_BYTES) {
+            stringResource(R.string.song_cache_unlimited)
+        } else {
+            formatCacheSize((prefs.cacheLimitBytes / (1024 * 1024)).toInt())
+        },
+    )
+    SettingsCategory.YOUR_DATA -> summaryOf(stringResource(R.string.replay), stringResource(R.string.drive_backup_title))
+    SettingsCategory.MISCELLANEOUS -> summaryOf(
+        stringResource(R.string.play_next_on_swipe),
+        stringResource(R.string.stop_music_on_close),
+    )
+    SettingsCategory.DIAGNOSTICS -> stringResource(R.string.export_diagnostic_log)
+    SettingsCategory.LANGUAGE -> {
+        val selected = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
+            ?: Locale.getDefault().toLanguageTag()
+        stringResource(languageDisplayNameRes(selected))
+    }
+    SettingsCategory.CREDITS -> null
+}
+
+/** Joined by a middle dot, without blanks or the same word twice; null when nothing is left. */
+internal fun summaryOf(vararg parts: String?): String? =
+    parts.filterNot { it.isNullOrBlank() }.distinct().joinToString(" · ").ifEmpty { null }
+
+/** The added sources by name, or what the page is for while there is none. */
+@Composable
+private fun sourcesSummary(): String {
+    val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    return summaryOf(*configs.filter { it.enabled && it.isComplete }.map { it.displayName }.toTypedArray())
+        ?: stringResource(R.string.sources_subtitle)
+}
+
+@Composable
+private fun localFoldersSummary(
+    mode: app.shift.player.data.settings.LocalMusicScanMode,
+    folders: List<app.shift.player.data.settings.LocalScanFolder>,
+): String = when (mode) {
+    app.shift.player.data.settings.LocalMusicScanMode.NOT_CONFIGURED ->
+        stringResource(R.string.local_not_scanned_yet)
+    app.shift.player.data.settings.LocalMusicScanMode.ALL_FOLDERS ->
+        stringResource(R.string.all_audio_folders)
+    app.shift.player.data.settings.LocalMusicScanMode.SPECIFIC_FOLDERS -> when (folders.size) {
+        0 -> stringResource(R.string.local_no_folders_selected)
+        1 -> folders.first().label
+        else -> stringResource(R.string.local_start_scan_folders, folders.size)
+    }
+}
+
+/**
+ * The main page's heading, with the search at its end. The field opens under it
+ * on a tap and goes with Back or once it is closed, taking its query along.
+ */
+@Composable
+private fun SettingsMainHeading(query: String, onQueryChange: (String) -> Unit) {
+    var opened by rememberSaveable { mutableStateOf(false) }
+    // Only a tap brings the keyboard up: not coming back to a search that was left open.
+    var focusWanted by remember { mutableStateOf(false) }
+    val open = opened || query.isNotEmpty()
+    val focusRequester = remember { FocusRequester() }
+    val close = {
+        opened = false
+        onQueryChange("")
+    }
+    BackHandler(enabled = open, onBack = close)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) { SettingsPageTitle(stringResource(R.string.settings)) }
+        IconButton(
+            onClick = {
+                if (open) {
+                    close()
+                } else {
+                    focusWanted = true
+                    opened = true
+                }
+            },
+        ) {
+            Icon(
+                imageVector = if (open) Icons.Rounded.Close else ShiftIcons.Search,
+                contentDescription = stringResource(if (open) R.string.close_search else R.string.settings_search_hint),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    if (open) {
+        SearchField(
+            query = query,
+            onQueryChange = {
+                // Emptied by hand, it stays to be typed into again.
+                opened = true
+                onQueryChange(it)
+            },
+            onSubmit = {},
+            focusRequester = focusRequester,
+            placeholder = stringResource(R.string.settings_search_hint),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
+        )
+        LaunchedEffect(Unit) {
+            if (focusWanted) {
+                focusWanted = false
+                focusRequester.requestFocus()
+            }
+        }
+    }
+}
 
 @Composable
 private fun SettingsColophon(version: String, onOpenCredits: () -> Unit) {
@@ -3643,7 +3834,7 @@ private fun StorageSettingsSection(
                 title = showCacheFolderTitle,
                 subtitle = stringResource(R.string.show_cache_folder_subtitle),
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = showCacheFolder,
                         onCheckedChange = AppSettings::setShowCacheFolder,
                     )
@@ -3913,7 +4104,7 @@ fun SettingsChoicePage(
                             SettingsRow(
                                 icon = SfIcons.VolumeOff,
                                 title = stringResource(R.string.hide_volume_bar),
-                                trailing = { IosSwitch(checked = volumeHidden, onCheckedChange = setVolumeHidden) },
+                                trailing = { ExpressiveSwitch(checked = volumeHidden, onCheckedChange = setVolumeHidden) },
                                 onClick = { setVolumeHidden(!volumeHidden) },
                             )
                             if (skin == NowPlayingLayout.VINYL) {
@@ -3921,7 +4112,7 @@ fun SettingsChoicePage(
                                     icon = SfIcons.Album,
                                     title = stringResource(R.string.vinyl_landscape_full_disc),
                                     subtitle = stringResource(R.string.vinyl_landscape_full_disc_subtitle),
-                                    trailing = { IosSwitch(checked = vinylLandscapeFullDisc, onCheckedChange = AppSettings::setVinylLandscapeFullDisc) },
+                                    trailing = { ExpressiveSwitch(checked = vinylLandscapeFullDisc, onCheckedChange = AppSettings::setVinylLandscapeFullDisc) },
                                     onClick = { AppSettings.setVinylLandscapeFullDisc(!vinylLandscapeFullDisc) },
                                 )
                             }
@@ -3930,14 +4121,14 @@ fun SettingsChoicePage(
                                     icon = SfIcons.GraphicEq,
                                     title = stringResource(R.string.poster_visualizer),
                                     subtitle = stringResource(R.string.poster_visualizer_subtitle),
-                                    trailing = { IosSwitch(checked = posterVisualizer, onCheckedChange = AppSettings::setPosterVisualizer) },
+                                    trailing = { ExpressiveSwitch(checked = posterVisualizer, onCheckedChange = AppSettings::setPosterVisualizer) },
                                     onClick = { AppSettings.setPosterVisualizer(!posterVisualizer) },
                                 )
                                 SettingsRow(
                                     icon = SfIcons.Notes,
                                     title = stringResource(R.string.synced_lyrics),
                                     subtitle = stringResource(R.string.poster_live_lyrics_subtitle),
-                                    trailing = { IosSwitch(checked = syncedLyrics, onCheckedChange = AppSettings::setSyncedLyrics) },
+                                    trailing = { ExpressiveSwitch(checked = syncedLyrics, onCheckedChange = AppSettings::setSyncedLyrics) },
                                     onClick = { AppSettings.setSyncedLyrics(!syncedLyrics) },
                                 )
                                 SettingsRow(
@@ -3945,7 +4136,7 @@ fun SettingsChoicePage(
                                     title = stringResource(R.string.poster_interactive_lyrics),
                                     subtitle = stringResource(R.string.poster_interactive_lyrics_subtitle),
                                     titleMaxLines = 2,
-                                    trailing = { IosSwitch(checked = posterInteractiveLyrics, onCheckedChange = AppSettings::setPosterInteractiveLyrics) },
+                                    trailing = { ExpressiveSwitch(checked = posterInteractiveLyrics, onCheckedChange = AppSettings::setPosterInteractiveLyrics) },
                                     onClick = { AppSettings.setPosterInteractiveLyrics(!posterInteractiveLyrics) },
                                 )
                             }
@@ -3955,7 +4146,7 @@ fun SettingsChoicePage(
                                         icon = SfIcons.Fullscreen,
                                         title = stringResource(R.string.full_screen_cover_art),
                                         subtitle = stringResource(R.string.full_screen_cover_art_subtitle),
-                                        trailing = { IosSwitch(checked = fullBleed, onCheckedChange = { fullBleed = it }) },
+                                        trailing = { ExpressiveSwitch(checked = fullBleed, onCheckedChange = { fullBleed = it }) },
                                         onClick = { fullBleed = !fullBleed },
                                     )
                                 }
@@ -4037,11 +4228,7 @@ internal fun <T> ChoiceGroup(
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
             if (index > 0) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = ROW_INSET),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                RowDivider(startInset = ROW_INSET)
             }
             val available = enabled(option)
             Row(

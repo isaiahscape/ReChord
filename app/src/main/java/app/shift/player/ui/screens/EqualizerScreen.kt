@@ -43,7 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -146,7 +146,7 @@ fun EqualizerScreen(
                 icon = SfIcons.Tune,
                 title = stringResource(R.string.equalizer),
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = enabled,
                         onCheckedChange = {
                             haptics.play(if (it) Haptic.ToggleOn else Haptic.ToggleOff)
@@ -259,7 +259,7 @@ fun EqualizerScreen(
                             subtitle = stringResource(R.string.equalizer_auto_preamp_subtitle),
                             enabled = enabled,
                             trailing = {
-                                IosSwitch(
+                                ExpressiveSwitch(
                                     checked = autoPreamp,
                                     onCheckedChange = AppSettings::setEqualizerAutoPreamp,
                                     enabled = enabled,
@@ -274,7 +274,7 @@ fun EqualizerScreen(
                             subtitle = stringResource(R.string.equalizer_limiter_subtitle),
                             enabled = enabled,
                             trailing = {
-                                IosSwitch(
+                                ExpressiveSwitch(
                                     checked = limiterEnabled,
                                     onCheckedChange = AppSettings::setEqualizerLimiter,
                                     enabled = enabled,

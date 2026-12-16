@@ -1696,4 +1696,6 @@
     <string name="drive_over_cellular_subtitle">Gdy wyłączone, automatyczne synchronizacje czekają na Wi-Fi</string>
     <string name="onboarding_add_server">Dodaj serwer lub wtyczkę</string>
     <string name="onboarding_skip">Pomiń na razie</string>
+    <string name="settings_group_your_music">Twoja muzyka</string>
+    <string name="settings_group_this_phone">Ten telefon</string>
 </resources>
