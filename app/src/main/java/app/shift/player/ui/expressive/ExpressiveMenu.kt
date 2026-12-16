@@ -54,10 +54,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,7 +80,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import app.shift.player.R
@@ -94,6 +93,7 @@ import app.shift.player.ui.theme.ExpressiveTheme
 import app.shift.player.ui.theme.coverColors
 import app.shift.player.ui.utils.containSheetGestures
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * The colours of the menu being drawn, for every row on it. A state, so that a
@@ -123,7 +123,8 @@ internal val MenuMotion: MotionScheme = MotionScheme.expressive()
 private val MenuPadding = 12.dp
 
 /** The panel's corner runs parallel to the group's inside it. */
-internal val MenuPanelShape: Shape = RoundedCornerShape(GroupOuter + MenuPadding)
+private val MenuPanelCorner = GroupOuter + MenuPadding
+internal val MenuPanelShape: Shape = RoundedCornerShape(MenuPanelCorner)
 
 private val MenuMaxWidth = 420.dp
 private val MenuGutter = 16.dp
@@ -157,6 +158,10 @@ internal fun MenuPanel(
     colors: @Composable () -> State<CoverColors>,
     header: Boolean,
     modifier: Modifier = Modifier,
+    /** The caller cuts the slab to shape: it is then filled past its own edges, for the box it grows from. */
+    cutByCaller: Boolean = false,
+    /** On the rows alone, not the slab under them. */
+    rowsModifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -170,12 +175,18 @@ internal fun MenuPanel(
                 modifier
                     // Taps between rows land on the panel, not the scrim under it.
                     .pointerInput(Unit) {}
-                    .clip(MenuPanelShape)
-                    .drawBehind { drawRect(painted.value.container) },
+                    .then(if (cutByCaller) Modifier else Modifier.clip(MenuPanelShape))
+                    .drawBehind {
+                        if (cutByCaller) {
+                            drawRect(painted.value.container, Offset(-FILL_REACH, -FILL_REACH), Size(FILL_REACH * 3, FILL_REACH * 3))
+                        } else {
+                            drawRect(painted.value.container)
+                        }
+                    },
                 propagateMinConstraints = true,
             ) {
                 Column(
-                    Modifier
+                    rowsModifier
                         .verticalScroll(rememberScrollState())
                         // A page of the menu taking the place of its rows, or a
                         // row coming or going, rather than the panel jumping.
@@ -189,11 +200,14 @@ internal fun MenuPanel(
     }
 }
 
+/** Further than any window goes, so that a slab cut elsewhere is never short of fill. */
+private const val FILL_REACH = 10_000f
+
 /**
  * A menu hung off a button: every ⋮ and ⋯ in the app opens its menu this way. A
- * panel nearly as wide as the screen, resting at its bottom, that springs up out
- * of [anchor] and settles with a slight overshoot; with no anchor it rises from
- * the bottom edge.
+ * panel nearly as wide as the screen, resting at its bottom, that [anchor] itself
+ * grows into and that shrinks back to it: see [MenuGrowth]. With no anchor it
+ * grows from the middle of the bottom edge.
  *
  * Drawn in place, over whatever it is composed on top of: the player puts it
  * inside its own sheet. "Reduce animation", or the system's animators off, makes
@@ -221,6 +235,8 @@ internal fun <T : Any> ExpressiveMenuPopover(
     val still = rememberMenuStill()
 
     val progress = remember { Animatable(0f).apply { updateBounds(lowerBound = 0f) } }
+    val rows = remember { Animatable(0f) }
+    val growth = remember { MenuGrowth() }
     LaunchedEffect(open) {
         if (open) {
             // The opening frame composes and measures every row. Grown from that
@@ -231,16 +247,21 @@ internal fun <T : Any> ExpressiveMenuPopover(
                 withFrameNanos { }
                 withFrameNanos { }
             }
-            progress.animateTo(
-                1f,
-                if (still) tween(120, easing = LinearEasing) else MenuMotion.defaultSpatialSpec(),
-            )
+            if (still) {
+                rows.snapTo(1f)
+                progress.animateTo(1f, tween(120, easing = LinearEasing))
+            } else {
+                launch { rows.animateTo(1f, tween(MENU_ROWS_IN_MS, MENU_ROWS_IN_DELAY_MS, LinearEasing)) }
+                progress.animateTo(1f, MenuGrowthSpec)
+            }
         } else {
-            // The bound at zero ends it there: the spring would carry on past.
-            progress.animateTo(
-                0f,
-                if (still) tween(100, easing = LinearEasing) else MenuMotion.fastSpatialSpec(),
-            )
+            if (still) {
+                progress.animateTo(0f, tween(100, easing = LinearEasing))
+            } else {
+                launch { rows.animateTo(0f, tween(MENU_ROWS_OUT_MS, easing = LinearEasing)) }
+                progress.animateTo(0f, MenuGrowthSpec)
+            }
+            rows.snapTo(0f)
             last = null
         }
     }
@@ -273,7 +294,19 @@ internal fun <T : Any> ExpressiveMenuPopover(
                         onClick = onDismiss,
                     ),
             )
-            MenuPanel(colors = { colors(menuItem) }, header = true) { content(menuItem) }
+            MenuPanel(
+                colors = { colors(menuItem) },
+                header = true,
+                cutByCaller = true,
+                rowsModifier = Modifier.graphicsLayer {
+                    alpha = rows.value
+                    if (!still) {
+                        val offset = growth.rowsOffset(progress.value)
+                        translationX = offset.x
+                        translationY = offset.y
+                    }
+                },
+            ) { content(menuItem) }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -300,37 +333,32 @@ internal fun <T : Any> ExpressiveMenuPopover(
         } else {
             lowest
         }
-        // Just outside the panel at the most: from any further the growth reads as a flight.
-        val origin = TransformOrigin(
-            pivotFractionX = if (anchorCentre == null || panel.width == 0) {
-                0.5f
-            } else {
-                ((anchorCentre.x - panelX) / panel.width).coerceIn(0f, 1f)
-            },
-            pivotFractionY = if (anchorCentre == null || panel.height == 0) {
-                1f
-            } else {
-                ((anchorCentre.y - panelY) / panel.height).coerceIn(-0.2f, 1.1f)
-            },
+        growth.panel = Rect(
+            Offset(panelX.toFloat(), panelY.toFloat()),
+            Size(panel.width.toFloat(), panel.height.toFloat()),
+        )
+        growth.panelCorner = MenuPanelCorner.toPx()
+        growth.button = anchorBounds ?: Rect(
+            center = Offset(growth.panel.center.x, growth.panel.bottom - NO_ANCHOR_SIZE.toPx() / 2f),
+            radius = NO_ANCHOR_SIZE.toPx() / 2f,
         )
         layout(width, height) {
             scrim.place(0, 0)
             panel.placeWithLayer(panelX, panelY) {
                 val p = progress.value
-                alpha = (p * 2.5f).coerceIn(0f, 1f)
-                if (!still) {
-                    transformOrigin = origin
-                    val scale = lerp(0.4f, 1f, p)
-                    scaleX = scale
-                    scaleY = scale
-                }
-                // Drawn once at full size and that picture scaled, rather than
-                // every label laid down again at each size it passes through.
-                compositingStrategy = CompositingStrategy.Offscreen
+                clip = true
+                shape = growth.shape(if (still) 1f else p)
+                alpha = if (still) p.coerceIn(0f, 1f) else menuBoxAlpha(p)
+                // Not through a buffer: that is the panel's own size, and the box
+                // starts outside it whenever the button does.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
         }
     }
 }
+
+/** What a menu with no button grows from. */
+private val NO_ANCHOR_SIZE = 48.dp
 
 /** Takes every touch before whatever is inside can. */
 internal fun Modifier.swallowTouches(): Modifier = pointerInput(Unit) {
