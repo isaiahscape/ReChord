@@ -102,9 +102,9 @@ Copyright: Copyright (C) 2026 David Finnegan
 License:   GNU Affero General Public License v3.0 (AGPL-3.0)
 
 Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13.
-See web/app/src/playback/automix/NOTICE.md and LICENSE for details, as well as:
+The AGPL-3.0 text is in docs/licenses/AGPL-3.0.txt. Ported, by way of
+BitChord's web player, in:
   - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/LoopMix.kt
-  - web/app/src/playback/automix/** (includes essentia.js AGPL-3.0 and idb ISC)
 
 ================================================================================
 Orchard — GNU AGPL-3.0 (Combined under GPLv3 Section 13)
@@ -113,7 +113,8 @@ Source:    https://github.com/SFG5453/Orchard
 Copyright: Copyright (C) 2026 SFG545
 License:   GNU Affero General Public License v3.0 (AGPL-3.0)
 
-Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13:
+Combined into ReChord (GPL-3.0) pursuant to GNU GPLv3 / AGPLv3 Section 13.
+The AGPL-3.0 text is in docs/licenses/AGPL-3.0.txt:
   - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TrackAnalysis.kt
   - shared/src/commonMain/kotlin/com/music/bitchord/playback/smart/TransitionPlanner.kt
 
@@ -123,9 +124,8 @@ Convx — GNU GPL-3.0
 Source:    https://github.com/cosmictaserdev-creator/Convx
 License:   GNU General Public License v3.0 (GPL-3.0)
 
-Module loading and QuickJS execution utilities ported in:
-  - app/src/main/java/com/music/bitchord/data/sources/module/ModuleManager.kt
-  - app/src/main/java/com/music/bitchord/data/sources/module/QuickJsExecutor.kt
+iOS-style list overscroll adapted in:
+  - app/src/main/java/com/music/bitchord/ui/utils/IosOverscroll.kt
 
 ================================================================================
 Native Audio Libraries & Decoders

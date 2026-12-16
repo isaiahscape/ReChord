@@ -7,8 +7,9 @@ inside the app. The translation keeps the original lyric timestamps, scroll
 position, line activation and playback-driven highlighting. A compact button in
 the full lyrics view switches between the original and translated versions.
 
-This contribution is intentionally limited to lyrics translation. It does not
-change Automix, playback transitions, source replacement or audio processing.
+It works on whatever lyrics are shown: those embedded in a file, or those from
+one of the online lyrics providers. Translation does not change AutoMix,
+playback transitions or audio processing.
 
 ## User flow
 
@@ -124,12 +125,12 @@ settings.
 
 ## Files
 
-- `app/src/main/java/com/music/bitchord/data/lyrics/LyricsTranslation.kt`
+- `shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt`
   contains batching, source detection, timing reconstruction and bounded caching.
-- `app/src/main/java/com/music/bitchord/ui/player/NowPlayingScreen.kt`
-  contains the toggle, state handling and motion response.
-- `app/src/main/res/values-*/strings.xml` localizes the new UI messages for every
-  language currently offered by BitChord.
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/NowPlayingScreen.kt`
+  and `PlayerLyrics.kt` contain the toggle, state handling and motion response.
+- The `strings.xml` catalogs localize the UI messages for every language
+  currently offered by BitChord.
 
 ## Manual verification checklist
 

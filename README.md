@@ -28,7 +28,7 @@
 <sub>Vinyl (black) and Poster skin concepts inspired by <a href="https://github.com/realidkroo/Mochy-Music">Mochy Music</a> by <a href="https://github.com/realidkroo">@realidkroo</a>.</sub>
 
 <details>
-<summary>More screenshots — Landscape, Home, Vinyl Studio &amp; Audio Pipeline</summary>
+<summary>More screenshots — Landscape, Vinyl Studio &amp; Audio Pipeline</summary>
 
 <table width="100%">
   <tr><th align="center" width="33%">Landscape Default</th><th align="center" width="33%">Landscape Vinyl</th><th align="center" width="33%">Landscape Poster</th></tr>
@@ -37,17 +37,17 @@
     <td align="center"><img src="docs/screenshots/landscape-vinyl.jpg" alt="Now Playing Vinyl Landscape" width="260" /></td>
     <td align="center"><img src="docs/screenshots/landscape-poster.jpg" alt="Now Playing Poster Landscape" width="260" /></td>
   </tr>
-  <tr><th align="center">Home</th><th align="center">Queue (Familiar / Discovery)</th><th align="center">Vinyl Studio</th></tr>
+  <tr><th align="center">Vinyl Studio</th><th align="center">Local Music</th><th align="center"></th></tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.jpg" alt="ReChord Home screen" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/queue-autoplay.jpg" alt="Queue with Familiar and Discovery Autoplay" width="220" /></td>
     <td align="center"><img src="docs/screenshots/vinyl-studio.jpg" alt="Vinyl Studio 16 finishes" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/local-music.jpg" alt="Local Music Hi-Res library" width="220" /></td>
+    <td></td>
   </tr>
-  <tr><th align="center">Fidelity Score</th><th align="center">USB DAC Pipeline</th><th align="center">Local Music</th></tr>
+  <tr><th align="center">Fidelity Score</th><th align="center">USB DAC Pipeline</th><th align="center"></th></tr>
   <tr>
     <td align="center"><img src="docs/screenshots/audio-pipeline-fidelity.jpg" alt="Audio Pipeline Fidelity Score" width="220" /></td>
     <td align="center"><img src="docs/screenshots/audio-pipeline-dac.jpg" alt="Audio Pipeline USB DAC Output" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/local-music.jpg" alt="Local Music Hi-Res library" width="220" /></td>
+    <td></td>
   </tr>
 </table>
 
@@ -57,12 +57,15 @@
 
 ## Highlights
 
-Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (YouTube Music, synced lyrics, AutoMix, Listen Together, open add-ons), ReChord adds:
+ReChord plays **your own music**: files on the device, SMB and WebDAV shares, and add-on servers whose address you enter yourself. It has no built-in online catalogue and no music-service login.
+
+Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (synced lyrics, AutoMix, Listen Together, open add-ons), ReChord adds:
 
 - **Bit-Perfect & USB DAC Audio** — Direct USB (`libusb`) up to 32-bit/384 kHz, DAP hi-res PCM, gapless rate switching, 12-band EQ, ReplayGain, and live Fidelity Score.
-- **Now Playing Skins** — **Default**, **Vinyl** (16 finishes + tonearm), and **Poster** (word-by-word lyrics + rim visualizer), plus audio-first music videos.
-- **Local Hi-Res & Downloads** — Multi-folder indexing (internal/SD/USB), `.cue` splitting, `.m3u8`/`.pls` playlists, tag editing, and custom download templates.
-- **Lyrics & Discovery** — Auto-romanization, unlocked lyrics share cards & videos, per-song offset & Auto-Sync, and Familiar / Discovery Autoplay.
+- **Now Playing Skins** — **Default**, **Vinyl** (16 finishes + tonearm), and **Poster** (word-by-word lyrics + rim visualizer).
+- **Local Hi-Res & Network Shares** — Multi-folder indexing (internal/SD/USB), SMB and WebDAV, `.cue` splitting, `.m3u8`/`.pls` playlists, tag editing, and downloads from add-ons that allow them.
+- **Lyrics & Replay** — Online synced lyrics, translation, auto-romanization, lyrics share cards & videos, per-song offset & Auto-Sync, and on-device listening stats.
+- **Listen Together** — Listen in sync through a party server you choose; each device plays the song from its own library or add-ons.
 - **Smooth Everywhere** — Adaptive phone, tablet, DAP, and car layouts with fast cold startup and shared shimmer skeletons.
 - **Free & Open** — No ads, no paywalls, and local cross-fork backups.
 

@@ -4,7 +4,7 @@ globs: "app/src/main/java/com/music/bitchord/data/**/*.kt, app/src/main/java/com
 ---
 # Data, Storage & Networking Rules
 
-- **Networking (Ktor 3 & Serialization):** Use the shared Ktor 3 + `kotlinx-serialization-json` stack. Never hardcode private tokens, signing keys, or override user-configured server URLs. Keep `InnerTubeX` and stripped `NewPipeExtractor` dependencies aligned.
+- **Networking (Ktor 3 & Serialization):** Use the shared Ktor 3 + `kotlinx-serialization-json` stack. Never hardcode private tokens, signing keys, or override user-configured server URLs. Never add a client, login or host of an online music platform (`RemovedPlatformsTest`); lyrics providers and user-entered add-ons, SMB and WebDAV are the only music-related network calls.
 - **Local Storage:** Use `EncryptedSharedPreferences` (`security-crypto`) for auth/session secrets and `SharedPreferences` for settings/capability caches (`rechord_dac_capabilities`). Preserve existing user data, indexes, playlists, and listening history across upgrades.
 - **Single Data, Schema & Cache Contract:** Route every data source, fallback reader, writer, and consumer through one canonical normalization contract (never hand-roll ad-hoc normalization in UI or sibling repositories). Derive disk-cache schema versions from the parser/model that owns the format, scope derived in-memory caches to the source snapshot identity, fail closed on malformed writes, and keep writers symmetric with every fallback field readers accept.
 - **Resilience & Privacy:** Retain valid cached data across transient network failures and isolate optional enrichments from primary playback/library flows. Keep **Settings → Diagnostics** opt-in with bounded, redacted logs (no credentials, signed URLs, or local file paths).

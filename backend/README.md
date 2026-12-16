@@ -1,11 +1,10 @@
 # BitChord — Listen Together
 
 The party server behind **Listen together**: create a six-character code, share
-it, and up to five signed-in devices listen to the same thing at the same time.
+it, and up to five devices listen to the same thing at the same time.
 Anyone in the party can control the music.
 
-Go + a WebSocket per device, no database, deployed as a single Render web
-service.
+Go + a WebSocket per device, no database, one process.
 
 ```bash
 go run .
@@ -70,25 +69,21 @@ towards a straggler on a bad connection.
 
 ## Identity, and what it is worth
 
-Creating or joining requires `userId`, `deviceId` and `displayName`, which the
-app takes from the signed-in Google/YouTube profile. That is what puts real
-names and avatars in the member list on every device.
+Creating or joining requires `userId`, `deviceId` and `displayName`. There is no
+account. The two ids are derived on the phone from a random per-install secret
+and the server's address, so they say nothing about the listener and differ
+between servers. The name is whatever the listener typed, or a neutral one.
 
-**The server cannot verify that claim**, and is written on the assumption it
-never will: it holds no Google credential, and an Innertube round trip per join
-would be both slow and another way to get rate-limited. What *is* server-held is
-the **token** minted on join — unguessable, returned exactly once, and required
-on every call afterwards. So a member can lie about who they are; they cannot
-act as a member they are not, or join a party whose code they were not given.
-
-If that trade ever stops being acceptable, the place to change it is
-`Party.Join`: have the client send a short-lived proof from the account layer and
-verify it there. Nothing above that function would need to move.
+**The server cannot verify any of that**, and is written on the assumption it
+never will. What *is* server-held is the **token** minted on join: unguessable,
+returned exactly once, and required on every call afterwards. So a member can
+call themselves anything; they cannot act as a member they are not, or join a
+party whose code they were not given.
 
 ## Capacity and lifecycle
 
 - **Five devices** (`JAM_MAX_MEMBERS`), counted per device rather than per
-  account — the same person on a phone and a tablet is two streams.
+  person — the same person on a phone and a tablet is two streams.
 - **Rejoining reclaims a slot.** Reinstall, force-stop, a socket the grace
   period outlived: all come back through the same path, so a party of five does
   not fill with ghosts of the same five devices.
@@ -113,7 +108,7 @@ matching Kotlin's naming keeps `@SerialName` off every field.
 
 | | |
 |---|---|
-| `GET /healthz` | Render's health check. |
+| `GET /healthz` | Health check. |
 | `GET /api/time` | `{"serverMs":…}` — a clock sample before the socket exists. |
 | `POST /api/parties` | Create a party and join it as host. Body: `userId`, `deviceId`, `displayName`, `avatarUrl?`. → `201` with `code`, `token`, `you`, `party`. Creation is capped per IP and by the service-wide party limit. |
 | `POST /api/parties/{code}/join` | Same body. `404` unknown code, `409` full, `422` no identity. The code is normalised first, so lower case, spaces, and `O`/`I`/`L` typed for `0`/`1` all work. |
@@ -126,8 +121,8 @@ Pass the party token in `Authorization: Bearer <token>` during the WebSocket
 handshake. Tokens are intentionally not accepted in the URL, which prevents
 them from being recorded in common HTTP access logs.
 
-A browser cannot set that header on a WebSocket, so the web player offers the
-token as a subprotocol instead: `Sec-WebSocket-Protocol: bitchord.v1,
+A browser cannot set that header on a WebSocket, so a browser client may offer
+the token as a subprotocol instead: `Sec-WebSocket-Protocol: bitchord.v1,
 bitchord.token.<token>`. The server answers `bitchord.v1` and never echoes the
 token. The browser's `Origin` must be in `JAM_ALLOWED_ORIGINS`.
 
@@ -170,7 +165,10 @@ device may rejoin immediately as far as it is concerned — but the reason lets 
 client shut its own door, which is what the Android app does for 24 hours.
 
 A `track` is `{videoId, title, artist, thumbnailUrl, durationMs, fromAutoplay}` — enough to
-identify and to *show* a song, and nothing more. Stream URLs, sources, quality
+identify and to *show* a song, and nothing more. `videoId` keeps its old name but is an opaque
+key the apps agree on: `rcp1a.` for an add-on track, `rcp1m.` for one known by its title, artist
+and length. It never holds an address, and the server only compares it. Each app finds the song
+in its own add-ons and library. Stream URLs, sources, quality
 and download state stay each device's own business, so two people in a party can
 be on different sources at different bitrates and still be in the same place.
 
@@ -244,74 +242,43 @@ To keep memory, bandwidth, and latency strictly bounded:
   entirely such tracks succeeds without changing the queue. Hand-queued tracks
   are never filtered.
 
-## Deploying to Oracle Cloud (Always Free)
+## Running your own server
 
-This is what runs `https://api.bitchord.kushagrasingh.in`: one Always Free
-`VM.Standard.E2.1.Micro` (1 OCPU, 1 GB) on Ubuntu 24.04 in ap-mumbai-1, with
-Caddy in front for HTTPS and WebSockets. Files are in `deploy/`.
+Any host that can run one long-lived process will do. It needs a public address
+with HTTPS, and a proxy in front that passes WebSockets through.
 
-1. **Create the VM**: Compute -> Instances -> Create. Image *Canonical Ubuntu
-   24.04*, shape *VM.Standard.E2.1.Micro* (tagged Always Free), public subnet,
-   public IPv4 on, paste your SSH public key.
-2. **Open 80/443 in the VCN**: Networking -> VCN -> Security -> *Default
-   Security List* -> Add Ingress Rule: source `0.0.0.0/0`, TCP, destination
-   ports `80,443`.
-3. **DNS**: an `A` record for the host name pointing at the VM's public IP.
-   It has to resolve before step 4 can get a certificate.
-4. **Install** (from a copy of `backend/` on the VM):
-
-   ```sh
-   sudo DOMAIN=api.bitchord.kushagrasingh.in bash deploy/setup.sh
-   ```
-
-   It installs Go, builds the server into `/opt/bitchord-jam`, runs it as the
-   `bitchord-jam` systemd service on `:8000`, installs Caddy for the domain, and
-   opens 80/443 in the VM's own iptables. Oracle's Ubuntu images carry a REJECT
-   rule besides the security list, so both have to be opened. Re-run the same
-   command to deploy a new build.
-
-Check it with `curl https://<domain>/healthz`. Logs are in
-`journalctl -u bitchord-jam` and `journalctl -u caddy`.
-
-## Deploying to Render
-
-The blueprint is `render.yaml`, but Render reads blueprints from the repository
-root and this one lives in `backend/`. Either copy it up a level, or create the
-service by hand — which is one screen:
-
-- **New → Web Service**, connect this repo
-- **Root Directory** `backend`
-- **Runtime** Go
-- **Build Command** `go build -o server .`
-- **Start Command** `./server`
+- **Build** `go build -o server .`
+- **Start** `./server`
 - **Health check path** `/healthz`
-- **Instances** 1
 
-Then point the app at `https://<service>.onrender.com`, by adding this to
-`local.properties` at the repository root:
+On an Ubuntu machine, `deploy/setup.sh` does all of it: it builds the server,
+runs it as a systemd service on `:8000`, and puts Caddy in front for HTTPS. The
+domain must already point at the machine, and ports 80 and 443 must be open.
 
-```properties
-LISTEN_TOGETHER_SERVER=https://<service>.onrender.com
+```sh
+sudo DOMAIN=party.example.com bash deploy/setup.sh
 ```
 
-That becomes `BuildConfig.LISTEN_TOGETHER_SERVER` and seeds the address box on
-the Listen Together screen. It is only a default — anything typed into that box
-wins and persists, so running your own copy of this server never means editing
-the build. `local.properties` is gitignored, so a fresh checkout builds with an
-empty default and simply asks for an address the first time the screen is
-opened.
+Run it again to install a new build. Check it with
+`curl https://<domain>/healthz`.
 
-Two things about Render specifically:
+**Keep it to one process that stays up.** A party lives in the memory of the
+process holding its WebSockets. A second one is a second, separate set of
+parties, and a host that stops idle processes drops every party with them.
+Growing past that is a pub/sub swap behind `PartyStore`; nothing above it moves.
 
-- **Keep it to one instance.** A party lives in the memory of the instance
-  holding its WebSockets, so a second instance is a second, disjoint set of
-  parties, and a join lands in whichever one the load balancer picked. Outgrowing
-  that is a Redis pub/sub swap behind `PartyStore` — nothing above it moves.
-- **The free plan spins down after ~15 minutes idle**, which closes every
-  WebSocket and drops every party, and the next request then waits ~30 s for a
-  cold start. Fine for development; for real use this wants the paid instance
-  type, where the process stays up (or a free uptime monitor pinging `/healthz`
-  every 12 minutes).
+Then enter the address in the app under **Listen Together -> Use your own
+server**. Everyone in a party has to use the same one.
+
+The app has no server of its own by default. To build one in, add this to
+`local.properties` at the repository root, or set it as an environment variable:
+
+```properties
+LISTEN_TOGETHER_SERVER=https://party.example.com
+```
+
+It is only a default: an address entered in the app wins and is kept. Without
+it the app contacts no server until the listener enters one.
 
 ### Environment
 
@@ -329,7 +296,7 @@ Every one of these is optional — `config/config.go` carries the same defaults.
 | `JAM_PARTY_MAX_AGE_MS` | `43200000` | Hard ceiling on a party's life. |
 | `JAM_CONTROL_RATE_PER_SECOND` | `25` | Per-member control ceiling. |
 | `JAM_FRAME_RATE_PER_SECOND` | `30` | Per-member WebSocket frame ceiling, including ping and sync frames. |
-| `JAM_MAX_PARTIES` | `50` | Maximum concurrent parties. Conservative default for Render Free (250 sockets at five devices each). |
+| `JAM_MAX_PARTIES` | `50` | Maximum concurrent parties. A conservative default for a small host (250 sockets at five devices each). |
 | `JAM_CREATE_RATE_PER_MINUTE` | `2` | Maximum new parties per client IP per minute. |
 | `JAM_RATE_LIMIT_MAX_ENTRIES` | `10000` | Maximum tracked client IPs before new creations are rejected, preventing the limiter itself from growing without bound. |
 | `JAM_REQUEST_MAX_BYTES` | `16384` | Maximum REST request size. |
