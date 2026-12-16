@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Login
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
@@ -50,6 +49,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import com.music.bitchord.ui.components.IosSwitch
+import com.music.bitchord.ui.components.PillTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -91,6 +91,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.listentogether.JamInviteLink
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.listentogether.PartyActivity
+import com.music.bitchord.data.listentogether.PartyIdentity
 import com.music.bitchord.data.listentogether.PartyMember
 import com.music.bitchord.data.listentogether.ServerConnectionState
 import com.music.bitchord.data.listentogether.ServerUrlError
@@ -110,7 +111,7 @@ internal fun ServerUrlError.toMessageRes(): Int = when (this) {
 }
 
 /**
- * Listen together: one party, one code, up to five signed-in devices.
+ * Listen together: one party, one code, up to five devices.
  *
  * A deliberately plain screen — the designed one comes later. What it is for
  * right now is the two things the feature cannot be built without: proving that
@@ -128,11 +129,9 @@ internal fun ServerUrlError.toMessageRes(): Int = when (this) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListenTogetherScreen(
-    signedIn: Boolean,
     inviteCode: String? = null,
     inviteServer: String? = null,
     onInviteHandled: () -> Unit = {},
-    onSignIn: () -> Unit,
     contentPadding: PaddingValues,
     /**
      * Opens the server editor, which is mounted at the root rather than here.
@@ -155,6 +154,10 @@ fun ListenTogetherScreen(
     var busy by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     var nickname by remember { mutableStateOf(ListenTogether.nickname()) }
+    val onNicknameChange: (String) -> Unit = {
+        nickname = it.take(PartyIdentity.MAX_NAME_LENGTH)
+        ListenTogether.setNickname(nickname)
+    }
     var maxMembers by remember { mutableIntStateOf(5) }
     var pendingServerSwitchInvite by remember { mutableStateOf<Pair<String, String>?>(null) }
     var sheet by remember { mutableStateOf<PartySheet?>(null) }
@@ -243,11 +246,10 @@ fun ListenTogetherScreen(
         }
     }
 
-    // A link tap is already an explicit request to join. Signed-out users keep
-    // the populated code while the sign-in page is open.
-    LaunchedEffect(inviteCode, inviteServer, signedIn) {
+    // A link tap is already an explicit request to join.
+    LaunchedEffect(inviteCode, inviteServer) {
         val code = inviteCode ?: return@LaunchedEffect
-        if (!signedIn || busy) return@LaunchedEffect
+        if (busy) return@LaunchedEffect
 
         val activeServer = (ListenTogether.activePartyServerBase() ?: ListenTogether.effectiveIdleServerBase()).trim().trimEnd('/')
         val targetServer = inviteServer?.trim()?.trimEnd('/')
@@ -356,16 +358,12 @@ fun ListenTogetherScreen(
         ) {
             when (open) {
                 PartySheet.Create -> CreatePartySheet(
-                    avatarUrl = ListenTogether.myAvatarUrl(),
                     nickname = nickname,
-                    onNicknameChange = {
-                        nickname = it.take(80)
-                        ListenTogether.setNickname(nickname)
-                    },
+                    onNicknameChange = onNicknameChange,
                     maxMembers = maxMembers,
                     onMaxMembersChange = { maxMembers = it.coerceIn(2, 10) },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onCreate = {
                         busy = true
@@ -391,19 +389,15 @@ fun ListenTogetherScreen(
                         failure = null
                     },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onSubmit = { openPartyPreview(codeInput, null) },
                 )
 
                 is PartySheet.Confirm -> JoinConfirmSheet(
                     preview = open.preview,
-                    avatarUrl = ListenTogether.myAvatarUrl(),
                     nickname = nickname,
-                    onNicknameChange = {
-                        nickname = it.take(80)
-                        ListenTogether.setNickname(nickname)
-                    },
+                    onNicknameChange = onNicknameChange,
                     busy = busy,
                     error = failure,
                     onDismiss = {
@@ -478,21 +472,9 @@ fun ListenTogetherScreen(
     ) {
         SettingsPageTitle(stringResource(R.string.listen_together))
 
-        if (!signedIn) {
-            SettingsGroup(footer = stringResource(R.string.listen_together_sign_in_footer), topSpacing = 0.dp) {
-                SettingsRow(
-                    icon = SfIcons.Login,
-                    title = stringResource(R.string.sign_in),
-                    subtitle = stringResource(R.string.not_signed_in),
-                    onClick = onSignIn,
-                )
-            }
-        }
-
         if (!state.inParty) {
             PartyLanding(
-                avatarUrl = ListenTogether.myAvatarUrl(),
-                enabled = signedIn && ListenTogether.hasServer && !busy,
+                enabled = ListenTogether.hasServer && !busy,
                 // The last attempt's message does not belong on the next one.
                 onCreate = {
                     failure = null
@@ -503,6 +485,19 @@ fun ListenTogetherScreen(
                     sheet = PartySheet.JoinCode
                 },
             )
+            // Only here: a party is told the name on the way in, so a field
+            // shown during one would appear to change it and not.
+            SettingsGroup(header = stringResource(R.string.listen_together_profile)) {
+                PillTextField(
+                    value = nickname,
+                    onValueChange = onNicknameChange,
+                    placeholder = stringResource(R.string.listen_together_nickname_hint),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    container = MaterialTheme.colorScheme.background,
+                    enabled = !busy,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                )
+            }
         } else {
             InAParty(
                 state = state,

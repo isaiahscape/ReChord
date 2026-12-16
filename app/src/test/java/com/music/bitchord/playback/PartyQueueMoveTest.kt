@@ -158,4 +158,23 @@ class PartyQueueMoveTest {
         assertEquals(false, userSong.toPartyTrack(1000L).fromAutoplay)
         assertEquals(false, contextSong.toPartyTrack(1000L).fromAutoplay)
     }
+
+    @Test
+    fun songsFromSharesAndFilesAreSentWithoutTheirAddressOrCover() {
+        listOf(
+            "smb:192.168.1.20/music/a.flac" to "smb://192.168.1.20/music/cover.jpg",
+            "webdav:https://dav.mine.org/a.flac" to "https://dav.mine.org/cover.jpg",
+            "content://media/1" to "content://media/art/1",
+            "file:///storage/a.flac" to "file:///storage/cover.jpg",
+        ).forEach { (id, cover) ->
+            val sent = Song(id, "Title", "Artist", cover, durationText = "3:05").toPartyTrack(0L)
+            val json = Json.encodeToString(PartyTrack.serializer(), sent)
+
+            assertNull(sent.thumbnailUrl)
+            assertEquals(185_000L, sent.durationMs)
+            listOf("smb:", "webdav", "content:", "file:", "192.168", "mine.org", ".flac", "storage").forEach {
+                assertEquals("$it in $json", false, json.contains(it))
+            }
+        }
+    }
 }

@@ -25,6 +25,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class PartyTrack(
+    /**
+     * A name every device can read, not one device's own id for the song. Older
+     * versions send other ids here, which only title and artist can match.
+     */
     val videoId: String,
     val title: String = "",
     val artist: String = "",
@@ -34,7 +38,7 @@ data class PartyTrack(
     val fromAutoplay: Boolean = false,
 )
 
-/** One signed-in device in the party, as every other device sees it. */
+/** One device in the party, as every other device sees it. */
 @Serializable
 data class PartyMember(
     val memberId: String,

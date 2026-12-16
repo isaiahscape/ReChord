@@ -5,7 +5,6 @@ import android.os.SystemClock
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.Network
-import com.music.bitchord.BitChordApplication
 import com.music.bitchord.BuildConfig
 import com.music.bitchord.auth.EncryptedPrefs
 import com.music.bitchord.data.DebugLog as Log
@@ -110,7 +109,7 @@ val ServerConnectionState.health: ListenTogether.Health
     }
 
 /**
- * Listen together: one party, shared by up to five signed-in devices.
+ * Listen together: one party, shared by up to five devices.
  *
  * This object is the whole client half of the feature — membership, the socket,
  * the clock, and the controls any member may send. It does **not** touch the
@@ -155,11 +154,11 @@ val ServerConnectionState.health: ListenTogether.Health
  *
  * ## Identity
  *
- * Creating or joining requires a signed-in account — that is what puts real
- * names and faces in the member list on every device — and [identity] is where
- * that is enforced on this side. The server cannot verify the claim; what it
- * can do is refuse anyone without the token it minted, which is why the token
- * is stored and never shown.
+ * No account is involved. A device goes by the name its listener typed, or a
+ * neutral one, and by pseudonyms made from a secret that stays on it: see
+ * [PartyIdentity]. The server cannot verify a name; what it can do is refuse
+ * anyone without the token it minted, which is why the token is stored and
+ * never shown.
  */
 object ListenTogether {
 
@@ -692,6 +691,7 @@ object ListenTogether {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        PartyTracks.init(appContext)
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val rawSaved = prefs.getString(KEY_SERVER, null)?.trim().orEmpty()
         val normalizedSaved = when (val res = parseAndNormalizeServerUrl(rawSaved)) {
@@ -795,13 +795,11 @@ object ListenTogether {
         return job.await()
     }
 
-    /** Whether this device has an account it can jam as. */
-    fun canJoin(): Boolean = identity() != null
-
+    /** The name the party sees, or blank for a neutral one. Kept on this device only. */
     fun nickname(): String = prefs.getString(KEY_NICKNAME, null).orEmpty()
 
     fun setNickname(value: String) {
-        prefs.edit().putString(KEY_NICKNAME, value.trim().take(80)).apply()
+        prefs.edit().putString(KEY_NICKNAME, value.trim().take(PartyIdentity.MAX_NAME_LENGTH)).apply()
     }
 
     /**
@@ -847,12 +845,12 @@ object ListenTogether {
     }
 
     private suspend fun doCreateOnServer(serverBase: String, nickname: String, maxMembers: Int): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
         val membership = post(
             "$serverBase/api/parties",
             JoinRequest(
-                who.userId, who.deviceId, who.name, who.avatar, maxMembers,
+                who.userId, who.deviceId, who.name, maxMembers = maxMembers,
                 autoplayEnabled = AppSettings.autoplay.value,
             ),
         )
@@ -868,8 +866,8 @@ object ListenTogether {
                 you = membership.you,
                 members = membership.party.members,
                 maxMembers = membership.party.maxMembers,
-                playback = membership.party.playback,
-                queue = membership.party.queue,
+                playback = PartyTracks.received(membership.party.playback),
+                queue = PartyTracks.received(membership.party.queue),
                 connection = Connection.CONNECTING,
             )
         }
@@ -900,7 +898,7 @@ object ListenTogether {
     }
 
     private suspend fun doJoinOnServer(serverBase: String, code: String, nickname: String): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
         val cleaned = code.filter { it.isLetterOrDigit() }.uppercase()
         if (cleaned.length != CODE_LENGTH) {
@@ -909,7 +907,7 @@ object ListenTogether {
         refuseIfRecentlyKicked(cleaned)
         val membership = post(
             "$serverBase/api/parties/$cleaned/join",
-            JoinRequest(who.userId, who.deviceId, who.name, who.avatar),
+            JoinRequest(who.userId, who.deviceId, who.name),
             storedTokenFor(cleaned),
         )
 
@@ -924,8 +922,8 @@ object ListenTogether {
                 you = membership.you,
                 members = membership.party.members,
                 maxMembers = membership.party.maxMembers,
-                playback = membership.party.playback,
-                queue = membership.party.queue,
+                playback = PartyTracks.received(membership.party.playback),
+                queue = PartyTracks.received(membership.party.queue),
                 connection = Connection.CONNECTING,
             )
         }
@@ -983,9 +981,9 @@ object ListenTogether {
 
             val who = identity(nickname, targetBase)
                 ?: return@withContext if (_state.value.inParty) {
-                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), NO_SECURE_STORAGE)
                 } else {
-                    SwitchPartyResult.TargetFailedNoParty("Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedNoParty(NO_SECURE_STORAGE)
                 }
 
             val cleanedTargetCode = targetCode.filter { it.isLetterOrDigit() }.uppercase()
@@ -1014,7 +1012,7 @@ object ListenTogether {
             val targetJoinResult = runCatching {
                 post(
                     "$targetBase/api/parties/$cleanedTargetCode/join",
-                    JoinRequest(who.userId, who.deviceId, who.name, who.avatar),
+                    JoinRequest(who.userId, who.deviceId, who.name),
                     storedTokenFor(cleanedTargetCode),
                 )
             }
@@ -1054,13 +1052,14 @@ object ListenTogether {
                 prefs.edit().putString(KEY_CODE, membership.code).apply()
                 writeStoredToken(membership.token)
                 clock.reset()
+                PartyTracks.clear()
                 _state.value = State(
                     code = membership.code,
                     you = membership.you,
                     members = membership.party.members,
                     maxMembers = membership.party.maxMembers,
-                    playback = membership.party.playback,
-                    queue = membership.party.queue,
+                    playback = PartyTracks.received(membership.party.playback),
+                    queue = PartyTracks.received(membership.party.queue),
                     connection = Connection.CONNECTING,
                 )
             }
@@ -1087,6 +1086,7 @@ object ListenTogether {
             prefs.edit().remove(KEY_CODE).apply()
             writeStoredToken(null)
             _state.value = State()
+            PartyTracks.clear()
             if (code != null && held != null) {
                 releaseStaleSlotOnServer(currentServer, code, held)
             }
@@ -1353,11 +1353,11 @@ object ListenTogether {
                     members = party.members,
                     maxMembers = party.maxMembers,
                     hostOnlyControl = party.hostOnlyControl,
-                    playback = party.playback,
+                    playback = PartyTracks.received(party.playback),
                     // A snapshot is the one message that carries the queue
                     // unconditionally — a device that has just arrived has no
                     // other way to learn it.
-                    queue = party.queue,
+                    queue = PartyTracks.received(party.queue),
                     connection = Connection.LIVE,
                     error = null,
                 ) }
@@ -1381,7 +1381,7 @@ object ListenTogether {
                 // is the guard that keeps two simultaneous controllers from
                 // sending each other backwards.
                 if (playback.seq < _state.value.playback.seq) return
-                _state.update { it.copy(playback = playback) }
+                _state.update { it.copy(playback = PartyTracks.received(playback)) }
                 // The queue does not ride along with the state — only its
                 // sequence number does. Disagreeing with the copy held here
                 // means a queue frame was missed, which the heartbeat therefore
@@ -1397,7 +1397,7 @@ object ListenTogether {
                     runCatching { json.decodeFromJsonElement(PartyQueue.serializer(), it) }.getOrNull()
                 } ?: return
                 if (queue.seq < _state.value.queue.seq) return
-                _state.update { it.copy(queue = queue) }
+                _state.update { it.copy(queue = PartyTracks.received(queue)) }
             }
 
             "members" -> {
@@ -1475,53 +1475,12 @@ object ListenTogether {
 
     // ------------------------------------------------------------- plumbing --
 
-    private data class Identity(
-        val userId: String,
-        val deviceId: String,
-        val name: String,
-        val avatar: String?,
-    )
-
-    /**
-     * Who this device is jamming as, or null if it cannot.
-     *
-     * [AuthStore.isSignedIn][com.music.bitchord.auth.AuthStore.isSignedIn]
-     * rather than "is there a cookie": a jar with no signable secret in it is a
-     * session the app is already treating as signed out everywhere else, and a
-     * party is not the place to start disagreeing with that.
-     *
-     * [userId] is a hash of the account and profile ids, not either of them. It
-     * only has to be stable and comparable — the server never needs to know
-     * which Google account it stands for, and a party server that accumulated
-     * real account identifiers would be holding something it has no use for.
-     */
-    private fun identity(
-        nickname: String = nickname(),
-        serverBase: String = activePartyServerBase ?: resolveHttpBase(effectiveIdleServerBase()),
-    ): Identity? {
-        val store = BitChordApplication.authStore
-        if (!store.isSignedIn) return null
-        val account = store.activeSession ?: return null
-        val profile = account.profiles.firstOrNull { it.profileId == account.activeProfileId }
-            ?: account.profiles.firstOrNull()
-        val name = nickname.trim().takeIf { it.isNotBlank() }
-            ?: profile?.name?.takeIf { it.isNotBlank() }
-            ?: account.name.takeIf { it.isNotBlank() }
-            ?: account.email.substringBefore('@').takeIf { it.isNotBlank() }
-            ?: return null
+    /** Who this device is on [serverBase], or null when its secret cannot be read. */
+    private fun identity(nickname: String, serverBase: String): PartyIdentity? {
         // Fail closed when secure pseudonym storage is unavailable. Never fall
-        // back to a raw account/device identifier or a plaintext key.
+        // back to the raw install id or a plaintext key.
         val secret = pseudonymSecret() ?: return null
-        return Identity(
-            userId = PartyPseudonyms.derive(
-                secret,
-                serverBase,
-                "user:${account.accountId}:${profile?.profileId.orEmpty()}",
-            ),
-            deviceId = PartyPseudonyms.derive(secret, serverBase, "device:${deviceId()}"),
-            name = name,
-            avatar = profile?.avatar?.takeIf { it.startsWith("http") },
-        )
+        return PartyIdentity.of(secret, serverBase, deviceId(), nickname)
     }
 
     // ------------------------------------------------------- recent kicks --
@@ -1585,20 +1544,11 @@ object ListenTogether {
     }
 
     /**
-     * The picture the rest of the party will see against this device's name.
-     *
-     * Read off [identity] rather than the account directly, so the settings
-     * screen shows what will actually be sent rather than a second guess at it
-     * — including answering null in the cases a party cannot be joined at all.
-     */
-    fun myAvatarUrl(): String? = identity()?.avatar
-
-    /**
-     * This install's identity to the party, independent of who is signed in.
+     * This install's identity to the party.
      *
      * The server counts devices, not people, and uses this to tell a rejoin
-     * from a sixth device — so it has to survive a sign-out, an account switch
-     * and a process death, and must not survive an uninstall.
+     * from a sixth device — so it has to survive a process death, and must not
+     * survive an uninstall.
      */
     private fun deviceId(): String {
         prefs.getString(KEY_DEVICE, null)?.let { return it }
@@ -1615,13 +1565,12 @@ object ListenTogether {
      */
     private fun pseudonymSecret(): String? {
         cachedPseudonymSecret?.let { return it }
-        // Serialised: canJoin()/myAvatarUrl() run on the UI thread while a
-        // create or join runs on IO. Two first-ever calls racing would each
+        // Serialised: two first-ever calls racing would each
         // generate and commit their own key, and the loser's caller would
         // build an identity from a key that was immediately overwritten — a
         // host who created a party under pseudonym A, then rejoins as B.
         // Cached once verified: every identity() reopening the encrypted
-        // store was a Keystore round trip, some of them during composition.
+        // store was a Keystore round trip.
         return synchronized(pseudonymSecretLock) {
             cachedPseudonymSecret ?: run {
                 val secure = EncryptedPrefs.openSecure(appContext, SECRET_PREFS) ?: return@run null
@@ -1727,9 +1676,8 @@ object ListenTogether {
         return PartyException(
             code = parsed?.code.orEmpty().ifBlank { "http_${status.value}" },
             message = parsed?.message?.takeIf { it.isNotBlank() }
-                // 422 is the server rejecting an identity, which here can only
-                // mean the account layer handed over something blank.
-                ?: if (status.value == 422) "This account can't be used to jam."
+                // 422 is the server rejecting what this device said about itself.
+                ?: if (status.value == 422) "The party server didn’t accept this device."
                 else "The party server said ${status.value}.",
             statusCode = status.value,
         )
@@ -1790,6 +1738,8 @@ object ListenTogether {
 
     /** What a redacted address reads as. Not a hostname, so it cannot be resolved back. */
     private const val SERVER_PLACEHOLDER = "<party server>"
+
+    private const val NO_SECURE_STORAGE = "This phone’s secure storage isn’t available, so it can’t join a party."
 
     private const val UNREACHABLE = "Couldn’t reach the party server."
 

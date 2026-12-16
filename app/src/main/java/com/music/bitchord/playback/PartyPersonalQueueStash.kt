@@ -51,11 +51,10 @@ object PartyPersonalQueueStash {
             }
             return false
         }
-        val songs = (0 until player.mediaItemCount).mapNotNull { idx ->
-            player.getMediaItemAt(idx).toSong().takeUnless { it.isDeviceFile() }
-        }
-        if (songs.isEmpty()) return false
-        val safeIndex = player.currentMediaItemIndex.coerceIn(0, songs.size - 1)
+        // Device files included: this copy never leaves the phone, and without
+        // them a queue of local music would be gone after the party.
+        val songs = (0 until player.mediaItemCount).map { player.getMediaItemAt(it).toSong() }
+        val safeIndex = player.currentMediaItemIndex.coerceIn(songs.indices)
         stash(
             songs = songs,
             index = safeIndex,
@@ -186,9 +185,6 @@ object PartyPersonalQueueStash {
             )
         }
     }
-
-    private fun Song.isDeviceFile(): Boolean =
-        videoId.startsWith("content://") || videoId.startsWith("file://")
 
     private const val PREFS_NAME = "bitchord_party_queue_stash"
     private const val KEY_STASH = "stashed_queue"

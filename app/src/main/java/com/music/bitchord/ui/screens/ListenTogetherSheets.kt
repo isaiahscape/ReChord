@@ -84,10 +84,10 @@ internal sealed interface PartySheet {
 }
 
 /**
- * This device's own face, lit from behind.
+ * The listener, lit from behind.
  *
  * The glow is the whole of the decoration on the landing screen, and it is one
- * blurred circle rather than a pattern: the listener's picture is the subject,
+ * blurred circle rather than a pattern: the listener is the subject,
  * and a field of shapes around it — the obvious thing to reach for — competes
  * with the one element that is actually about them.
  *
@@ -97,7 +97,6 @@ internal sealed interface PartySheet {
  */
 @Composable
 internal fun GlowingAvatar(
-    url: String?,
     modifier: Modifier = Modifier,
     size: Dp = 104.dp,
     glow: Color = MaterialTheme.colorScheme.primary,
@@ -153,31 +152,20 @@ internal fun GlowingAvatar(
                     shape = CircleShape,
                 ),
         )
-        if (url != null) {
-            AsyncImage(
-                model = url,
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.Person,
                 contentDescription = null,
-                modifier = Modifier
-                    .size(size)
-                    .clip(CircleShape)
-                    .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(size * 0.45f),
             )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(size)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(size * 0.45f),
-                )
-            }
         }
     }
 }
@@ -192,7 +180,6 @@ internal fun GlowingAvatar(
  */
 @Composable
 internal fun PartyLanding(
-    avatarUrl: String?,
     enabled: Boolean,
     onCreate: () -> Unit,
     onJoin: () -> Unit,
@@ -205,7 +192,7 @@ internal fun PartyLanding(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(28.dp))
-        GlowingAvatar(url = avatarUrl)
+        GlowingAvatar()
         Spacer(Modifier.height(20.dp))
         Text(
             text = stringResource(R.string.listen_together_landing_title),
@@ -304,7 +291,6 @@ private fun SheetError(message: String?) {
  */
 @Composable
 internal fun CreatePartySheet(
-    avatarUrl: String?,
     nickname: String,
     onNicknameChange: (String) -> Unit,
     maxMembers: Int,
@@ -324,7 +310,7 @@ internal fun CreatePartySheet(
         )
         Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PartySheetAvatar(url = avatarUrl)
+            PartySheetAvatar()
             Spacer(Modifier.width(ICON_GAP))
             PillTextField(
                 value = nickname,
@@ -393,30 +379,22 @@ private fun StepperButton(label: String, enabled: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** The avatar as the sheets draw it — larger than a settings row's glyph. */
+/** This device's listener as the sheets draw them — larger than a settings row's glyph. */
 @Composable
-private fun PartySheetAvatar(url: String?, size: Dp = 40.dp) {
-    if (url != null) {
-        AsyncImage(
-            model = url,
+private fun PartySheetAvatar(size: Dp = 40.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Rounded.Person,
             contentDescription = null,
-            modifier = Modifier.size(size).clip(CircleShape),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size * 0.5f),
         )
-    } else {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.Person,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(size * 0.5f),
-            )
-        }
     }
 }
 
@@ -543,7 +521,6 @@ internal fun MemberAvatarStack(
 @Composable
 internal fun JoinConfirmSheet(
     preview: PartyPreview,
-    avatarUrl: String?,
     nickname: String,
     onNicknameChange: (String) -> Unit,
     busy: Boolean,
@@ -597,7 +574,7 @@ internal fun JoinConfirmSheet(
         }
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PartySheetAvatar(url = avatarUrl)
+            PartySheetAvatar()
             Spacer(Modifier.width(ICON_GAP))
             PillTextField(
                 value = nickname,
@@ -726,7 +703,3 @@ internal fun InviteSheet(
         Spacer(Modifier.height(16.dp))
     }
 }
-
-/** @see ListenTogether.myAvatarUrl */
-@Composable
-internal fun rememberMyAvatar(): String? = ListenTogether.myAvatarUrl()
