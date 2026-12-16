@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">動画の曲では Automix はサポートされていません</string>
     <string name="automix_stopped_in_party">Automix: 一緒に聴く中は停止</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">次に再生される、似た曲</string>
     <string name="bit_depth">%1$dビット</string>
     <string name="cancel">キャンセル</string>
     <string name="cast">Cast</string>
@@ -33,8 +32,6 @@
     <string name="listen_together_away">離席中 — 枠は確保されています</string>
     <string name="listen_together_host">ホスト</string>
     <string name="listen_together_in_party">パーティー中 · %1$s</string>
-    <string name="listen_together_jam">%1$s のジャム</string>
-    <string name="listen_together_jam_unnamed">一緒に聴いています</string>
     <string name="listen_together_manage">管理</string>
     <string name="listen_together_you">あなた</string>
     <string name="mixing">ミキシング</string>
@@ -198,4 +195,8 @@
     <string name="queue_download">ダウンロード</string>
     <string name="queue_selection_remove">削除</string>
     <string name="queue_add_all_to_playlist">すべてプレイリストに追加</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <string name="player_add_to_playlist">プレイリストに追加</string>
 </resources>

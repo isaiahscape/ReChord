@@ -1643,4 +1643,10 @@
     <string name="drive_over_cellular_subtitle">Wenn aus, warten automatische Synchronisierungen auf WLAN</string>
     <string name="onboarding_add_server">Server oder Add-on hinzufügen</string>
     <string name="onboarding_skip">Vorerst überspringen</string>
+    <string name="settings_group_your_music">Deine Musik</string>
+    <string name="settings_group_this_phone">Dieses Smartphone</string>
+    <string name="fluid_background">Fließender Songtext-Hintergrund</string>
+    <string name="fluid_background_subtitle">Die Farben des Covers fließen hinter dem Songtext, gezeichnet von der Diffuse-App</string>
+    <string name="fluid_background_missing">Benötigt die kostenlose Diffuse-App. Zum Herunterladen tippen</string>
+    <string name="fluid_background_update">Benötigt eine neuere Version der Diffuse-App. Zum Herunterladen tippen</string>
 </resources>

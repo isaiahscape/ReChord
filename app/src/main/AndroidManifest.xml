@@ -76,6 +76,9 @@
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- Draws the fluid lyrics background where it is installed: see DiffuseLink. -->
+        <package android:name="com.depthware.lwp.diffuse.v2" />
+        <package android:name="com.depthware.lwp.diffuse.v2.flick" />
     </queries>
 
     <application

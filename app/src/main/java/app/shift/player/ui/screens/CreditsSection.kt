@@ -12,7 +12,7 @@ private data class CreditEntry(
     val url: String? = null,
 )
 
-private val CREDIT_DIVIDER_INSET = 18.dp
+private val CREDIT_DIVIDER_INSET = ROW_INSET
 
 private val FOUNDATION_CREDITS = listOf(
     CreditEntry(
@@ -53,6 +53,12 @@ private val INSPIRATION_CREDITS = listOf(
         license = "GPL-3.0",
         description = "By @realidkroo. Original design inspiration for the Vinyl (black) and Poster Now Playing skin concepts.",
         url = "https://github.com/realidkroo/Mochy-Music",
+    ),
+    CreditEntry(
+        title = "Diffuse",
+        license = null,
+        description = "Fluid live wallpaper, originally created by JustZht. Where the Diffuse app is installed it draws the fluid lyrics background. The connection follows the one Flick (MIT, moss-apps) uses.",
+        url = ProjectLinks.DIFFUSE_RELEASES,
     ),
     CreditEntry(
         title = "Auris",

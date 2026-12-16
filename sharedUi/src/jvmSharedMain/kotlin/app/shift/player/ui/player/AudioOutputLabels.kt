@@ -9,7 +9,7 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Bluetooth and USB devices carry their own name and keep it. The phone's own
  * speaker and a pair of wired headphones do not — `productName` gives the
- * *phone's* model for both, which is why the caption used to read "SM-S911B"
+ * *phone's* model for both, which is why this used to read "SM-S911B"
  * — so those get a label from here instead.
  */
 @Composable
@@ -23,26 +23,4 @@ internal fun outputLabel(device: AudioOutputDevice, accountName: String?): Strin
         firstName != null -> stringResource(Res.string.personal_phone, firstName)
         else -> stringResource(Res.string.this_phone)
     }
-}
-
-/**
- * The name of whatever is playing the music, for the line under the transport.
- *
- * Derived from the same list the picker shows, so the two can never disagree —
- * which they did constantly when this read `android.media.MediaRouter`'s
- * selected route and the picker read the audio devices.
- */
-@Composable
-internal fun rememberAudioOutputName(accountName: String?): String {
-    val outputs = rememberAudioOutputs()
-    val active = outputs.firstOrNull { it.isActive }
-        ?: return if (accountName.isNullOrBlank()) {
-            stringResource(Res.string.this_phone)
-        } else {
-            stringResource(
-                Res.string.personal_phone,
-                accountName.trim().split(Regex("\\s+")).first(),
-            )
-        }
-    return outputLabel(active, accountName)
 }

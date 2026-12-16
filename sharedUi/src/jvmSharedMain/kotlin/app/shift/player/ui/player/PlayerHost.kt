@@ -156,6 +156,14 @@ interface PlayerHost {
     fun rememberPlayerFrost(): PlayerFrost? = null
 
     /**
+     * A moving picture of the playing song for the lyrics to lie on, where this
+     * platform has something to draw one. Nothing otherwise, or until its first
+     * frame: what is under it shows.
+     */
+    @Composable
+    fun FluidBackdrop(modifier: Modifier) = Unit
+
+    /**
      * Whether lines can be put on a share card here. False hides the pick mode
      * altogether rather than offering a mode with nowhere to put its result.
      */

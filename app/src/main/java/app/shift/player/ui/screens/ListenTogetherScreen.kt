@@ -48,7 +48,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import app.shift.player.ui.components.PillTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -521,7 +521,7 @@ fun ListenTogetherScreen(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET + 4.dp, top = 12.dp),
+                    modifier = Modifier.padding(start = GROUP_INSET + 20.dp, end = GROUP_INSET + 20.dp, top = 12.dp),
                 )
             }
         }
@@ -858,7 +858,7 @@ private fun InAParty(
                 title = stringResource(R.string.listen_together_host_only),
                 subtitle = stringResource(R.string.listen_together_host_only_subtitle),
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = state.hostOnlyControl,
                         onCheckedChange = onSetHostOnlyControl,
                     )

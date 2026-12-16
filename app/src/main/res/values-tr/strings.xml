@@ -1600,4 +1600,10 @@
     <string name="drive_over_cellular_subtitle">Kapalıyken otomatik eşitlemeler Wi-Fi\'ı bekler</string>
     <string name="onboarding_add_server">Sunucu veya eklenti ekle</string>
     <string name="onboarding_skip">Şimdilik atla</string>
+    <string name="settings_group_your_music">Müziğin</string>
+    <string name="settings_group_this_phone">Bu telefon</string>
+    <string name="fluid_background">Akışkan şarkı sözü arka planı</string>
+    <string name="fluid_background_subtitle">Kapağın renkleri sözlerin arkasında akar, Diffuse uygulaması çizer</string>
+    <string name="fluid_background_missing">Ücretsiz Diffuse uygulaması gerekir. Edinmek için dokunun</string>
+    <string name="fluid_background_update">Diffuse uygulamasının daha yeni bir sürümü gerekir. Edinmek için dokunun</string>
 </resources>

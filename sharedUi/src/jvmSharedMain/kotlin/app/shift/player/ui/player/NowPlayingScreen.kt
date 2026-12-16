@@ -1940,7 +1940,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     val onVolumeChange: (Float) -> Unit = volume::drag
     val onVolumeChangeFinished: () -> Unit = volume::release
 
-    // Lyrics, output and queue, with the output name under them — the row both
+    // The next song, lyrics and output — the row both
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val openLayoutPicker = onOpenLayoutPicker?.takeIf { !lyricsOpen && !queueOpen }?.let { open ->
@@ -1951,6 +1951,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         PlayerActionRow(
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
+            upNext = remember(queue, queueIndex) { upNextOf(queue, queueIndex) },
             shuffleEnabled = shuffleEnabled,
             repeatMode = repeatMode,
             onToggleLyrics = toggleLyrics,
@@ -1958,22 +1959,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,
             onOpenOutput = openAudioOutput,
+            onAddToPlaylist = { onQueueAddAllToPlaylist(listOf(song)) },
             compactToFit = compactToFit,
         )
-        if (!(sideways && !largeWindow)) {
-            Spacer(Modifier.height(if (compactPortrait) 8.dp else 18.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth().height(20.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                OutputCaption(
-                    accountName = accountName,
-                    onOpenOutput = openAudioOutput,
-                    onOpenMembers = openListenTogetherMembers,
-                    isPlaying = isPlaying,
-                )
-            }
-        }
     }
 
     // The drawers and dialogs the player raises over itself. Mounted beside
@@ -1990,9 +1978,10 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     showAudioPipeline = true
                 },
                 onOpenCast = { showCast = true },
+                // In a party the question is who is in it; its page is one tap further.
                 onListenTogether = {
                     showAudioOutput = false
-                    onListenTogether()
+                    if (PlayerPlatform.host.party.value.inParty) openListenTogetherMembers() else onListenTogether()
                 },
                 castAllowed = song.localUri == null &&
                     !song.videoId.startsWith("content://") &&
@@ -2277,7 +2266,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         picked = lyricPicker.picks,
                         onPickLine = lyricPicker.pick,
                         onTogglePick = lyricPicker.toggle,
-                        centerFocus = true,
+                        // Upright, the line being sung is near the top, with what
+                        // comes next under it; beside the artwork, in the middle.
+                        centerFocus = sideways,
                         onScrollingChange = onScroll,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -2362,7 +2353,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         dismissBandBottom = bounds.bottom
                     },
                     queuePreview = if (queueDragging) ({ queueSlide.floatValue }) else null,
-                    onDismissPane = { queueSelection.clear(); queueOpen = false; closeLyrics() },
                     playbackOrigin = if (hideSongStatus) null else playbackOriginText(song, playedBy),
                     onOpenPlaybackOrigin = openPlaybackOrigin,
                     onOpenAlbum = onOpenAlbum,
@@ -2411,6 +2401,39 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     actions = playerActions,
                     landscape = sideways,
                     onToggleRotate = onToggleRotate,
+                    lyricsBackdrop = { LyricsBackdrop(lyricsOpen, reduceAnimation, fullArtworkBlurContent) },
+                    lyricsChrome = { headerCover ->
+                        if (headerCover != null) {
+                            LyricsHeader(
+                                song = song,
+                                liked = likeStatus == LikeStatus.LIKE,
+                                canLike = song.localUri != null,
+                                onFavorite = onToggleLike,
+                                onMenu = onOpenMenu,
+                                onClose = closeLyrics,
+                                coverModifier = headerCover,
+                            )
+                        } else {
+                            LyricsDeck(
+                                shown = shown,
+                                durationMs = durationMs,
+                                mixing = mixing && !scrub.scrubbing,
+                                onScrub = { if (durationMs > 0L && !controlsLocked) onScrub(it) },
+                                onScrubFinished = { if (durationMs > 0L && !controlsLocked) onScrubFinished() },
+                                isPlaying = isPlaying,
+                                isLoading = isLoading,
+                                previousEnabled = !controlsLocked && (hasPrevious || pastRestartPoint),
+                                nextEnabled = !controlsLocked && hasNext,
+                                onPrevious = onPrevious,
+                                onPlayPause = onPlayPause,
+                                onNext = onNext,
+                                shuffleEnabled = shuffleEnabled,
+                                repeatMode = repeatMode,
+                                onToggleShuffle = onToggleShuffle,
+                                onCycleRepeat = onCycleRepeat,
+                            )
+                        }
+                    },
                 )
             }
         } else if (landscape) {
@@ -2488,6 +2511,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         .hazeSource(queueHaze, zIndex = -1f),
                                 ),
                         )
+                        LyricsBackdrop(visible = lyricsOpen && !layoutPreview, reduceAnimation = reduceAnimation, still = null)
                     },
                     artwork = { artworkModifier ->
                         LandscapeArtwork(
@@ -2717,6 +2741,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             .graphicsLayer { alpha = fullArtworkBackdropAlpha },
                     )
                 }
+                // Over the still, and outside what is recorded: a shared card and
+                // the frosted bars keep the cover's own blur.
+                LyricsBackdrop(visible = lyricsOpen && !layoutPreview, reduceAnimation = reduceAnimation, still = null)
 
                 // This transparent top gradient is always present while the modal
                 // player owns the system bar. Its opacity follows the actual top-band

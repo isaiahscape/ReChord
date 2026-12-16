@@ -1696,4 +1696,10 @@
     <string name="drive_over_cellular_subtitle">Gdy wyłączone, automatyczne synchronizacje czekają na Wi-Fi</string>
     <string name="onboarding_add_server">Dodaj serwer lub wtyczkę</string>
     <string name="onboarding_skip">Pomiń na razie</string>
+    <string name="settings_group_your_music">Twoja muzyka</string>
+    <string name="settings_group_this_phone">Ten telefon</string>
+    <string name="fluid_background">Płynne tło tekstu</string>
+    <string name="fluid_background_subtitle">Kolory okładki płyną za tekstem, rysuje je aplikacja Diffuse</string>
+    <string name="fluid_background_missing">Wymaga bezpłatnej aplikacji Diffuse. Dotknij, aby ją pobrać</string>
+    <string name="fluid_background_update">Wymaga nowszej wersji aplikacji Diffuse. Dotknij, aby ją pobrać</string>
 </resources>

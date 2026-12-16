@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,7 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,9 +43,9 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,6 +73,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -81,15 +83,15 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import app.shift.player.ui.components.longPressMenuClickable
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -102,7 +104,6 @@ import coil3.compose.AsyncImage
 import app.shift.player.data.model.ROW_ART_PX
 import app.shift.player.data.model.artworkAt
 import app.shift.player.ui.graphics.rememberCompactArtworkRequest
-import app.shift.player.ui.components.thumbnailBorder
 import app.shift.player.ui.icons.ShiftIcons
 import androidx.compose.material3.darkColorScheme
 import app.shift.player.data.model.QueueEntryIdentity
@@ -299,7 +300,7 @@ private fun LazyListScope.queueHeadingItem(
     if (!hasPreviousSection) {
         if (visible) {
             item(key = key) {
-                Box(Modifier.bleedHorizontally(PLAYER_GUTTER)) {
+                Box(Modifier.bleedHorizontally(QUEUE_CARD_INSET)) {
                     Box(Modifier.padding(horizontal = PLAYER_GUTTER)) { content() }
                 }
             }
@@ -310,7 +311,7 @@ private fun LazyListScope.queueHeadingItem(
         AnimatedVisibility(
             visible = visible,
             // Keep outward-aligned actions inside the heading's animated clip.
-            modifier = queueMotion(reduceAnimation, heading = true).bleedHorizontally(PLAYER_GUTTER),
+            modifier = queueMotion(reduceAnimation, heading = true).bleedHorizontally(QUEUE_CARD_INSET),
             enter = if (reduceAnimation) EnterTransition.None else
                 fadeIn(tween(160)) + expandVertically(tween(160), expandFrom = Alignment.Top),
             exit = if (reduceAnimation) ExitTransition.None else
@@ -449,10 +450,7 @@ internal fun InlineQueue(
     }
     val nowPlaying = tracks.nowPlaying
     val contextSong = tracks.context.firstOrNull()?.song
-    val contextTitle = contextSong?.playbackSource?.takeIf { it.isNotBlank() }
-        ?: contextSong?.albumName?.takeIf { it.isNotBlank() }
-        ?: nowPlaying?.song?.playbackSource?.takeIf { it.isNotBlank() }
-        ?: nowPlaying?.song?.albumName?.takeIf { it.isNotBlank() }
+    val contextTitle = queueSourceOf(contextSong) ?: queueSourceOf(nowPlaying?.song)
 
     // Start at what plays next; history stays above, reachable by scrolling up.
     // Include the entry key because trimming history can leave the index unchanged.
@@ -566,23 +564,26 @@ internal fun InlineQueue(
                     // drag on itself and slides the whole player away.
                     .nestedScroll(keepScroll)
                     .then(if (collapsePlayerOnScroll) Modifier.nestedScroll(controlsOnScroll) else Modifier),
-                contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, bottom = footerHeight + playerDeckInset),
+                contentPadding = PaddingValues(start = QUEUE_CARD_INSET, end = QUEUE_CARD_INSET, bottom = footerHeight + playerDeckInset),
             ) {
                 queueHeadingItem(
                     "header-history", tracks.history.isNotEmpty(), reduceAnimation,
                     hasPreviousSection = false,
                 ) {
                     QueueHeading(
+                        icon = Icons.Rounded.History,
                         title = stringResource(Res.string.previously_played),
+                        count = tracks.history.size,
                         modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
                     ) {
                         if (!selectionState.active) if (canAddAll) QueueAddAllButton(controlsLocked) { addAll(tracks.history) }
                     }
                 }
                 if (tracks.history.isNotEmpty()) {
-                    items(tracks.history, key = { it.key }) { track ->
+                    itemsIndexed(tracks.history, key = { _, it -> it.key }) { index, track ->
                         SwipeableQueueRow(
                             track = track,
+                            shape = queueCardShape(index, tracks.history.size),
                             onClick = { jumpTo(track.timelineIndex) },
                             onLongPress = { onSongMenu(track.timelineIndex, track.song) },
                             locked = controlsLocked,
@@ -600,9 +601,10 @@ internal fun InlineQueue(
                     hasPreviousSection = tracks.history.isNotEmpty(),
                 ) {
                     QueueHeading(
+                        icon = ShiftIcons.Queue,
                         title = stringResource(Res.string.next_in_queue),
+                        count = tracks.user.size,
                         modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
-                        hasClearAction = true,
                     ) {
                         if (!selectionState.active) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -624,6 +626,8 @@ internal fun InlineQueue(
                     hasPreviousSection = tracks.history.isNotEmpty() || tracks.user.isNotEmpty(),
                 ) {
                     QueueHeading(
+                        icon = ShiftIcons.MusicNote,
+                        count = tracks.context.size,
                         title = if (contextTitle != null) {
                             stringResource(Res.string.next_from, contextTitle)
                         } else {
@@ -642,7 +646,12 @@ internal fun InlineQueue(
                     "autoplay-heading", tracks.autoplay.isNotEmpty(), reduceAnimation,
                     hasPreviousSection = tracks.history.isNotEmpty() || tracks.user.isNotEmpty() || tracks.context.isNotEmpty(),
                 ) {
-                    AutoplayHeading {
+                    QueueHeading(
+                        icon = ShiftIcons.Infinity,
+                        title = stringResource(Res.string.autoplay),
+                        count = tracks.autoplay.size,
+                        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                    ) {
                         if (canAddAll && !selectionState.active) {
                             QueueAddAllButton(controlsLocked) { addAll(tracks.autoplay) }
                         }
@@ -657,13 +666,15 @@ internal fun InlineQueue(
             // from the finger alone, so nothing the list does underneath — a
             // swap, a relayout, a scroll — can move it.
             drag.held?.let { held ->
-                Box(Modifier.matchParentSize().padding(horizontal = PLAYER_GUTTER)) {
+                Box(Modifier.matchParentSize().padding(horizontal = QUEUE_CARD_INSET)) {
                     InlineQueueRow(
                         song = held.song,
                         onClick = {},
                         draggable = true,
                         lifted = true,
-                        modifier = Modifier.offset { IntOffset(0, drag.heldTop.roundToInt()) },
+                        modifier = Modifier
+                            .offset { IntOffset(0, drag.heldTop.roundToInt()) }
+                            .padding(vertical = QUEUE_CARD_GAP / 2),
                     )
                 }
             }
@@ -709,7 +720,7 @@ private fun LazyListScope.queueSection(
     commitSwipe: suspend (QueueTrack, QueueSwipeAction) -> Boolean,
     selection: QueueSelectionState,
 ) {
-    items(rows, key = { it.key }) { track ->
+    itemsIndexed(rows, key = { _, it -> it.key }) { index, track ->
         val held = drag.held?.key == track.key
         if (held) {
             // Scrolled far enough to be disposed, the row takes its gesture
@@ -718,6 +729,7 @@ private fun LazyListScope.queueSection(
         }
         SwipeableQueueRow(
             track = track,
+            shape = queueCardShape(index, rows.size),
             onClick = { onJumpTo(track.timelineIndex) },
             onLongPress = { onSongMenu(track.timelineIndex, track.song) },
             locked = locked,
@@ -739,6 +751,7 @@ private fun LazyListScope.queueSection(
 @Composable
 private fun SwipeableQueueRow(
     track: QueueTrack,
+    shape: Shape,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     locked: Boolean,
@@ -759,7 +772,8 @@ private fun SwipeableQueueRow(
             onClick = { selection.toggle(track) },
             locked = locked || selection.busy,
             selectionChecked = selection.isSelected(track),
-            modifier = modifier,
+            shape = shape,
+            modifier = modifier.padding(vertical = QUEUE_CARD_GAP / 2),
         )
         return
     }
@@ -769,7 +783,8 @@ private fun SwipeableQueueRow(
         reduceAnimation = reduceAnimation,
         canCommit = canCommitSwipe,
         onCommit = commitSwipe,
-        modifier = modifier,
+        shape = shape,
+        modifier = modifier.padding(vertical = QUEUE_CARD_GAP / 2),
     ) { interactive ->
         // The handle survives ordinary recomposition; swipe visibility also
         // gates its detector. Its callbacks read live gates, not captured ones.
@@ -780,6 +795,7 @@ private fun SwipeableQueueRow(
         var handleDragging by remember(track.key) { mutableStateOf(false) }
         InlineQueueRow(
             song = track.song,
+            shape = shape,
             onClick = { if (interactive) onClick() },
             onLongPress = { if (interactive) onLongPress() },
             locked = locked,
@@ -798,42 +814,41 @@ private fun SwipeableQueueRow(
     }
 }
 
+/** What a section is, how long it is, and what can be done with all of it. */
 @Composable
 private fun QueueHeading(
+    icon: ImageVector,
     title: String,
+    count: Int,
     modifier: Modifier = Modifier,
-    hasClearAction: Boolean = false,
     trailing: @Composable () -> Unit = {},
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White.copy(alpha = 0.75f),
-            modifier = Modifier.weight(1f),
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.75f),
+            modifier = Modifier.size(22.dp),
         )
-        QueueHeadingActions(hasClearAction = hasClearAction, content = trailing)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = pluralStringResource(Res.plurals.queue_track_count, count, count),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        trailing()
     }
-}
-
-/** Align the visible action edge without changing its touch target or a pair's spacing. */
-@Composable
-private fun QueueHeadingActions(
-    hasClearAction: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    // Match the row's 20.dp handle: a 4.dp slot, relative offset, and 4/24 vector inset.
-    val handleOffset = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 4.dp else (-4).dp
-    val handleEndInset = 4.dp - handleOffset + 20.dp * (4f / 24f)
-    val actionEndInset = if (hasClearAction) {
-        8.dp
-    } else {
-        // The add-all vector ends 3/24 inside its 20.dp box, centered in the button.
-        val minimumSize = LocalMinimumInteractiveComponentSize.current
-        val buttonSize = if (minimumSize.value > 40f) minimumSize else 40.dp
-        (buttonSize - 20.dp) / 2 + 20.dp * (3f / 24f)
-    }
-    Box(Modifier.offset(x = actionEndInset - handleEndInset)) { content() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -873,40 +888,6 @@ private fun QueueClearButton(style: TextStyle, locked: Boolean, onClear: () -> U
             .clickable(enabled = !locked, onClick = onClear)
             .padding(horizontal = 8.dp, vertical = 4.dp),
     )
-}
-
-@Composable
-private fun AutoplayHeading(
-    modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit = {},
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            ShiftIcons.Infinity,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.75f),
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(Res.string.autoplay),
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
-            )
-            Text(
-                text = stringResource(Res.string.autoplay_queue_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.55f),
-            )
-        }
-        QueueHeadingActions(content = trailing)
-    }
 }
 
 /**
@@ -1148,6 +1129,7 @@ fun QueueSongPreview(song: Song) {
 @Composable
 private fun InlineQueueRow(
     song: Song,
+    shape: Shape = QueueCardAlone,
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
     selectionChecked: Boolean? = null,
@@ -1165,19 +1147,68 @@ private fun InlineQueueRow(
     onDrag: (Float) -> Unit = {},
     onDragEnd: () -> Unit = {},
 ) {
-    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-
-    val handle: @Composable () -> Unit = {
-        if (draggable) {
-            Icon(
-                Icons.Rounded.DragHandle,
-                contentDescription = stringResource(Res.string.drag_to_reorder),
-                tint = Color.White.copy(alpha = 0.4f),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(
+                when {
+                    lifted -> QUEUE_CARD_LIFTED
+                    selectionChecked == true -> QUEUE_CARD_SELECTED
+                    else -> QUEUE_CARD_FILL
+                },
+            )
+            // Disabled rather than ignored: a tap that ripples and then does
+            // nothing reads as the app having missed it.
+            .then(
+                if (selectionChecked != null) Modifier.clickable(enabled = !locked, onClick = onClick)
+                else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress),
+            )
+            .padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (selectionChecked != null) {
+            Checkbox(
+                checked = selectionChecked,
+                onCheckedChange = { onClick() },
+                enabled = !locked,
+                modifier = Modifier.size(32.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        AsyncImage(
+            model = rememberCompactArtworkRequest(
+                rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+                ROW_ART_PX,
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(54.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White.copy(alpha = 0.08f)),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            ExplicitSongTitle(
+                song = song,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White.copy(alpha = 0.95f),
+            )
+            Text(
+                text = song.artist,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.6f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (draggable && selectionChecked == null && !preview) {
+            Box(
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(width = 52.dp, height = 48.dp)
                     .alpha(if (controlsVisible) 1f else 0f)
                     .then(if (controlsVisible) Modifier else Modifier.clearAndSetSemantics {})
-                    .offset(x = if (ltr) 4.dp else (-4).dp)
                     .pointerInput(controlsVisible) {
                         if (!controlsVisible) return@pointerInput
                         detectDragGestures(
@@ -1190,67 +1221,17 @@ private fun InlineQueueRow(
                             },
                         )
                     },
-            )
-            Spacer(Modifier.width(4.dp))
-        } else if (ltr) {
-            Spacer(Modifier.width(24.dp))
-        }
-    }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (lifted || selectionChecked == true) Color.White.copy(alpha = 0.06f) else Color.Transparent)
-            // Disabled rather than ignored: a tap that ripples and then does
-            // nothing reads as the app having missed it.
-            .then(
-                if (selectionChecked != null) Modifier.clickable(enabled = !locked, onClick = onClick)
-                else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress),
-            )
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selectionChecked != null) {
-            Checkbox(
-                checked = selectionChecked,
-                onCheckedChange = { onClick() },
-                enabled = !locked,
-                modifier = Modifier.size(32.dp),
-            )
-        } else if (!preview && !ltr) {
-            handle()
-        }
-        AsyncImage(
-            model = rememberCompactArtworkRequest(
-                rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
-                ROW_ART_PX,
-            ),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .thumbnailBorder(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.08f)),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            ExplicitSongTitle(
-                song = song,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.92f),
-            )
-            Text(
-                text = song.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.55f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        when {
-            selectionChecked != null -> Spacer(Modifier.width(24.dp))
-            !preview -> handle()
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.DragHandle,
+                    contentDescription = stringResource(Res.string.drag_to_reorder),
+                    tint = Color.White.copy(alpha = 0.5f),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        } else {
+            Spacer(Modifier.width(16.dp))
         }
     }
 }

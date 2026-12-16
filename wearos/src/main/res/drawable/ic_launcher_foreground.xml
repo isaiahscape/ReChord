@@ -6,8 +6,8 @@
     <group
         android:pivotX="128"
         android:pivotY="128"
-        android:scaleX="0.85"
-        android:scaleY="0.85"
+        android:scaleX="0.66"
+        android:scaleY="0.66"
         android:rotation="35">
         <path android:fillColor="@color/ic_launcher_top" android:pathData="M122,50 A64,64 0 0 0 122,178 V131 A17,17 0 0 1 122,97 Z" />
         <path android:fillColor="@color/ic_launcher_bottom" android:pathData="M134,78 A64,64 0 0 1 134,206 V159 A17,17 0 0 0 134,125 Z" />

@@ -9,4 +9,7 @@ object ProjectLinks {
     const val NOTICE = "$REPOSITORY/blob/main/NOTICE"
     const val MAINTAINERS = "$REPOSITORY/blob/main/MAINTAINERS.md"
     const val LATEST_RELEASE_API = "https://api.github.com/repos/$OWNER_AND_NAME/releases/latest"
+
+    /** The app that draws the fluid lyrics background. */
+    const val DIFFUSE_RELEASES = "https://github.com/isaiahscape/diffuse/releases"
 }

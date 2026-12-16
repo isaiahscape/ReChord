@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Delete
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -70,6 +70,7 @@ internal fun QueueSwipeRow(
     reduceAnimation: Boolean,
     canCommit: (QueueTrack, QueueSwipeAction) -> Boolean,
     onCommit: suspend (QueueTrack, QueueSwipeAction) -> Boolean,
+    shape: Shape,
     modifier: Modifier = Modifier,
     content: @Composable (interactive: Boolean) -> Unit,
 ) {
@@ -204,7 +205,7 @@ internal fun QueueSwipeRow(
             .fillMaxWidth()
             // Clip outside the measuring modifier: its reported (collapsing)
             // height, not the child's unchanged natural height, is the viewport.
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 // One invisible pixel keeps a collapsed first-visible lazy item

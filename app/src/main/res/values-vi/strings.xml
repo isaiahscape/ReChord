@@ -1551,4 +1551,10 @@
     <string name="drive_over_cellular_subtitle">Khi tắt, đồng bộ tự động sẽ chờ Wi-Fi</string>
     <string name="onboarding_add_server">Thêm máy chủ hoặc tiện ích mở rộng</string>
     <string name="onboarding_skip">Bỏ qua tạm thời</string>
+    <string name="settings_group_your_music">Nhạc của bạn</string>
+    <string name="settings_group_this_phone">Điện thoại này</string>
+    <string name="fluid_background">Nền lời bài hát chuyển động</string>
+    <string name="fluid_background_subtitle">Màu bìa chảy phía sau lời bài hát, do ứng dụng Diffuse vẽ</string>
+    <string name="fluid_background_missing">Cần ứng dụng Diffuse miễn phí. Chạm để tải</string>
+    <string name="fluid_background_update">Cần phiên bản Diffuse mới hơn. Chạm để tải</string>
 </resources>

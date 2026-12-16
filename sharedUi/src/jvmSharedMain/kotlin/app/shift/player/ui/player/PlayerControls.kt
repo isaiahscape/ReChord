@@ -125,7 +125,6 @@ import app.shift.player.ui.icons.ShiftIcons
 import dev.chrisbanes.haze.HazeState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.NerdStats
-import app.shift.player.data.listentogether.PartyMember
 import app.shift.player.data.settings.TrackAnalysisState
 import app.shift.player.data.model.Song
 import java.util.Locale
@@ -140,7 +139,7 @@ import kotlin.math.roundToInt
  * to undo work that has not landed yet. One tap is all a toggle can usefully
  * mean in that window, so the rest are dropped rather than queued behind it.
  */
-private const val SHUFFLE_TAP_WINDOW_MS = 400L
+internal const val SHUFFLE_TAP_WINDOW_MS = 400L
 
 /**
  * "Playing from …", "Played by …" or the radio station — what the player is
@@ -657,16 +656,19 @@ internal fun VolumeRow(
 }
 
 /**
- * Lyrics, the capsule, and the queue — the row both layouts end on.
+ * The row every layout ends on: what plays next, adding the playing song to a
+ * playlist, the lyrics, and where the sound goes. It lies on the player with
+ * nothing behind it.
  *
- * The capsule swaps: output normally, the two playback modes while
- * the queue is up, since that is when they are what you are about to reach for.
- * It stays centred between the two glyphs either way.
+ * With the queue up, the next song is already in view: its place goes to the
+ * two playback modes, and the output's to the glyph that puts the queue away.
+ * The lyrics glyph holds still between the two.
  */
 @Composable
 internal fun PlayerActionRow(
     lyricsOpen: Boolean,
     queueOpen: Boolean,
+    upNext: UpNext,
     shuffleEnabled: Boolean,
     repeatMode: Int,
     onToggleLyrics: () -> Unit,
@@ -674,54 +676,71 @@ internal fun PlayerActionRow(
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onOpenOutput: () -> Unit,
-    showModesInActionRow: Boolean = true,
+    onAddToPlaylist: () -> Unit,
     compactToFit: Boolean = false,
 ) {
-    // Just the output glyph in the middle.
-    val showModes = queueOpen && showModesInActionRow
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val segmentWidth = if (compactToFit) {
-            ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 1.dp) / 2)
-                .coerceIn(BOTTOM_ACTION_SIZE, PILL_SEGMENT_WIDTH)
-        } else {
-            PILL_SEGMENT_WIDTH
-        }
-        // Sized for the wider of the two capsules — the two-up one — whether
-        // that or the output one is up, so the lyrics and queue glyphs
-        // hold still as they swap.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.align(Alignment.CenterStart)) {
-                BottomGlyph(
-                    icon = ShiftIcons.LyricsQuote,
-                    contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
-                    // Lyrics and the queue are two things to show in one place, so
-                    // opening either closes the other; lit to say which is up.
-                    onClick = onToggleLyrics,
-                    highlighted = lyricsOpen,
-                )
-            }
+        val room = maxWidth - BOTTOM_ACTION_SIZE * 2
+        val segmentWidth = ((room - 9.dp) / 2).coerceIn(32.dp, PILL_SEGMENT_WIDTH)
+        val showAdd = room >= BOTTOM_ACTION_SIZE * 2
+        val textRoom = room - UP_NEXT_COVER_ROOM - (if (showAdd) BOTTOM_ACTION_SIZE else 0.dp)
+        val coverOnly = compactToFit || textRoom < UP_NEXT_TEXT_MIN_WIDTH
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AnimatedContent(
-                targetState = showModes,
+                targetState = queueOpen,
                 transitionSpec = {
                     (fadeIn(tween(180, delayMillis = 140)) togetherWith fadeOut(tween(140)))
-                        // Unclipped: the capsule's own rounded ends are what
-                        // the eye follows through the width change, and the
-                        // default clip cuts them square while it happens.
                         .using(SizeTransform(clip = false) { _, _ -> tween(220) })
                 },
-                label = "playerBottomPill",
-            ) { showQueueModes ->
-                if (showQueueModes) {
-                    // Spaced the same as the output capsule, so the two
-                    // read as one control growing a segment.
-                    PlayerQueueModes(
-                        shuffleEnabled, repeatMode,
-                        onToggleShuffle, onCycleRepeat,
-                        segmentWidth = segmentWidth,
+                contentAlignment = Alignment.CenterStart,
+                label = "playerBottomStart",
+                modifier = Modifier.weight(1f),
+            ) { modes ->
+                if (modes) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        PlayerQueueModes(
+                            shuffleEnabled, repeatMode,
+                            onToggleShuffle, onCycleRepeat,
+                            segmentWidth = segmentWidth,
+                        )
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        UpNextSlot(
+                            upNext = upNext,
+                            coverOnly = coverOnly,
+                            onClick = onToggleQueue,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (showAdd) {
+                            BottomGlyph(
+                                icon = ShiftIcons.Plus,
+                                contentDescription = stringResource(Res.string.player_add_to_playlist),
+                                onClick = onAddToPlaylist,
+                            )
+                        }
+                    }
+                }
+            }
+            BottomGlyph(
+                icon = ShiftIcons.LyricsQuote,
+                contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
+                // Lyrics and the queue are two things to show in one place, so
+                // opening either closes the other; lit to say which is up.
+                onClick = onToggleLyrics,
+                highlighted = lyricsOpen,
+            )
+            Crossfade(
+                targetState = queueOpen,
+                animationSpec = tween(180),
+                label = "playerBottomEnd",
+            ) { open ->
+                if (open) {
+                    BottomGlyph(
+                        icon = ShiftIcons.Queue,
+                        contentDescription = stringResource(Res.string.up_next),
+                        onClick = onToggleQueue,
+                        highlighted = true,
                     )
                 } else {
                     val output = rememberOutputGlyph()
@@ -733,18 +752,15 @@ internal fun PlayerActionRow(
                     )
                 }
             }
-            Box(Modifier.align(Alignment.CenterEnd)) {
-                BottomGlyph(
-                    icon = ShiftIcons.Queue,
-                    contentDescription = stringResource(Res.string.up_next),
-                    onClick = onToggleQueue,
-                    highlighted = queueOpen,
-                    haptic = if (queueOpen) Haptic.Tap else Haptic.Expand,
-                )
-            }
         }
     }
 }
+
+/** The next song's cover and the gap after it. */
+private val UP_NEXT_COVER_ROOM = 54.dp
+
+/** With less than this left for its words, the next song is its cover alone. */
+private val UP_NEXT_TEXT_MIN_WIDTH = 64.dp
 
 @Composable
 internal fun PlayerQueueModes(
@@ -1063,10 +1079,6 @@ private val PILL_OUTPUT_BUDS_SIZE = 29.dp
 /** What a segment's glyph is drawn at when it has no optical quirk to correct. */
 private val PILL_ICON_SIZE = 24.dp
 
-/** How wide a capsule of [segments] comes out, dividers included. */
-private fun pillWidth(segments: Int, segmentWidth: Dp = PILL_SEGMENT_WIDTH): Dp =
-    segmentWidth * segments + 1.dp * (segments - 1)
-
 /**
  * A row of controls joined into one capsule.
  *
@@ -1257,7 +1269,7 @@ private fun PillSegment(
 
 /** "USB Bit-Perfect - DAC" and its lesser forms; the path alone for a nameless DAC. */
 @Composable
-private fun usbCaption(usb: UsbOutputUi): String {
+internal fun usbCaption(usb: UsbOutputUi): String {
     val named = usb.deviceName.isNotBlank()
     return when (usb.path) {
         UsbPath.BITPERFECT -> if (named) {
@@ -1279,95 +1291,10 @@ private fun usbCaption(usb: UsbOutputUi): String {
 }
 
 /**
- * The line under the transport: normally the output, and the party's name
- * whenever there is one.
- *
- * A party overrides the output rather than sitting beside it because the two
- * are not the same kind of fact. "Kushagra's Phone" answers which speaker in
- * this room; once there are four devices playing the same song, the room is no
- * longer what the listener is checking. The tap follows the label — whichever
- * one is on screen is the thing it opens.
- */
-@Composable
-internal fun OutputCaption(
-    accountName: String?,
-    onOpenOutput: () -> Unit,
-    /** Who's in it, before the settings page — see [ListenTogetherMembersSheet]. */
-    onOpenMembers: () -> Unit,
-    isPlaying: Boolean = true,
-) {
-    val badge = rememberPartyBadge()
-    val outputName = rememberAudioOutputName(accountName)
-    val outputFormat by PlayerPlatform.host.outputFormat.collectAsStateWithLifecycle()
-    // The shine means one thing: the DAC has this track to itself, bit-perfect
-    // or at the most the DAC can take. Anything weaker — a hi-res stream on a
-    // float-capable route — still passes through Android's mixer, which may
-    // resample it, so it no longer earns the same mark.
-    // The host's first name, exactly as the output line already shortens the
-    // account's — "Kushagra's Jam" alongside "Kushagra's Phone".
-    val jamName = badge.hostFirstName
-        ?.let { stringResource(Res.string.listen_together_jam, it) }
-        ?: stringResource(Res.string.listen_together_jam_unnamed)
-    val usb = outputFormat.usb
-    val caption = if (usb == null) outputName else usbCaption(usb)
-    // A USB line wears the shine only where its wording earns it.
-    val shines = if (usb == null) {
-        outputFormat.bitPerfect || outputFormat.dacLimited
-    } else {
-        usb.path == UsbPath.BITPERFECT || (usb.path == UsbPath.DIRECT && outputFormat.dacLimited)
-    }
-    val captionModifier = Modifier
-        // A DAC's name follows the path, so a USB line gets more room.
-        .fillMaxWidth(if (usb != null && !badge.inParty) 0.85f else 0.65f)
-        .clickable { if (badge.inParty) onOpenMembers() else onOpenOutput() }
-    if (!badge.inParty && shines) {
-        ShimmerText(
-            text = caption,
-            active = isPlaying,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            ),
-            modifier = captionModifier,
-        )
-    } else {
-        Text(
-            text = if (badge.inParty) jamName else caption,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-            color = LocalPlayerAccent.current.copy(alpha = 0.65f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = captionModifier,
-        )
-    }
-}
-
-/** The party fields used by the player caption. */
-private data class PartyBadge(
-    val inParty: Boolean,
-    val members: Int,
-    val hostFirstName: String?,
-)
-
-private fun PartyUi.badge(): PartyBadge = PartyBadge(
-    inParty = inParty,
-    members = members.size,
-    hostFirstName = members.firstOrNull(PartyMember::isHost)
-        ?.displayName
-        ?.trim()
-        ?.split(Regex("\\s+"))
-        ?.firstOrNull()
-        ?.takeIf { it.isNotBlank() },
-)
-
-/**
  * Whether the host has taken control of the party this device is listening in.
  *
- * Same `distinctUntilChanged` treatment as [rememberPartyBadge], and for the
- * same reason: this answer changes about twice a party, while the state it is
- * read from is replaced every few seconds.
+ * `distinctUntilChanged` because this answer changes about twice a party, while
+ * the state it is read from is replaced every few seconds.
  *
  * @see ListenTogether.State.controlsLocked
  */
@@ -1381,25 +1308,8 @@ internal fun rememberControlsLocked(): Boolean {
         .value
 }
 
-/**
- * [PartyBadge] as it changes, and only when it actually does.
- *
- * `distinctUntilChanged` is the point of this: the party's own state is
- * replaced on every heartbeat and every position report, none of which move any
- * of these three fields.
- */
 @Composable
-private fun rememberPartyBadge(): PartyBadge {
-    val badges = remember {
-        PlayerPlatform.host.party.map { it.badge() }.distinctUntilChanged()
-    }
-    return badges
-        .collectAsStateWithLifecycle(initialValue = PlayerPlatform.host.party.value.badge())
-        .value
-}
-
-@Composable
-private fun BottomGlyph(
+internal fun BottomGlyph(
     icon: ImageVector?,
     contentDescription: String,
     onClick: () -> Unit,
@@ -1932,9 +1842,7 @@ private fun LosslessLabel(
  * rather than assumed, so the sweep always clears the word fully at both
  * ends instead of being sized for whatever length happened to be typical.
  *
- * [style] and [baseAlpha] default to the quality badge's own look; the output
- * caption under the transport passes its own so the same sweep can run across
- * a differently-sized, centred line without the badge's styling leaking in.
+ * [style] and [baseAlpha] default to the quality badge's own look.
  */
 @Composable
 private fun ShimmerText(

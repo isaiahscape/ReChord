@@ -43,7 +43,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -847,7 +847,7 @@ private fun SourceRow(
             }
         }
         Spacer(Modifier.width(8.dp))
-        IosSwitch(
+        ExpressiveSwitch(
             checked = config.enabled,
             onCheckedChange = onToggle,
         )

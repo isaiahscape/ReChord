@@ -1488,4 +1488,10 @@
     <string name="drive_over_cellular_subtitle">When off, automatic syncs wait for Wi-Fi</string>
     <string name="onboarding_add_server">Add a server or addon</string>
     <string name="onboarding_skip">Skip for now</string>
+    <string name="settings_group_your_music">Your music</string>
+    <string name="settings_group_this_phone">This phone</string>
+    <string name="fluid_background">Fluid lyrics background</string>
+    <string name="fluid_background_subtitle">The cover’s colours flow behind the lyrics, drawn by the Diffuse app</string>
+    <string name="fluid_background_missing">Needs the free Diffuse app. Tap to get it</string>
+    <string name="fluid_background_update">Needs a newer version of the Diffuse app. Tap to get it</string>
 </resources>

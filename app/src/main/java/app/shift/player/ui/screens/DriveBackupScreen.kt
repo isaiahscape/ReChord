@@ -42,7 +42,7 @@ import app.shift.player.data.backup.DriveAuth
 import app.shift.player.data.backup.DriveBackup
 import app.shift.player.data.backup.RemoteDevice
 import app.shift.player.data.backup.ReplaySync
-import app.shift.player.ui.components.IosSwitch
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import app.shift.player.ui.icons.SfIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -310,7 +310,7 @@ fun DriveBackupScreen(
                 subtitle = stringResource(R.string.drive_over_cellular_subtitle),
                 enabled = ready,
                 trailing = {
-                    IosSwitch(
+                    ExpressiveSwitch(
                         checked = settings.overCellular,
                         onCheckedChange = DriveBackup::setOverCellular,
                         enabled = ready,

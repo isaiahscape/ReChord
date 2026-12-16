@@ -450,10 +450,15 @@ private fun OutputRow(
             )
             if (active) {
                 Spacer(Modifier.height(2.dp))
+                // For a DAC, the path the sound takes to it says more than that it plays.
+                val format by PlayerPlatform.host.outputFormat.collectAsStateWithLifecycle()
+                val usb = format.usb.takeIf { device.kind == AudioOutputKind.USB }
                 Text(
-                    text = stringResource(Res.string.audio_output_playing),
+                    text = if (usb != null) usbCaption(usb) else stringResource(Res.string.audio_output_playing),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White.copy(alpha = 0.55f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

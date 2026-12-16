@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix не поддерживается для видео-треков</string>
     <string name="automix_stopped_in_party">Automix: остановлен в режиме «Слушать вместе»</string>
     <string name="autoplay">Автовоспроизведение</string>
-    <string name="autoplay_queue_description">Похожая музыка, выбранная для воспроизведения следующей</string>
     <string name="bit_depth">%1$d-бит</string>
     <string name="cancel">Отмена</string>
     <string name="cast">Cast</string>
@@ -33,8 +32,6 @@
     <string name="listen_together_away">Отошёл — место сохранено</string>
     <string name="listen_together_host">Хост</string>
     <string name="listen_together_in_party">В вечеринке · %1$s</string>
-    <string name="listen_together_jam">Джем %1$s</string>
-    <string name="listen_together_jam_unnamed">Слушаем вместе</string>
     <string name="listen_together_manage">Управление</string>
     <string name="listen_together_you">Вы</string>
     <string name="mixing">Сведение</string>
@@ -198,4 +195,11 @@
     <string name="queue_download">Загрузить</string>
     <string name="queue_selection_remove">Удалить</string>
     <string name="queue_add_all_to_playlist">Добавить все в плейлист</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">%1$d трек</item>
+        <item quantity="few">%1$d трека</item>
+        <item quantity="many">%1$d треков</item>
+        <item quantity="other">%1$d треков</item>
+    </plurals>
+    <string name="player_add_to_playlist">Добавить в плейлист</string>
 </resources>

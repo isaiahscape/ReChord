@@ -310,6 +310,9 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     }
 
     @Composable
+    override fun FluidBackdrop(modifier: Modifier) = DiffuseBackdrop(modifier)
+
+    @Composable
     override fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) =
         AppCastDialog(hazeState = hazeState, onDismiss = onDismiss)
 

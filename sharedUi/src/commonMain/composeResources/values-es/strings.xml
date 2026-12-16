@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix no es compatible con canciones en formato de vídeo</string>
     <string name="automix_stopped_in_party">Automix: detenido en Escuchar juntos</string>
     <string name="autoplay">Reproducción automática</string>
-    <string name="autoplay_queue_description">Música similar elegida para reproducirse a continuación</string>
     <string name="bit_depth">%1$d bits</string>
     <string name="cancel">Cancelar</string>
     <string name="cast">Cast</string>
@@ -33,8 +32,6 @@
     <string name="listen_together_away">Ausente — su plaza está reservada</string>
     <string name="listen_together_host">Anfitrión</string>
     <string name="listen_together_in_party">En una fiesta · %1$s</string>
-    <string name="listen_together_jam">Jam de %1$s</string>
-    <string name="listen_together_jam_unnamed">Escuchando juntos</string>
     <string name="listen_together_manage">Administrar</string>
     <string name="listen_together_you">Tú</string>
     <string name="mixing">Mezclando</string>
@@ -198,4 +195,9 @@
     <string name="queue_download">Descargar</string>
     <string name="queue_selection_remove">Quitar</string>
     <string name="queue_add_all_to_playlist">Añadir todas a la lista</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">%1$d pista</item>
+        <item quantity="other">%1$d pistas</item>
+    </plurals>
+    <string name="player_add_to_playlist">Añadir a la lista</string>
 </resources>

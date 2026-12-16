@@ -1611,4 +1611,10 @@
     <string name="drive_over_cellular_subtitle">Jika nonaktif, sinkronisasi otomatis menunggu Wi-Fi</string>
     <string name="onboarding_add_server">Tambah server atau addon</string>
     <string name="onboarding_skip">Lewati dulu</string>
+    <string name="settings_group_your_music">Musik Anda</string>
+    <string name="settings_group_this_phone">Ponsel ini</string>
+    <string name="fluid_background">Latar lirik mengalir</string>
+    <string name="fluid_background_subtitle">Warna sampul mengalir di belakang lirik, digambar oleh aplikasi Diffuse</string>
+    <string name="fluid_background_missing">Memerlukan aplikasi Diffuse gratis. Ketuk untuk mendapatkannya</string>
+    <string name="fluid_background_update">Memerlukan versi aplikasi Diffuse yang lebih baru. Ketuk untuk mendapatkannya</string>
 </resources>
