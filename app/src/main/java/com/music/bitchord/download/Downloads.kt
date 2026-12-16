@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -401,6 +402,9 @@ object Downloads {
 
     private val whitespaceCollapse = Regex("""\s+""")
     private const val RECORDING_DURATION_TOLERANCE_MS = 3_000L
+
+    /** How long a download waits for the other addons to find its song. */
+    private const val OTHER_SOURCES_MS = 45_000L
 
     private fun normalizeRecordingField(raw: String?): String =
         raw.orEmpty().trim().replace(whitespaceCollapse, " ").lowercase(java.util.Locale.ROOT)
@@ -1882,9 +1886,10 @@ object Downloads {
     /**
      * Where this download's bytes are coming from.
      *
-     * Only ever the source the row came from — the Addons search, or anything
-     * queued from it — asked for that row and nothing else; see
-     * [SourceResolver.forDownloadOfRow]. A row that came from no source, such as
+     * The source the row came from — the Addons search, or anything queued from
+     * it — asked for that row; see [SourceResolver.forDownloadOfRow]. When it has
+     * nothing to give, the same recording from another addon that allows
+     * downloads; see [fromOthers]. A row that came from no source, such as
      * one kept from a version with an online catalogue, has nowhere to be
      * fetched from and fails with a reason the listener can read.
      *
@@ -1896,6 +1901,9 @@ object Downloads {
         val (configId, trackId) = SourceRegistry.parseTrackKey(track.videoId)
             ?: error("This song isn't available to download")
         fromRow(track, configId, trackId, quality)
+            ?.let { sourceRoute(context, track, it) }
+            ?.let { return it }
+        fromOthers(track, configId, quality)
             ?.let { sourceRoute(context, track, it) }
             ?.let { return it }
         val name = SourceRegistry.config(configId)?.displayName ?: "its source"
@@ -2005,10 +2013,34 @@ object Downloads {
             null
         }
         if (stream == null) {
-            Log.d(TAG, "${track.videoId}: its own source has nothing to download")
+            Log.d(TAG, "${track.videoId}: its own source has nothing to download; matching it elsewhere")
             return null
         }
         return keepable(stream, TrackMatcher.targetOf(track).durationSec)
+    }
+
+    /**
+     * [track] matched on the other addons that allow downloads, or null.
+     *
+     * Held to the same artist and, to the second or so, the same length: a
+     * download is kept, so a near miss is worse than none. A row that states no
+     * length cannot be held to one, and is not matched.
+     */
+    private suspend fun fromOthers(track: Song, configId: String, quality: DownloadQuality): Kept? {
+        val target = TrackMatcher.targetOf(track)
+        if (target.durationSec == null) return null
+        val others = SourceRegistry.activeForDownload().filterNot { it.configId == configId }
+        if (others.isEmpty()) return null
+        val stream = withTimeoutOrNull(OTHER_SOURCES_MS) {
+            SourceResolver.bestAcross(
+                sources = others,
+                target = target,
+                request = SourceResolver.requestForDownload(quality),
+                strictLength = true,
+                requireSharedArtist = target.artist.isNotBlank(),
+            )
+        }?.second ?: return null
+        return keepable(stream, target.durationSec)
     }
 
     /**

@@ -7,6 +7,7 @@ import com.music.bitchord.data.sources.SourceRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,6 +91,16 @@ class PartyTrackKeysTest {
             assertTrue(key.toByteArray().size <= PartyTrackKeys.MAX_LENGTH)
         }
         assertTrue(PartyTrackKeys.addonKey(address, "a".repeat(66))!!.length <= PartyTrackKeys.MAX_LENGTH)
+    }
+
+    @Test
+    fun `an add-on id that holds a path or a token is never sent`() {
+        listOf("/home/bob/Music/x.flac", "%2Fhome%2Fbob", "C:\\Music\\x.flac", "42?format=flac", "42&token=abc").forEach {
+            assertNull(it, PartyTrackKeys.addonKey(address, it))
+        }
+        listOf("42", "album/7/track/3", "monkey-12").forEach {
+            assertNotNull(it, PartyTrackKeys.addonKey(address, it))
+        }
     }
 
     @Test

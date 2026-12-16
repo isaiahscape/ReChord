@@ -14,6 +14,7 @@ import com.music.bitchord.data.listentogether.partyUpcomingAfter
 import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.output.AudioErrorRecovery
+import com.music.bitchord.playback.resolve.unavailableAhead
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -595,6 +596,17 @@ class PartySync(
         if (exo.currentMediaItem?.mediaId?.let { PartyTracks.isPlaceholder(it, track) } == true) {
             followHeld(party, exo, track)
             return
+        }
+        if (unavailableAhead(exo.playerError, exo.currentMediaItem?.mediaId)) {
+            // This copy is fine and has played out; the player stopped because
+            // the track after it has none here. The party moves on when another
+            // device reaches the end, or from here if none does. A control since
+            // then may have gone back into this track, so it is opened again.
+            if (target.seq == alignedSeq) {
+                moveOnWhenOver(party, exo, track)
+                return
+            }
+            exo.prepare()
         }
         release(exo)
         if (hasFailedForGood(exo)) {

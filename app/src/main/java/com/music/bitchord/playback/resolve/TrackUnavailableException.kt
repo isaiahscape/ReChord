@@ -8,8 +8,11 @@ import java.io.IOException
  *
  * A type of its own so that the load policy does not retry it and recovery
  * moves past the track at once, where any other failure is worth another go.
+ *
+ * [mediaId] says which track. The player opens the next one while the current is
+ * still playing, so the two are not always the same.
  */
-internal class TrackUnavailableException(mediaId: String?) :
+internal class TrackUnavailableException(val mediaId: String?) :
     IOException("No saved copy of ${mediaId ?: "this track"}, and no source it can be streamed from")
 
 /**
@@ -22,3 +25,7 @@ internal class TrackUnavailableException(mediaId: String?) :
  */
 internal fun trackUnavailableIn(error: Throwable?): TrackUnavailableException? =
     generateSequence(error) { it.cause }.take(8).firstNotNullOfOrNull { it as? TrackUnavailableException }
+
+/** Whether [error] rules out some other track than [currentId], the one the player is on. */
+internal fun unavailableAhead(error: Throwable?, currentId: String?): Boolean =
+    trackUnavailableIn(error)?.mediaId.let { it != null && it != currentId }

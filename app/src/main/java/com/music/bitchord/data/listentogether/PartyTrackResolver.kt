@@ -131,6 +131,11 @@ internal class PartyLibrary(
         return result.getOrDefault(emptyList())
     }
 
+    /** Drops a finished listing. One still running is left to answer whoever waits for it. */
+    fun trim() = synchronized(this) {
+        if (listing?.isCompleted == true) listing = null
+    }
+
     fun clear() = synchronized(this) {
         listing?.cancel()
         listing = null

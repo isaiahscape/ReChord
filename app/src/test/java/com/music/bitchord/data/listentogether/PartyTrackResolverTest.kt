@@ -2,9 +2,11 @@ package com.music.bitchord.data.listentogether
 
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.sources.TrackMatcher
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -112,5 +114,26 @@ class PartyTrackResolverTest {
         )
 
         assertEquals(listOf("unread file"), PartyTrackResolver.matching(rows, target).map { it.videoId })
+    }
+
+    @Test
+    fun `a memory trim lets a running listing answer and drops a finished one`() = runBlocking {
+        val gate = CompletableDeferred<List<Song>>()
+        var listings = 0
+        val library = PartyLibrary(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), { now }) {
+            listings++
+            gate.await()
+        }
+        val waiting = async(Dispatchers.Unconfined) { library.songs() }
+
+        library.trim()
+        gate.complete(listOf(copy("found")))
+        assertEquals(listOf("found"), waiting.await().map { it.videoId })
+        library.songs()
+        assertEquals(1, listings)
+
+        library.trim()
+        library.songs()
+        assertEquals(2, listings)
     }
 }

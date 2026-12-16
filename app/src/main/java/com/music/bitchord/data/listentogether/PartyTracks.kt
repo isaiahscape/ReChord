@@ -175,11 +175,11 @@ internal object PartyTracks {
     /** Forgets everything looked up for a party that is over. */
     fun clear() {
         map.clear()
-        trimMemory()
+        lookups.libraries.forEach(PartyLibrary::clear)
     }
 
     /** Drops the library listings; the next track that needs one lists it again. */
-    fun trimMemory() = lookups.libraries.forEach(PartyLibrary::clear)
+    fun trimMemory() = lookups.libraries.forEach(PartyLibrary::trim)
 
     private fun queued(song: Song, track: PartyTrack): Song = song.copy(
         thumbnailUrl = song.thumbnailUrl ?: track.thumbnailUrl,

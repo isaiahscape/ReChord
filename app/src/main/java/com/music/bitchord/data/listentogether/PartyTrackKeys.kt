@@ -49,6 +49,10 @@ internal object PartyTrackKeys {
     private val plainId = Regex("[A-Za-z0-9._-]{1,$MAX_LENGTH}")
     private val address = Regex("[a-z][a-z0-9+.-]*(://|%3A%2F%2F)", RegexOption.IGNORE_CASE)
 
+    /** An absolute path, a query, or a credential: what a self-hosted add-on may build its ids from. */
+    private val privateDetail =
+        Regex("""^([/\\]|%2F|%5C|[a-z]:[/\\])|\?|(token|key|sig|auth|password)=""", RegexOption.IGNORE_CASE)
+
     /** The key for [song], given the add-ons [configs] on this device. */
     fun encode(song: Song, configs: List<SourceConfig>): String {
         val (configId, trackId) = SourceTrackKeys.parse(song.videoId) ?: return metadataKey(song)
@@ -58,10 +62,11 @@ internal object PartyTrackKeys {
 
     /**
      * The key for [trackId] on the add-on at [baseUrl], or null when it cannot
-     * be sent: too long, or an id that is itself an address.
+     * be sent: too long, or an id that is itself an address or holds a path or a token.
      */
     fun addonKey(baseUrl: String, trackId: String): String? {
-        if (baseUrl.isBlank() || trackId.isBlank() || address.containsMatchIn(trackId)) return null
+        if (baseUrl.isBlank() || trackId.isBlank()) return null
+        if (address.containsMatchIn(trackId) || privateDetail.containsMatchIn(trackId)) return null
         val key = ADDON_PREFIX + addonHash(baseUrl) + "." + encoder.encodeToString(trackId.toByteArray())
         return key.takeIf { it.length <= MAX_LENGTH }
     }

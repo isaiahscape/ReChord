@@ -19,6 +19,7 @@ import com.music.bitchord.playback.progress.ProgressReporter
 import com.music.bitchord.playback.queue.SessionQueue
 import com.music.bitchord.playback.resolve.TrackUnavailableException
 import com.music.bitchord.playback.resolve.trackUnavailableIn
+import com.music.bitchord.playback.resolve.unavailableAhead
 import com.music.bitchord.playback.toMediaItem
 import com.music.bitchord.playback.toSong
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +96,17 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
         }
         val item = player.currentMediaItem ?: return
         val mediaId = item.mediaId
+        // The next track was opened early and cannot be played. Nothing is wrong
+        // with this one: its cache and its attempts are left alone, and the queue
+        // moves on to the track at fault, which is then skipped as itself.
+        if (unavailableAhead(error, mediaId)) {
+            // In a party, PartySync decides when the next track starts.
+            if (ListenTogether.state.value.inParty || !player.hasNextMediaItem()) return
+            TrackLog.w("BitChord", "the track after $mediaId cannot be played; moving on to it", about = mediaId)
+            player.seekToNextMediaItem()
+            player.prepare()
+            return
+        }
         val uri = item.localConfiguration?.uri
         val position = player.currentPosition.coerceAtLeast(0L)
         val attempts = recoveries.getOrDefault(mediaId, 0) + 1
