@@ -102,6 +102,12 @@ jobs:
 
       - run: touch local.properties && chmod +x gradlew
 
+      # The APK is measured and thrown away, so any key will do.
+      - name: Make a throwaway signing key
+        run: |
+          keytool -genkeypair -keystore ci-debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Budget check"
+
       - name: Build the debug APK and measure it
         run: |
           ./gradlew :app:assembleDevDebug -PbitchordArm64Only=true -Pbitchord.bundleWear=false \

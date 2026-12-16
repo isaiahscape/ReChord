@@ -2815,7 +2815,8 @@ private fun ActionRow(
             onClick = onPlay,
             size = ARTIST_PLAY_BUTTON,
             iconScale = ARTIST_PLAY_ICON_SCALE,
-            containerColor = Color.White,
+            // White on a dark page, and black on a white one.
+            containerColor = MaterialTheme.colorScheme.onBackground,
         )
 
         // As wide as Shuffle, so Play keeps the middle.
