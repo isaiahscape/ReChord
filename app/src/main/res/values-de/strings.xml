@@ -32,6 +32,8 @@
     <string name="new_playlist">Neue Playlist</string>
     <string name="retry">Erneut versuchen</string>
     <string name="shuffle">Zufallswiedergabe</string>
+    <string name="repeat">Wiederholen</string>
+    <string name="continue_next_album_short">Nächstes Album</string>
     <string name="more">Mehr</string>
     <string name="add_to_playlist">Zur Playlist hinzufügen</string>
     <string name="download_all">Alle herunterladen</string>
@@ -1267,6 +1269,16 @@
     <string name="download_addon_left_out_title">Download ohne %1$s</string>
     <string name="download_addon_not_allowed">%1$s erlaubt keine Downloads, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
     <string name="download_addon_needs_lossless_output">%1$s liefert Musik nur, solange kabelgebundene, USB- oder LDAC-Kopfhörer verbunden sind. Downloads überspringen es, bis welche verbunden sind, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
+    <string name="app_background">Hintergrund</string>
+    <string name="app_background_subtitle">Überall außer bei „Wird wiedergegeben“</string>
+    <string name="app_background_colourful">Bunt</string>
+    <string name="black_and_white">Schwarz-Weiß</string>
+    <string name="accent_colour">Akzentfarbe</string>
+    <string name="accent_wallpaper">Hintergrundbild</string>
+    <string name="match_album_art">An Albumcover anpassen</string>
+    <string name="match_album_art_subtitle">Färbt untere Leiste, Mini-Player und Songmenü nach dem Cover ein</string>
+    <string name="match_album_art_neutral">Hat keine Wirkung, solange die Akzentfarbe Schwarz-Weiß ist</string>
+    <string name="used_in_now_playing">Gilt bei „Wird wiedergegeben“</string>
     <string name="font">Schriftart</string>
     <string name="font_default">Standard</string>
     <string name="font_legacy">Klassisch</string>

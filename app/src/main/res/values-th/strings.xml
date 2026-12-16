@@ -31,6 +31,8 @@
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
     <string name="retry">ลองใหม่</string>
     <string name="shuffle">สุ่มเล่น</string>
+    <string name="repeat">เล่นซ้ำ</string>
+    <string name="continue_next_album_short">อัลบั้มถัดไป</string>
     <string name="more">เพิ่มเติม</string>
     <string name="add_to_playlist">เพิ่มลงเพลย์ลิสต์</string>
     <string name="download_all">ดาวน์โหลดทั้งหมด</string>
@@ -1246,6 +1248,16 @@
     <string name="download_addon_left_out_title">กำลังดาวน์โหลดโดยไม่ใช้ %1$s</string>
     <string name="download_addon_not_allowed">%1$s ไม่อนุญาตให้ดาวน์โหลด เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
     <string name="download_addon_needs_lossless_output">%1$s ให้บริการเพลงเฉพาะเมื่อเชื่อมต่อหูฟังแบบมีสาย USB หรือระดับ LDAC เท่านั้น การดาวน์โหลดจะข้ามไปจนกว่าจะเชื่อมต่อ เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
+    <string name="app_background">พื้นหลัง</string>
+    <string name="app_background_subtitle">ทุกหน้ายกเว้นกำลังเล่น</string>
+    <string name="app_background_colourful">มีสีสัน</string>
+    <string name="black_and_white">ขาวดำ</string>
+    <string name="accent_colour">สีเน้น</string>
+    <string name="accent_wallpaper">วอลเปเปอร์</string>
+    <string name="match_album_art">ให้ตรงกับปกอัลบั้ม</string>
+    <string name="match_album_art_subtitle">ปรับสีแถบล่าง มินิเพลเยอร์ และเมนูเพลงตามปก</string>
+    <string name="match_album_art_neutral">ไม่มีผลเมื่อสีเน้นเป็นขาวดำ</string>
+    <string name="used_in_now_playing">ใช้ในหน้ากำลังเล่น</string>
     <string name="font">ฟอนต์</string>
     <string name="font_default">ค่าเริ่มต้น</string>
     <string name="font_legacy">แบบเดิม</string>

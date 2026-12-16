@@ -34,6 +34,8 @@
     <string name="new_playlist">Nova playlist</string>
     <string name="retry">Tentar novamente</string>
     <string name="shuffle">Aleatório</string>
+    <string name="repeat">Repetir</string>
+    <string name="continue_next_album_short">Próximo álbum</string>
     <string name="more">Mais</string>
     <string name="add_to_playlist">Adicionar à playlist</string>
     <string name="download_all">Baixar tudo</string>
@@ -1269,6 +1271,16 @@
     <string name="download_addon_left_out_title">Baixando sem %1$s</string>
     <string name="download_addon_not_allowed">%1$s não permite downloads, então suas músicas estão sendo salvas das suas outras fontes.</string>
     <string name="download_addon_needs_lossless_output">%1$s só envia música com fones com fio, USB ou de classe LDAC conectados. Os downloads o ignoram até que um esteja conectado, então suas músicas estão sendo salvas das suas outras fontes.</string>
+    <string name="app_background">Fundo</string>
+    <string name="app_background_subtitle">Em todas as telas, exceto Tocando agora</string>
+    <string name="app_background_colourful">Colorido</string>
+    <string name="black_and_white">Preto e branco</string>
+    <string name="accent_colour">Cor de destaque</string>
+    <string name="accent_wallpaper">Papel de parede</string>
+    <string name="match_album_art">Combinar com a capa do álbum</string>
+    <string name="match_album_art_subtitle">Colore a barra inferior, o mini-player e o menu da música com base na capa</string>
+    <string name="match_album_art_neutral">Não tem efeito enquanto a cor de destaque for preto e branco</string>
+    <string name="used_in_now_playing">Usado em Tocando agora</string>
     <string name="font">Fonte</string>
     <string name="font_default">Padrão</string>
     <string name="font_legacy">Clássica</string>

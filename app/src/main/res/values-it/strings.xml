@@ -33,6 +33,8 @@
     <string name="new_playlist">Nuova playlist</string>
     <string name="retry">Riprova</string>
     <string name="shuffle">Casuale</string>
+    <string name="repeat">Ripeti</string>
+    <string name="continue_next_album_short">Album successivo</string>
     <string name="more">Altro</string>
     <string name="auto_recents">Recenti</string>
     <string name="auto_liked">Brani che ti piacciono</string>
@@ -1206,6 +1208,16 @@
     <string name="download_addon_left_out_title">Download senza %1$s</string>
     <string name="download_addon_not_allowed">%1$s non consente i download, quindi i tuoi brani vengono salvati dalle altre fonti.</string>
     <string name="download_addon_needs_lossless_output">%1$s fornisce musica solo con cuffie cablate, USB o di classe LDAC collegate. I download lo saltano finché non ne colleghi una, quindi i tuoi brani vengono salvati dalle altre fonti.</string>
+    <string name="app_background">Sfondo</string>
+    <string name="app_background_subtitle">Ovunque tranne in In riproduzione</string>
+    <string name="app_background_colourful">Colorato</string>
+    <string name="black_and_white">Bianco e nero</string>
+    <string name="accent_colour">Colore di accento</string>
+    <string name="accent_wallpaper">Sfondo del telefono</string>
+    <string name="match_album_art">Abbina alla copertina dell\'album</string>
+    <string name="match_album_art_subtitle">Colora la barra in basso, il mini-player e il menu dei brani in base alla copertina</string>
+    <string name="match_album_art_neutral">Non ha effetto finché il colore di accento è bianco e nero</string>
+    <string name="used_in_now_playing">Usato in In riproduzione</string>
     <string name="font">Carattere</string>
     <string name="font_default">Predefinito</string>
     <string name="font_legacy">Classico</string>

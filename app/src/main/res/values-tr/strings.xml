@@ -32,6 +32,8 @@
     <string name="new_playlist">Yeni çalma listesi</string>
     <string name="retry">Yeniden dene</string>
     <string name="shuffle">Karışık</string>
+    <string name="repeat">Tekrarla</string>
+    <string name="continue_next_album_short">Sonraki albüm</string>
     <string name="more">Daha fazla</string>
     <string name="add_to_playlist">Çalma listesine ekle</string>
     <string name="download_all">Tümünü indir</string>
@@ -1224,6 +1226,16 @@
     <string name="download_addon_left_out_title">%1$s olmadan indiriliyor</string>
     <string name="download_addon_not_allowed">%1$s indirmeye izin vermiyor, bu yüzden şarkılarınız diğer kaynaklarınızdan kaydediliyor.</string>
     <string name="download_addon_needs_lossless_output">%1$s yalnızca kablolu, USB veya LDAC sınıfı kulaklık bağlıyken müzik sunar. Biri bağlanana kadar indirmeler onu atlar, bu yüzden şarkılarınız diğer kaynaklarınızdan kaydediliyor.</string>
+    <string name="app_background">Arka plan</string>
+    <string name="app_background_subtitle">Şu an çalıyor dışındaki her yer</string>
+    <string name="app_background_colourful">Renkli</string>
+    <string name="black_and_white">Siyah beyaz</string>
+    <string name="accent_colour">Vurgu rengi</string>
+    <string name="accent_wallpaper">Duvar kağıdı</string>
+    <string name="match_album_art">Albüm kapağına göre eşleştir</string>
+    <string name="match_album_art_subtitle">Alt çubuğu, mini oynatıcıyı ve şarkı menüsünü kapaktaki renklerle boyar</string>
+    <string name="match_album_art_neutral">Vurgu rengi siyah beyaz olduğunda etkisi yoktur</string>
+    <string name="used_in_now_playing">Şu an çalıyor ekranında kullanılır</string>
     <string name="font">Yazı tipi</string>
     <string name="font_default">Varsayılan</string>
     <string name="font_legacy">Eski</string>

@@ -33,6 +33,8 @@
     <string name="new_playlist">Nouvelle playlist</string>
     <string name="retry">Réessayer</string>
     <string name="shuffle">Aléatoire</string>
+    <string name="repeat">Répéter</string>
+    <string name="continue_next_album_short">Album suivant</string>
     <string name="more">Plus</string>
     <string name="add_to_playlist">Ajouter à la playlist</string>
     <string name="download_all">Tout télécharger</string>
@@ -1268,6 +1270,16 @@
     <string name="download_addon_left_out_title">Téléchargement sans %1$s</string>
     <string name="download_addon_not_allowed">%1$s n\'autorise pas les téléchargements : vos titres sont donc enregistrés depuis vos autres sources.</string>
     <string name="download_addon_needs_lossless_output">%1$s ne diffuse de la musique que lorsqu\'un casque filaire, USB ou de classe LDAC est connecté. Les téléchargements l\'ignorent tant qu\'aucun ne l\'est : vos titres sont donc enregistrés depuis vos autres sources.</string>
+    <string name="app_background">Arrière-plan</string>
+    <string name="app_background_subtitle">Partout sauf dans Lecture en cours</string>
+    <string name="app_background_colourful">Coloré</string>
+    <string name="black_and_white">Noir et blanc</string>
+    <string name="accent_colour">Couleur d\'accent</string>
+    <string name="accent_wallpaper">Fond d\'écran</string>
+    <string name="match_album_art">Adapter à la pochette</string>
+    <string name="match_album_art_subtitle">Colore la barre du bas, le mini-lecteur et le menu des morceaux d\'après la pochette</string>
+    <string name="match_album_art_neutral">Sans effet tant que la couleur d\'accent est noir et blanc</string>
+    <string name="used_in_now_playing">Utilisé dans Lecture en cours</string>
     <string name="font">Police</string>
     <string name="font_default">Par défaut</string>
     <string name="font_legacy">Classique</string>

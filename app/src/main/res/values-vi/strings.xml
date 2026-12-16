@@ -32,6 +32,8 @@
     <string name="new_playlist">Danh sách phát mới</string>
     <string name="retry">Thử lại</string>
     <string name="shuffle">Trộn bài</string>
+    <string name="repeat">Lặp lại</string>
+    <string name="continue_next_album_short">Album tiếp theo</string>
     <string name="more">Thêm</string>
     <string name="add_to_playlist">Thêm vào danh sách phát</string>
     <string name="download_all">Tải xuống tất cả</string>
@@ -1180,6 +1182,16 @@
     <string name="download_addon_left_out_title">Đang tải xuống không dùng %1$s</string>
     <string name="download_addon_not_allowed">%1$s không cho phép tải xuống, nên bài hát của bạn được lưu từ các nguồn khác.</string>
     <string name="download_addon_needs_lossless_output">%1$s chỉ phát nhạc khi có tai nghe có dây, USB hoặc chuẩn LDAC được kết nối. Lượt tải xuống sẽ bỏ qua nó cho đến khi có tai nghe như vậy, nên bài hát của bạn được lưu từ các nguồn khác.</string>
+    <string name="app_background">Nền</string>
+    <string name="app_background_subtitle">Mọi nơi trừ màn hình Đang phát</string>
+    <string name="app_background_colourful">Nhiều màu</string>
+    <string name="black_and_white">Đen trắng</string>
+    <string name="accent_colour">Màu nhấn</string>
+    <string name="accent_wallpaper">Hình nền</string>
+    <string name="match_album_art">Theo ảnh bìa album</string>
+    <string name="match_album_art_subtitle">Tô màu thanh dưới, trình phát thu gọn và menu bài hát theo ảnh bìa</string>
+    <string name="match_album_art_neutral">Không có tác dụng khi màu nhấn là đen trắng</string>
+    <string name="used_in_now_playing">Dùng trong màn hình Đang phát</string>
     <string name="font">Phông chữ</string>
     <string name="font_default">Mặc định</string>
     <string name="font_legacy">Cổ điển</string>

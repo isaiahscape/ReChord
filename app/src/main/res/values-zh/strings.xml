@@ -31,6 +31,8 @@
     <string name="new_playlist">新建播放列表</string>
     <string name="retry">重试</string>
     <string name="shuffle">随机播放</string>
+    <string name="repeat">重复播放</string>
+    <string name="continue_next_album_short">下一张专辑</string>
     <string name="more">更多</string>
     <string name="add_to_playlist">添加到播放列表</string>
     <string name="download_all">全部下载</string>
@@ -1240,6 +1242,16 @@
     <string name="download_addon_left_out_title">正在下载（不使用 %1$s）</string>
     <string name="download_addon_not_allowed">%1$s 不允许下载，因此你的歌曲将从其他来源保存。</string>
     <string name="download_addon_needs_lossless_output">%1$s 仅在连接有线、USB 或 LDAC 级耳机时提供音乐。在连接此类耳机前，下载会跳过它，因此你的歌曲将从其他来源保存。</string>
+    <string name="app_background">背景</string>
+    <string name="app_background_subtitle">正在播放以外的所有界面</string>
+    <string name="app_background_colourful">彩色</string>
+    <string name="black_and_white">黑白</string>
+    <string name="accent_colour">强调色</string>
+    <string name="accent_wallpaper">壁纸</string>
+    <string name="match_album_art">配合专辑封面</string>
+    <string name="match_album_art_subtitle">按封面颜色为底部栏、迷你播放器和歌曲菜单上色</string>
+    <string name="match_album_art_neutral">强调色为黑白时不会生效</string>
+    <string name="used_in_now_playing">用于正在播放界面</string>
     <string name="font">字体</string>
     <string name="font_default">默认</string>
     <string name="font_legacy">旧版</string>

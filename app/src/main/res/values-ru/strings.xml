@@ -34,6 +34,8 @@
     <string name="new_playlist">Новый плейлист</string>
     <string name="retry">Повторить</string>
     <string name="shuffle">Перемешать</string>
+    <string name="repeat">Повтор</string>
+    <string name="continue_next_album_short">Следующий альбом</string>
     <string name="more">Ещё</string>
     <string name="add_to_playlist">Добавить в плейлист</string>
     <string name="download_all">Загрузить всё</string>
@@ -1307,6 +1309,16 @@
     <string name="download_addon_left_out_title">Загрузка без %1$s</string>
     <string name="download_addon_not_allowed">%1$s не разрешает загрузки, поэтому треки сохраняются из других ваших источников.</string>
     <string name="download_addon_needs_lossless_output">%1$s отдаёт музыку, только когда подключены проводные, USB или LDAC-наушники. Пока их нет, загрузки его пропускают, поэтому треки сохраняются из других ваших источников.</string>
+    <string name="app_background">Фон</string>
+    <string name="app_background_subtitle">Везде, кроме экрана «Сейчас играет»</string>
+    <string name="app_background_colourful">Цветной</string>
+    <string name="black_and_white">Чёрно-белый</string>
+    <string name="accent_colour">Цвет акцента</string>
+    <string name="accent_wallpaper">Обои</string>
+    <string name="match_album_art">По обложке альбома</string>
+    <string name="match_album_art_subtitle">Окрашивает нижнюю панель, мини-плеер и меню песни по обложке</string>
+    <string name="match_album_art_neutral">Не действует, пока акцентный цвет — чёрно-белый</string>
+    <string name="used_in_now_playing">Используется на экране «Сейчас играет»</string>
     <string name="font">Шрифт</string>
     <string name="font_default">По умолчанию</string>
     <string name="font_legacy">Прежний</string>

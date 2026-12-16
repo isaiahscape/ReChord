@@ -33,6 +33,8 @@
     <string name="new_playlist">Nueva lista</string>
     <string name="retry">Reintentar</string>
     <string name="shuffle">Aleatorio</string>
+    <string name="repeat">Repetir</string>
+    <string name="continue_next_album_short">Siguiente álbum</string>
     <string name="more">Más</string>
     <string name="add_to_playlist">Añadir a la lista</string>
     <string name="download_all">Descargar todo</string>
@@ -1239,6 +1241,16 @@
     <string name="download_addon_left_out_title">Descargando sin %1$s</string>
     <string name="download_addon_not_allowed">%1$s no permite descargas, así que tus canciones se guardan desde tus otras fuentes.</string>
     <string name="download_addon_needs_lossless_output">%1$s solo sirve música con auriculares con cable, USB o de clase LDAC conectados. Las descargas lo omiten hasta que conectes unos, así que tus canciones se guardan desde tus otras fuentes.</string>
+    <string name="app_background">Fondo</string>
+    <string name="app_background_subtitle">En todo menos en Reproduciendo</string>
+    <string name="app_background_colourful">Colorido</string>
+    <string name="black_and_white">Blanco y negro</string>
+    <string name="accent_colour">Color de acento</string>
+    <string name="accent_wallpaper">Fondo de pantalla</string>
+    <string name="match_album_art">Igualar a la carátula del álbum</string>
+    <string name="match_album_art_subtitle">Colorea la barra inferior, el minirreproductor y el menú de canciones según la carátula</string>
+    <string name="match_album_art_neutral">No tiene efecto mientras el color de acento sea blanco y negro</string>
+    <string name="used_in_now_playing">Se usa en Reproduciendo ahora</string>
     <string name="font">Fuente</string>
     <string name="font_default">Predeterminada</string>
     <string name="font_legacy">Clásica</string>

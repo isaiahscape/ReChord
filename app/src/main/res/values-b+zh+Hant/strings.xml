@@ -31,6 +31,8 @@
     <string name="new_playlist">新建播放列表</string>
     <string name="retry">重試</string>
     <string name="shuffle">隨機播放</string>
+    <string name="repeat">重複播放</string>
+    <string name="continue_next_album_short">下一張專輯</string>
     <string name="more">更多</string>
     <string name="add_to_playlist">新增到播放列表</string>
     <string name="download_all">全部下載</string>
@@ -1236,6 +1238,16 @@
     <string name="wear_os_code_hint">配對碼</string>
     <string name="wear_os_done">完成</string>
     <string name="signed_by">由 %1$s 簽名</string>
+    <string name="app_background">背景</string>
+    <string name="app_background_subtitle">正在播放以外的所有畫面</string>
+    <string name="app_background_colourful">彩色</string>
+    <string name="black_and_white">黑白</string>
+    <string name="accent_colour">強調色</string>
+    <string name="accent_wallpaper">桌布</string>
+    <string name="match_album_art">配合專輯封面</string>
+    <string name="match_album_art_subtitle">依封面顏色為底部欄、迷你播放器和歌曲選單上色</string>
+    <string name="match_album_art_neutral">強調色為黑白時不會生效</string>
+    <string name="used_in_now_playing">用於正在播放畫面</string>
     <string name="font">字型</string>
     <string name="font_default">預設</string>
     <string name="font_legacy">舊版</string>

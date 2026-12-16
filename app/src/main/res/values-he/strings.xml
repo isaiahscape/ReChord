@@ -34,6 +34,8 @@
     <string name="new_playlist">פלייליסט חדש</string>
     <string name="retry">ניסיון חוזר</string>
     <string name="shuffle">ערבוב</string>
+    <string name="repeat">חזרה</string>
+    <string name="continue_next_album_short">האלבום הבא</string>
     <string name="more">עוד</string>
     <string name="add_to_playlist">הוספה לפלייליסט</string>
     <string name="download_all">הורדת הכול</string>
@@ -1269,6 +1271,16 @@
     <string name="download_addon_left_out_title">מוריד בלי %1$s</string>
     <string name="download_addon_not_allowed">%1$s לא מאפשר הורדות, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
     <string name="download_addon_needs_lossless_output">%1$s מספק מוזיקה רק כשמחוברות אוזניות חוטיות, USB או ברמת LDAC. ההורדות מדלגות עליו עד שיתחברו אוזניות כאלה, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
+    <string name="app_background">רקע</string>
+    <string name="app_background_subtitle">בכל מקום חוץ ממתנגן כעת</string>
+    <string name="app_background_colourful">צבעוני</string>
+    <string name="black_and_white">שחור-לבן</string>
+    <string name="accent_colour">צבע הדגשה</string>
+    <string name="accent_wallpaper">טפט</string>
+    <string name="match_album_art">התאמה לעטיפת האלבום</string>
+    <string name="match_album_art_subtitle">צובע את הסרגל התחתון, המיני-נגן ותפריט השיר לפי העטיפה</string>
+    <string name="match_album_art_neutral">אין השפעה כשצבע ההדגשה הוא שחור-לבן</string>
+    <string name="used_in_now_playing">בשימוש במתנגן כעת</string>
     <string name="font">גופן</string>
     <string name="font_default">ברירת מחדל</string>
     <string name="font_legacy">קלאסי</string>

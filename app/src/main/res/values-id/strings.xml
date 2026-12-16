@@ -31,6 +31,8 @@
     <string name="new_playlist">Playlist baru</string>
     <string name="retry">Coba lagi</string>
     <string name="shuffle">Acak</string>
+    <string name="repeat">Ulangi</string>
+    <string name="continue_next_album_short">Album berikutnya</string>
     <string name="more">Lainnya</string>
     <string name="add_to_playlist">Tambahkan ke playlist</string>
     <string name="download_all">Unduh semua</string>
@@ -1240,6 +1242,16 @@
     <string name="download_addon_left_out_title">Mengunduh tanpa %1$s</string>
     <string name="download_addon_not_allowed">%1$s tidak mengizinkan unduhan, jadi lagu Anda disimpan dari sumber Anda yang lain.</string>
     <string name="download_addon_needs_lossless_output">%1$s hanya menyajikan musik saat headphone kabel, USB, atau kelas LDAC terhubung. Unduhan melewatinya sampai ada yang terhubung, jadi lagu Anda disimpan dari sumber Anda yang lain.</string>
+    <string name="app_background">Latar belakang</string>
+    <string name="app_background_subtitle">Di mana saja selain Sedang diputar</string>
+    <string name="app_background_colourful">Berwarna</string>
+    <string name="black_and_white">Hitam putih</string>
+    <string name="accent_colour">Warna aksen</string>
+    <string name="accent_wallpaper">Wallpaper</string>
+    <string name="match_album_art">Sesuaikan dengan sampul album</string>
+    <string name="match_album_art_subtitle">Mewarnai bilah bawah, pemutar mini, dan menu lagu sesuai sampul</string>
+    <string name="match_album_art_neutral">Tidak berpengaruh saat warna aksen hitam putih</string>
+    <string name="used_in_now_playing">Dipakai di Sedang Diputar</string>
     <string name="font">Font</string>
     <string name="font_default">Default</string>
     <string name="font_legacy">Lama</string>

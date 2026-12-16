@@ -34,6 +34,8 @@
     <string name="new_playlist">새 재생목록</string>
     <string name="retry">재시도</string>
     <string name="shuffle">셔플</string>
+    <string name="repeat">반복</string>
+    <string name="continue_next_album_short">다음 앨범</string>
     <string name="more">더보기</string>
     <string name="lyrics_offset">가사 오프셋</string>
     <string name="auto_recents">최근</string>
@@ -1119,6 +1121,16 @@
     <string name="download_addon_left_out_title">%1$s 없이 다운로드 중</string>
     <string name="download_addon_not_allowed">%1$s에서 다운로드를 허용하지 않아 다른 소스에서 노래를 저장합니다.</string>
     <string name="download_addon_needs_lossless_output">%1$s은(는) 유선, USB 또는 LDAC급 헤드폰이 연결된 경우에만 음악을 제공합니다. 연결될 때까지 다운로드에서 제외되므로 다른 소스에서 노래를 저장합니다.</string>
+    <string name="app_background">배경</string>
+    <string name="app_background_subtitle">지금 재생 화면을 제외한 모든 곳</string>
+    <string name="app_background_colourful">컬러풀</string>
+    <string name="black_and_white">흑백</string>
+    <string name="accent_colour">강조 색상</string>
+    <string name="accent_wallpaper">배경화면</string>
+    <string name="match_album_art">앨범 아트에 맞추기</string>
+    <string name="match_album_art_subtitle">커버에 맞춰 하단 바, 미니 플레이어, 곡 메뉴의 색을 정합니다</string>
+    <string name="match_album_art_neutral">강조 색상이 흑백일 때는 적용되지 않습니다</string>
+    <string name="used_in_now_playing">재생 중 화면에 적용</string>
     <string name="font">글꼴</string>
     <string name="font_default">기본</string>
     <string name="font_legacy">이전</string>

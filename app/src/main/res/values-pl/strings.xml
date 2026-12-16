@@ -35,6 +35,8 @@
     <string name="new_playlist">Nowa playlista</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="shuffle">Losowo</string>
+    <string name="repeat">Powtarzaj</string>
+    <string name="continue_next_album_short">Następny album</string>
     <string name="more">Więcej</string>
     <string name="add_to_playlist">Dodaj do playlisty</string>
     <string name="download_all">Pobierz wszystko</string>
@@ -1312,6 +1314,16 @@
     <string name="download_addon_left_out_title">Pobieranie bez %1$s</string>
     <string name="download_addon_not_allowed">%1$s nie pozwala na pobieranie, więc utwory są zapisywane z innych źródeł.</string>
     <string name="download_addon_needs_lossless_output">%1$s udostępnia muzykę tylko przy podłączonych słuchawkach przewodowych, USB lub klasy LDAC. Pobieranie je pomija, dopóki takich nie podłączysz, więc utwory są zapisywane z innych źródeł.</string>
+    <string name="app_background">Tło</string>
+    <string name="app_background_subtitle">Wszędzie poza ekranem Teraz odtwarzane</string>
+    <string name="app_background_colourful">Kolorowe</string>
+    <string name="black_and_white">Czarno-biały</string>
+    <string name="accent_colour">Kolor akcentu</string>
+    <string name="accent_wallpaper">Tapeta</string>
+    <string name="match_album_art">Dopasuj do okładki albumu</string>
+    <string name="match_album_art_subtitle">Koloruje dolny pasek, miniodtwarzacz i menu utworu według okładki</string>
+    <string name="match_album_art_neutral">Nie działa, gdy kolor akcentu to czarno-biały</string>
+    <string name="used_in_now_playing">Używane w Teraz odtwarzane</string>
     <string name="font">Czcionka</string>
     <string name="font_default">Domyślna</string>
     <string name="font_legacy">Klasyczna</string>
