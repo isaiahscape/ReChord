@@ -2182,7 +2182,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         // everything while it travels, as the one thing still moving.
         .drawWithContent {
             drawContent()
-            if (docking() && !alternateLayout) {
+            // Not before the sleeve has been laid out on its way: pulled up, the
+            // player is already moving on the frame it first draws.
+            if (docking() && !alternateLayout && (dockFrame.landscapeArt != null || dockFrame.miniInBox != null)) {
                 translate(dockFrame.portalLeft, dockFrame.portalTop) {
                     val portalScale = dockFrame.portalScale
                     scale(portalScale, portalScale, pivot = Offset.Zero) { drawLayer(sleeveLayer) }
@@ -2446,7 +2448,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     offset = anchor + host.localPositionOf(sleeve, Offset.Zero),
                     size = Size(sleeve.size.width.toFloat(), sleeve.size.height.toFloat()),
                 )
-                val rect = dock.artworkInFlight(open) ?: return null
+                val rect = dock.artworkInFlight(open, eased = false) ?: return null
                 // In the player's own pixels, where it sits this frame.
                 return LandscapeDockPose(
                     left = rect.left - anchor.x,

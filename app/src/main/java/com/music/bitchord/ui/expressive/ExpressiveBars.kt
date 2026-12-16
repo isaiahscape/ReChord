@@ -353,7 +353,11 @@ private fun Modifier.playerDockBar(dock: PlayerDock?, color: () -> Color): Modif
     LaunchedEffect(dock.landings) {
         if (dock.landings == before) return@LaunchedEffect
         // Pushed rather than set to a size, so it leaves from where the player left it.
-        give.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 520f), initialVelocity = LANDING_PUSH)
+        give.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = 0.45f, stiffness = 520f, visibilityThreshold = 0.0005f),
+            initialVelocity = LANDING_PUSH,
+        )
     }
     return this
         .onGloballyPositioned { coordinates ->

@@ -182,7 +182,8 @@ class PlayerDock {
         )
     }
 
-    internal fun artworkInFlight(expandedOnScreen: Rect): Rect? {
+    /** [eased] for a cover that is handed over just before the end, and so has to be there by then. */
+    internal fun artworkInFlight(expandedOnScreen: Rect, eased: Boolean = true): Rect? {
         val mini = miniArtOnScreen() ?: return null
         val offset = offset()?.toInt()?.toFloat() ?: return null
         if (sheetTravel <= 0f) return null
@@ -192,7 +193,11 @@ class PlayerDock {
         // Growing, it has less to catch up with, and any faster it would outgrow
         // the surface it is on.
         val inv = 1f - f
-        val t = if (grows) 1f - inv * inv else 1f - inv * inv * inv
+        val t = when {
+            !grows -> 1f - inv * inv * inv
+            eased -> 1f - inv * inv
+            else -> f
+        }
         val liveTarget = expandedOnScreen.translate(0f, offset)
         return androidx.compose.ui.geometry.lerp(mini, liveTarget, t)
     }
@@ -261,7 +266,10 @@ class PlayerDock {
  */
 internal fun grownBar(bar: Rect, corner: Float, player: Size, offset: Float, open: Float): RoundRect {
     val sides = smooth(open / SIDES_DONE)
-    val bottom = between(bar.height, (player.height - offset).coerceAtLeast(bar.height), smooth(open / BOTTOM_DONE))
+    // Worked out where it is on screen, where it only ever goes down: measured
+    // off the player's top, which is rising, it lifted off the bar at first and
+    // left the bottom of it showing underneath.
+    val bottom = (between(bar.bottom, player.height, smooth(open / BOTTOM_DONE)) - offset).coerceAtLeast(bar.height)
     return RoundRect(
         left = between(bar.left, 0f, sides),
         top = 0f,
@@ -283,8 +291,8 @@ private const val SIDES_DONE = 0.4f
 private const val BOTTOM_DONE = 0.35f
 private const val CORNERS_DONE = 0.65f
 
-/** How soon the surface has covered the mini player's own words and buttons. */
-private const val SURFACE_SHOWN = 0.1f
+/** How soon the surface has covered the mini player's own words and buttons: before it can be seen through. */
+private const val SURFACE_SHOWN = 0.035f
 
 /** Next to nothing, but drawn: a player skipped until it moves has its heaviest frame as its first. */
 private const val UNSEEN = 0.004f

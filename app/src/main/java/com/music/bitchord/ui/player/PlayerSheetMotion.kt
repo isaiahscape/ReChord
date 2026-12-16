@@ -191,6 +191,8 @@ class PlayerSheetMotion(
         }
         settle?.cancel()
         closing = false
+        // Off a close that has only just ended, the window may still be its own.
+        passTouchesThrough(false)
         val travel = travel()
         held = travel
         // Raised already open: [held] is what slides it up.
@@ -273,6 +275,12 @@ class PlayerSheetMotion(
             dismissQuietly()
             return
         }
+        if (dock.grows && from >= travel()) {
+            // Let go below the mini player, where there is nothing of it left to see.
+            dismissQuietly()
+            dock.reportLanding()
+            return
+        }
         val velocity = if (holding) 0f else recentSheetVelocity()
         held = from
         settle = scope.launch {
@@ -289,6 +297,7 @@ class PlayerSheetMotion(
             if (delta >= 0f || shown()) return
             settle?.cancel()
             closing = false
+            passTouchesThrough(false)
             held = travel()
             pullStartAt = held
             pullStartNanos = System.nanoTime()

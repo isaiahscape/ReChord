@@ -50,9 +50,10 @@ class GrownBarTest {
     }
 
     @Test
-    fun neverReachesPastTheWindow() {
+    fun coversTheMiniPlayerAllTheWayAndNeverReachesPastTheWindow() {
         steps.forEach { open ->
             val bottomOnScreen = bar.top * (1f - open) + at(open).bottom
+            assertTrue("$bottomOnScreen at $open", bottomOnScreen >= bar.bottom - 0.01f)
             assertTrue("$bottomOnScreen at $open", bottomOnScreen <= player.height + 0.01f)
         }
     }

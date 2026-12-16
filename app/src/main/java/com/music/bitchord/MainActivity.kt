@@ -5209,13 +5209,14 @@ private fun PlayerThemeIf(overPlayer: Boolean, content: @Composable () -> Unit) 
 /**
  * Tells the [dock] how tall the player is and where it would stand fully open,
  * which is where it is now less the offset that put it there. Measured once for
- * each height: asked on every frame of the travel, rounding would move it by a pixel.
+ * each height, and whenever it is standing still: asked on every frame of the
+ * travel, rounding would move it by a pixel.
  */
 private fun Modifier.onPlayerSheetLaidOut(dock: PlayerDock, motion: PlayerSheetMotion): Modifier =
     onGloballyPositioned { coordinates ->
         val at = motion.position()
         val height = coordinates.size.height.toFloat()
-        if (at.isNaN() || (motion.laidOut && dock.sheetHeight == height)) return@onGloballyPositioned
+        if (at.isNaN() || (motion.laidOut && dock.sheetHeight == height && at != 0f)) return@onGloballyPositioned
         dock.sheetHeight = height
         dock.sheetOrigin = coordinates.positionOnScreen() - Offset(0f, at.toInt().toFloat())
         motion.laidOut = true
