@@ -105,6 +105,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -3299,11 +3300,13 @@ internal fun SliderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        val sliderState = remember(steps, valueRange) {
+            SliderState(value = sliderValue, steps = steps, trackRange = valueRange)
+        }
+        sliderState.value = sliderValue
         Slider(
-            value = sliderValue,
+            state = sliderState,
             onValueChange = onSliderValue,
-            valueRange = valueRange,
-            steps = steps,
             colors = colors,
             // Bare track: the step ticks and the end-stop dot are noise when the
             // value is already spelled out on the line above.
