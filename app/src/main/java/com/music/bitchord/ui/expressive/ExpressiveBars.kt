@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -43,21 +43,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.model.Song
@@ -136,31 +141,43 @@ internal fun ExpressiveBars(
             horizontalArrangement = Arrangement.spacedBy(BARS_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors, Modifier.weight(1f))
+            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors)
             ExpressiveMiniPlayer(mini.song, mini, colors, Modifier.weight(1f))
         }
     } else {
-        Column(modifier = frame, verticalArrangement = Arrangement.spacedBy(BARS_GAP)) {
+        Column(
+            modifier = frame,
+            verticalArrangement = Arrangement.spacedBy(BARS_GAP),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             mini.song?.let { ExpressiveMiniPlayer(it, mini, colors, Modifier.fillMaxWidth()) }
-            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors, Modifier.fillMaxWidth())
+            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors)
         }
     }
 }
 
-/** A floating slab in the bar's colour, read as it is drawn. */
-private fun Modifier.barSurface(colors: State<CoverColors>, shape: RoundedCornerShape): Modifier =
+/** A floating slab in [color], read as it is drawn. */
+private fun Modifier.barSurface(shape: RoundedCornerShape, color: () -> Color): Modifier =
     shadow(BARS_SHADOW, shape)
         .clip(shape)
-        .drawBehind { drawRect(colors.value.container) }
+        .drawBehind { drawRect(color()) }
 
 private val NAV_SHAPE = RoundedCornerShape(percent = 50)
-private val TAB_HEIGHT = 56.dp
-private val TAB_PILL_WIDTH = 60.dp
-private val TAB_PILL_HEIGHT = 32.dp
+private val NAV_PADDING = 7.dp
+private val TAB_HEIGHT = 48.dp
+
+/** A tab with only its glyph showing. */
+private val TAB_CLOSED = 52.dp
+private val TAB_GLYPH = 24.dp
 
 /**
- * The tabs. One pill travels between them on the theme's spring, drawing out
- * along the way and gathering itself at the end, and can be dragged along.
+ * The tabs, in a bar only as wide as they are. The selected one opens into a
+ * pill with its name; the others are a glyph.
+ *
+ * One number, where the pill is, drives all of it: the tabs either side of it
+ * open and close by how near it is, and the pill lies across the two. It travels
+ * on the theme's spring and can be dragged along. Read in layout and drawing
+ * only, so nothing is composed again on the way.
  */
 @Composable
 private fun NavigationPill(
@@ -171,29 +188,47 @@ private fun NavigationPill(
     colors: State<CoverColors>,
     modifier: Modifier = Modifier,
 ) {
+    if (tabs.isEmpty()) return
     val haptics = rememberHaptics()
     var rowWidth by remember { mutableIntStateOf(0) }
-    val step = if (tabs.isEmpty()) 0f else rowWidth / tabs.size.toFloat()
+    val step = rowWidth / tabs.size.toFloat()
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // Where a finger has taken the pill, in tabs, while one is on it.
     var dragged by remember { mutableFloatStateOf(Float.NaN) }
-    val target = if (dragged.isNaN()) selectedIndex.toFloat() else dragged
     val place = animateFloatAsState(
-        targetValue = target,
+        targetValue = if (dragged.isNaN()) selectedIndex.toFloat() else dragged,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "tabPill",
     )
-    val currentTarget by rememberUpdatedState(target)
     val currentStep by rememberUpdatedState(step)
     val currentIndex by rememberUpdatedState(selectedIndex)
     val currentSelect by rememberUpdatedState(onTabSelected)
     val last = tabs.lastIndex
 
-    Row(
+    Layout(
+        content = {
+            Box(
+                Modifier.drawBehind {
+                    drawRoundRect(colors.value.barPill, cornerRadius = CornerRadius(size.height / 2))
+                },
+            )
+            tabs.forEachIndexed { index, tab ->
+                NavigationTab(
+                    tab = tab,
+                    selected = index == selectedIndex,
+                    openness = { (1f - abs(place.value - index)).coerceIn(0f, 1f) },
+                    colors = colors,
+                    onClick = {
+                        if (index == selectedIndex) onActiveTabTap() else haptics.play(Haptic.Select)
+                        onTabSelected(index)
+                    },
+                )
+            }
+        },
         modifier = modifier
-            .barSurface(colors, NAV_SHAPE)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .barSurface(NAV_SHAPE) { colors.value.bar }
+            .padding(NAV_PADDING)
             .selectableGroup()
             .onSizeChanged { rowWidth = it.width }
             .pointerInput(last, rightToLeft) {
@@ -221,61 +256,42 @@ private fun NavigationPill(
                         haptics.play(Haptic.Tick)
                     }
                 }
-            }
-            .drawBehind {
-                if (tabs.isEmpty()) return@drawBehind
-                val slot = size.width / tabs.size
-                val at = place.value
-                // Widest half way there, itself once it has arrived.
-                val behind = abs(currentTarget - at).coerceIn(0f, 1f)
-                val width = TAB_PILL_WIDTH.toPx() * (1f + behind * 0.35f)
-                val height = TAB_PILL_HEIGHT.toPx() * (1f - behind * 0.12f)
-                val centre = slot * (at + 0.5f)
-                val x = if (rightToLeft) size.width - centre else centre
-                drawRoundRect(
-                    color = colors.value.pill,
-                    topLeft = Offset(x - width / 2, TAB_PILL_TOP.toPx() + (TAB_PILL_HEIGHT.toPx() - height) / 2),
-                    size = Size(width, height),
-                    cornerRadius = CornerRadius(height / 2),
-                )
             },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            NavigationTab(
-                tab = tab,
-                selected = index == selectedIndex,
-                colors = colors,
-                onClick = {
-                    if (index == selectedIndex) onActiveTabTap() else haptics.play(Haptic.Select)
-                    onTabSelected(index)
-                },
-                modifier = Modifier.weight(1f),
-            )
+    ) { measurables, constraints ->
+        val height = TAB_HEIGHT.roundToPx()
+        val closed = TAB_CLOSED.roundToPx()
+        val room = (constraints.maxWidth - closed * last).coerceAtLeast(closed)
+        val open = measurables.drop(1).map { it.maxIntrinsicWidth(height).coerceIn(closed, room) }
+        // The spring passes both ends; the tabs can't, so past them only the pill moves.
+        val at = place.value.coerceIn(0f, last.toFloat())
+        val widths = open.mapIndexed { index, width -> lerp(closed, width, (1f - abs(at - index)).coerceIn(0f, 1f)) }
+        val starts = widths.runningFold(0, Int::plus)
+
+        val before = at.toInt()
+        val after = (before + 1).coerceAtMost(last)
+        val between = at - before
+        val pillX = lerp(starts[before], starts[after], between) + ((place.value - at) * closed).roundToInt()
+        val pill = measurables[0].measure(Constraints.fixed(lerp(open[before], open[after], between), height))
+        val placed = measurables.drop(1).mapIndexed { index, tab -> tab.measure(Constraints.fixed(widths[index], height)) }
+        layout(starts.last(), height) {
+            pill.placeRelative(pillX, 0)
+            placed.forEachIndexed { index, tab -> tab.placeRelative(starts[index], 0) }
         }
     }
 }
 
-private val TAB_PILL_TOP = 4.dp
-
+/** A glyph with its name after it, showing as much of the name as [openness] has made room for. */
 @Composable
 private fun NavigationTab(
     tab: BottomTab,
     selected: Boolean,
+    openness: () -> Float,
     colors: State<CoverColors>,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val lit by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "tabIcon",
-    )
-    Column(
-        modifier = modifier
-            // Taller with large text rather than cutting the name off.
-            .heightIn(min = TAB_HEIGHT)
-            .clip(RoundedCornerShape(24.dp))
+    Row(
+        modifier = Modifier
+            .clip(NAV_SHAPE)
             .selectable(
                 selected = selected,
                 interactionSource = remember { MutableInteractionSource() },
@@ -284,40 +300,33 @@ private fun NavigationTab(
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .padding(top = TAB_PILL_TOP),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .semantics { contentDescription = tab.label }
+            .wrapContentWidth(Alignment.Start, unbounded = true)
+            .padding(start = (TAB_CLOSED - TAB_GLYPH) / 2, end = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.height(TAB_PILL_HEIGHT), contentAlignment = Alignment.Center) {
-            Icon(
-                painter = rememberVectorPainter(tab.icon),
-                tint = { if (selected) colors.value.onPill else colors.value.contentDim },
-                contentDescription = null,
-                modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer {
-                        val scale = 1f + 0.12f * lit
-                        scaleX = scale
-                        scaleY = scale
-                    },
-            )
-        }
+        Icon(
+            painter = rememberVectorPainter(tab.icon),
+            tint = { lerp(colors.value.contentDim, colors.value.content, openness()) },
+            contentDescription = null,
+            modifier = Modifier.size(TAB_GLYPH),
+        )
         Text(
             text = tab.label,
-            color = { if (selected) colors.value.content else colors.value.contentDim },
-            style = if (selected) {
-                MaterialTheme.typography.labelSmallEmphasized
-            } else {
-                MaterialTheme.typography.labelSmall
-            },
+            color = { colors.value.content },
+            style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .graphicsLayer { alpha = openness() }
+                // The tab says it already, open or not.
+                .clearAndSetSemantics { },
         )
     }
 }
 
-private val MINI_SHAPE = RoundedCornerShape(28.dp)
+private val MINI_SHAPE = RoundedCornerShape(34.dp)
 private val MINI_ART = 46.dp
 private val MINI_ART_CORNER = 14.dp
 
@@ -338,7 +347,7 @@ private fun ExpressiveMiniPlayer(
         reduceMotion = reduceAnimation,
     )
     val colors = colorState.value
-    Column(
+    Row(
         modifier = modifier
             // Ahead of the surface, so a pull lifts the whole of it.
             .miniPlayerGestures(
@@ -354,78 +363,73 @@ private fun ExpressiveMiniPlayer(
                 locked = mini.locked,
                 onBlocked = mini.onBlocked,
             )
-            .barSurface(colorState, MINI_SHAPE)
+            .barSurface(MINI_SHAPE) { colorState.value.mini }
             .clickable(onClick = mini.onExpand)
-            .padding(start = 10.dp, end = 10.dp, top = 9.dp, bottom = 7.dp),
+            .padding(start = 11.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val artShape = RoundedCornerShape(MINI_ART_CORNER)
-            Box(
-                Modifier
-                    .size(MINI_ART)
-                    .playerDockArt(mini.dock, MINI_ART_CORNER)
-                    .clip(artShape)
-                    .background(colors.raised),
-            ) {
-                MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ExplicitSongTitle(
-                    song = song,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.content,
-                    badgeColor = colors.contentDim,
-                    fadeOverflow = true,
-                )
-                FadingLine(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.contentDim,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            PlayButton(mini, colors, onTap = playPauseMotion::onTap) {
-                if (mini.isLoading) {
-                    ExpressiveLoading(color = colors.onPill, size = 34.dp)
-                } else {
-                    PlayerPlayPauseGlyph(
-                        motion = playPauseMotion,
-                        play = Icons.Rounded.PlayArrow,
-                        pause = Icons.Rounded.Pause,
-                        playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
-                        pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
-                        contentDescription = stringResource(if (mini.isPlaying) R.string.pause else R.string.play),
-                        tint = colors.onPill,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.width(2.dp))
-            // Faded and inert rather than gone while the host holds the controls.
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(
-                        enabled = !mini.locked,
-                        role = Role.Button,
-                        onClick = {
-                            haptics.play(Haptic.SkipNext)
-                            nextMotion.onTap()
-                            mini.onNext()
-                        },
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                MiniPlayerNextGlyph(
-                    motion = nextMotion,
-                    tint = colors.content.copy(alpha = if (mini.locked) 0.3f else 1f),
-                )
-            }
+        val artShape = RoundedCornerShape(MINI_ART_CORNER)
+        Box(
+            Modifier
+                .size(MINI_ART)
+                .playerDockArt(mini.dock, MINI_ART_CORNER)
+                .clip(artShape)
+                .background(colors.raised),
+        ) {
+            MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
         }
-        Spacer(Modifier.height(6.dp))
-        MiniProgress(mini, colors, still = reduceAnimation)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            ExplicitSongTitle(
+                song = song,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.content,
+                badgeColor = colors.contentDim,
+                fadeOverflow = true,
+            )
+            FadingLine(
+                text = song.artist,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.contentDim,
+            )
+            Spacer(Modifier.height(3.dp))
+            MiniProgress(mini, colors, still = reduceAnimation)
+        }
+        Spacer(Modifier.width(8.dp))
+        PlayButton(mini, colors, onTap = playPauseMotion::onTap) {
+            PlayerPlayPauseGlyph(
+                motion = playPauseMotion,
+                play = Icons.Rounded.PlayArrow,
+                pause = Icons.Rounded.Pause,
+                playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
+                pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
+                contentDescription = stringResource(if (mini.isPlaying) R.string.pause else R.string.play),
+                tint = colors.onPlay,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+        Spacer(Modifier.width(2.dp))
+        // Faded and inert rather than gone while the host holds the controls.
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(
+                    enabled = !mini.locked,
+                    role = Role.Button,
+                    onClick = {
+                        haptics.play(Haptic.SkipNext)
+                        nextMotion.onTap()
+                        mini.onNext()
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            MiniPlayerNextGlyph(
+                motion = nextMotion,
+                tint = colors.content.copy(alpha = if (mini.locked) 0.3f else 1f),
+            )
+        }
     }
 }
 
@@ -449,7 +453,7 @@ private fun PlayButton(
         modifier = Modifier
             .size(48.dp)
             .clip(shape)
-            .background(colors.pill)
+            .background(colors.play)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(),
@@ -465,10 +469,29 @@ private fun PlayButton(
     ) { glyph() }
 }
 
-/** How far into the song it is: a wave that runs while it plays and lies flat when it is paused. */
+/**
+ * How far into the song it is, under its name: a wave that runs while it plays
+ * and lies flat when it is paused. While the song is still on its way the wave
+ * travels the line from end to end instead.
+ */
 @Composable
 private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: Boolean) {
-    val stroke = with(LocalDensity.current) { Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round) }
+    val stroke = with(LocalDensity.current) { Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round) }
+    val line = Modifier
+        .fillMaxWidth()
+        .height(10.dp)
+    // Nothing is left running behind the open player, or with animations off.
+    if (mini.isLoading && mini.active && !still) {
+        LinearWavyProgressIndicator(
+            modifier = line,
+            color = colors.miniProgress,
+            trackColor = colors.miniTrack,
+            stroke = stroke,
+            trackStroke = stroke,
+            wavelength = MINI_WAVE,
+        )
+        return
+    }
     val waving = mini.isPlaying && !still
     LinearWavyProgressIndicator(
         // Read as it is drawn: a tick of the clock redraws this line and nothing else.
@@ -479,18 +502,16 @@ private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: B
                 0f
             }
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .padding(horizontal = 4.dp),
-        color = colors.progress,
-        trackColor = colors.progressTrack,
+        modifier = line,
+        color = colors.miniProgress,
+        trackColor = colors.miniTrack,
         stroke = stroke,
         trackStroke = stroke,
         stopSize = 0.dp,
         amplitude = { if (waving) 1f else 0f },
-        wavelength = 28.dp,
-        // Nothing is left running behind the open player.
-        waveSpeed = if (waving && mini.active) 14.dp else 0.dp,
+        wavelength = MINI_WAVE,
+        waveSpeed = if (waving && mini.active) 12.dp else 0.dp,
     )
 }
+
+private val MINI_WAVE = 20.dp

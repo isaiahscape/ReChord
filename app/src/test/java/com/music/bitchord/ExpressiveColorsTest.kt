@@ -128,6 +128,15 @@ class ExpressiveColorsTest {
         assertReads("$name pill on the bar", colors.pill, colors.container, atLeast = 1.4)
         assertReads("$name pill among rows", colors.pill, colors.raised, atLeast = 1.4)
         assertReads("$name progress on its track", colors.progress, colors.progressTrack, atLeast = 2.5)
+
+        assertReads("$name tab", colors.contentDim, colors.bar)
+        assertReads("$name open tab", colors.content, colors.barPill)
+        assertReads("$name tab pill on the bar", colors.barPill, colors.bar, atLeast = 1.25)
+        assertReads("$name mini title", colors.content, colors.mini)
+        assertReads("$name mini artist", colors.contentDim, colors.mini)
+        assertReads("$name play glyph", colors.onPlay, colors.play)
+        assertReads("$name play on the mini player", colors.play, colors.mini, atLeast = 3.0)
+        assertReads("$name mini progress", colors.miniProgress, colors.miniTrack, atLeast = 2.0)
     }
 
     @Test
@@ -151,7 +160,10 @@ class ExpressiveColorsTest {
     /** Within what blending through another colour space rounds off. */
     private fun assertSame(expected: CoverColors, actual: CoverColors) {
         fun CoverColors.all() =
-            listOf(container, raised, content, contentDim, pill, onPill, progress, progressTrack)
+            listOf(
+                container, raised, content, contentDim, pill, onPill, progress, progressTrack,
+                bar, barPill, mini, play, onPlay, miniProgress, miniTrack,
+            )
         expected.all().zip(actual.all()).forEach { (one, other) ->
             assertEquals(one.red, other.red, 0.01f)
             assertEquals(one.green, other.green, 0.01f)

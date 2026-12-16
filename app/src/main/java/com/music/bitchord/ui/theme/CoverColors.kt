@@ -3,6 +3,7 @@ package com.music.bitchord.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 
 /**
@@ -21,6 +22,16 @@ data class CoverColors(
     val onPill: Color,
     val progress: Color,
     val progressTrack: Color,
+    /** The navigation bar: the deepest of them, so the mini player over it stands out. */
+    val bar: Color,
+    val barPill: Color,
+    /** The mini player, a step up from [bar]. */
+    val mini: Color,
+    /** Its play button, the strongest thing on it. */
+    val play: Color,
+    val onPlay: Color,
+    val miniProgress: Color,
+    val miniTrack: Color,
 )
 
 /**
@@ -42,6 +53,13 @@ fun coverColors(cover: Color, dark: Boolean): CoverColors {
             onPill = hue.tone(98, maxChroma = 4.0),
             progress = hue.tone(82, maxChroma = 46.0),
             progressTrack = hue.tone(34, maxChroma = 22.0),
+            bar = hue.tone(14, maxChroma = 14.0),
+            barPill = hue.tone(31, maxChroma = 20.0),
+            mini = hue.tone(30, maxChroma = 22.0),
+            play = hue.tone(92, maxChroma = 16.0),
+            onPlay = hue.tone(16, maxChroma = 14.0),
+            miniProgress = hue.tone(92, maxChroma = 16.0),
+            miniTrack = hue.tone(50, maxChroma = 18.0),
         )
     } else {
         CoverColors(
@@ -53,6 +71,13 @@ fun coverColors(cover: Color, dark: Boolean): CoverColors {
             onPill = hue.tone(8, maxChroma = 12.0),
             progress = hue.tone(38, maxChroma = 52.0),
             progressTrack = hue.tone(80, maxChroma = 20.0),
+            bar = hue.tone(95, maxChroma = 10.0),
+            barPill = hue.tone(82, maxChroma = 24.0),
+            mini = hue.tone(87, maxChroma = 20.0),
+            play = hue.tone(30, maxChroma = 36.0),
+            onPlay = hue.tone(98, maxChroma = 4.0),
+            miniProgress = hue.tone(30, maxChroma = 36.0),
+            miniTrack = hue.tone(70, maxChroma = 20.0),
         )
     }
 }
@@ -68,6 +93,14 @@ fun coverColors(scheme: ColorScheme): CoverColors = CoverColors(
     onPill = scheme.onPrimary,
     progress = scheme.primary,
     progressTrack = scheme.outlineVariant,
+    bar = scheme.surfaceContainer,
+    // Not the accent's container, which in Light is hardly darker than the bar.
+    barPill = scheme.outlineVariant,
+    mini = scheme.surfaceContainerHighest,
+    play = scheme.primary,
+    onPlay = scheme.onPrimary,
+    miniProgress = scheme.primary,
+    miniTrack = scheme.onSurface.copy(alpha = 0.25f).compositeOver(scheme.surfaceContainerHighest),
 )
 
 /** Every part [fraction] of the way to [to] together, so no frame mixes two songs' colours. */
@@ -80,4 +113,11 @@ fun CoverColors.towards(to: CoverColors, fraction: Float): CoverColors = CoverCo
     onPill = lerp(onPill, to.onPill, fraction),
     progress = lerp(progress, to.progress, fraction),
     progressTrack = lerp(progressTrack, to.progressTrack, fraction),
+    bar = lerp(bar, to.bar, fraction),
+    barPill = lerp(barPill, to.barPill, fraction),
+    mini = lerp(mini, to.mini, fraction),
+    play = lerp(play, to.play, fraction),
+    onPlay = lerp(onPlay, to.onPlay, fraction),
+    miniProgress = lerp(miniProgress, to.miniProgress, fraction),
+    miniTrack = lerp(miniTrack, to.miniTrack, fraction),
 )

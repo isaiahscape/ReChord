@@ -3,6 +3,7 @@ package com.music.bitchord.ui
 import com.music.bitchord.TAB_LIBRARY
 import com.music.bitchord.TAB_LOCAL
 import com.music.bitchord.TAB_SEARCH
+import com.music.bitchord.TAB_START
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.stats.StoredBucket
@@ -104,9 +105,11 @@ class LocalPagesTest {
     }
 
     @Test
-    fun `a saved tab that is gone lands on Local`() {
-        assertEquals(TAB_LOCAL, tabOrStart(0))
-        assertEquals(TAB_LOCAL, tabOrStart(9))
+    fun `the app opens on Library, and so does a saved tab that is gone`() {
+        assertEquals(TAB_LIBRARY, TAB_START)
+        assertEquals(TAB_START, tabOrStart(0))
+        assertEquals(TAB_START, tabOrStart(9))
+        assertEquals(TAB_LOCAL, tabOrStart(TAB_LOCAL))
         assertEquals(TAB_LIBRARY, tabOrStart(TAB_LIBRARY))
         assertEquals(TAB_SEARCH, tabOrStart(TAB_SEARCH))
     }

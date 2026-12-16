@@ -563,7 +563,7 @@ private fun BitChordApp(
             }
         }
     }
-    var selectedTab by rememberSaveable(stateSaver = TabSaver) { mutableStateOf(TAB_LOCAL) }
+    var selectedTab by rememberSaveable(stateSaver = TabSaver) { mutableStateOf(TAB_START) }
     LaunchedEffect(selectedTab) {
         if (selectedTab == TAB_LOCAL) viewModel.refreshLocalLibraryIfConfigured()
         // Also when Search comes back on screen without being tapped, or its list never loads.
@@ -2064,11 +2064,11 @@ private fun BitChordApp(
     }
 
     // One step back, from anywhere: the page on top of the stack, then any tab
-    // but Local back to Local. Only Local itself hands back to the system, which
+    // but the start one back to it. Only that one hands back to the system, which
     // is what actually closes or minimizes the app. The gesture and the bar's
     // back button both come here, so they can never disagree about what is on top.
-    val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() || selectedTab != TAB_LOCAL
-    val goBack: () -> Unit = { if (!navigator.pop()) selectedTab = TAB_LOCAL }
+    val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() || selectedTab != TAB_START
+    val goBack: () -> Unit = { if (!navigator.pop()) selectedTab = TAB_START }
 
     Box(
         Modifier
@@ -5241,11 +5241,14 @@ internal const val TAB_LIBRARY = 1
 internal const val TAB_LOCAL = 2
 internal const val TAB_SEARCH = 3
 
-/** The tabs as the bar shows them. Local leads, and is where the app opens. */
+/** Where the app opens, and where Back ends up before it leaves. */
+internal const val TAB_START = TAB_LIBRARY
+
+/** The tabs as the bar shows them. */
 private val TAB_ORDER = listOf(TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
 
 /** [saved], or the start tab when it names one that is gone. */
-internal fun tabOrStart(saved: Int): Int = if (saved in TAB_ORDER) saved else TAB_LOCAL
+internal fun tabOrStart(saved: Int): Int = if (saved in TAB_ORDER) saved else TAB_START
 
 private val TabSaver = Saver<Int, Int>(save = { it }, restore = ::tabOrStart)
 
@@ -5702,7 +5705,9 @@ private fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
             targetContentZIndex = target.depth.toFloat(),
         )
     }
-    val from = if (initial is AppDestination.Tab && target is AppDestination.Tab && target.index < initial.index) -1 else 1
+    val backwards = initial is AppDestination.Tab && target is AppDestination.Tab &&
+        TAB_ORDER.indexOf(target.index) < TAB_ORDER.indexOf(initial.index)
+    val from = if (backwards) -1 else 1
     return ContentTransform(
         targetContentEnter = slideInHorizontally(slide) { from * it / PAGE_TRAVEL } + fadeIn(fade),
         initialContentExit = slideOutHorizontally(slide) { -from * it / PAGE_GIVE } +
