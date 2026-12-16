@@ -3,11 +3,11 @@ package com.music.bitchord
 import com.music.bitchord.data.settings.AppAccent
 import com.music.bitchord.data.settings.AppBackground
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.accentOrDefault
 import com.music.bitchord.data.settings.layoutOrDefault
 import com.music.bitchord.data.settings.migratedAmoledTheme
-import com.music.bitchord.ui.player.NowPlayingLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
