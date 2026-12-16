@@ -91,7 +91,7 @@ internal fun UpNextSlot(
             .clearAndSetSemantics {
                 contentDescription = spoken
                 role = Role.Button
-                onClick {
+                this.onClick {
                     open()
                     true
                 }
