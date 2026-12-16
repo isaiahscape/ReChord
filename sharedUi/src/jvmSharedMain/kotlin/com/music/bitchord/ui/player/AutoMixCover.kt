@@ -16,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import coil3.BitmapImage
@@ -71,10 +69,8 @@ internal object AutoMixPreparedCover {
     }
 }
 
-/** Releases retained animated-cover stills and AutoMix bitmaps when the OS trims memory. */
+/** Releases retained AutoMix bitmaps when the OS trims memory. */
 fun trimSharedUiPlayerCaches() {
-    CanvasStills.current = null
-    CanvasStills.fresh = false
     AutoMixPreparedCover.clear()
 }
 
@@ -323,7 +319,7 @@ internal class AutoMixCoverFrames(
     val progress: () -> Float = { 0f },
 )
 
-/** The frame, clip, shadow and any still/video masks belong to the caller. */
+/** The frame, clip, shadow and any masks belong to the caller. */
 @Composable
 internal fun AutoMixCover(
     frames: AutoMixCoverFrames?,
@@ -348,49 +344,23 @@ internal fun AutoMixCover(
     }
 }
 
-/** Only the incoming still is isolated by the effect, never the outgoing Canvas. */
+/** Only the incoming still is isolated by the effect, never the outgoing cover. */
 @Composable
 internal fun AutoMixIncomingStill(
     result: DecodedAutoMixCover,
     eased: () -> Float,
     generation: Long,
-    polish: Boolean = true,
-    blur: Boolean = true,
+    blur: Boolean,
 ) {
-    DecodedCover(result, Modifier.fillMaxSize().then(autoMixIncomingMask(eased, generation, polish, blur)))
+    DecodedCover(result, Modifier.fillMaxSize().then(autoMixIncomingMask(eased, generation, blur)))
 }
 
 @Composable
-private fun autoMixIncomingMask(eased: () -> Float, generation: Long, polish: Boolean, blur: Boolean): Modifier {
+private fun autoMixIncomingMask(eased: () -> Float, generation: Long, blur: Boolean): Modifier {
     val appReduced = PlayerSettings.reduceAnimation.collectAsState()
     val systemMotion = rememberCoroutineScope().coroutineContext[MotionDurationScale]
     val reducedMotion = { appReduced.value || systemMotion?.scaleFactor == 0f }
-    return if (polish) PlayerPlatform.host.autoMixIncomingReveal(eased, reducedMotion, generation, blur)
-    else Modifier.graphicsLayer { alpha = eased() }
-}
-
-/** The sleeve measures and clips both pictures, then feathers the composite once. */
-@Composable
-internal fun AutoMixGestureCover(
-    art: PlayerArtwork,
-    frames: AutoMixCoverFrames?,
-    pair: AutoMixCanvasTracks,
-    outgoing: () -> ImageBitmap?,
-) {
-    val matching = frames?.takeIf { it.generation == pair.generation }
-    Box(Modifier.fillMaxSize()) {
-        AutoMixPlayerCover(art, matching?.let { AutoMixCoverFrames(it.base) }, Modifier.fillMaxSize())
-        outgoing()?.let {
-            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        }
-        val incoming = pair.gestureIncoming?.takeIf { pair.liveIncoming && !pair.sharesClip }?.image
-        if (incoming != null) {
-            val mask = autoMixIncomingMask(pair::reveal, pair.generation, polish = true, blur = true)
-            Image(incoming, contentDescription = null, modifier = Modifier.fillMaxSize().then(mask), contentScale = ContentScale.Crop)
-        } else if (!pair.sharesClip) {
-            matching?.incoming?.let { AutoMixIncomingStill(it, pair::reveal, pair.generation) }
-        }
-    }
+    return PlayerPlatform.host.autoMixIncomingReveal(eased, reducedMotion, generation, blur)
 }
 
 @Composable

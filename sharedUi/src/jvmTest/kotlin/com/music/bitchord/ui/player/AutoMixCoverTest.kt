@@ -1,10 +1,7 @@
 package com.music.bitchord.ui.player
 
-import androidx.compose.ui.unit.IntSize
 import coil3.Image
-import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.model.QueueEntryIdentity
-import com.music.bitchord.playback.AutoMixArtworkTuning
 import com.music.bitchord.playback.AutoMixArtworkWindow
 import com.music.bitchord.playback.AutoMixVisualPhase
 import com.music.bitchord.playback.AutoMixVisualState
@@ -19,16 +16,6 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class AutoMixCoverTest {
-    @Test
-    fun incomingStillUsesTheSettledSquareOrBannerInsteadOfTheOutgoingSleeve() {
-        for (fullBleed in listOf(false, true)) {
-            val end = if (fullBleed) 1f else 0f
-            val promoted = autoMixStaticSleeveShare(fullBleed, end, revealing = false)
-            assertEquals(promoted, autoMixStaticSleeveShare(fullBleed, 0.72f, revealing = true))
-            assertEquals(0.72f, autoMixStaticSleeveShare(fullBleed, 0.72f, revealing = false))
-        }
-    }
-
     private val outgoing = QueueEntryIdentity("a", null, 0)
     private val incoming = QueueEntryIdentity("b", null, 0)
     private val visual = AutoMixVisualState(
@@ -105,7 +92,7 @@ class AutoMixCoverTest {
     }
 
     @Test
-    fun liveToStillUsesTheActiveGenerationAndAudioProgressAcrossMetadataHandoff() {
+    fun everyMixKeepsItsOwnGenerationAcrossMetadataHandoff() {
         val base = cover()
         val next = cover()
         val other = QueueEntryIdentity("c", null, 0)
@@ -116,48 +103,19 @@ class AutoMixCoverTest {
             visual.copy(generation = 3L, incoming = AutoMixVisualTrack(other, 1, null)),
         )
         for (mix in mixes) {
-            var sample = mix
             val source = mix.outgoing.identity
             val destination = mix.incoming.identity
-            val tracks = AutoMixCanvasTracks(mix.generation, source, destination, CanvasArtwork("live.mp4")) { sample }
-            tracks.started = true
-            tracks.sealIncoming()
-            assertTrue(tracks.liveOutgoing && tracks.selectedStill)
             coverState.bind(source, null, mix)
             coverState.update(mix)
             val frames = assertNotNull(coverState.framesFor(source))
             coverState.bind(destination, null, mix)
             assertSame(frames, coverState.framesFor(destination))
             assertSame(next, frames.incoming)
-            assertEquals(tracks.generation, frames.generation)
-            sample = mix.copy(audioSeconds = 2.0, artworkProgress = 0.5f)
-            assertEquals(AutoMixArtworkTuning.revealProgress(0.5f), tracks.reveal())
+            assertEquals(mix.generation, frames.generation)
+            val sample = mix.copy(audioSeconds = 2.0, artworkProgress = 0.5f)
             coverState.update(sample.copy(phase = AutoMixVisualPhase.COMPLETED))
             assertSame(next, coverState.framesFor(destination)?.base)
         }
-    }
-
-    @Test
-    fun outgoingBannerCompositorRequiresTheSameLiveToStillGenerationAndMeasuredDestination() {
-        val tracks = AutoMixCanvasTracks(visual.generation, outgoing, incoming, CanvasArtwork("outgoing.mp4")) { visual }
-        val frames = AutoMixCoverFrames(cover(), cover(), visual.generation)
-        val bounds = IntSize(1080, 1272)
-        fun reveal(candidate: AutoMixCoverFrames? = frames, size: IntSize = bounds) =
-            tracks.outgoingStillBannerReveal(candidate, size, 0.42f) { 1f }
-
-        assertNull(reveal()) // Not mixed yet.
-        tracks.started = true
-        assertNull(reveal(size = IntSize.Zero))
-        assertNull(reveal(AutoMixCoverFrames(frames.base, frames.incoming, visual.generation + 1)))
-        assertNull(reveal(AutoMixCoverFrames(frames.base))) // Already promoted or no destination.
-        val selected = assertNotNull(reveal())
-        assertEquals(visual.generation, selected.generation)
-        assertEquals(bounds, selected.outgoingStill?.bounds)
-        assertEquals(0.42f, selected.outgoingStill?.bottomFade)
-        tracks.incomingClip = CanvasArtwork("incoming.mp4")
-        tracks.incomingReady = true
-        tracks.sealIncoming()
-        assertNull(reveal()) // A live destination owns a different path.
     }
 
     @Test

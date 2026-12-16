@@ -1,8 +1,6 @@
 package com.music.bitchord.ui.player
 
 import android.graphics.BlendMode
-import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RenderEffect as PlatformRenderEffect
 import android.graphics.RuntimeShader
@@ -26,9 +24,6 @@ import kotlin.random.Random
 // UI thread only. A driver/shader failure must not be retried on every transition.
 private var revealFailed = false
 private var cachedBlur: BlurSteps? = null
-
-/** Keep the outgoing video on its fallback when the incoming still cannot use AGSL. */
-internal fun stillRevealMaskAvailable(): Boolean = !revealFailed
 
 @Composable
 internal fun androidAutoMixIncomingReveal(
@@ -190,93 +185,4 @@ private val MOTTLED_MASK = """
 private fun RuntimeShader.setPattern(generation: Long) {
     val random = Random(generation)
     setFloatUniform("seedOffset", random.nextFloat() * Tuning.NOISE_SEED_SPAN, random.nextFloat() * Tuning.NOISE_SEED_SPAN)
-}
-
-/** The TextureView's RenderNode supplies the live texture as a GPU input. */
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal class LiveAutoMixMask {
-    private val shader = RuntimeShader("""
-        uniform shader content;
-        uniform shader bottomFade;
-        $ORGANIC_MASK_FIELD
-        half4 main(float2 xy) {
-            return content.eval(xy) * (bottomFade.eval(xy).a * half(revealCoverage(xy)));
-        }
-    """.trimIndent())
-    private var patternGeneration: Long? = null
-    private val opaque = LinearGradient(0f, 0f, 0f, 1f, Color.BLACK, Color.BLACK, Shader.TileMode.CLAMP)
-    private var appliedBottomFade: Shader? = null
-    private var appliedWidth = 0f
-    private var appliedHeight = 0f
-
-    fun effect(width: Float, height: Float, progress: Float, generation: Long, bottomFade: Shader?): PlatformRenderEffect {
-        if (patternGeneration != generation) {
-            shader.setPattern(generation)
-            patternGeneration = generation
-        }
-        val gradient = bottomFade ?: opaque
-        if (appliedBottomFade !== gradient) {
-            shader.setInputShader("bottomFade", gradient)
-            appliedBottomFade = gradient
-        }
-        if (appliedWidth != width || appliedHeight != height) {
-            shader.setFloatUniform("bounds", width, height)
-            appliedWidth = width
-            appliedHeight = height
-        }
-        shader.setFloatUniform("progress", progress)
-        return PlatformRenderEffect.createRuntimeShaderEffect(shader, "content")
-    }
-}
-
-/** Retires the outgoing video through the same field as the incoming still. */
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-internal class OutgoingStillRevealMask {
-    private val shader = RuntimeShader("""
-        uniform shader content;
-        uniform shader bottomFade;
-        uniform shader stillFade;
-        $ORGANIC_MASK_FIELD
-        half4 main(float2 xy) {
-            float feather = stillFade.eval(xy).a;
-            float remaining = 1.0;
-            // Source-over already removes the outgoing video behind the opaque still.
-            // Correct only the excess elsewhere: (1 - reveal * feather) * remaining = 1 - reveal.
-            if (feather < 1.0) {
-                float reveal = revealCoverage(xy);
-                remaining = (1.0 - reveal) / (1.0 - reveal * feather);
-            }
-            return content.eval(xy) * half(bottomFade.eval(xy).a * remaining);
-        }
-    """.trimIndent())
-    private val opaque = LinearGradient(0f, 0f, 0f, 1f, Color.BLACK, Color.BLACK, Shader.TileMode.CLAMP)
-    private var appliedGeneration: Long? = null
-    private var appliedBottom: Shader? = null
-    private var appliedStill: Shader? = null
-
-    fun effect(
-        width: Float,
-        height: Float,
-        progress: Float,
-        generation: Long,
-        bottom: Shader?,
-        still: Shader,
-    ): PlatformRenderEffect {
-        if (appliedGeneration != generation) {
-            shader.setPattern(generation)
-            appliedGeneration = generation
-        }
-        val fade = bottom ?: opaque
-        if (appliedBottom !== fade) {
-            shader.setInputShader("bottomFade", fade)
-            appliedBottom = fade
-        }
-        if (appliedStill !== still) {
-            shader.setInputShader("stillFade", still)
-            shader.setFloatUniform("bounds", width, height)
-            appliedStill = still
-        }
-        shader.setFloatUniform("progress", progress)
-        return PlatformRenderEffect.createRuntimeShaderEffect(shader, "content")
-    }
 }

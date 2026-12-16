@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.player
 
-import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.sharedui.resources.*
 import com.music.bitchord.ui.components.ExplicitSongTitle
@@ -15,11 +14,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -108,7 +105,6 @@ import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.icons.BitChordIcons
 import androidx.compose.material3.darkColorScheme
-import com.music.bitchord.data.model.AutoplayMode
 import com.music.bitchord.data.model.QueueEntryIdentity
 import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.model.Song
@@ -348,7 +344,6 @@ private fun upcomingStartIndex(tracks: QueueTracks): Int {
 internal fun InlineQueue(
     queue: List<Song>,
     currentIndex: Int,
-    autoplayEnabled: Boolean,
     /**
      * Read-only: the party's running order is the host's while this is set, so
      * the queue is here to be looked at and scrolled, not worked.
@@ -374,8 +369,6 @@ internal fun InlineQueue(
     onDragActiveChange: (Boolean) -> Unit = {},
     /** Space occupied by the phone deck over the stable, full-height viewport. */
     playerDeckInset: Dp = 0.dp,
-    autoplayMode: AutoplayMode = AutoplayMode.FAMILIAR,
-    onAutoplayModeChange: ((AutoplayMode) -> Unit)? = null,
     /** Phone only: let queue scrolling dismiss/restore the lower half player. */
     collapsePlayerOnScroll: Boolean = false,
     onRevealPlayer: () -> Unit = {},
@@ -525,23 +518,7 @@ internal fun InlineQueue(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!selectionState.active && autoplayEnabled && onAutoplayModeChange != null && !controlsLocked) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AutoplayModeHeaderPill(
-                        autoplayMode = autoplayMode,
-                        onSelect = onAutoplayModeChange,
-                        reduceDynamicBlur = reduceDynamicBlur,
-                        compact = maxWidth < 156.dp,
-                    )
-                }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
+            Spacer(Modifier.weight(1f))
             if (selectionState.active) {
                 TextButton(
                     onClick = { selectionState.selectAll(allTracks) },
@@ -662,16 +639,16 @@ internal fun InlineQueue(
                         swipesEnabled, reduceAnimation, canCommitSwipe, commitSwipe, selectionState)
                 }
                 queueHeadingItem(
-                    "autoplay-heading", autoplayEnabled || tracks.autoplay.isNotEmpty(), reduceAnimation,
+                    "autoplay-heading", tracks.autoplay.isNotEmpty(), reduceAnimation,
                     hasPreviousSection = tracks.history.isNotEmpty() || tracks.user.isNotEmpty() || tracks.context.isNotEmpty(),
                 ) {
-                    AutoplayHeading(hasTracks = tracks.autoplay.isNotEmpty()) {
-                        if (canAddAll && !selectionState.active && tracks.autoplay.isNotEmpty()) {
+                    AutoplayHeading {
+                        if (canAddAll && !selectionState.active) {
                             QueueAddAllButton(controlsLocked) { addAll(tracks.autoplay) }
                         }
                     }
                 }
-                if (autoplayEnabled || tracks.autoplay.isNotEmpty()) {
+                if (tracks.autoplay.isNotEmpty()) {
                     queueSection(tracks.autoplay, QueueSection.AUTOPLAY, drag, controlsLocked, jumpTo, onSongMenu,
                         swipesEnabled, reduceAnimation, canCommitSwipe, commitSwipe, selectionState)
                 }
@@ -899,82 +876,7 @@ private fun QueueClearButton(style: TextStyle, locked: Boolean, onClear: () -> U
 }
 
 @Composable
-private fun AutoplayModeHeaderPill(
-    autoplayMode: AutoplayMode,
-    onSelect: (AutoplayMode) -> Unit,
-    reduceDynamicBlur: Boolean,
-    compact: Boolean,
-) {
-    val familiarLabel = stringResource(Res.string.autoplay_mode_familiar)
-    val discoveryLabel = stringResource(Res.string.autoplay_mode_discovery)
-    val shape = RoundedCornerShape(percent = 50)
-    val trackColor = if (reduceDynamicBlur) Color(0xFF242426) else Color.White.copy(alpha = 0.10f)
-    val activeColor = if (reduceDynamicBlur) Color(0xFF3A3A3E) else Color.White.copy(alpha = 0.22f)
-    val borderMod = if (reduceDynamicBlur) {
-        Modifier
-    } else {
-        Modifier.border(0.5.dp, Color.White.copy(alpha = 0.16f), shape)
-    }
-
-    if (compact) {
-        val next = if (autoplayMode == AutoplayMode.FAMILIAR) AutoplayMode.DISCOVERY else AutoplayMode.FAMILIAR
-        val label = if (autoplayMode == AutoplayMode.FAMILIAR) familiarLabel else discoveryLabel
-        Box(
-            modifier = Modifier
-                .clip(shape)
-                .background(activeColor)
-                .then(borderMod)
-                .clickable { onSelect(next) }
-                .padding(horizontal = 10.dp, vertical = 5.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-        return
-    }
-
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .background(trackColor)
-            .then(borderMod)
-            .padding(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        listOf(
-            AutoplayMode.FAMILIAR to familiarLabel,
-            AutoplayMode.DISCOVERY to discoveryLabel,
-        ).forEach { (mode, label) ->
-            val selected = autoplayMode == mode
-            Box(
-                modifier = Modifier
-                    .clip(shape)
-                    .background(if (selected) activeColor else Color.Transparent)
-                    .clickable { onSelect(mode) }
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = if (selected) 1f else 0.65f),
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun AutoplayHeading(
-    hasTracks: Boolean,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
@@ -998,9 +900,7 @@ private fun AutoplayHeading(
                 color = Color.White,
             )
             Text(
-                text = stringResource(
-                    if (hasTracks) Res.string.autoplay_queue_description else Res.string.autoplay_empty_description,
-                ),
+                text = stringResource(Res.string.autoplay_queue_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.55f),
             )

@@ -314,13 +314,13 @@ private fun LayoutPreview(
                     val position = remember { PlaybackPosition().apply { report(85_500L) } }
                     NowPlayingScreen(
                         song = track, isPlaying = false, isLoading = false, position = position,
-                        durationMs = 225_000L, audioVersionSwitching = false, qualityUpgraded = false,
+                        durationMs = 225_000L,
                         queue = listOf(track), queueIndex = 0, hasPrevious = true, hasNext = true,
-                        repeatMode = 0, shuffleEnabled = false, autoplayEnabled = false,
-                        signedIn = false, accountName = null, likeStatus = LikeStatus.INDIFFERENT,
+                        repeatMode = 0, shuffleEnabled = false,
+                        accountName = null, likeStatus = LikeStatus.INDIFFERENT,
                         onToggleLike = {}, onPlayPause = {}, onNext = {}, onPrevious = {},
                         onBlockedControl = {}, onSeek = {}, onSeekFraction = {},
-                        onToggleShuffle = {}, onCycleRepeat = {}, onToggleAutoplay = {},
+                        onToggleShuffle = {}, onCycleRepeat = {},
                         onJumpTo = {}, onRemoveFromQueue = {}, onMoveInQueue = { _, _ -> },
                         onClearQueue = {}, onOpenMenu = {}, onOpenAlbum = {}, onOpenArtist = { _, _ -> },
                         onOpenPlaybackSource = {}, onListenTogether = {},

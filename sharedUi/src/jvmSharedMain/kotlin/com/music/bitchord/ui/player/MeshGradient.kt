@@ -334,24 +334,19 @@ fun cyclingMeshPalette(
 /**
  * Loads the artwork with Coil (software bitmap, thumbnail-sized) and pulls a
  * 4-colour palette out of it. Recomputes when [imageUrl] changes.
- *
- * A track's motion artwork is frequently lit nothing like its still sleeve —
- * a different shot, a different grade. [canvasFrame], a frame captured off
- * the playing clip once one is available, is quantised the same way and
- * takes over from there, crossfading in exactly like a track skip.
  */
 @Composable
-fun rememberArtworkColors(imageUrl: String?, canvasFrame: ImageBitmap? = null): MeshPalette =
-    rememberArtworkColors(imageUrl, canvasFrame, seed = null)
+fun rememberArtworkColors(imageUrl: String?): MeshPalette =
+    rememberArtworkColors(imageUrl, seed = null)
 
 @Composable
 internal fun rememberArtworkColors(
-    imageUrl: String?, canvasFrame: ImageBitmap?, seed: MeshPalette?, clipKey: Any? = imageUrl,
+    imageUrl: String?, seed: MeshPalette?,
 ): MeshPalette {
     val context = LocalPlatformContext.current
-    var palette by remember(imageUrl, clipKey) { mutableStateOf(seed ?: MeshPalette(FallbackColors)) }
+    var palette by remember(imageUrl) { mutableStateOf(seed ?: MeshPalette(FallbackColors)) }
 
-    LaunchedEffect(imageUrl, clipKey) {
+    LaunchedEffect(imageUrl) {
         if (imageUrl == null || seed != null) return@LaunchedEffect
         val next = cachedArtworkPalette(imageUrl) ?: run {
             val bitmap = loadArtworkPaletteBitmap(context, imageUrl) ?: return@LaunchedEffect
@@ -359,16 +354,6 @@ internal fun rememberArtworkColors(
         }
         artworkPaletteCache[imageUrl] = next
         palette = next
-    }
-
-    LaunchedEffect(imageUrl, clipKey, canvasFrame) {
-        val frame = canvasFrame ?: return@LaunchedEffect
-        // Reject near-black frames (first read after surface recreation, before
-        // ExoPlayer decodes real content).  A dark sleeve will still exceed the
-        // threshold because compression noise pushes mean luminance above ~12.
-        if (isLikelyBlackFrame(frame)) return@LaunchedEffect
-        val colors = withContext(Dispatchers.Default) { paletteOf(frame) }
-        palette = MeshPalette(colors)
     }
     return palette
 }

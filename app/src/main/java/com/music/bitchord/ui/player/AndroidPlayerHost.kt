@@ -24,8 +24,6 @@ import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.music.bitchord.data.canvas.CanvasArtwork
-import com.music.bitchord.data.canvas.CanvasRepository
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsTranslation
@@ -35,7 +33,6 @@ import com.music.bitchord.data.settings.LyricsStyle
 import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.VinylAppearance
 import com.music.bitchord.data.settings.LastPlayerScreen
-import com.music.bitchord.playback.MusicOnlyPlayback
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.AutoMixVisualFeed
@@ -56,7 +53,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -64,7 +60,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * The phone's answers to [PlayerHost]: AppSettings, the Media3 Canvas decoder,
+ * The phone's answers to [PlayerHost]: AppSettings,
  * AudioRouting and the music stream's volume, the party, and the lyric
  * translation endpoint — each exactly what the player read directly before it
  * moved into the shared module.
@@ -113,13 +109,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         blur: Boolean,
     ): Modifier = androidAutoMixIncomingReveal(eased, reducedMotion, generation, blur)
 
-    override val supportsAutoMixCanvas: Boolean get() = true
-
     override val settings: PlayerSettingsSource = object : PlayerSettingsSource {
-        override val animatedCanvas get() = AppSettings.animatedCanvas
-        override val audioQualityCellular get() = AppSettings.audioQualityCellular
-        override val audioQualityWifi get() = AppSettings.audioQualityWifi
-        override val canvasOverCellular get() = AppSettings.canvasOverCellular
         override val fullBleedArtwork get() = AppSettings.fullBleedArtwork
         override val showTotalDuration get() = AppSettings.showTotalDuration
         override val hideSongStatus get() = AppSettings.hideSongStatus
@@ -143,10 +133,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val perSongLyricsOffsets get() = AppSettings.perSongLyricsOffsets
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
-        override val meteredConnection get() = AppSettings.meteredConnection
-        override val streamCeilingOverride get() = AppSettings.streamCeilingOverride
-        override val disableSpotifyCanvas get() = AppSettings.disableSpotifyCanvas
-        override val prioritizeSpotifyCanvas get() = AppSettings.effectivePrioritizeSpotifyCanvas
         override val reduceAnimation get() = AppSettings.reduceAnimation
         override val reduceDynamicBlur get() = AppSettings.reduceDynamicBlur
         override val disableBlendEffects get() = AppSettings.disableBlendEffects
@@ -163,11 +149,9 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val smartMixProgress get() = AppSettings.smartMixProgress
         override val smartMixPreview get() = AppSettings.smartMixPreview
         override val smartTransitionWindow get() = AppSettings.smartTransitionWindow
-        override val spotifyCanvasAutoHide get() = AppSettings.effectiveSpotifyCanvasAutoHide
         override val syncedLyrics get() = AppSettings.syncedLyrics
         override val autoRomanizeLyrics get() = AppSettings.autoRomanizeLyrics
         override val translationLanguage get() = AppSettings.translationLanguage
-        override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
 
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
         override fun setLyricsOffsetMs(value: Int) = AppSettings.setLyricsOffsetMs(value)
@@ -177,51 +161,10 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         }
     }
 
-    override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)
-
-    override suspend fun canvasFor(song: Song): CanvasArtwork? = CanvasRepository.canvasFor(song)
-
     override suspend fun bestPartMs(song: Song): Long? =
         com.music.bitchord.ui.replay.year.BestParts.startFor(app, song)
             .takeIf { it.source != com.music.bitchord.ui.replay.year.BestPartStart.Source.FALLBACK }
             ?.startMs
-
-    @Composable
-    override fun CanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) = AndroidCanvasVideo(spec, modifier)
-
-    override val musicVideoSupported: Boolean get() = true
-
-    @Composable
-    override fun MusicVideo(videoId: String, fit: Boolean, onRenderedChanged: (Boolean) -> Unit, modifier: Modifier) =
-        AndroidMusicVideo(videoId, fit, onRenderedChanged, modifier)
-
-    private val videoVisibilityVersion = androidx.compose.runtime.mutableIntStateOf(0)
-
-    init {
-        scope.launch {
-            combine(
-                AppSettings.preferMusicOnly,
-                ListenTogether.state,
-                MusicOnlyPlayback.keptVideoIds,
-                MusicVideoEngine.noPictureIds,
-            ) { _, _, _, _ -> Unit }.collect {
-                main.post { videoVisibilityVersion.intValue += 1 }
-            }
-        }
-    }
-
-    override fun showsMusicVideoPicture(videoId: String): Boolean {
-        // Reading the Compose Snapshot state subscribes callers like NowPlayingScreen
-        // without adding any locals or state collectors to those composables.
-        videoVisibilityVersion.intValue
-        return MusicOnlyPlayback.showsPicture(videoId) && videoId !in MusicVideoEngine.noPictureIds.value
-    }
-
-    override val musicVideoAspect: StateFlow<Float> get() = MusicVideoEngine.aspect
-
-    override val musicVideoQuality: StateFlow<MusicVideoQualityUi> get() = MusicVideoEngine.quality
-
-    override fun setMusicVideoQuality(height: Int?) = MusicVideoEngine.setQuality(height)
 
     @Composable
     override fun rememberRemoteArtworkUrl(song: Song?): String? =

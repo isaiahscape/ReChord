@@ -11,6 +11,7 @@ class AudioPipelineVerdictTest {
         outputExactDetail: String?,
         bluetooth: Boolean = false,
         bluetoothCodec: String? = null,
+        loudnessActive: Boolean = false,
     ) = bitExactVerdict(
         dsd = false,
         bitPerfect = BitPerfectOutput.Status(),
@@ -19,7 +20,7 @@ class AudioPipelineVerdictTest {
         decodedRateHz = null,
         outputRateHz = null,
         channelChanged = false,
-        loudnessActive = false,
+        loudnessActive = loudnessActive,
         eqActive = false,
         spatialActive = false,
         bluetooth = bluetooth,
@@ -51,6 +52,11 @@ class AudioPipelineVerdictTest {
             directPlaybackSupported = true,
         )
         assertEquals("Requested (Direct AudioTrack; mixer bypass unverified)", text)
+    }
+
+    @Test
+    fun appliedReplayGainIsNamedAsTheReasonTheOutputIsNotExact() {
+        assertEquals("No — ReplayGain", verdict(true, "16-bit PCM", loudnessActive = true))
     }
 
     @Test

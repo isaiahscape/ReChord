@@ -1,7 +1,6 @@
 package com.music.bitchord.ui.replay.year
 
 import android.content.Context
-import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -19,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The year story's soundtrack: one short clip per card, each from its song's
@@ -29,8 +29,8 @@ import kotlinx.coroutines.launch
  * The clips must leave no trace. Through the main player they would land in the
  * queue and the history, count towards next year's Replay, scrobble, start
  * Automix analysing them and put each one in the notification. So the clips are
- * read straight off the same cache the lyrics share video cuts its audio from
- * ([AudioCache.opusShareSource]) into two players of their own that nothing else
+ * read the way the lyrics share video reads its audio
+ * ([AudioCache.excerptSource]) into two players of their own that nothing else
  * knows about.
  *
  * ## Why two players
@@ -84,21 +84,15 @@ class YearClipPlayer(private val context: Context, private val scope: CoroutineS
     }
 
     /**
-     * [song]'s audio from [startMs], or null when there is none to read: a row
-     * from an addon has no YouTube recording to cut from, and the cache can't
-     * open anything before the player service has set it up.
+     * [song]'s audio from [startMs], or null when there is none to read: a song
+     * whose file is gone or whose add-on was removed, or before the player
+     * service has set the sources up. The card is then told in silence.
      */
-    fun clipFor(song: Song, startMs: Long): Clip? {
-        val id = song.videoId
-        val key = "$id@$startMs"
-        if (id.startsWith("content://") || id.startsWith("file://")) {
-            return Clip(key, startMs) {
-                DefaultMediaSourceFactory(context).createMediaSource(MediaItem.fromUri(Uri.parse(id)))
-            }
-        }
-        if (!BestParts.isYouTubeId(id)) return null
-        val (factory, uri) = AudioCache.opusShareSource(id) ?: return null
-        return Clip(key, startMs) {
+    suspend fun clipFor(song: Song, startMs: Long): Clip? {
+        val (factory, uri) = withContext(Dispatchers.IO) {
+            runCatching { AudioCache.excerptSource(song) }.getOrNull()
+        } ?: return null
+        return Clip("${song.videoId}@$startMs", startMs) {
             DefaultMediaSourceFactory(factory).createMediaSource(MediaItem.fromUri(uri))
         }
     }

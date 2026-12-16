@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -67,8 +64,6 @@ import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.theme.stableStatusBarInsets
-import com.music.bitchord.data.canvas.CanvasArtwork
-import com.music.bitchord.data.canvas.CanvasSource
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.Song
 
@@ -156,7 +151,6 @@ internal fun LandscapePlayerLayout(
     lyricsPane: @Composable () -> Unit,
     queuePane: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    artworkAspect: Float = 1f,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         background(Modifier.fillMaxSize())
@@ -188,7 +182,7 @@ internal fun LandscapePlayerLayout(
                         .padding(horizontal = gutter),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // The sleeve is square (or widescreen in video mode) and takes
+                    // The sleeve is square and takes
                     // whichever axis runs out first once the row below has had its height.
                     BoxWithConstraints(
                         modifier = Modifier
@@ -196,10 +190,7 @@ internal fun LandscapePlayerLayout(
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        val ratio = artworkAspect.coerceIn(0.5f, 2.5f)
-                        val fitW = minOf(maxWidth, maxHeight * ratio)
-                        val fitH = fitW / ratio
-                        artwork(Modifier.size(fitW, fitH))
+                        artwork(Modifier.size(minOf(maxWidth, maxHeight)))
                     }
                     Spacer(Modifier.height(if (compact) 12.dp else 24.dp))
                     actions()
@@ -271,41 +262,18 @@ internal fun LandscapePlayerLayout(
 }
 
 /**
- * The landscape player's sleeve: the still cover, and over it the looping
- * clip when there is one.
+ * The landscape player's sleeve.
  *
  * Draws from the screen's own [request][PlayerArtwork.request] rather than a
  * request of its own, so it shares the portrait sleeve's bitmap, its retries
  * and its [loaded][PlayerArtwork.loaded] — rotating never reloads the cover.
- *
- * The clip keeps playing whichever pane is up. The portrait player stops it
- * because its sleeve shrinks to a thumbnail behind a panel; this one never
- * shrinks.
  */
 @Composable
 internal fun LandscapeArtwork(
     art: PlayerArtwork,
     autoMixFrames: AutoMixCoverFrames?,
     artLoaded: Boolean,
-    canvas: CanvasArtwork?,
-    canvasPair: AutoMixCanvasTracks?,
-    canvasRendered: Boolean,
-    isPlaying: Boolean,
-    onCanvasRenderedChange: (Boolean) -> Unit,
-    hideCanvas: Boolean,
-    /** A hidden clip's opacity: zero, or an outgoing Spotify Canvas fading out before an AutoMix reveal. */
-    hiddenCanvasAlpha: () -> Float = { 0f },
-    /** Hold the outgoing clip on its frame for the AutoMix reveal. */
-    freezeCanvas: Boolean = false,
-    transitionAlpha: () -> Float,
-    transitionStill: () -> ImageBitmap?,
-    transitionStillVisible: () -> Boolean,
-    captureStill: Boolean,
-    onStillCaptured: (ImageBitmap?, Long) -> Unit,
-    onClipResumed: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Halts the clip for a transition — see [CanvasArtworkPlayer]'s own. */
-    pausedForTransition: Boolean = false,
     /**
      * The sleeve's shape, asked for each frame: its corner rounds off into the
      * mini player's cover's as the player docks into it.
@@ -313,8 +281,6 @@ internal fun LandscapeArtwork(
     sleeveShape: () -> Shape = { LandscapeArtShape },
     /** How much of the sleeve's shadow is cast, 1 at rest. */
     shadowFraction: () -> Float = { 1f },
-    videoRendered: Boolean = false,
-    video: (@Composable BoxScope.() -> Unit)? = null,
     coverOffsetFraction: (() -> Float)? = null,
     prevCover: Any? = null,
     nextCover: Any? = null,
@@ -322,26 +288,23 @@ internal fun LandscapeArtwork(
     nextKey: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    val casts = artLoaded || canvasRendered || videoRendered
-    val effectiveAutoMixFrames = if (videoRendered) null else autoMixFrames
-    val effectiveCanvasPair = if (videoRendered) null else canvasPair
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    shadowElevation = if (casts) 14.dp.toPx() * shadowFraction() else 0f
+                    shadowElevation = if (artLoaded) 14.dp.toPx() * shadowFraction() else 0f
                     shape = sleeveShape()
-                    clip = casts
+                    clip = artLoaded
                 }
                 .graphicsLayer {
                     shape = sleeveShape()
                     clip = true
                 }
-                .background(Color.Black.copy(alpha = if (videoRendered) 1f else 0.18f)),
+                .background(Color.Black.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (!artLoaded && !canvasRendered && !videoRendered) {
+            if (!artLoaded) {
                 Icon(
                     imageVector = BitChordIcons.MusicNote,
                     contentDescription = null,
@@ -349,7 +312,7 @@ internal fun LandscapeArtwork(
                     modifier = Modifier.fillMaxSize(0.36f),
                 )
             }
-            val swipeOffset = if (!videoRendered) coverOffsetFraction?.invoke() ?: 0f else 0f
+            val swipeOffset = coverOffsetFraction?.invoke() ?: 0f
             if (kotlin.math.abs(swipeOffset) > 0.001f) {
                 if (prevKey != null) {
                     key(prevKey) {
@@ -374,55 +337,14 @@ internal fun LandscapeArtwork(
             }
             AutoMixPlayerCover(
                 art = art,
-                frames = effectiveAutoMixFrames.baseUnderCanvas(effectiveCanvasPair),
+                frames = autoMixFrames,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        val o = if (!videoRendered) coverOffsetFraction?.invoke() ?: 0f else 0f
+                        val o = coverOffsetFraction?.invoke() ?: 0f
                         translationX = o * size.width
-                    }
-                    .drawWithContent {
-                        if (!videoRendered && (artLoaded || !canvasRendered)) drawContent()
-                        if (!videoRendered && !hideCanvas && canvas?.source == CanvasSource.APPLE && transitionStillVisible()) {
-                            transitionStill()?.let { drawCropped(it, if (artLoaded) transitionAlpha() else 1f) }
-                        }
                     },
             )
-            CanvasPresentationHost(canvas, effectiveCanvasPair?.incomingClip) { clip, standby ->
-                CanvasArtworkPlayer(
-                    canvas = clip,
-                    isPlaying = isPlaying,
-                    pausedForTransition = pausedForTransition || (standby && effectiveCanvasPair?.started != true) ||
-                        (!standby && freezeCanvas),
-                    presentationAlpha = {
-                        if (standby) 1f
-                        else if (hideCanvas) hiddenCanvasAlpha()
-                        else if (clip.source != CanvasSource.APPLE) 1f
-                        else if (transitionStillVisible()) 0f
-                        else if (artLoaded) transitionAlpha() else 1f
-                    },
-                    captureStill = !standby && !hideCanvas && clip.source == CanvasSource.APPLE && captureStill,
-                    onStillCaptured = { image, position ->
-                        if (!standby && clip.source == CanvasSource.APPLE) onStillCaptured(image, position)
-                    },
-                    onResumed = { if (!standby && clip.source == CanvasSource.APPLE) onClipResumed() },
-                    onRenderedChanged = {
-                        if (standby) effectiveCanvasPair?.reportIncoming(it) else {
-                            onCanvasRenderedChange(it)
-                            effectiveCanvasPair?.reportOutgoing(it)
-                        }
-                    },
-                    revealInstantly = standby,
-                    nowPlaying = true,
-                    organicReveal = if (standby) effectiveCanvasPair?.standbyReveal(!pausedForTransition) else null,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            val incoming = effectiveAutoMixFrames?.incoming
-            if (incoming != null && effectiveCanvasPair?.liveOutgoing == true && !effectiveCanvasPair.liveIncoming) {
-                AutoMixIncomingStill(incoming, effectiveCanvasPair::reveal, effectiveCanvasPair.generation)
-            }
-            video?.invoke(this)
         }
         overlay()
     }
@@ -491,10 +413,7 @@ internal fun LandscapeMainPane(
 internal fun LandscapeCredits(
     song: Song,
     infoTransition: SongInfoTransition,
-    signedIn: Boolean,
     likeStatus: LikeStatus,
-    /** The menu glyph is briefly the undo arrow after a quality upgrade. */
-    showRevertCue: Boolean,
     onToggleLike: () -> Unit,
     onOpenMenu: () -> Unit,
     onOpenAlbum: (String) -> Unit,
@@ -544,11 +463,10 @@ internal fun LandscapeCredits(
             }
         }
         Spacer(Modifier.width(10.dp))
-        // Same gate as the portrait player's: no account to like against for a
-        // guest — but a local file or a finished download is liked on the
-        // device, which needs none.
+        // Same gate as the portrait player's: a local file or a finished
+        // download is liked on the device.
         GlassDiscPair(hazeState = hazeState, overlayOpen = overlayOpen) {
-            if (signedIn || song.localUri != null) {
+            if (song.localUri != null) {
                 val liked = likeStatus == LikeStatus.LIKE
                 CircleGlyph(
                     icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
@@ -562,7 +480,7 @@ internal fun LandscapeCredits(
                 Spacer(Modifier.width(8.dp))
             }
             CircleGlyph(
-                icon = if (showRevertCue) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.MoreHoriz,
+                icon = Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(Res.string.more),
                 onClick = onOpenMenu,
                 modifier = Modifier.menuAnchor(),

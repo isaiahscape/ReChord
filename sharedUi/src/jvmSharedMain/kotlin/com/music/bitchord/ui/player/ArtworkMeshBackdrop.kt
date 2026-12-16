@@ -377,17 +377,10 @@ private fun FullBlurImage(bitmap: ImageBitmap, modifier: Modifier) {
 
 /**
  * The mesh for the artwork at [imageUrl], or null until one has been read.
- *
- * [canvasFrame] — a frame grabbed off a playing motion cover — takes over when
- * one arrives, for the reason [rememberArtworkColors] describes: a clip is
- * frequently graded nothing like the still sleeve it replaces. A caller that
- * keeps sending fresh ones gets a backdrop that follows the clip; see
- * [CanvasArtworkPlayer]'s `frameCapturePx` for what one of them costs.
  */
 @Composable
 fun rememberArtworkMesh(
     imageUrl: String?,
-    canvasFrame: ImageBitmap? = null,
     /**
      * The artwork size to read, which should be the one the caller already has
      * on screen. Nothing here survives being averaged into thirty-six cells, so
@@ -396,21 +389,19 @@ fun rememberArtworkMesh(
      * second copy of the same cover comes over the wire.
      */
     artPx: Int = CARD_ART_PX,
-): ArtworkMesh? = rememberArtworkMesh(imageUrl, canvasFrame, artPx, seed = null)
+): ArtworkMesh? = rememberArtworkMesh(imageUrl, artPx, seed = null)
 
 @Composable
 internal fun rememberArtworkMesh(
-    imageUrl: String?, canvasFrame: ImageBitmap?, artPx: Int, seed: ArtworkMesh?,
-    clipKey: Any? = imageUrl,
+    imageUrl: String?, artPx: Int, seed: ArtworkMesh?,
 ): ArtworkMesh? {
     val context = LocalPlatformContext.current
-    // Keep the old single displayed mesh, but scope clip-derived pixels to the
-    // clip owner and let the backdrop fade to fallback when a still is missing.
-    var mesh by remember(imageUrl, clipKey) {
-        mutableStateOf(seed ?: clipMeshFor(clipKey) ?: imageUrl?.let(meshCache::get))
+    // The backdrop fades to its fallback when a cover is missing.
+    var mesh by remember(imageUrl) {
+        mutableStateOf(seed ?: imageUrl?.let(meshCache::get))
     }
 
-    LaunchedEffect(imageUrl, artPx, clipKey) {
+    LaunchedEffect(imageUrl, artPx) {
         if (imageUrl == null || mesh != null) return@LaunchedEffect
         val request = artworkPixelsRequest(context, imageUrl, artPx, MESH_PX)
         // Tried more than once, because this effect is keyed on the artwork and
@@ -437,19 +428,6 @@ internal fun rememberArtworkMesh(
         }
         unavailableMeshUrls.add(imageUrl)
     }
-
-    LaunchedEffect(imageUrl, clipKey, canvasFrame) {
-        val frame = canvasFrame ?: return@LaunchedEffect
-        // Reject frames that are too dark or uniform — they are almost always
-        // the first read after a surface recreation, before ExoPlayer has
-        // decoded real content.  A frame whose mean luminance is below this
-        // threshold is discarded; the last valid mesh is kept instead.
-        val found = withContext(Dispatchers.Default) {
-            if (isLikelyBlackFrame(frame)) null else meshOf(frame, imageUrl?.hashCode() ?: 0)
-        } ?: return@LaunchedEffect
-        mesh = found
-        if (clipKey != null) lastClipMesh = ClipMesh(clipKey, found)
-    }
     return mesh
 }
 
@@ -470,7 +448,7 @@ internal fun rememberArtworkMesh(
  * `RenderEffect`. The softness a full-screen blur used to supply is baked into
  * that texture off the main thread when it is read — see [MESH_BLUR_RADIUS] — so
  * nothing here has to be re-blurred as it changes, whatever it is sitting under.
- * A skip or a clip's new colours cost one fade of two such draws, and between
+ * A skip costs one fade of two such draws, and between
  * them the backdrop is only composited, however the player above it moves.
  *
  * The old backdrop paid a 60Hz blur permanently, for blobs orbiting behind a
@@ -558,11 +536,11 @@ internal fun ArtworkMeshBackdrop(
         fadingToFallback = false
     }
 
-    // If a still/frame fade was running, pin the last drawn blend, not its target.
+    // If a fade was running, pin the last drawn blend, not its target.
     val drawn = remember { DrawnMesh() }
     val outgoing = remember(mix) {
         if (mix == null) null else drawn.copy().also {
-            if (!it.wasDrawn) it.base = mix.outgoingUrl?.let { url -> clipMeshFor(url) ?: meshCache[url] }
+            if (!it.wasDrawn) it.base = mix.outgoingUrl?.let(meshCache::get)
                 ?: mesh.takeIf { currentIsOutgoing }
         }
     }
@@ -732,9 +710,6 @@ private fun boxBlurPass(
  * change, so reading it twice buys a decode and a downsample for the same
  * answer. Composition, [rememberArtworkMesh]'s effect and AutoMix prefetch
  * all access it on the main thread, so it needs no lock.
- *
- * Clip frames never land here: the next one for the same URL is a different
- * picture, and there would be a new entry several times a second.
  */
 private val meshCache = object : LinkedHashMap<String, ArtworkMesh>(0, 0.75f, true) {
     override fun removeEldestEntry(eldest: Map.Entry<String, ArtworkMesh>) = size > MESH_CACHE_ENTRIES
@@ -753,15 +728,6 @@ private suspend fun cacheStillMesh(imageUrl: String, bitmap: ImageBitmap): Artwo
     }
     return found
 }
-
-/** The mesh of the clip last on screen, kept for when the player comes back to it. */
-private class ClipMesh(val key: Any, val mesh: ArtworkMesh)
-
-/** One at a time: a clip's frames only matter for the clip that is playing. */
-private var lastClipMesh: ClipMesh? = null
-
-private fun clipMeshFor(key: Any?): ArtworkMesh? =
-    lastClipMesh?.takeIf { it.key == key }?.mesh
 
 /** A session's worth of covers, at four kilobytes of texture each. */
 private const val MESH_CACHE_ENTRIES = 64
@@ -821,14 +787,8 @@ private const val MESH_BLUR_RADIUS = 1
 private const val MESH_BLUR_PASSES = 3
 
 /**
- * How long the backdrop takes to change colour, whether that is a track skip or
- * the next frame of a clip playing over the sleeve.
- *
- * Long enough to read as the screen changing colour rather than cutting, and
- * comfortably inside the interval a clip's frames arrive on — see
- * `MESH_REFRESH_MS` in `NowPlayingScreen`. It has to finish before the next one
- * lands, or every fade is cut off partway and the backdrop never settles where
- * a frame actually put it.
+ * How long the backdrop takes to change colour on a track skip: long enough to
+ * read as the screen changing colour rather than cutting.
  */
 private const val MESH_FADE_MS = 320
 
@@ -932,9 +892,7 @@ private fun meshOf(source: ImageBitmap, seed: Int): ArtworkMesh? {
  * between colours that weren't adjacent in the source.
  *
  * Seeded rather than re-rolled on every call: the same artwork should land in
- * the same arrangement each time it's read, or a canvas clip refreshing this
- * once a second (see `MESH_REFRESH_MS`) would show its layout visibly turning
- * underneath its own colours instead of just changing hue.
+ * the same arrangement each time it's read.
  */
 private fun IntArray.rotatedBelowSeam(cols: Int, rows: Int, seed: Int): IntArray {
     if (rows <= 1) return this

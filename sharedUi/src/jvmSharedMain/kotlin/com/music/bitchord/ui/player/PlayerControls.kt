@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.player
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -26,12 +25,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -133,7 +128,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.PartyMember
 import com.music.bitchord.data.settings.TrackAnalysisState
-import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.model.Song
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -148,13 +142,6 @@ import kotlin.math.roundToInt
  * mean in that window, so the rest are dropped rather than queued behind it.
  */
 private const val SHUFFLE_TAP_WINDOW_MS = 400L
-/**
- * The same gate for AutoPlay, held longer because its work is heavier: the
- * toggle crosses to the playback service, tears down the in-flight suggestion
- * load, and then either strips AutoPlay's tracks out of the queue or goes back
- * to the network for a fresh set of them.
- */
-private const val AUTOPLAY_TAP_WINDOW_MS = 700L
 
 /**
  * "Playing from …", "Played by …" or the radio station — what the player is
@@ -220,8 +207,6 @@ internal fun PlayerScrubber(
      */
     shown: () -> Float,
     durationMs: Long,
-    /** A version switch's wait, drawn along the bar — see [ThinSlider.loading]. */
-    loading: Boolean,
     /** An analysed Automix handoff, drawn as a travelling sheen. */
     mixing: Boolean,
     transitionWindow: ClosedFloatingPointRange<Float>?,
@@ -245,7 +230,6 @@ internal fun PlayerScrubber(
             value = shown,
             onValueChange = onScrub,
             onValueChangeFinished = onScrubFinished,
-            loading = loading,
             mixing = mixing,
             mixPulse = mixPulse,
             transitionWindow = transitionWindow,
@@ -330,10 +314,6 @@ private fun MixingLabel(pulse: MixPulse, modifier: Modifier = Modifier) {
     )
 }
 
-/** How far "Upgrading quality" fades between breaths, and how long each half takes. */
-private const val UPGRADING_PULSE_LOW = 0.4f
-private const val UPGRADING_PULSE_MS = 900
-
 /** The label dips only to half between beats: text fading further stops reading as a word. */
 private const val MIXING_LABEL_REST = 0.5f
 
@@ -343,44 +323,14 @@ private const val MIXING_LABEL_REST = 0.5f
  */
 private const val BADGE_SIZE_BUMP = 0.5f
 
-/**
- * The quality badge between the timestamps — "Lossless", "Hi-Res", a loading
- * shimmer while a lossless source is still being looked for.
- */
+/** The quality badge between the timestamps — "Lossless", "Hi-Res". */
 @Composable
 internal fun PlaybackQualityLabel(
-    song: Song,
-    isLoading: Boolean,
     modifier: Modifier = Modifier,
     reserveSpace: Boolean = false,
 ) {
-    val wifiQuality by PlayerSettings.audioQualityWifi.collectAsStateWithLifecycle()
-    val cellularQuality by PlayerSettings.audioQualityCellular.collectAsStateWithLifecycle()
-    val metered by PlayerSettings.meteredConnection.collectAsStateWithLifecycle()
-    val ceilingOverride by PlayerSettings.streamCeilingOverride.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
-    // Whether this playback session is even asking for a lossless stream — the
-    // same computation SourceResolver.requestForNow() makes, mirrored here so
-    // "Loading lossless" only appears when a lossless fetch is actually in
-    // flight, not on every buffering YouTube track. Override included: while
-    // the watch caps the stream nothing lossless is being looked for.
-    val chosenQuality = if (metered == true) cellularQuality else wifiQuality
-    val effectiveQuality = ceilingOverride
-        ?.takeIf { it.ordinal < chosenQuality.ordinal }
-        ?: chosenQuality
-    // Whether a module is still racing YouTube for this exact track — see
-    // [NerdStats.racingLossless]. YouTube can win that race and already be
-    // playing while the module lookup is still running detached, and the badge
-    // should keep saying "loading" through that stretch rather than going
-    // blank only to possibly say "loading" again a moment later.
-    val racingLossless by NerdStats.racingLossless.collectAsStateWithLifecycle()
-    val badge: @Composable (Modifier) -> Unit = { placement -> LosslessOrStats(
-        isLoading = isLoading,
-        stillRacing = song.videoId in racingLossless,
-        losslessRequested = effectiveQuality == AudioQuality.LOSSLESS,
-        nerdStats = nerdStats,
-        modifier = placement,
-    ) }
+    val badge: @Composable (Modifier) -> Unit = { placement -> QualityBadge(nerdStats, placement) }
     if (reserveSpace) {
         val lossless = painterResource(Res.drawable.ic_lossless).intrinsicSize.height
         val atmos = painterResource(Res.drawable.ic_dolby_atmos).intrinsicSize.height
@@ -485,8 +435,7 @@ internal fun SleeveNerdStats(
 }
 
 /**
- * "Best Part": a glass pill on the artwork that skips to the part of the song
- * people replay most, or failing that to its chorus.
+ * "Best Part": a glass pill on the artwork that skips to the song's chorus.
  */
 @Composable
 internal fun BestPartPill(
@@ -711,7 +660,7 @@ internal fun VolumeRow(
 /**
  * Lyrics, the capsule, and the queue — the row both layouts end on.
  *
- * The capsule swaps: output normally, the three playback modes while
+ * The capsule swaps: output normally, the two playback modes while
  * the queue is up, since that is when they are what you are about to reach for.
  * It stays centred between the two glyphs either way.
  */
@@ -721,52 +670,32 @@ internal fun PlayerActionRow(
     queueOpen: Boolean,
     shuffleEnabled: Boolean,
     repeatMode: Int,
-    autoplayEnabled: Boolean,
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
-    onToggleAutoplay: () -> Unit,
     onOpenOutput: () -> Unit,
     showModesInActionRow: Boolean = true,
     compactToFit: Boolean = false,
 ) {
     // Just the output glyph in the middle.
     val showModes = queueOpen && showModesInActionRow
-    val compact = !showModes
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val segmentWidth = if (compactToFit) {
-            ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 2.dp) / 3)
+            ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 1.dp) / 2)
                 .coerceIn(BOTTOM_ACTION_SIZE, PILL_SEGMENT_WIDTH)
         } else {
             PILL_SEGMENT_WIDTH
         }
-        // Sized for the wider of the two capsules — the three-up one — whether
+        // Sized for the wider of the two capsules — the two-up one — whether
         // that or the output one is up, so the lyrics and queue glyphs
-        // hold still as they swap. A lone output glyph is spaced as though the
-        // two-up capsule held it — closer in, without crowding — and they part
-        // again as the queue opens to make room.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        val closeIn = compactInset - edgeInset
-        // Held as State and read only in the glyphs' placement, so the slide
-        // re-places two glyphs a frame rather than recomposing and remeasuring
-        // the row — the capsule's own animation included — on every one.
-        val compactness = animateFloatAsState(
-            targetValue = if (compact) 1f else 0f,
-            // In step with the capsule's own width change.
-            animationSpec = tween(220),
-            label = "actionRowCompact",
-        )
+        // hold still as they swap.
+        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, segmentWidth)) / 4).coerceAtLeast(0.dp)
         Box(
             modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) },
-            ) {
+            Box(Modifier.align(Alignment.CenterStart)) {
                 BottomGlyph(
                     icon = BitChordIcons.LyricsQuote,
                     contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
@@ -791,8 +720,8 @@ internal fun PlayerActionRow(
                     // Spaced the same as the output capsule, so the two
                     // read as one control growing a segment.
                     PlayerQueueModes(
-                        shuffleEnabled, repeatMode, autoplayEnabled,
-                        onToggleShuffle, onCycleRepeat, onToggleAutoplay,
+                        shuffleEnabled, repeatMode,
+                        onToggleShuffle, onCycleRepeat,
                         segmentWidth = segmentWidth,
                     )
                 } else {
@@ -805,11 +734,7 @@ internal fun PlayerActionRow(
                     )
                 }
             }
-            Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) },
-            ) {
+            Box(Modifier.align(Alignment.CenterEnd)) {
                 BottomGlyph(
                     icon = BitChordIcons.Queue,
                     contentDescription = stringResource(Res.string.up_next),
@@ -826,10 +751,8 @@ internal fun PlayerActionRow(
 internal fun PlayerQueueModes(
     shuffleEnabled: Boolean,
     repeatMode: Int,
-    autoplayEnabled: Boolean,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
-    onToggleAutoplay: () -> Unit,
     segmentWidth: Dp = PILL_SEGMENT_WIDTH,
 ) {
     Pill {
@@ -865,18 +788,6 @@ internal fun PlayerQueueModes(
                 RepeatModes.ONE -> Haptic.ToggleOff
                 else -> Haptic.Select
             },
-        )
-        PillDivider()
-        PillSegment(
-            width = segmentWidth,
-            icon = BitChordIcons.Infinity,
-            contentDescription = stringResource(
-                if (autoplayEnabled) Res.string.autoplay_on else Res.string.autoplay_off,
-            ),
-            onClick = onToggleAutoplay,
-            highlighted = autoplayEnabled,
-            haptic = if (autoplayEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
-            tapWindowMs = AUTOPLAY_TAP_WINDOW_MS,
         )
     }
 }
@@ -1885,12 +1796,8 @@ private fun CreditLine(
                     // The same shape a whole linked row presses with, so a name
                     // answers a finger the way the title above it does.
                     .clip(LinkPressShape)
-                    // Tappable even with no channel behind it. YouTube links the
-                    // credited artists inconsistently — the same album leaves
-                    // one name linked and another not — so a name without an id
-                    // is a name the reader still expects to be able to open, and
-                    // the host resolves it by asking for that exact name and
-                    // opening only what answers to it exactly.
+                    // Tappable even with no page id behind it: the host resolves
+                    // the exact name, and opens only what answers to it exactly.
                     .clickable { onOpenArtist(credit.browseId, credit.name) }
             },
         )
@@ -1939,48 +1846,13 @@ internal fun formatTime(ms: Long): String {
  * decoded rather than off what a source offered to send.
  */
 @Composable
-private fun LosslessOrStats(
-    isLoading: Boolean,
-    stillRacing: Boolean,
-    losslessRequested: Boolean,
+private fun QualityBadge(
     nerdStats: NerdStats.Snapshot?,
     modifier: Modifier = Modifier,
 ) {
     when {
-        // Still resolving — either the player itself is buffering, or a
-        // module is still racing YouTube for this track in the background
-        // (see [NerdStats.racingLossless]) even though YouTube already won
-        // and is audible. Either way nothing measured yet to confirm with,
-        // so this is a statement of intent, not a result — no shimmer, so
-        // it never reads as "confirmed" before it is.
-        // [stillRacing] on its own, not gated on the lossless preference: a
-        // module outranks YouTube on the strength of the source order alone,
-        // so the lookup runs — and can come back lossless — with that switch
-        // off. Gating this on it left the badge blank through the wait and
-        // then jumped straight to "Hi-Res Lossless".
-        // The [isLoading] half is gated on `nerdStats == null` rather than
-        // `nerdStats?.isLossless != true`: `isLoading` is just
-        // `STATE_BUFFERING`, which a seek trips for a track whose quality
-        // question was already settled — swallowing back into cache still
-        // rebuffers. Gating on `!= true` read that rebuffer as "resolving"
-        // again and flashed "Upgrading Quality" over a track already known
-        // to be, say, Hi-Quality with no lossless copy anywhere. Once
-        // [nerdStats] exists there is something measured to show instead, so
-        // only a genuinely unmeasured track — or a real race via
-        // [stillRacing] — earns this label.
-        (stillRacing && nerdStats?.isLossless != true) ||
-            (isLoading && losslessRequested && nerdStats == null) -> LosslessLabel(
-            text = stringResource(Res.string.upgrading_quality),
-            iconPainter = painterResource(Res.drawable.ic_lossless),
-            // Breathes for as long as the search runs: a wait, not a result,
-            // and the one badge state that is still going to change.
-            pulsing = true,
-            animated = false,
-            modifier = modifier,
-        )
         nerdStats?.isLossless == true -> LosslessLabel(
-            // Same line Tidal, Qobuz and Apple Music draw it at — see
-            // [NerdStats.Snapshot.isHiRes].
+            // See [NerdStats.Snapshot.isHiRes] for where the line is drawn.
             text = stringResource(if (nerdStats.isHiRes) Res.string.hi_res_lossless else Res.string.lossless),
             iconPainter = painterResource(Res.drawable.ic_lossless),
             // Shimmer is reserved for the thing that was asked for and
@@ -1995,9 +1867,7 @@ private fun LosslessOrStats(
             iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
             modifier = modifier,
         )
-        // Lossy, but the good end of lossy — a module's 320kbps tier, which
-        // for a great many tracks is the best copy that exists anywhere the
-        // app can reach. See [NerdStats.Snapshot.isHiQuality].
+        // Lossy, but the good end of lossy. See [NerdStats.Snapshot.isHiQuality].
         nerdStats?.isHiQuality == true -> LosslessLabel(
             text = stringResource(Res.string.high_quality),
             animated = false,
@@ -2019,37 +1889,11 @@ private fun LosslessLabel(
     animated: Boolean,
     iconPainter: Painter,
     modifier: Modifier = Modifier,
-    /** Fades the whole label in and out, for a state that is still in progress. */
-    pulsing: Boolean = false,
     /** Unspecified draws [iconPainter] at its own size. */
     iconSize: Dp = Dp.Unspecified,
 ) {
-    // Only while asked for, and not at all under "Reduce animation": the
-    // label then just holds still, which says "waiting" well enough.
-    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val pulse = if (pulsing && !reduceAnimation) {
-        rememberInfiniteTransition(label = "upgradingPulse").animateFloat(
-            initialValue = 1f,
-            targetValue = UPGRADING_PULSE_LOW,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = UPGRADING_PULSE_MS, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "upgradingPulseAlpha",
-        )
-    } else {
-        null
-    }
     Row(
-        // Read in the layer, so a frame of the pulse is a redraw of this one
-        // label — no recomposition, no relayout. ModulateAlpha fades each draw
-        // call in place rather than through an offscreen buffer: the glyph and
-        // the word never overlap, so there is nothing a buffer would fix.
         modifier = modifier
-            .graphicsLayer {
-                alpha = pulse?.value ?: 1f
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-            }
             .additiveChrome(LocalPlayerChrome.current),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

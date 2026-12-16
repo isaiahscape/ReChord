@@ -158,7 +158,7 @@ internal fun bitExactVerdict(
     bitPerfect.active && bitPerfect.exact -> "Yes — exact decoded PCM to ${bitPerfect.deviceName}"
     bitPerfect.active -> "No — transport altered decoded PCM"
     channelChanged -> "No — channel count changed"
-    loudnessActive -> "No — loudness normalization"
+    loudnessActive -> "No — ReplayGain"
     eqActive -> "No — equalizer"
     spatialActive -> "No — spatial audio"
     // aptX Lossless is the one bit-exact A2DP codec; calling it a lossy
@@ -199,10 +199,8 @@ fun AudioPipelineDialog(
     val eqEnabled by AppSettings.equalizerEnabled.collectAsStateWithLifecycle()
     val eqPreset by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
-    val loudnessNormalization by AppSettings.loudnessNormalization.collectAsStateWithLifecycle()
     val replayGainMode by AppSettings.replayGainMode.collectAsStateWithLifecycle()
-    val anyLoudnessEnabled = loudnessNormalization ||
-        replayGainMode != com.music.bitchord.data.settings.ReplayGainMode.OFF
+    val replayGainOn = replayGainMode != com.music.bitchord.data.settings.ReplayGainMode.OFF
 
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -350,7 +348,7 @@ fun AudioPipelineDialog(
                     // BitPerfectAudioSink routes decoded PCM around PrecisionAudioSink's
                     // processing chain, including on a DAC-limited converted stream.
                     dspBypassed = bitPerfect.active,
-                    loudnessActive = anyLoudnessEnabled && outputStatus.loudnessGainDb != null,
+                    loudnessActive = replayGainOn && outputStatus.loudnessGainDb != null,
                     equalizerActive = eqEnabled,
                     spatialActive = spatialAudio,
                     dsd = dsdRateHz != null,
@@ -480,20 +478,17 @@ fun AudioPipelineDialog(
                 }
             } ?: "—"
 
-            // Loudness reads before the rest of the DSP stage because
+            // ReplayGain reads before the rest of the DSP stage because
             // that is the order the samples meet them in — see
             // [DspChain] on why the level correction goes first.
-            val loudnessGainText = when {
-                !anyLoudnessEnabled -> stringResource(R.string.off)
+            val replayGainText = when {
+                !replayGainOn -> stringResource(R.string.off)
                 outputStatus.loudnessGainDb == null -> "—"
                 else -> stringResource(
                     R.string.loudness_gain_db,
                     "%+.1f".format(Locale.ROOT, outputStatus.loudnessGainDb),
                 )
             }
-            val loudnessMeasuredText = outputStatus.loudnessLufs?.let {
-                stringResource(R.string.loudness_lufs, "%+.1f".format(Locale.ROOT, it))
-            } ?: "—"
 
             PipelineRule()
             PipelineSection(
@@ -509,8 +504,7 @@ fun AudioPipelineDialog(
                 if (bitPerfect.active) {
                     PipelineRow("Processing", "Bypassed")
                 } else {
-                    PipelineRow(stringResource(R.string.pipeline_loudness_gain), loudnessGainText)
-                    PipelineRow(stringResource(R.string.pipeline_loudness_measured), loudnessMeasuredText)
+                    PipelineRow(stringResource(R.string.replaygain_title), replayGainText)
                     PipelineRow(stringResource(R.string.pipeline_eq_preset), eqPresetText)
                     PipelineRow(stringResource(R.string.pipeline_stereo_expand), stereoExpandText)
                     PipelineRow(stringResource(R.string.pipeline_buffers), buffersText)
@@ -545,7 +539,7 @@ fun AudioPipelineDialog(
                             decodedRateHz = if (bitPerfect.active) bitPerfect.sourceRateHz else pcmRateHz,
                             outputRateHz = if (bitPerfect.active) bitPerfect.sampleRateHz else comparableAudioTrackRate,
                             channelChanged = channelChanged,
-                            loudnessActive = anyLoudnessEnabled && outputStatus.loudnessGainDb != null,
+                            loudnessActive = replayGainOn && outputStatus.loudnessGainDb != null,
                             eqActive = eqEnabled,
                             spatialActive = spatialAudio,
                             bluetooth = outputStatus.routeKind == AudioRouting.Kind.BLUETOOTH,
@@ -1106,6 +1100,7 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
                         text = when (deduction.label) {
                             "Output cannot preserve decoded PCM precision" ->
                                 "PCM precision reduced during playback"
+                            "Loudness normalization" -> "ReplayGain"
                             else -> deduction.label
                         },
                         modifier = Modifier.weight(1f),

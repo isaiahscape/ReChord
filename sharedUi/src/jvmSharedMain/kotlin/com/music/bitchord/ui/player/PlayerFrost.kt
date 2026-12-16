@@ -69,11 +69,6 @@ val LocalPlayerFrost = staticCompositionLocalOf<PlayerFrost?> { null }
  * still, and [overlays] — its drawers and popups — drawn beside it rather than
  * inside it, so the still is of the player alone. Taken when [overlayOpen]
  * turns true, and let go when it turns false.
- *
- * None while [live]: the player is then a full-screen Spotify Canvas that
- * keeps playing under the panels, and a still of it would sit frozen under a
- * panel over a moving picture. The panels blur it live instead, off the haze
- * the clip is a source of — see [liveMenuFrost].
  */
 @Composable
 internal fun FrostedPlayerFrame(
@@ -83,13 +78,12 @@ internal fun FrostedPlayerFrame(
     /** [LocalChromeSoftened], alongside [chrome]. */
     softened: Boolean = false,
     frost: PlayerFrost?,
-    live: Boolean,
     /** Read off composition, so a panel opening recomposes nothing here. */
     overlayOpen: () -> Boolean,
     overlays: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (frost != null && !live) {
+    if (frost != null) {
         val open by rememberUpdatedState(overlayOpen)
         LaunchedEffect(frost) {
             snapshotFlow { open() }.collectLatest { up ->
@@ -112,7 +106,7 @@ internal fun FrostedPlayerFrame(
                 content = content,
             )
         }
-        CompositionLocalProvider(LocalPlayerFrost provides frost?.takeIf { !live }) {
+        CompositionLocalProvider(LocalPlayerFrost provides frost) {
             overlays()
         }
     }

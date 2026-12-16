@@ -58,7 +58,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -207,6 +206,8 @@ internal fun AlternateNowPlaying(
     isPlaying: Boolean,
     isLoading: Boolean,
     liked: Boolean,
+    /** Whether the song can go in the device's Liked playlist; without it the heart is not drawn. */
+    canLike: Boolean = true,
     previousEnabled: Boolean,
     nextEnabled: Boolean,
     canSeek: Boolean,
@@ -250,8 +251,6 @@ internal fun AlternateNowPlaying(
     dock: PlayerDock? = null,
     landscape: Boolean = false,
     onToggleRotate: (() -> Unit)? = null,
-    video: (@Composable () -> Unit)? = null,
-    videoAspect: Float = 16f / 9f,
     artPx: Int = ART_PX,
 ) {
     AlternateNowPlayingBody(
@@ -266,6 +265,7 @@ internal fun AlternateNowPlaying(
             isPlaying = isPlaying,
             isLoading = isLoading,
             liked = liked,
+            canLike = canLike,
             previousEnabled = previousEnabled,
             nextEnabled = nextEnabled,
             canSeek = canSeek,
@@ -309,8 +309,6 @@ internal fun AlternateNowPlaying(
             dock = dock,
             landscape = landscape,
             onToggleRotate = onToggleRotate,
-            video = video,
-            videoAspect = videoAspect,
             artPx = artPx,
         ),
     )
@@ -327,6 +325,7 @@ private class AlternateNowPlayingArgs(
     val isPlaying: Boolean,
     val isLoading: Boolean,
     val liked: Boolean,
+    val canLike: Boolean,
     val previousEnabled: Boolean,
     val nextEnabled: Boolean,
     val canSeek: Boolean,
@@ -370,8 +369,6 @@ private class AlternateNowPlayingArgs(
     val dock: PlayerDock?,
     val landscape: Boolean,
     val onToggleRotate: (() -> Unit)?,
-    val video: (@Composable () -> Unit)?,
-    val videoAspect: Float,
     val artPx: Int,
 )
 
@@ -451,7 +448,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
     val lessBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val foreground = com.music.bitchord.ui.rememberIsForeground()
     val posterVisualizerEnabled by PlayerSettings.posterVisualizer.collectAsStateWithLifecycle()
-    val visualizerActive = foreground && !vinyl && !preview && posterVisualizerEnabled && pane == PlayerPane.Main && video == null
+    val visualizerActive = foreground && !vinyl && !preview && posterVisualizerEnabled && pane == PlayerPane.Main
     val visualizerLevels = remember { FloatArray(24) }
     val visualizerRaw = remember { FloatArray(24) }
     val visualizerTick = remember { mutableLongStateOf(0L) }
@@ -659,7 +656,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                         )
                     }
                     val favorite: @Composable () -> Unit = {
-                        PlaybackPill(
+                        if (canLike) PlaybackPill(
                             icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             description = stringResource(if (liked) Res.string.remove_from_liked else Res.string.like),
                             reduced = reduceAnimation,
@@ -732,8 +729,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                     val stageSizeKey = (maxWidth.value.roundToInt().toLong() shl 32) or (maxHeight.value.roundToInt().toLong() and 0xFFFFFFFFL)
                     var vinylMaxDiscBottom by remember(stageSizeKey) { mutableStateOf(lastVinylMaxDiscBottom[stageSizeKey]) }
                     val vinylClearancePx = with(density) { 8.dp.toPx() }
-                    val videoRatio = videoAspect.coerceIn(1.2f, 2.4f)
-                    val videoActive = video != null
 
                     val stageMaxWidth = maxWidth
                     val stageMaxHeight = maxHeight
@@ -749,22 +744,10 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                     Modifier
                                         .width(leftWidth)
                                         .fillMaxHeight()
-                                        .then(if (videoActive) Modifier.clipToBounds() else Modifier)
                                         .onGloballyPositioned { if (pane == PlayerPane.Main) onArtworkBand(it.boundsInRoot()) },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (videoActive) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 16.dp, vertical = 12.dp)
-                                                .aspectRatio(videoRatio)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(Color.Black),
-                                        ) {
-                                            video?.invoke()
-                                        }
-                                    } else if (vinyl) {
+                                    if (vinyl) {
                                         val drag = onScrub.takeIf { canSeek && pane == PlayerPane.Main }
                                         
                                         val landscapeVinylTravelPx = with(density) { (stageMaxWidth * 1.06f).toPx() }
@@ -902,7 +885,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                             label = "alternateLandscapePane",
                                         ) { shownPane ->
                                             val active = shownPane == pane
-                                            val pillCount = if (rotatePill != null) 6 else 5
+                                            val pillCount = 4 + (if (canLike) 1 else 0) + (if (rotatePill != null) 1 else 0)
                                             when (shownPane) {
                                                 PlayerPane.Main -> {
                                                     val creditsAndOrigin: @Composable () -> Unit = {
@@ -1002,7 +985,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                 }
                             }
                         } else {
-                            val vinylMain = vinyl && pane == PlayerPane.Main && !videoActive
+                            val vinylMain = vinyl && pane == PlayerPane.Main
                             val vinylAlpha by animateFloatAsState(
                                 if (vinylMain) 1f else 0f,
                                 animationSpec = when {
@@ -1137,27 +1120,8 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                         Box(Modifier.fillMaxSize().then(paneModifier)) {
                                             when (shownPane) {
                                                 PlayerPane.Main -> {
-                                                    if (vinyl && !videoActive) {
+                                                    if (vinyl) {
                                                         Spacer(Modifier.fillMaxSize())
-                                                    } else if (vinyl && videoActive) {
-                                                        Box(
-                                                            Modifier
-                                                                .fillMaxSize()
-                                                                .windowInsetsPadding(stableStatusBarInsets())
-                                                                .padding(start = 16.dp, end = 16.dp, top = 46.dp, bottom = 12.dp)
-                                                                .graphicsLayer { alpha = 1f - (queuePreview?.invoke() ?: 0f) },
-                                                            contentAlignment = Alignment.Center,
-                                                        ) {
-                                                            Box(
-                                                                Modifier
-                                                                    .fillMaxWidth()
-                                                                    .aspectRatio(videoRatio)
-                                                                    .clip(RoundedCornerShape(16.dp))
-                                                                    .background(Color.Black),
-                                                            ) {
-                                                                video?.invoke()
-                                                            }
-                                                        }
                                                     } else {
                                                         val drag = onScrub.takeIf { canSeek && active }
                                                         var posterSeekExpand by remember { mutableStateOf(0f) }
@@ -1182,52 +1146,32 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                                     posterSeekFooter = seekFooter
                                                                 }
                                                                 Column(Modifier.fillMaxWidth().height(stageHeight)) {
-                                                                    if (videoActive) {
-                                                                        Box(
-                                                                            Modifier
-                                                                                .fillMaxWidth()
-                                                                                .windowInsetsPadding(stableStatusBarInsets())
-                                                                                .padding(start = 16.dp, end = 16.dp, top = 46.dp, bottom = 10.dp),
-                                                                            contentAlignment = Alignment.Center,
-                                                                        ) {
-                                                                            Box(
-                                                                                Modifier
-                                                                                    .fillMaxWidth()
-                                                                                    .aspectRatio(videoRatio)
-                                                                                    .clip(RoundedCornerShape(16.dp))
-                                                                                    .background(Color.Black),
-                                                                            ) {
-                                                                                video?.invoke()
-                                                                            }
-                                                                        }
-                                                                    } else {
-                                                                        PosterArtwork(
-                                                                            null, shown, Modifier.fillMaxWidth().height(coverHeight + seekFooter)
-                                                                                .onGloballyPositioned { if (active) reportArtwork(it) }, drag,
-                                                                            onScrubFinished, onScrubCanceled, durationMs, reduceAnimation,
-                                                                            curveHeight = curveHeight,
-                                                                            seekFooter = seekFooter,
-                                                                            onSeekExpand = { posterSeekExpand = it },
-                                                                            trackKey = song.swipeIdentity,
-                                                                            isPlaying = isPlaying,
-                                                                            visualizer = visualizerActive,
-                                                                            visualizerLevels = { visualizerLevels },
-                                                                            visualizerTick = { visualizerTick.longValue },
-                                                                        ) {
-                                                                            
-                                                                            for ((slot, track) in tracks) {
-                                                                                if (slot != 0 && !swipingNow) continue
-                                                                                key(track.swipeIdentity) {
-                                                                                    val art = when (slot) {
-                                                                                        -1 -> prevCoverModel
-                                                                                        1 -> nextCoverModel
-                                                                                        else -> currentCoverModel
-                                                                                    }
-                                                                                    LayoutArtwork(art, Modifier.fillMaxSize().graphicsLayer {
-                                                                                        translationX = (slot + swipe.artworkOffset(song)) * size.width
-                                                                                        if (slot == 0 && active) alpha = liveCoverAlpha()
-                                                                                    }, trackId = if (slot == 0) song.videoId else null)
+                                                                    PosterArtwork(
+                                                                        null, shown, Modifier.fillMaxWidth().height(coverHeight + seekFooter)
+                                                                            .onGloballyPositioned { if (active) reportArtwork(it) }, drag,
+                                                                        onScrubFinished, onScrubCanceled, durationMs, reduceAnimation,
+                                                                        curveHeight = curveHeight,
+                                                                        seekFooter = seekFooter,
+                                                                        onSeekExpand = { posterSeekExpand = it },
+                                                                        trackKey = song.swipeIdentity,
+                                                                        isPlaying = isPlaying,
+                                                                        visualizer = visualizerActive,
+                                                                        visualizerLevels = { visualizerLevels },
+                                                                        visualizerTick = { visualizerTick.longValue },
+                                                                    ) {
+                                                                        
+                                                                        for ((slot, track) in tracks) {
+                                                                            if (slot != 0 && !swipingNow) continue
+                                                                            key(track.swipeIdentity) {
+                                                                                val art = when (slot) {
+                                                                                    -1 -> prevCoverModel
+                                                                                    1 -> nextCoverModel
+                                                                                    else -> currentCoverModel
                                                                                 }
+                                                                                LayoutArtwork(art, Modifier.fillMaxSize().graphicsLayer {
+                                                                                    translationX = (slot + swipe.artworkOffset(song)) * size.width
+                                                                                    if (slot == 0 && active) alpha = liveCoverAlpha()
+                                                                                }, trackId = if (slot == 0) song.videoId else null)
                                                                             }
                                                                         }
                                                                     }
@@ -1242,7 +1186,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                                 }
                                                             }
                                                         }
-                                                        if (statusScrimAlpha > 0f && !videoActive) {
+                                                        if (statusScrimAlpha > 0f) {
                                                             Box(
                                                                 Modifier.fillMaxWidth().height(80.dp).background(
                                                                     Brush.verticalGradient(
