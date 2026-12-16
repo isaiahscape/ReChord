@@ -45,12 +45,6 @@ install -m 644 "$BACKEND_DIR/deploy/shift-jam.service" /etc/systemd/system/shift
 systemctl daemon-reload
 systemctl enable shift-jam
 systemctl restart shift-jam
-# The CPU keepalive burner is retired; clean it off VMs that still have it.
-if [ -f /etc/systemd/system/shift-keepalive.service ]; then
-  systemctl disable --now shift-keepalive || true
-  rm -f /etc/systemd/system/shift-keepalive.service
-  systemctl daemon-reload
-fi
 
 echo "== caddy (HTTPS + WebSocket proxy)"
 if ! command -v caddy >/dev/null; then

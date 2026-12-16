@@ -231,9 +231,8 @@
         </activity>
 
         <!--
-          The launcher entries live on aliases, not on MainActivity, so the user can
-          swap the home-screen icon by enabling one alias and disabling the others
-          (see AppIcon). Exactly one is enabled at a time; Default is the shipped one.
+          The launcher entry is an alias rather than MainActivity itself: home
+          screens remember it by this name, so the activity behind it can move.
         -->
         <activity-alias
             android:name=".LauncherDefault"
