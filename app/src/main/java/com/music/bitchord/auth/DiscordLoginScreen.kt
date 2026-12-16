@@ -68,8 +68,8 @@ internal fun isAllowedDiscordWebUrl(url: String?): Boolean {
 /**
  * Forgets the Discord login held by the in-app WebView. Discord keeps cookies
  * and WebStorage separately from the app's encrypted token; disconnecting the
- * account must clear both without touching Google's or Spotify's sessions in
- * the same process-wide jar.
+ * account must clear both without touching any other session in the same
+ * process-wide jar.
  */
 fun clearDiscordWebSession() {
     val cookies = runCatching { CookieManager.getInstance() }.getOrNull()
@@ -186,9 +186,7 @@ fun DiscordLoginScreen(
                 // while the visual one stays correct. Discord sizes its entire
                 // client off a `height: 100%` chain, so every box in it collapses
                 // and the login form lays out to nothing: a fully populated DOM
-                // that paints an empty screen, with no CSS able to fix it. The
-                // YouTube login next door survives the same quirk only because
-                // that page is ordinary document flow.
+                // that paints an empty screen, with no CSS able to fix it.
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,

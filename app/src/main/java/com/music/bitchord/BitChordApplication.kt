@@ -22,31 +22,26 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import okhttp3.OkHttpClient
 import com.music.bitchord.auth.AuthStore
 import com.music.bitchord.data.DebugLog
-import com.music.bitchord.data.YouTubeThumbnailFallback
+import com.music.bitchord.data.RetiredPlatformCleanup
+import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.lyrics.LyricsTranslation
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.ui.player.AndroidPlayerHost
 import com.music.bitchord.ui.player.PlayerPlatform
-import com.music.bitchord.data.canvas.CanvasCache
 import com.music.bitchord.data.smb.SmbCoverFetcher
 import com.music.bitchord.data.webdav.WebDavCoilAuth
-import com.music.bitchord.data.canvas.SpotifyToken
-import com.music.bitchord.data.spotify.SpotifyLibrary
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.playback.LastPlayed
 import com.music.bitchord.playback.BoundedContextPersistence
-import com.music.bitchord.playback.OriginalVersion
-import com.music.bitchord.data.innertube.Innertube
-import com.music.bitchord.data.innertube.AndroidStreamHooks
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.SearchHistory
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.download.Downloads
-import com.music.bitchord.download.PlaylistSync
 import androidx.work.Configuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +54,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         if (!BuildConfig.DEBUG) System.setProperty("slf4j.internal.verbosity", "ERROR")
     }
 
-    /** Asked for on first use rather than at launch; see [PlaylistSync.init]. */
+    /** Read on first use rather than at launch, so WorkManager starts only when something needs it. */
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
 
@@ -71,14 +66,14 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // Begin preference parsing before the first dependent read, as in Auris.
         listOf("bitchord_auth", "bitchord_auth_plain", "bitchord_settings",
             "bitchord_last_played", "bitchord_bounded_context", "bitchord_listen_together",
-            "bitchord_original_versions", "audio_cache_state").forEach {
+            "audio_cache_state").forEach {
             getSharedPreferences(it, MODE_PRIVATE)
         }
         val authOpen = FutureTask { AuthStore(this) }
         thread(name = "startup-auth") { authOpen.run() }
         // The player is drawn by the shared UI module; this is what it reads
-        // underneath — settings, the Canvas decoder, outputs, the party.
-        AndroidStreamHooks.installEarly()
+        // underneath — settings, outputs, the party.
+        installTrackLog()
         PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.bitchord.ui.AppUi.install(com.music.bitchord.ui.AndroidAppUiHost)
         DebugLog.sink = DebugLog.Sink { level, tag, message, error ->
@@ -111,25 +106,16 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // asks for its refresh rate itself (MainActivity.applyPerformanceMode),
         // so those votes buy nothing — and they kept resetting that request.
         ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
-        // The Spotify library and import live in the shared module; the tokens are the WebView's.
-        SpotifyLibrary.auth = SpotifyLibrary.Auth {
-            SpotifyToken.accessToken()?.let { SpotifyLibrary.Tokens(it, SpotifyToken.clientToken()) }
-        }
-        // The per-app language picker, which YouTube Music's `hl` follows.
-        // Full tag (zh-Hant / zh-Hans preserved); Innertube maps to hl/gl.
-        Innertube.appLanguage = { AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag() }
-        Innertube.configureParseConcurrency(memoryBudget.innertubeParsePermits)
-        com.music.bitchord.data.PlaylistSnapshotCache.configureMemoryLimit(memoryBudget.playlistSnapshotCacheEntries)
-        com.music.bitchord.data.spotify.SpotifySnapshotCache.configureMemoryLimit(memoryBudget.playlistSnapshotCacheEntries)
         migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
-        // PlaybackService shares this process, so seeding the cookie here means
-        // stream resolution is authenticated from the first play onwards.
         authStore = try {
             authOpen.get()
         } catch (e: ExecutionException) {
             throw (e.cause ?: e)
         }
+        // Before anything below restores the queue or reaches the network. On
+        // this thread because the WebView's cookie jar expects the main one.
+        RetiredPlatformCleanup.run(this, authStore)
         // Opened off the main thread, alongside everything below: none of these
         // reads a setting or the session, and between them they are the slowest
         // opens at startup — SourceRegistry's encrypted store most of all.
@@ -139,36 +125,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // nothing that runs after startup can see any of them half open.
         val backgroundInit = thread(name = "startup-init") {
             SourceRegistry.init(this)
-            AndroidStreamHooks.initInnerTubeX(this)
-            // Its own directory: canvas clips are looping video, not audio, and
-            // belong in a cache AudioCache's own limit and eviction policy were
-            // never sized for. See CanvasCache's doc for why this one exists at
-            // all — it is the fix for canvas clips re-fetching the same few
-            // seconds of video from the network on every loop.
-            CanvasCache.init(this)
             com.music.bitchord.data.smb.SmbTagCache.init(this)
             com.music.bitchord.data.LocalArtwork.warmAbsentCovers(this)
-        }
-        // Migration-safe: an old single cookie becomes the first encrypted
-        // session, while newer installs restore the profile the listener chose.
-        val restoredSession = authStore.activeSession
-        if (restoredSession != null && authStore.activeAccountId == null) {
-            authStore.select(restoredSession.accountId, restoredSession.activeProfileId)
-        }
-        authStore.cookie = restoredSession?.cookie
-        Innertube.cookie = restoredSession?.cookie
-        // Which account that cookie actually acts as. Read here rather than on
-        // demand so the answer is usually in hand before the first request needs
-        // it: a play registered under the wrong account is indistinguishable, to
-        // the listener, from one that was never registered at all. Fire and
-        // forget — every caller works without it, just less precisely.
-        if (restoredSession != null) {
-            // After the cookie, never before: setting the cookie clears any
-            // channel the last session was acting as, so restoring the choice
-            // first would restore it into the value about to be wiped.
-            restoredSession.profiles.firstOrNull { it.profileId == restoredSession.activeProfileId }
-                ?.let { Innertube.selectChannel(it.pageId, it.dataSyncId, it.authUser) }
-            CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
         if (!AppSettings.reduceDynamicBlur.value) {
@@ -191,14 +149,11 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.LocalPlayHistory.init(this)
         BoundedContextPersistence.init(this)
         com.music.bitchord.playback.PartyPersonalQueueStash.init(this)
-        OriginalVersion.init(this)
-        SpotifyToken.init(this)
         com.music.bitchord.data.presence.AndroidPresence.install(this)
         val versionUpdated = AppSettings.consumeVersionUpdate(BuildConfig.VERSION_CODE)
         // Join the 3 parallel critical workers so playback/resolution/offline
         // queues never see half-open state.
         recordInit.join()
-        PlaylistSync.init(this)
         // Bind listening and peer directories synchronously (lightweight; month warm-up
         // runs on ListeningStats' background writer) before DriveBackup registers its
         // foreground catch-up worker so a cold-start sync never sees an uninitialized store.
@@ -225,6 +180,30 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             Downloads.reclaimOrphanedArtwork(this@BitChordApplication)
         }
         ScrobbleRetry.flushAsync()
+    }
+
+    /** Where the exported playback log is echoed, and the lines that head it. */
+    private fun installTrackLog() {
+        // logcat on debug builds only; a release build keeps the lines for Copy
+        // Log and writes them nowhere else.
+        if (BuildConfig.DEBUG) {
+            TrackLog.echo = { level, tag, message, error ->
+                when (level) {
+                    'D' -> android.util.Log.d(tag, message, error)
+                    'I' -> android.util.Log.i(tag, message, error)
+                    'W' -> android.util.Log.w(tag, message, error)
+                    else -> android.util.Log.e(tag, message, error)
+                }
+            }
+        }
+        TrackLog.sourcesLine = { "sources: request=${SourceResolver.requestForNow()}" }
+        TrackLog.headerLines = {
+            listOf(
+                "build: ${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})",
+                "device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, " +
+                    "Android ${android.os.Build.VERSION.RELEASE}",
+            )
+        }
     }
 
     /**
@@ -306,9 +285,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.smb.SmbTagCache.trimMemory()
         com.music.bitchord.data.discord.DiscordArtworkLookup.trimMemory()
         com.my.kizzy.rpc.KizzyRPC.trimArtworkCache()
-        com.music.bitchord.data.PlaylistSnapshotCache.trimMemory()
-        com.music.bitchord.data.spotify.SpotifySnapshotCache.trimMemory()
-        com.music.bitchord.data.YtMusicRepository.trimMemory()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
@@ -319,9 +295,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             // the header is attached per request instead. See WebDavCoilAuth.
             .components {
                 add(WebDavCoilAuth())
-                // A larger YouTube cover than the video has 404s; this
-                // falls back to the size every video has.
-                add(YouTubeThumbnailFallback())
                 // Covers filed on the SMB share; anything else falls
                 // through to Coil's own fetchers. See SmbCoverFetcher.
                 add(SmbCoverFetcher.Factory())

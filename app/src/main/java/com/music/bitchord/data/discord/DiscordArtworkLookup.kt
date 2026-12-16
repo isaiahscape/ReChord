@@ -1,14 +1,7 @@
 package com.music.bitchord.data.discord
 
-import com.music.bitchord.data.ArtworkSearchRepository
 import com.music.bitchord.data.Http
-import com.music.bitchord.data.YtMusicRepository
-import com.music.bitchord.data.model.BrowseType
-import com.music.bitchord.data.model.SearchFilter
-import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.artworkAt
-import com.music.bitchord.data.settings.AppMode
 import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -33,7 +26,6 @@ enum class DiscordArtworkSource(val value: String) {
     AUTO("auto"),
     APPLE_MUSIC("apple_music"),
     DEEZER("deezer"),
-    YOUTUBE_MUSIC("youtube_music"),
     OFF("off"),
     ;
 
@@ -94,6 +86,7 @@ object DiscordArtworkLookup {
     private val MULTI_ARTIST_SPLIT = Regex("""\s*;\s*""")
     private val NON_ALNUM_REGEX = Regex("""[^\p{L}\p{N}\s]+""")
     private val WHITESPACE_REGEX = Regex("""\s+""")
+    private val ITUNES_SIZE_REGEX = Regex("""/\d+x\d+(bb|sr|cc|bf)?\.(jpg|jpeg|png|webp)$""", RegexOption.IGNORE_CASE)
 
     private sealed class Outcome {
         data class Hit(val url: String) : Outcome()
@@ -136,9 +129,8 @@ object DiscordArtworkLookup {
         val title = cleanTitle(song.title)
         if (artist.isBlank() && album.isBlank() && title.isBlank()) return null
 
-        val localOnly = AppSettings.appMode.value == AppMode.LOCAL_ONLY
         val nowMs = System.currentTimeMillis()
-        val key = cacheKey(source, artist, album, title, localOnly)
+        val key = cacheKey(source, artist, album, title)
         synchronized(cacheLock) {
             cache[key]?.let { cached -> return cached.ifEmpty { null } }
             val backoffUntil = transientBackoffUntil[key]
@@ -146,15 +138,7 @@ object DiscordArtworkLookup {
         }
 
         val order = when (source) {
-            DiscordArtworkSource.AUTO -> if (localOnly) {
-                listOf(DiscordArtworkSource.APPLE_MUSIC, DiscordArtworkSource.DEEZER)
-            } else {
-                listOf(
-                    DiscordArtworkSource.APPLE_MUSIC,
-                    DiscordArtworkSource.DEEZER,
-                    DiscordArtworkSource.YOUTUBE_MUSIC,
-                )
-            }
+            DiscordArtworkSource.AUTO -> listOf(DiscordArtworkSource.APPLE_MUSIC, DiscordArtworkSource.DEEZER)
             else -> listOf(source)
         }
 
@@ -169,8 +153,6 @@ object DiscordArtworkLookup {
                             lookupItunes(query, useAlbum, artist, album, title)
                         DiscordArtworkSource.DEEZER ->
                             lookupDeezer(query, useAlbum, artist, album, title)
-                        DiscordArtworkSource.YOUTUBE_MUSIC ->
-                            lookupYouTubeMusic(query, useAlbum, artist, album, title)
                         else -> Outcome.Miss
                     }
                 }
@@ -186,18 +168,6 @@ object DiscordArtworkLookup {
                 Outcome.TransientError -> hadTransientError = true
                 Outcome.Miss -> Unit
             }
-        }
-
-        // Downloaded YouTube tracks with local file:// covers can always fall back
-        // to YouTube's standard thumbnail when YouTube Music or Auto is selected.
-        if (DiscordRPC.isYouTubeVideoId(song.videoId) &&
-            (source == DiscordArtworkSource.AUTO || source == DiscordArtworkSource.YOUTUBE_MUSIC)
-        ) {
-            val ytFallback = "https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg"
-            if (!hadTransientError) {
-                synchronized(cacheLock) { cache[key] = ytFallback }
-            }
-            return ytFallback
         }
 
         // Never permanently cache timeouts or network/IO errors: apply a short
@@ -237,7 +207,7 @@ object DiscordArtworkLookup {
             val rawUrl = obj.optString("artworkUrl100").takeIf { it.isNotBlank() }
                 ?: obj.optString("artworkUrl60").takeIf { it.isNotBlank() }
                 ?: continue
-            val upgraded = ArtworkSearchRepository.upgradeItunesUrl(rawUrl, ART_SIZE_PX)
+            val upgraded = upgradeItunesUrl(rawUrl, ART_SIZE_PX)
             if (isSafeHttpsUrl(upgraded)) return Outcome.Hit(upgraded)
         }
         return Outcome.Miss
@@ -270,48 +240,6 @@ object DiscordArtworkLookup {
                 ?: albumObj?.optString("cover_medium")?.takeIf { it.isNotBlank() }
                 ?: continue
             if (isSafeHttpsUrl(url)) return Outcome.Hit(url)
-        }
-        return Outcome.Miss
-    }
-
-    private suspend fun lookupYouTubeMusic(
-        query: String,
-        albumMode: Boolean,
-        targetArtist: String,
-        targetAlbum: String,
-        targetTitle: String,
-    ): Outcome {
-        val filter = if (albumMode) SearchFilter.ALBUMS else SearchFilter.SONGS
-        val results = YtMusicRepository.search(query, filter).getOrElse { return Outcome.TransientError }
-        for (result in results) {
-            when (result) {
-                is SearchResult.Browse -> {
-                    val item = result.item
-                    if (item.type != BrowseType.ALBUM) continue
-                    if (!matchesCandidate(item.subtitle, item.title, "", targetArtist, targetAlbum, targetTitle)) {
-                        continue
-                    }
-                    val url = item.thumbnailUrl?.artworkAt(ART_SIZE_PX) ?: continue
-                    if (isSafeHttpsUrl(url)) return Outcome.Hit(url)
-                }
-                is SearchResult.Track -> {
-                    val s = result.song
-                    if (!matchesCandidate(s.artist, s.albumName.orEmpty(), s.title, targetArtist, targetAlbum, targetTitle)) {
-                        continue
-                    }
-                    val url = s.thumbnailUrl?.artworkAt(ART_SIZE_PX) ?: continue
-                    if (isSafeHttpsUrl(url)) return Outcome.Hit(url)
-                }
-                is SearchResult.TopTrack -> {
-                    val s = result.song
-                    if (!matchesCandidate(s.artist, s.albumName.orEmpty(), s.title, targetArtist, targetAlbum, targetTitle)) {
-                        continue
-                    }
-                    val url = s.thumbnailUrl?.artworkAt(ART_SIZE_PX) ?: continue
-                    if (isSafeHttpsUrl(url)) return Outcome.Hit(url)
-                }
-                else -> Unit
-            }
         }
         return Outcome.Miss
     }
@@ -372,11 +300,10 @@ object DiscordArtworkLookup {
         artist: String,
         album: String,
         title: String,
-        localOnly: Boolean = false,
-    ): String {
-        val scope = if (source == DiscordArtworkSource.AUTO && localOnly) "auto_local" else source.value
-        return "$scope|${normalize(artist)}|${normalize(album.ifBlank { title })}"
-    }
+    ): String = "${source.value}|${normalize(artist)}|${normalize(album.ifBlank { title })}"
+
+    internal fun upgradeItunesUrl(raw: String, sizePx: Int): String =
+        raw.replace(ITUNES_SIZE_REGEX, "/${sizePx}x${sizePx}bb.jpg")
 
     internal fun isSafeHttpsUrl(url: String?): Boolean =
         !url.isNullOrBlank() &&

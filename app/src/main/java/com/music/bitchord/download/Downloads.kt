@@ -17,7 +17,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.music.bitchord.data.FastAudioTagReader
 import com.music.bitchord.data.LocalLibraryIndex
-import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.settings.AppSettings
@@ -44,10 +43,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -437,7 +433,7 @@ object Downloads {
      * Finds any already-downloaded copy of [song] across ALL folders under the active storage
      * location — first by exact `videoId` (preferring [preferredFolder] if present), then by
      * matching recording (normalized title + artist + duration within ±3 s) when the same song
-     * appears under a different YouTube ID in another album or playlist.
+     * appears under a different ID in another album or playlist.
      */
     internal fun existingCopy(
         song: Song,
@@ -525,7 +521,7 @@ object Downloads {
         val id = song.videoId
         val targetFolder = targetFolderFor(song, origin)
         // A track already on disk in any folder under the active storage location is never
-        // re-downloaded; if it matched under a different YouTube ID, alias it directly.
+        // re-downloaded; if it matched under a different ID, alias it directly.
         val currentCopies = _savedCopies.value
         val displayNames = displayNamesByUri(currentCopies)
         existingCopy(
@@ -619,80 +615,6 @@ object Downloads {
         // check on, so it leaves the manager rather than sitting in it as a
         // permanent "cancelled" row.
         DownloadSession.forget(videoId)
-    }
-
-    /**
-     * Fetch [songs] here and now, for a caller with no window to start
-     * [DownloadService] from: Android refuses a background job that, so
-     * [PlaylistSync] does the work inside the job itself instead.
-     *
-     * Claims the tracks in [running] rather than queueing them in [pending], so
-     * the service can't pick up a track only to have it die with this job. They
-     * still show in the manager, and [cancel] still stops them.
-     *
-     * Holds its caller until every track has settled, and cancelling the caller
-     * abandons what is unfinished without trace.
-     *
-     * @return the ids nobody needs to come back to: saved, called off by the
-     *   listener, or already in flight from a tap. A track that failed, or was
-     *   never reached, is not among them.
-     */
-    internal suspend fun downloadNow(
-        context: Context,
-        songs: List<Song>,
-        from: String?,
-        origin: DownloadOrigin? = null,
-    ): Set<String> {
-        val handled = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-        val claimed = synchronized(lock) {
-            songs.filter { song ->
-                val id = song.videoId
-                if (id in pending || id in running) {
-                    handled += id
-                    false
-                } else {
-                    running[id] = null
-                    true
-                }
-            }
-        }
-        claimed.forEach { song ->
-            _active.update { it + (song.videoId to DownloadState.Queued) }
-            DownloadSession.queued(song, from, origin)
-        }
-        val slots = Semaphore(BATCH_WORKERS)
-        try {
-            coroutineScope {
-                claimed.forEach { song ->
-                    launch {
-                        slots.withPermit {
-                            val id = song.videoId
-                            if (synchronized(lock) { id !in running }) {
-                                handled += id
-                                return@withPermit
-                            }
-                            if (!AppSettings.downloadsAllowedNow) return@withPermit
-                            val job = launch { run(context, song, origin) }
-                            onRunning(id, job)
-                            job.join()
-                            val calledOff = synchronized(lock) { id !in running }
-                            if (calledOff || id in _saved.value) handled += id
-                        }
-                    }
-                }
-            }
-        } finally {
-            claimed.forEach { song ->
-                val id = song.videoId
-                onIdle(id)
-                val state = _active.value[id]
-                if (state is DownloadState.Queued || state is DownloadState.Running) {
-                    clear(id)
-                    DownloadSession.forget(id)
-                }
-            }
-        }
-        return handled
     }
 
     // ---- The record ---------------------------------------------------------
@@ -925,7 +847,7 @@ object Downloads {
                 title = target.title,
                 subtitle = target.subtitle,
                 // Once the remote cover has been cached, do not replace it with
-                // the YouTube URL when the same collection is downloaded again.
+                // the online URL when the same collection is downloaded again.
                 thumbnailUrl = existing?.thumbnailUrl?.takeIf(::isLocalArtwork)
                     ?: target.thumbnailUrl
                     ?: existing?.thumbnailUrl,
@@ -970,7 +892,6 @@ object Downloads {
      * would take it out of that release as well.
      */
     suspend fun deleteCollection(context: Context, id: String): Boolean {
-        if (id == com.music.bitchord.data.YtMusicRepository.LIKED_MUSIC) AppSettings.setDownloadLikedSongs(false)
         val record = _collections.value[id]
         val protectedUris = otherCollectionUris(id, _collections.value, _saved.value, _savedCopies.value)
         var any = false
@@ -1353,7 +1274,7 @@ object Downloads {
                     migratedAddedByUri[meta.uri] = dateAddedSeconds
                 }
                 val downloadFormat = meta.downloadFormat
-                    ?: legacyYoutubeDownloadBadge(context, uri)?.also {
+                    ?: legacyWebmDownloadBadge(context, uri)?.also {
                         migratedFormatByUri[meta.uri] = it
                     }
                 result.add(
@@ -1441,7 +1362,7 @@ object Downloads {
                     meta = meta,
                     uriString = uriString,
                     uri = uri,
-                    downloadFormat = meta.downloadFormat ?: legacyYoutubeDownloadBadge(context, uri),
+                    downloadFormat = meta.downloadFormat ?: legacyWebmDownloadBadge(context, uri),
                     dateAddedSeconds = dateAddedSeconds,
                     dateModifiedSeconds = dateModifiedSeconds,
                     indexedByUri = indexedByUri,
@@ -1555,8 +1476,7 @@ object Downloads {
      * be able to drain that work. Its row stays queued and recovery is
      * scheduled; discarding the journal here would make a normal shutdown
      * indistinguishable from a completed download. Work without a durable job
-     * (see [downloadNow]) has nowhere to be restored from and is reported as
-     * interrupted as before.
+     * has nowhere to be restored from and is reported as interrupted.
      */
     internal fun onStopped(context: Context) {
         val (recoverable, abandoned) = synchronized(lock) {
@@ -1594,14 +1514,10 @@ object Downloads {
      * [DownloadStore.Pending] exists to make hard to get wrong.
      *
      * Pinned to [Dispatchers.IO] here rather than trusted to arrive on it.
-     * Resolving a stream blocks on HTTP and runs YouTube's player JavaScript
-     * through Rhino, and [DownloadService] drives this from a main-thread scope
-     * so its notification work stays where it belongs — inheriting that would
-     * put every network call in the resolve on the main thread, where they
-     * don't fail loudly so much as fail *uniformly*: `NetworkOnMainThreadException`
-     * is caught by the same per-client `runCatching` that exists to tolerate a
-     * client being turned away, so every client appears to be refused and the
-     * whole thing reads as a network outage.
+     * Resolving a stream blocks on HTTP, and [DownloadService] drives this from a
+     * main-thread scope so its notification work stays where it belongs —
+     * inheriting that would put every network call in the resolve on the main
+     * thread, where they all fail and the whole thing reads as a network outage.
      *
      * Several of these run at once — see [DownloadService]. Nothing in here is
      * shared between them but the two state flows, and both are written through
@@ -1934,11 +1850,11 @@ object Downloads {
      * One resolved download: what to call the file, what to tell the store it
      * is, and how to fill it.
      *
-     * Exists so [run] has one linear body rather than two nearly-identical
-     * ones. Everything after the bytes are chosen — the duplicate check, the
+     * Exists so [run] has one linear body rather than one per kind of stream.
+     * Everything after the bytes are chosen — the duplicate check, the
      * pending row, the commit, the tagging, the abort on failure — is the same
-     * work whichever server the audio came from, and the two routes differ only
-     * in these four answers.
+     * work wherever the audio came from, and the routes differ only in these four
+     * answers.
      */
     internal class Route(
         val extension: String,
@@ -1966,50 +1882,24 @@ object Downloads {
     /**
      * Where this download's bytes are coming from.
      *
-     * A row picked from a source — the Addons search, or anything queued from
-     * one — is fetched from that source first, as the row it is. Everything
-     * else, and a row whose source has nothing, is matched by title across the
-     * configured sources, and YouTube is what happens when none of them can
-     * serve it — see [SourceResolver.forDownload] for what "can" means, which
-     * is narrower here than it is for playback.
-     *
-     * Never YouTube for a source row, though. Its id is not a video id, so the
-     * resolve could only fail — and before this, that failure was what saved
-     * the playback cache's copy in its place, whatever that happened to be.
+     * Only ever the source the row came from — the Addons search, or anything
+     * queued from it — asked for that row and nothing else; see
+     * [SourceResolver.forDownloadOfRow]. A row that came from no source, such as
+     * one kept from a version with an online catalogue, has nowhere to be
+     * fetched from and fails with a reason the listener can read.
      *
      * @param quality read once by the caller and passed down, so that a setting
      *   changed while this track is in the queue applies to the next one rather
-     *   than to the middle of this one. [Downloader.fetch] resolves again after
-     *   a mid-download refusal and has to ask for the same rung it started on.
+     *   than to the middle of this one.
      */
     private suspend fun routeFor(context: Context, track: Song, quality: DownloadQuality): Route {
-        val row = SourceRegistry.parseTrackKey(track.videoId)
-        row?.let { (configId, trackId) ->
-            fromRow(track, configId, trackId, quality)?.let { kept ->
-                sourceRoute(context, track, kept)?.let { return it }
-            }
-        }
-        fromSources(track, quality)?.let { kept ->
-            sourceRoute(context, track, kept)?.let { return it }
-        }
-        if (row != null) {
-            val name = SourceRegistry.config(row.first)?.displayName ?: "its source"
-            error("Couldn't download this song from $name — check that it's still connected")
-        }
-        // MediaStore.Audio refuses audio/webm on affected Android versions.
-        // Keep Opus for app-private downloads, but pin exported downloads to
-        // AAC-in-MP4 for both the initial resolve and any mid-transfer retry.
-        val requireM4a = AppSettings.downloadsUseVisibleStorage
-        val stream = StreamResolver.resolveForDownload(track.videoId, quality.maxKbps, requireM4a)
-        return Route(
-            extension = stream.downloadExtension,
-            mimeType = stream.downloadMimeType,
-            describe = "${stream.kbps}kbps ${stream.mimeType}",
-            downloadFormat = youtubeDownloadBadge(stream.downloadExtension, stream.kbps),
-            write = { sink, onProgress ->
-                Downloader.fetch(track.videoId, stream, quality.maxKbps, requireM4a, sink, onProgress)
-            },
-        )
+        val (configId, trackId) = SourceRegistry.parseTrackKey(track.videoId)
+            ?: error("This song isn't available to download")
+        fromRow(track, configId, trackId, quality)
+            ?.let { sourceRoute(context, track, it) }
+            ?.let { return it }
+        val name = SourceRegistry.config(configId)?.displayName ?: "its source"
+        error("Couldn't download this song from $name — check that it's still connected")
     }
 
     /**
@@ -2042,10 +1932,7 @@ object Downloads {
                 when {
                     // A manifest's segments are joined back into one ordinary
                     // file — see [ManifestFile] — exported or not, so a lossless
-                    // download is a `.flac` wherever it lands. Exports used to
-                    // decline manifests instead, which meant YouTube: Tidal
-                    // serves every lossless tier as a manifest, so an exporting
-                    // user heard FLAC and saved 131kbps AAC.
+                    // download is a `.flac` wherever it lands.
                     assembled != null -> Route(
                         extension = assembled.extension,
                         mimeType = assembled.mimeType,
@@ -2084,9 +1971,9 @@ object Downloads {
 
     /**
      * A route that copies [copy] out of the song cache instead of fetching
-     * anything, or null when it cannot be filed where downloads go: exported
-     * downloads are pinned away from WebM for the same MediaStore reason
-     * [routeFor] gives.
+     * anything, or null when it cannot be filed where downloads go:
+     * MediaStore.Audio refuses audio/webm on affected Android versions, so an
+     * exported download is never one.
      */
     private fun cachedRoute(copy: AudioCache.CompleteCopy): Route? {
         if (copy.extension == "webm" && AppSettings.downloadsUseVisibleStorage) return null
@@ -2100,68 +1987,8 @@ object Downloads {
     }
 
     /**
-     * The stream to keep for [track] from a configured source, with how to file
-     * it — or null, which is not a failure, just YouTube's turn.
-     *
-     * Usually a bit-exact one; not always. [SourceResolver.forDownload] falls
-     * back to the best lossy copy any enabled source holds when nothing has the
-     * recording losslessly, and only gives up on the sources entirely when what
-     * they offer would not beat YouTube's own AAC. Which of those happened is
-     * the resolver's business — from here it is a URL and a codec either way.
-     *
-     * Bounded, because a module search waits on every backend it has (see
-     * `ModuleSource.SEARCH_PATIENT_MS`) and does that once per query the matcher
-     * offers. The bound is handed *to* the resolver rather than wrapped round
-     * it: wrapped, running out of time threw away every answer already in hand
-     * along with the slow one, and a JioSaavn 320 found in the first second
-     * went to YouTube's Opus because an addon was still thinking.
-     *
-     * Whether a candidate can become a file at all is [keepable]'s question,
-     * and the resolver asks it of every candidate before one may win — see
-     * [SourceResolver.forDownload]'s `keep`.
-     *
-     * @param quality pinned by [run] for the whole of this track. Passed on to
-     *   the resolver rather than left to it, so that the twenty seconds this may
-     *   spend searching cannot be a window in which the setting changes and the
-     *   two halves of one decision disagree.
-     */
-    private suspend fun fromSources(track: Song, quality: DownloadQuality): Kept? {
-        val target = TrackMatcher.targetOf(track)
-        val probes = java.util.concurrent.ConcurrentHashMap<String, Downloader.Probe>()
-        // The resolver keeps to [SOURCE_LOOKUP_MS] on its own. This outer bound
-        // is only the backstop for a request that ignores cancellation, and
-        // landing on it is worth a line in the log, because it means the
-        // inner one didn't hold.
-        var timedOut = true
-        val stream = withTimeoutOrNull(SOURCE_LOOKUP_MS + LOOKUP_BACKSTOP_MS) {
-            try {
-                SourceResolver.forDownload(
-                    target,
-                    SourceResolver.requestForDownload(quality),
-                    keep = { candidate ->
-                        keepable(candidate, target.durationSec)
-                            ?.also { probes[it.stream.url] = it.probe }
-                            ?.stream
-                    },
-                    budgetMs = SOURCE_LOOKUP_MS,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "source lookup failed for ${track.videoId}: ${e.message}")
-                null
-            }.also { timedOut = false }
-        }
-        if (timedOut) {
-            Log.w(TAG, "source lookup for ${track.videoId} overran its own budget; downloading it from YouTube")
-        }
-        stream ?: return null
-        return probes[stream.url]?.let { Kept(stream, it) }
-    }
-
-    /**
      * [track] from the source it is a row of, as itself — see
-     * [SourceResolver.forDownloadOfRow] — or null to match it elsewhere.
+     * [SourceResolver.forDownloadOfRow] — or null when it can't serve it now.
      */
     private suspend fun fromRow(track: Song, configId: String, trackId: String, quality: DownloadQuality): Kept? {
         val stream = try {
@@ -2178,7 +2005,7 @@ object Downloads {
             null
         }
         if (stream == null) {
-            Log.d(TAG, "${track.videoId}: its own source has nothing to download; matching it elsewhere")
+            Log.d(TAG, "${track.videoId}: its own source has nothing to download")
             return null
         }
         return keepable(stream, TrackMatcher.targetOf(track).durationSec)
@@ -2191,16 +2018,14 @@ object Downloads {
      * Three things come out of the probe that the source's label couldn't be
      * trusted with:
      *
-     *  - **The container.** An addon's `aac` or `mp3` used to have no file
-     *    type to land in at all, so it went to YouTube — while JioSaavn, which
-     *    always says `mp4`, never did. That asymmetry was the whole of "with an
-     *    addon connected it still downloads JioSaavn or Opus".
+     *  - **The container.** A source's `aac` or `mp3` label does not say which
+     *    file type the bytes belong in.
      *  - **Whether it is a manifest.** Labels lie about this one in particular;
      *    see [Downloader.probe].
      *  - **A codec and bitrate where the source stated neither.** Playback
      *    accepts an undescribed stream and lets the decoder work it out. A
-     *    download has to name the file and judge it against YouTube first, so
-     *    the codec comes from the bytes and the bitrate from the file's length
+     *    download has to name the file first, so the codec comes from the
+     *    bytes and the bitrate from the file's length
      *    over the track's — marked inferred, as an addon's tier-derived 320 is.
      */
     private suspend fun keepable(stream: SourceStream, durationSec: Int?): Kept? {
@@ -2221,8 +2046,7 @@ object Downloads {
             }
             is Downloader.Probe.File -> {
                 val container = probe.container
-                // MediaStore.Audio refuses audio/webm on affected Android
-                // versions — the same reason YouTube's route pins exports to AAC.
+                // MediaStore.Audio refuses audio/webm on affected Android versions.
                 if (export && container == Downloader.Container.WEBM) {
                     Log.d(TAG, "${stream.format.summary}: WebM can't be exported; passing")
                     return null
@@ -2285,51 +2109,6 @@ object Downloads {
     }
 
     /**
-     * How long the source lookup may hold a download up before it goes to
-     * YouTube regardless.
-     *
-     * **This has to clear `ModuleSource.SEARCH_PATIENT_MS`, and for a long time
-     * it didn't.** It was 20s against a patient window of 25s, which made the
-     * arithmetic decide the outcome: [SourceResolver.forDownload] asks every
-     * source with `waitForAll = true`, that flag buys each module the full 25s
-     * patient window, and this timeout fired five seconds before the window it
-     * was waiting on could even close. Every track whose modules were not
-     * unusually quick came back null — not "no source has it", but "nobody was
-     * asked for long enough" — and null here means YouTube. So a Lossless
-     * setting reliably produced YouTube's AAC, and it looked like a bulk-only
-     * fault because it *was* one: a single download runs with the engines to
-     * itself and lands inside 20s, while four workers sharing three interpreter
-     * engines per module (`QuickJsExecutor.ENGINES_PER_MODULE`) do not.
-     *
-     * Sized off what it actually bounds, therefore, rather than off the playback
-     * timeout it used to be matched to. One patient search is 25s, the matcher
-     * offers up to three queries (`TrackMatcher.queries` — the third only for a
-     * kana title, in the other script), and [streamBest] may then open up to
-     * `STREAM_ATTEMPTS` stream endpoints on the winner. Eighty-five seconds
-     * covers a slow-but-working index; it is still finite, because the
-     * alternative is the queue stalled per track on modules that simply do not
-     * have the recording.
-     *
-     * The comparison with playback is no longer the right one and is worth
-     * stating plainly: `PlaybackService.SUBSTITUTE_TIMEOUT_MS` is short because
-     * a listener is staring at a paused player. Nothing is waiting here, the
-     * answer becomes a permanent file, and re-fetching it later costs the whole
-     * download again.
-     *
-     * It bounds the lossy half of that lookup too, which is why
-     * [SourceResolver.forDownload] runs both halves at once rather than in
-     * turn: a fast source queued behind a slow one would spend this budget
-     * waiting for a module and never be asked.
-     *
-     * The resolver keeps to it itself (`budgetMs`), deciding on whatever has
-     * answered when it runs out — see [fromSources] for why that matters.
-     */
-    private const val SOURCE_LOOKUP_MS = 85_000L
-
-    /** How far past [SOURCE_LOOKUP_MS] the outer backstop in [fromSources] waits. */
-    private const val LOOKUP_BACKSTOP_MS = 15_000L
-
-    /**
      * The extensions a file in Music can carry that say, on their own, that a
      * lossless request has already been answered.
      *
@@ -2350,9 +2129,6 @@ object Downloads {
      * that show it as a toast so the two cannot drift apart.
      */
     internal const val WIFI_ONLY_REFUSAL = "Downloads are set to Wi-Fi only"
-
-    /** As `DownloadService.WORKERS`, whose reasoning is the same here. */
-    private const val BATCH_WORKERS = 4
 
     /** Dropped when the sheet is reopened; a failure is worth showing once. */
     fun dismissFailure(videoId: String) {
@@ -2477,19 +2253,17 @@ private fun StreamFormat.downloadBadge(): String? = when {
 }
 
 /**
- * YouTube does not expose a named quality tier once the resolved file has been
- * saved, so retain the concrete codec/container choice and bitrate alongside
- * the download. This is display metadata only: the bytes are still the exact
- * WebM/Opus or MP4/AAC rendition returned by YouTube.
+ * The concrete codec and bitrate of a download saved by a version that fetched
+ * Opus or AAC renditions. Display metadata only.
  */
-internal fun youtubeDownloadBadge(extension: String, kbps: Int): String? {
+internal fun lossyDownloadBadge(extension: String, kbps: Int): String? {
     if (kbps <= 0) return null
     val codec = if (extension.equals("m4a", ignoreCase = true)) "AAC" else "OPUS"
     return "$codec · $kbps kbps"
 }
 
-/** Recover display metadata for private YouTube downloads made before it was persisted. */
-private fun legacyYoutubeDownloadBadge(context: Context, uri: Uri): String? {
+/** Recover display metadata for private WebM downloads made before it was persisted. */
+private fun legacyWebmDownloadBadge(context: Context, uri: Uri): String? {
     if (!uri.lastPathSegment.orEmpty().substringBefore('?').endsWith(".webm", ignoreCase = true)) {
         return null
     }
@@ -2503,7 +2277,7 @@ private fun legacyYoutubeDownloadBadge(context: Context, uri: Uri): String? {
         }
     }.getOrNull() ?: return null
     val kbps = ((bitsPerSecond + 500L) / 1_000L).toInt()
-    return youtubeDownloadBadge("webm", kbps)
+    return lossyDownloadBadge("webm", kbps)
 }
 
 /**

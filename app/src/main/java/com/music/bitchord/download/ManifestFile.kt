@@ -18,16 +18,7 @@ import java.io.OutputStream
  * download is a `.flac` whether it stays in the app or is exported.
  *
  * [OfflineHls] and [OfflineDash] keep a manifest as a package only BitChord can
- * play, which is why [Downloads.routeFor][Downloads] used to decline a manifest
- * outright whenever "export downloads" was on — and declining sent the track to
- * YouTube. With Tidal answering every lossless request with a manifest, that
- * meant an exporting user who heard a 24-bit FLAC in the player got a 131kbps
- * AAC file on disk, with nothing in the log between the two:
- *
- * ```
- *   15:03:44  download: 'Katiya Karun' from Unified (P kuxhagra) at FLAC · 24-bit
- *   15:03:44  downloading Hmell3OeY5A as .m4a (131kbps audio/mp4; codecs="mp4a.40.2", Lossless)
- * ```
+ * play, so an export needs them joined.
  *
  * The segments are CMAF: one initialisation segment and a run of `moof`+`mdat`
  * fragments. How they come back together depends on what is being filed:

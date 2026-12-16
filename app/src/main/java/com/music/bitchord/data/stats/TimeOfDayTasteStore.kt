@@ -16,8 +16,7 @@ import java.time.LocalDateTime
  * Lightweight on-device store learning what tracks and artists the listener
  * tends to finish during 4 time-of-day windows (Morning, Afternoon, Evening, Night).
  *
- * Feeds a gentle time-of-day boost into Home Featured (`TopPicks.LocalTaste`)
- * without adding network calls or storing precise timestamps.
+ * Kept on this device, without adding network calls or storing precise timestamps.
  */
 object TimeOfDayTasteStore {
     private const val TAG = "TimeOfDayTasteStore"

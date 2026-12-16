@@ -209,11 +209,6 @@ object ListeningStats {
             // headline act puts a guest verse on a chart of what someone
             // listens to.
             primaryArtist(song.artist)?.let { name ->
-                // Asked here rather than in the recorder, because here is where
-                // the credit has already been reduced to a person: asking about
-                // "Cheema Y & Gur Sidhu" gets a picture of nobody and a genre of
-                // nothing.
-                ArtistFacts.noticed(name)
                 val artist = bucket.artists.getOrPut(name.lowercase(Locale.ROOT)) {
                     NameEntry(name = name, art = song.thumbnailUrl)
                 }
@@ -898,14 +893,6 @@ object ListeningStats {
                     if (genreArt[genre] == null) genreArt[genre] = artist.artworkUrl
                 }
             }
-            // Anything still missing a picture is asked about now, so opening
-            // the page is a second way for these to fill in — the first being
-            // playing the music, which is no help to someone who has just
-            // installed a build that started collecting them.
-            rankedArtists.take(ARTISTS_TO_RESOLVE)
-                .filter { it.artworkUrl == null || it.browseId == null }
-                .forEach { ArtistFacts.noticed(it.title) }
-
             val rankedGenres = genreMs.entries
                 .sortedByDescending { it.value }
                 .map {
@@ -983,7 +970,7 @@ object ListeningStats {
      * Filing by [albumKey] (id first) keeps one release apart from another, but
      * it also keeps one album apart from *itself*: a month written before the
      * track carried an album id files it by name, a later month files it by id,
-     * and YouTube hands out more than one id for the same record. Over a year
+     * and a catalogue can hand out more than one id for the same record. Over a year
      * those land as two entries with the same title and artist, which splits the
      * album's minutes across two rows and gives the Replay list two items with
      * the same key, which Compose answers by crashing.
@@ -1056,9 +1043,6 @@ object ListeningStats {
 
     private const val TAG = "BitChordListening"
     private const val DIRECTORY = "listening"
-
-    /** How far down the artist chart a page opening will send lookups for. */
-    private const val ARTISTS_TO_RESOLVE = 15
 
     /** Three years, which is longer than "all time" means to most people. */
     private const val KEEP_MONTHS = 36

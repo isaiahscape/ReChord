@@ -14,10 +14,7 @@ import com.music.bitchord.data.model.withCorrectedType
 /**
  * What's been searched for lately, kept on this device only.
  *
- * YouTube Music has an account-level search history, but reading it back needs
- * a separate signed-in call on every keystroke's worth of empty query — and it
- * would be wrong for a signed-out user. A local list is instant, works either
- * way, and is what Spotify and Apple Music show in the same spot.
+ * A local list is instant and works offline.
  *
  * Stored as JSON rather than a delimited string: a query can contain any
  * character, separators included.

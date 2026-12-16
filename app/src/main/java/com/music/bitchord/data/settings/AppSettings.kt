@@ -12,8 +12,6 @@ import androidx.media3.common.Player
 import com.music.bitchord.BuildConfig
 import com.music.bitchord.auth.AuthStore
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
-import com.music.bitchord.data.canvas.SpotifyToken
-import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.download.DownloadPathTemplate
@@ -37,7 +35,7 @@ import java.io.File
  * Asked per stream rather than written into
  * [SourceConfig.enabled][com.music.bitchord.data.sources.SourceConfig.enabled],
  * which is what this used to do — an `applyQualityPreset` call flipped the
- * module and JioSaavn switches the moment a rung was picked. Two things
+ * source switches the moment a rung was picked. Two things
  * were wrong with that and both were reported together: picking a rung for
  * *mobile data* turned the sources off while sitting on Wi-Fi, and nothing
  * turned them back on when the connection changed, so a Wi-Fi ceiling of
@@ -45,18 +43,13 @@ import java.io.File
  * of the connection in force; the switches on the Sources screen are the
  * user's standing choice. Storing the first in the second lost the second.
  *
- * [SourceKind.YOUTUBE] is permitted on every rung: it is what [maxKbps]
- * caps, and it is the only source that can answer at all when the ones
- * above it are skipped.
+ * Add-ons are permitted on every rung. They are the only online source there
+ * is, so refusing one would leave nothing to play rather than something
+ * smaller; the ceiling reaches them as the bitrate asked for instead — see
+ * [SourceResolver.requestForNow][com.music.bitchord.data.sources.SourceResolver.requestForNow].
  */
-fun AudioQuality.permits(kind: SourceKind): Boolean = when (this) {
-    AudioQuality.LOSSLESS -> true
-    // No lossless answer is wanted here, and a source that can serve one is
-    // the slow half of the list: an addon fronting several catalogues walks
-    // all of them before it answers, which is seconds spent to land on a
-    // transcode JioSaavn already has at 320.
-    AudioQuality.HIGH -> !kind.canServeLossless
-    AudioQuality.MEDIUM, AudioQuality.LOW -> kind == SourceKind.YOUTUBE
+fun AudioQuality.permits(kind: SourceKind): Boolean = when (kind) {
+    SourceKind.ADDON -> true
 }
 
 enum class DownloadSaveMode {
@@ -124,15 +117,11 @@ enum class BitPerfectMode {
  * the figure that decides it is what one track costs, and the rung worth
  * defaulting to is the top one rather than the cheap one.
  *
- * The rungs themselves differ too. On the YouTube fallback path a download is
- * Opus-in-WebM (see
- * [StreamResolver.resolveForDownload][com.music.bitchord.data.innertube.StreamResolver.resolveForDownload]),
- * while configured sources can supply their own AAC or lossless copy. And
- * [LOSSLESS] has no streaming counterpart at all: it is the only rung that lets
- * a configured source's bit-exact file end up as a file on disk.
+ * [LOSSLESS] has no streaming counterpart: it is the only rung that asks a
+ * configured source for its bit-exact file to keep as a file on disk.
  */
 enum class DownloadQuality(
-    /** Ceiling for the YouTube Opus ladder. [Int.MAX_VALUE] means "whichever rung is best". */
+    /** Ceiling asked of the source. [Int.MAX_VALUE] means "whichever rendition is best". */
     val maxKbps: Int,
     val label: String,
     val detail: String,
@@ -280,8 +269,8 @@ data class LocalTagOverride(
  * Ordering for the track list on an album or playlist page — the same idea as
  * the Downloads folder's sort, with a date option for the one thing a
  * catalogue row can still be dated by: the position it sits at. A playlist's
- * running order is the order songs were added in — YouTube Music appends each
- * addition at the foot — so read backwards it *is* a date order, newest first.
+ * running order is the order songs were added in, each addition at the
+ * foot, so read backwards it *is* a date order, newest first.
  * DetailScreen.kt holds the sort itself. Persisted app-wide rather than per
  * page: one choice, kept until the user makes another.
  */
@@ -406,15 +395,14 @@ object AppSettings {
     /**
      * Check the playlists downloaded whole for newly added songs and download
      * them, in the background. Off by default: it spends data and storage
-     * without being asked each time. See [com.music.bitchord.download.PlaylistSync].
+     * without being asked each time.
      */
     val syncDownloadedPlaylists = MutableStateFlow(false)
 
     /**
      * Keep every liked song downloaded: the account's Liked Music is fetched
      * whole once, then each new like follows it. Off by default for the same
-     * reason as [syncDownloadedPlaylists], which does the work for it — see
-     * [com.music.bitchord.download.PlaylistSync].
+     * reason as [syncDownloadedPlaylists].
      */
     val downloadLikedSongs = MutableStateFlow(false)
 
@@ -424,7 +412,7 @@ object AppSettings {
     // `losslessAudio` used to live here, behind a "Prefer lossless" switch on
     // the Sources screen. It is gone: sources are asked for their best and each
     // degrades on its own terms, so the switch's only real effect was to ask a
-    // module for a worse file than it was holding. See
+    // source for a worse file than it was holding. See
     // [SourceResolver.requestForNow][com.music.bitchord.data.sources.SourceResolver.requestForNow],
     // which now reads [effectiveAudioQuality] and nothing else.
 
@@ -495,7 +483,7 @@ object AppSettings {
     val convertForLimitedDac = MutableStateFlow(true)
 
     /**
-     * YouTube's normalization gain, when available. Off by default to preserve
+     * The track's normalization gain, when available. Off by default to preserve
      * decoded PCM for listeners preferring bit-perfect playback. The user can
      * enable normalization explicitly; exclusive output bypasses DSP regardless.
      */
@@ -518,9 +506,7 @@ object AppSettings {
      * which is *lossy* — a track with an Atmos master is frequently also held
      * as a FLAC, and someone listening on wired headphones may well prefer the
      * bit-exact stereo copy to a spatial mix their output can't render. Turning
-     * this off is how they say so; see
-     * [ModuleSource.unplayable][com.music.bitchord.data.sources.ModuleSource],
-     * which is where the refusal is applied.
+     * this off is how they say so.
      *
      * Independent of whether the device *can* decode it — that question is
      * [DeviceCodecs.playsDolbyAtmos][com.music.bitchord.data.sources.DeviceCodecs],
@@ -546,8 +532,8 @@ object AppSettings {
     /**
      * Widens stereo output via [com.music.bitchord.playback.SpatialAudioProcessor],
      * a stereo widening + cross-feed effect running inside ExoPlayer's own
-     * pipeline. Not true object-based spatial audio — YouTube only ever hands
-     * us a stereo stream, so there's no Atmos-style source to render.
+     * pipeline. Not true object-based spatial audio: it only widens the stereo
+     * stream it is given.
      */
     val spatialAudio = MutableStateFlow(false)
 
@@ -648,8 +634,7 @@ object AppSettings {
     val keepScreenOn = MutableStateFlow(KeepScreenOnMode.OFF)
 
     /**
-     * Whether the welcome pages (party name, then YouTube sign-in) have been
-     * through. Absent rather than true for anyone updating from a build that
+     * Whether the welcome pages (party name) have been through. Absent rather than true for anyone updating from a build that
      * had no onboarding, so they get it once too — they have no party name yet.
      */
     val onboardingComplete = MutableStateFlow(false)
@@ -770,7 +755,7 @@ object AppSettings {
      * Costs a video stream on top of the audio one and reaches three
      * services that have nothing to do with playback, so it stays a switch —
      * but it is the better default, and most tracks resolve to no canvas at
-     * all. See [CanvasRepository][com.music.bitchord.data.canvas.CanvasRepository].
+     * all.
      */
     val animatedCanvas = MutableStateFlow(true)
 
@@ -781,9 +766,7 @@ object AppSettings {
      *
      * Off by default. A canvas clip loops for as long as its track plays,
      * and every loop past the first re-fetches the same few seconds of video
-     * — see [CanvasCache][com.music.bitchord.data.canvas.CanvasCache] for why
-     * that costs network at all rather than being answered from a buffer —
-     * so a few-second clip behind a four-minute track on cellular is not a
+     * — so a few-second clip behind a four-minute track on cellular is not a
      * flat video cost, it is that cost repeated dozens of times per song.
      * That is the shape of the reported 8GB day: still art costs nothing
      * here and stays up regardless of this setting.
@@ -893,7 +876,7 @@ object AppSettings {
 
     /**
      * Whether Library's "On device" shelf carries the Cached songs folder —
-     * the YouTube and JioSaavn tracks the song cache is holding. Off by
+     * the streamed tracks the song cache is holding. Off by
      * default: the cache is an implementation detail most people never need
      * to look inside.
      */
@@ -1204,6 +1187,7 @@ object AppSettings {
         } else if (!prefs.contains(KEY_LOCAL_MUSIC_SCAN_MODE)) {
             migrateLegacyLocalMusicConfig(context)
         }
+        RetiredSettings.removeFrom(prefs)
         moveSecretsOutOfSettings()
         com.music.bitchord.data.spotify.LocalPlaylistStore.init(context)
         com.music.bitchord.data.OfflinePlaylists.init(
@@ -1232,8 +1216,8 @@ object AppSettings {
 
     /**
      * Credentials ([SECRETS]) live in [authStore]'s encrypted file, not this
-     * one: this file is in Android's Auto Backup, so a scrobbler session key or
-     * the Spotify cookie kept here was copied to the cloud in plain text and
+     * one: this file is in Android's Auto Backup, so a scrobbler session key
+     * kept here was copied to the cloud in plain text and
      * came back on any phone restored from it.
      *
      * Older versions kept them here, so they are moved once — and also after an
@@ -1508,7 +1492,6 @@ object AppSettings {
         listenBrainzEnabled.value = prefs.getBoolean(KEY_LISTENBRAINZ_ENABLED, false)
         listenBrainzToken.value = secret(KEY_LISTENBRAINZ_TOKEN)
         listenBrainzPrimaryArtistOnly.value = prefs.getBoolean(KEY_LISTENBRAINZ_PRIMARY_ARTIST_ONLY, false)
-        spotifySpdcToken.value = secret(KEY_SPOTIFY_SPDC_TOKEN)
         replayGenres.value = prefs.getBoolean(KEY_REPLAY_GENRES, true)
         filterNonMusicAudio.value = prefs.getBoolean(KEY_FILTER_NON_MUSIC_AUDIO, true)
         localMusicSort.value = readLocalMusicSort(KEY_LOCAL_MUSIC_SORT)
@@ -2500,8 +2483,6 @@ object AppSettings {
 
     fun setSpotifySpdcToken(value: String) {
         spotifySpdcToken.value = value
-        putSecret(KEY_SPOTIFY_SPDC_TOKEN, value)
-        SpotifyToken.invalidate()
     }
 
     fun setOutputPcmMode(value: OutputPcmMode) {
@@ -3228,13 +3209,49 @@ object AppSettings {
      * a minute; a leaked session key is not recoverable at all.
      *
      * The Discord token is not here for the same reason and one more: it never
-     * reaches this file. It lives in the encrypted store — see [AuthStore] — and
-     * so does the YouTube cookie, which means neither can be exported by
-     * accident.
+     * reaches this file. It lives in the encrypted store — see [AuthStore] — so
+     * it cannot be exported by accident.
      */
     fun exportPrefs(): Map<String, Any?> {
         if (!this::prefs.isInitialized) return emptyMap()
-        return prefs.all.filterKeys { it !in SECRETS && it !in DEVICE_LOCAL }
+        return exportable(prefs.all)
+    }
+
+    internal fun exportable(stored: Map<String, *>): Map<String, Any?> =
+        stored.filterKeys { it !in SECRETS && it !in DEVICE_LOCAL && it !in RetiredSettings.KEYS }
+
+    /**
+     * What an import works from: [kept] is this device's own, [incoming] is what
+     * the backup may set, and [merged] is the file the two make together.
+     */
+    internal class ImportPlan(
+        val kept: Map<String, Any?>,
+        val incoming: Map<String, Any?>,
+        val merged: Map<String, Any?>,
+    )
+
+    /** [RetiredSettings.KEYS] are dropped from both sides, so an old backup cannot bring one back. */
+    internal fun planImport(existing: Map<String, *>, values: Map<String, Any?>): ImportPlan {
+        val kept = existing.filterKeys {
+            (it in SECRETS || it in DEVICE_LOCAL) && it !in RetiredSettings.KEYS
+        }
+        val merged = LinkedHashMap<String, Any?>(kept)
+        val incoming = LinkedHashMap<String, Any?>()
+        values.forEach { (key, value) ->
+            if (key in SECRETS || key in DEVICE_LOCAL || key in RetiredSettings.KEYS) return@forEach
+            val prior = existing[key]
+            val typeMatches = value != null && (
+                prior == null || prior::class == value::class || (prior is Set<*> && value is Set<*>)
+            )
+            if (typeMatches) {
+                incoming[key] = value
+                merged[key] = value
+            } else if (prior != null) {
+                // Keep the existing value if an incoming fork key is malformed or mismatched.
+                merged[key] = prior
+            }
+        }
+        return ImportPlan(kept, incoming, merged)
     }
 
     /**
@@ -3249,24 +3266,7 @@ object AppSettings {
     fun importPrefs(values: Map<String, Any?>) {
         if (!this::prefs.isInitialized) return
         val existing = prefs.all
-        val kept = existing.filterKeys { it in SECRETS || it in DEVICE_LOCAL }
-        val merged = LinkedHashMap<String, Any?>()
-        merged.putAll(kept)
-        val incoming = LinkedHashMap<String, Any?>()
-        values.forEach { (key, value) ->
-            if (key in SECRETS || key in DEVICE_LOCAL) return@forEach
-            val prior = existing[key]
-            val typeMatches = value != null && (
-                prior == null || prior::class == value::class || (prior is Set<*> && value is Set<*>)
-            )
-            if (typeMatches) {
-                incoming[key] = value
-                merged[key] = value
-            } else if (prior != null) {
-                // Keep the existing value if an incoming fork key is malformed or mismatched.
-                merged[key] = prior
-            }
-        }
+        val plan = planImport(existing, values)
         fun writeMap(entries: Map<String, Any?>) {
             prefs.edit().apply {
                 clear()
@@ -3283,15 +3283,15 @@ object AppSettings {
                 }
             }.apply()
         }
-        writeMap(merged)
+        writeMap(plan.merged)
         try {
             reload()
         } catch (_: ClassCastException) {
             // On a fresh install, another fork may store a known key with a different primitive
             // type. Re-apply incoming keys individually and drop only the colliding ones.
-            val safe = LinkedHashMap<String, Any?>(kept)
+            val safe = LinkedHashMap<String, Any?>(plan.kept)
             writeMap(safe)
-            for ((key, value) in incoming) {
+            for ((key, value) in plan.incoming) {
                 safe[key] = value
                 writeMap(safe)
                 if (runCatching { reload() }.isFailure) {
@@ -3314,7 +3314,6 @@ object AppSettings {
         "lastfm_api_key",
         "lastfm_secret",
         KEY_LISTENBRAINZ_TOKEN,
-        KEY_SPOTIFY_SPDC_TOKEN,
     )
 
     /**
@@ -3523,7 +3522,6 @@ object AppSettings {
     private const val KEY_LISTENBRAINZ_ENABLED = "listenbrainz_enabled"
     private const val KEY_LISTENBRAINZ_TOKEN = "listenbrainz_token"
     private const val KEY_LISTENBRAINZ_PRIMARY_ARTIST_ONLY = "listenbrainz_primary_artist_only"
-    private const val KEY_SPOTIFY_SPDC_TOKEN = "spotify_spdc_token"
 
     private const val KEY_DISCORD_USERNAME = "discord_username"
     private const val KEY_DISCORD_NAME = "discord_name"

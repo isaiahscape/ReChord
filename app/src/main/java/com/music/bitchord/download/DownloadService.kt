@@ -101,18 +101,14 @@ class DownloadService : Service() {
      * already served at line rate and two at once would finish neither sooner.
      * That reasoning was about the *transfer*, and the transfer turned out to
      * be the small half. Working out where a lossless track's bytes come from
-     * — a search across every module in the index, then a stream endpoint
-     * opened against the winner, then another when that one answers with a
-     * lossy copy — is tens of seconds a track, and none of it is bandwidth. On
+     * — a stream request to the source, then a probe of what it answered
+     * with — is tens of seconds a track, and none of it is bandwidth. On
      * a 300-track queue drained one at a time, that is a connection sitting
      * idle for the great majority of the run: measured at ~19s a track against
      * a few seconds of actual transfer.
      *
      * It is latency, so the answer is overlap. Four in flight means four
-     * lookups outstanding at once, and the module engines they land on are
-     * pooled to match — see `QuickJsExecutor.ENGINES_PER_MODULE`, without which
-     * this would be four workers taking turns on one interpreter and no faster
-     * than one.
+     * lookups outstanding at once.
      *
      * A worker that finds the queue empty waits [IDLE_GRACE_MS] before giving
      * up rather than exiting on the spot. The queue is filled by a loop of

@@ -36,8 +36,8 @@ import java.util.Locale
  * the files were `.webm` then — a container extension Android's own mime table
  * ties to video regardless of what MIME type this class declares for it — and a
  * Gallery app crawling Downloads for video-looking files does not care what a
- * column says otherwise. Nothing writes `.webm` any more (see [storable] and
- * `StreamResolver.resolveForDownload`), so that particular trap is behind us;
+ * column says otherwise. Nothing exports `.webm` any more (see
+ * [storable]), so that particular trap is behind us;
  * the conclusion it led to is still the right one.
  *
  *  - **API 29+** goes through [MediaStore]. There is no filesystem path to
@@ -246,8 +246,7 @@ object DownloadStore {
      * Only asked of manifests now, whose segments [ManifestFile] joins into one
      * of these. A plain file is named for what its opening bytes are — see
      * [Downloader.Container] — because a codec label alone can't tell raw ADTS
-     * from AAC-in-MP4, and this table used to send every addon `aac` and `mp3`
-     * to YouTube for want of an entry.
+     * from AAC-in-MP4.
      *
      * Kept as a table rather than derived from the codec string because two of
      * these are not the identity mapping they look like. WAV's registered type

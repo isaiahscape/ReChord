@@ -11,7 +11,7 @@ import java.util.Locale
 /**
  * One album, playlist or artist inside a device folder, opened from the
  * folder's Albums or Artists tab as a page of its own — the same release page
- * an album off YouTube gets, not a list drawn inline in the folder.
+ * an online album gets, not a list drawn inline in the folder.
  *
  * [browseId] is what makes it a page. A release downloaded whole is its own
  * download record's page ([Downloads.pageIdFor]); anything grouped off tags is

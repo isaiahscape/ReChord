@@ -16,12 +16,8 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Durable per-account local custom order for Liked Music (`VLLM`).
  *
- * YouTube Music's `edit_playlist` API does not allow reordering the server-managed
- * Liked Music auto-playlist. Keeping the user's custom `videoId` order here (in
- * `filesDir`, separate from `cacheDir`) ensures:
+ * Kept in `filesDir`, separate from `cacheDir`, so:
  * - Android cache eviction never erases the user's manual Liked Music order.
- * - `PlaylistSnapshotCache`'s `VLLM` snapshot stays in YouTube's natural order so
- *   its sub-second Page-1 head-merge fast path continues to work at full speed.
  * - Resetting to default order is instant and works offline.
  */
 object LikedOrderStore {
