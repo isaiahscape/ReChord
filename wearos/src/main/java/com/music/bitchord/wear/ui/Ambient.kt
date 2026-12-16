@@ -110,10 +110,7 @@ fun AmbientPlayer(np: NowPlaying, ambient: Ambient) {
                 .align(Alignment.BottomCenter)
                 .offset(shift.x.dp, shift.y.dp)
                 .padding(bottom = h * 0.09f)
-                .size(width = h * 0.11f * LOGO_ASPECT, height = h * 0.11f),
+                .size(width = h * 0.11f, height = h * 0.11f),
         )
     }
 }
-
-/** ic_logo's viewport, 730 x 484 — as the phone's Home draws it. */
-private const val LOGO_ASPECT = 730f / 484f
