@@ -337,17 +337,6 @@ val TvSFProDisplay = FontFamily(
     Font(R.font.sf_pro_display_heavy, FontWeight.W800),
 )
 
-val TvGoogleSans = FontFamily(
-    Font(R.font.google_sans_regular, FontWeight.W400),
-    Font(R.font.google_sans_medium, FontWeight.W500),
-    Font(R.font.google_sans_bold, FontWeight.W700),
-)
-
-val TvMinecraft = FontFamily(
-    Font(R.font.minecraft, FontWeight.W400),
-    Font(R.font.minecraft_bold, FontWeight.W700),
-)
-
 // ─────────────────────────────────────────────────────────────────────────────
 // 10-foot TV typography scale
 // ─────────────────────────────────────────────────────────────────────────────

@@ -134,14 +134,6 @@ fun rememberMediaController(): MediaController? {
     return controller
 }
 
-/** Routes the player-screen AutoPlay button through the playback service. */
-fun MediaController.toggleAutoplay() {
-    sendCustomCommand(
-        SessionCommand(ACTION_TOGGLE_AUTOPLAY, Bundle.EMPTY),
-        Bundle.EMPTY,
-    )
-}
-
 /**
  * Routes Shuffle through the playback service so changing its state and
  * reordering the service-owned queue happen as one operation.
@@ -181,14 +173,6 @@ suspend fun MediaController.playBoundedContext(
         BoundedContextRequests.discard(token)
         throw error
     }
-}
-
-/** Clears the previous queue's service and restart state before starting radio. */
-suspend fun MediaController.beginRadioQueue() {
-    sendCustomCommand(
-        SessionCommand(ACTION_BEGIN_RADIO_QUEUE, Bundle.EMPTY),
-        Bundle.EMPTY,
-    ).await()
 }
 
 /**
@@ -277,15 +261,6 @@ fun songFromBundle(b: Bundle): Song {
         queueEntryId = b.getString("queueEntryId"),
     )
 }
-
-/** Flushes the current radio queue to disk before reporting that it started. */
-suspend fun MediaController.commitRadioQueue() {
-    sendCustomCommand(
-        SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY),
-        Bundle.EMPTY,
-    ).await()
-}
-
 
 /**
  * Marks the span of a queue-row drag — see [PartySync.beginQueueDrag]. Each

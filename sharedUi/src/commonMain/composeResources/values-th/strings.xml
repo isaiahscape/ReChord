@@ -21,14 +21,11 @@
     <string name="choose_lyrics_provider">เลือกผู้ให้บริการเนื้อเพลง</string>
     <string name="clear">ล้าง</string>
     <string name="close_lyrics">ปิดเนื้อเพลง</string>
-    <string name="data_saver">Data-Saver</string>
     <string name="decrease_lyrics_offset">Decrease lyrics offset</string>
-    <string name="downgraded_from">↓ จาก %1$s</string>
     <string name="drag_to_reorder">ลากเพื่อจัดลำดับใหม่</string>
     <string name="failed">ล้มเหลว</string>
     <string name="hi_res_lossless">Hi-Res ไม่สูญเสียคุณภาพ</string>
     <string name="high_quality">คุณภาพสูง</string>
-    <string name="high_quality_upgrading">คุณภาพสูง กำลังอัปเกรด</string>
     <string name="increase_lyrics_offset">Increase lyrics offset</string>
     <string name="instrumental">บรรเลง</string>
     <string name="like">ถูกใจ</string>
@@ -39,8 +36,6 @@
     <string name="listen_together_jam">แจมของ %1$s</string>
     <string name="listen_together_jam_unnamed">กำลังฟังด้วยกัน</string>
     <string name="listen_together_manage">จัดการ</string>
-    <string name="listen_together_open">ฟังด้วยกัน</string>
-    <string name="listen_together_open_count">กำลังฟังด้วยกัน · %1$d</string>
     <string name="listen_together_you">คุณ</string>
     <string name="mixing">กำลังมิกซ์</string>
     <string name="lossless">ไม่สูญเสียคุณภาพ</string>
@@ -61,23 +56,8 @@
         <item>เตรียมพร้อมสำหรับเสียงร้อง</item>
         <item>โน้ตแรกมาแล้ว</item>
     </string-array>
-    <string-array name="lyrics_loading_lines">
-        <item>กำลังดึงเนื้อเพลง</item>
-        <item>กำลังหาคำร้อง</item>
-        <item>กำลังดึงท่อนเพลง</item>
-        <item>เนื้อเพลงกำลังโหลด</item>
-        <item>กำลังตรวจสอบแผ่นเนื้อเพลง</item>
-        <item>กำลังค้นหาในสมุดเพลง</item>
-        <item>กำลังจัดเรียงเนื้อเพลง</item>
-        <item>คำร้องกำลังจะมา</item>
-        <item>กำลังตรวจสอบคลังเก็บ</item>
-        <item>กำลังหาคำที่ถูกต้อง</item>
-        <item>เนื้อเพลงกำลังประกอบกัน</item>
-        <item>เกือบหาคำร้องเจอแล้ว</item>
-    </string-array>
     <string name="lyrics_not_available">ไม่มีเนื้อเพลง</string>
     <string name="lyrics_offset">Lyrics offset</string>
-    <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">ผู้ให้บริการปัจจุบัน</string>
     <string name="lyrics_provider_fetching">กำลังดึงเนื้อเพลง…</string>
@@ -90,7 +70,6 @@
     <string name="lyrics_share_pick_limit">การ์ดเต็มแล้ว</string>
     <string name="lyrics_translated_to">แปลเป็น %1$s แล้ว</string>
     <string name="lyrics_translation_unavailable">ใช้งานการแปลไม่ได้ในขณะนี้</string>
-    <string name="medium_quality">Medium Quality</string>
     <string name="mono">โมโน</string>
     <string name="more">เพิ่มเติม</string>
     <string name="next_from">ถัดไปจาก: %1$s</string>
@@ -132,8 +111,6 @@
     <string name="hdmi_output">HDMI</string>
     <string name="personal_phone">%1$s’s Phone</string>
     <string name="this_phone">This phone</string>
-    <string name="albums">อัลบั้ม</string>
-    <string name="artists">ศิลปิน</string>
     <string name="card_plays_format">%1$s plays</string>
     <string name="card_songs_format">%1$s songs</string>
     <string name="card_views_format">%1$s views</string>
@@ -142,15 +119,11 @@
     <string name="library">คลังเพลง</string>
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
     <string name="on_device">ในอุปกรณ์</string>
-    <string name="personalized_recommendations">รับคำแนะนำที่ปรับให้เหมาะกับคุณ</string>
     <string name="pinned">ปักหมุดแล้ว</string>
     <string name="play_next">เล่นต่อไป</string>
     <string name="playlist">เพลย์ลิสต์</string>
-    <string name="playlists">เพลย์ลิสต์</string>
     <string name="recent_search_remove">นำ “%1$s” ออกจากการค้นหาล่าสุด</string>
     <string name="recent_searches">การค้นหาล่าสุด</string>
-    <string name="replay_subtitle">เพลง ศิลปิน อัลบั้ม และแนวเพลงยอดนิยมของคุณ</string>
-    <string name="retry">ลองใหม่</string>
     <string name="search">ค้นหา</string>
     <string name="search_hint">ศิลปิน เพลง เนื้อเพลง และอื่น ๆ</string>
     <string name="selected">เลือกแล้ว</string>
@@ -159,7 +132,6 @@
     <string name="shelf_single">Single</string>
     <string name="shelf_song_item">Song</string>
     <string name="show_all">แสดงทั้งหมด</string>
-    <string name="your_replay">Replay ของคุณ</string>
     <string name="your_listening_experience">ประสบการณ์การฟังของคุณ</string>
     <string name="default_replay_holder">ผู้ฟัง ReChord</string>
     <string name="member_since">สมาชิกตั้งแต่</string>
@@ -168,7 +140,6 @@
     <string name="search_library_no_results">ไม่มีอะไรในเพลงในเครื่องตรงกับ “%1$s”</string>
     <string name="listen_together_subtitle">แชร์รหัสแล้วเล่นเพลงเดียวกันพร้อมกัน</string>
     <string name="now_playing_layout">รูปแบบหน้ากำลังเล่น</string>
-    <string name="lyrics_style">สไตล์เนื้อเพลง</string>
     <string name="layout_default">ค่าเริ่มต้น</string>
     <string name="layout_vinyl">แผ่นเสียง</string>
     <string name="layout_poster">โปสเตอร์</string>
@@ -179,7 +150,6 @@
     <string name="lyrics_style_lift">ยกคำขึ้น</string>
     <string name="lyrics_style_plain">ไฮไลต์เรียบง่าย</string>
     <string name="lyrics_style_sample">ตามจังหวะไป</string>
-    <string name="vinyl_appearance">รูปลักษณ์แผ่นเสียง</string>
     <string name="vinyl_color">สีแผ่นเสียง</string>
     <string name="vinyl_black">ดำ</string>
     <string name="vinyl_album">ตามสีปกอัลบั้ม</string>

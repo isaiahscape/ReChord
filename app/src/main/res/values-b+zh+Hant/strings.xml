@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">ReChord</string>
     <string name="playback_channel_name">正在播放</string>
-    <string name="download_channel_name">下載</string>
-    <string name="download_channel_description">正在儲存到你的音樂資料夾的歌曲</string>
     <string name="download_notification_title">正在下載</string>
     <string name="download_notification_starting">正在開始</string>
-    <string name="download_notification_queued">%1$s · 還有%2$d首排隊中</string>
     <string name="upload_channel_name">上傳</string>
     <string name="upload_channel_description">正在傳送到你的 WebDAV 伺服器的歌曲</string>
     <string name="upload_notification_title">正在上傳</string>
@@ -26,7 +23,6 @@
     <string name="downloaded_songs">已下載的歌曲</string>
     <string name="local_music">本地音樂</string>
     <string name="audio_files_on_device">裝置上的音訊檔案</string>
-    <string name="on_device">裝置內</string>
     <string name="playlists">播放列表</string>
     <string name="new_playlist">新建播放列表</string>
     <string name="retry">重試</string>
@@ -37,7 +33,6 @@
     <string name="add_to_playlist">新增到播放列表</string>
     <string name="download_all">全部下載</string>
     <string name="top_songs">熱門歌曲</string>
-    <string name="song_count">%1$d 首歌曲</string>
     <plurals name="song_count_plural">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
@@ -62,24 +57,14 @@
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
     <string name="albums">專輯</string>
-    <string name="no_album_metadata">這些曲目均未標明所屬專輯。</string>
-    <string name="recent_searches">最近搜尋</string>
     <string name="clear">清除</string>
-    <string name="search_hint">藝人、歌曲、歌詞等</string>
-    <string name="recent_search_remove">從最近搜尋中移除“%1$s”</string>
     <string name="storage_required_save">需要儲存訪問許可權才能儲存歌曲</string>
     <string name="storage_required_read">需要儲存許可權才能讀取本地音訊檔案</string>
-    <string name="sharing_coming_soon">分享功能即將推出</string>
     <string name="already_downloaded">已下載</string>
     <plurals name="downloading_song_count">
         <item quantity="other">正在下載 %1$d 首歌曲</item>
     </plurals>
     <string name="source">來源</string>
-    <string name="lossless_audio">無損音訊</string>
-    <string name="prefer_lossless">優先使用無損</string>
-    <string name="lossless_source_subtitle">直接從來源獲取 FLAC 和 ALAC</string>
-    <string name="overridden">已覆蓋</string>
-    <string name="add_module_source">新增模組來源</string>
     <string name="remove_source">移除此來源</string>
     <string name="test">測試</string>
     <string name="testing">測試中…</string>
@@ -92,12 +77,9 @@
     <string name="selected">已選擇</string>
     <string name="password">密碼</string>
     <string name="username">使用者名稱</string>
-    <string name="login_failed">登入失敗</string>
     <string name="song_cache_cleared">歌曲快取已清除</string>
     <string name="image_cache_cleared">圖片快取已清除</string>
     <string name="no_equalizer">此裝置沒有系統均衡器</string>
-    <string name="no_dolby_atmos">此裝置沒有杜比全景聲面板</string>
-    <string name="dolby_atmos_open_failed">無法開啟杜比全景聲設定</string>
     <string name="update_available">有可用更新：v%1$s</string>
     <string name="software_update">軟體更新</string>
     <string name="update_available_body">ReChord %1$s 現已可供下載。</string>
@@ -111,9 +93,6 @@
     <string name="try_again">重試</string>
     <string name="open_releases_page">開啟發布頁面</string>
     <string name="whats_new">新版本說明</string>
-    <string name="log_copied">日誌已複製 · %1$d 行</string>
-    <string name="sign_in_discord">登入 Discord</string>
-    <string name="personalized_recommendations">獲取個性化推薦</string>
     <string name="play_next">下一首播放</string>
     <string name="queue">播放佇列</string>
     <string name="source_setup_required">點按以完成設定</string>
@@ -130,7 +109,6 @@
     <string name="widget_previous">上一首</string>
     <string name="widget_artwork">專輯封面</string>
     <string name="widget_nothing_played">尚未播放任何內容</string>
-    <string name="widget_open_bitchord">開啟 ReChord</string>
     <string name="widget_preview_title">歌曲標題</string>
     <string name="widget_preview_artist">藝人</string>
     <string name="widget_pill_label">正在播放 4×1</string>
@@ -176,14 +154,11 @@
     <string name="russian">俄語</string>
     <string name="chinese_simplified">中文（簡體）</string>
     <string name="chinese_traditional">中文（繁體）</string>
-    <string name="chinese">中文（簡體）</string>
     <string name="hebrew">希伯來語</string>
     <string name="italian">義大利語</string>
     <string name="turkish">土耳其語</string>
     <string name="thai">泰語</string>
     <string name="show_all">檢視全部</string>
-    <string name="grid_view">網格</string>
-    <string name="list_view">列表</string>
     <string name="switch_to_grid_view">切換到網格檢視</string>
     <string name="switch_to_list_view">切換到列表檢視</string>
     <string name="audio_quality">音訊質量</string>
@@ -192,7 +167,6 @@
     <string name="storage">儲存空間</string>
     <string name="your_data">備份與還原</string>
     <string name="miscellaneous">其他</string>
-    <string name="lossless_hq_audio">無損 / 高品質音訊</string>
     <string name="on_wifi">使用 Wi-Fi 時</string>
     <string name="on_mobile_data">使用移動資料時</string>
     <string name="in_use">使用中</string>
@@ -227,7 +201,6 @@
     <string name="stop_music_on_close">從最近任務中關閉時停止音樂</string>
     <string name="stop_music_on_close_subtitle">從最近任務中划走應用時停止播放</string>
     <string name="hide_volume_bar">隱藏音量條</string>
-    <string name="hide_volume_bar_subtitle">從主播放器中移除音量滑塊</string>
     <string name="hide_status_bar_in_player">在播放器中隱藏狀態列</string>
     <string name="hide_status_bar_in_player_subtitle">主播放器開啟時隱藏時鐘、電量和通知圖示</string>
     <string name="hide_song_status">隱藏歌曲狀態</string>
@@ -251,7 +224,6 @@
     <string name="high_performance_mode">高效能模式</string>
     <string name="high_performance_subtitle">使用完整動畫和模糊效果，並請求更高的螢幕重新整理率</string>
     <string name="high_performance_active">已請求 %1$d Hz。Android 可能會在需要時降低此數值。</string>
-    <string name="beta">測試版</string>
     <string name="refresh_rate">重新整理率</string>
     <string name="high_performance_before_enabling">啟用前</string>
     <string name="high_performance_battery_warning">請先將 ReChord 的電量使用設定為“不受限制”。更高的重新整理率會消耗更多電量、CPU 和 GPU 資源，並可能使裝置發熱。</string>
@@ -347,12 +319,6 @@
     <string name="nothing_matches">這裡沒有與“%1$s”匹配的內容</string>
     <string name="close_search">關閉搜尋</string>
     <string name="less">收起</string>
-    <string name="song_count_with_minutes">%1$s，%2$d 分鐘</string>
-    <string name="song_count_with_duration">%1$s，%2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s，%2$s %3$d 分鐘</string>
-    <plurals name="hour_count">
-        <item quantity="other">%1$d 小時</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="other">將有 %1$d 首歌曲接下來播放</item>
     </plurals>
@@ -383,8 +349,6 @@
     <string name="playlist_name">播放列表名稱</string>
     <string name="presence">狀態</string>
     <string name="preview">預覽</string>
-    <string name="prioritize_syllable_lyrics">優先使用逐字歌詞</string>
-    <string name="prioritize_syllable_lyrics_subtitle">即使已找到逐行同步的歌詞，也繼續搜尋逐字歌詞</string>
     <string name="quality_hourly">%1$s · %2$s</string>
     <string name="quality_per_track">%1$s · 每首曲目 %2$s</string>
     <string name="queued">已加入佇列</string>
@@ -397,21 +361,17 @@
     <string name="playlist_reordered">已儲存播放列表順序</string>
     <string name="save_order">儲存</string>
     <string name="reset_order">重設</string>
-    <string name="tune_radio_to_this">以此曲調整電台</string>
     <string name="reset_to_default">恢復預設設定</string>
     <string name="rich_presence_footer">在你的 Discord 個人資料中顯示正在播放的內容。</string>
     <string name="save_name">儲存名稱</string>
     <string name="saved_to_downloads">已儲存到 Downloads</string>
     <string name="scrobbling_footer">將你的收聽記錄 Scrobble 到 Last.fm 和 ListenBrainz。</string>
     <string name="scrobbling_paused_footer">Last.fm 和 ListenBrainz 在此版本中已暫停，稍後會恢復。已有的連線仍會保留。</string>
-    <string name="search_this_folder">搜尋此資料夾</string>
     <string name="search_this_list">搜尋此列表</string>
     <string name="share">分享</string>
     <string name="sharing_as">以 @%1$s 身份分享</string>
     <string name="sharing_listens">正在分享你的收聽記錄</string>
     <string name="show_what_playing">顯示我正在播放的內容</string>
-    <string name="signed_in_as">已登入為 %1$s</string>
-    <string name="signing_in">正在登入…</string>
     <string name="sleep_timer">睡眠定時器</string>
     <string name="sleep_timer_custom">自訂</string>
     <string name="start_sleep_timer">開始計時</string>
@@ -429,11 +389,9 @@
     <string name="status_online">線上</string>
     <string name="status_online_detail">綠色圓點</string>
     <string name="tap_to_connect">點按以連線</string>
-    <string name="tap_to_sign_in">點按以登入</string>
     <string name="tap_to_sign_in_discord">點按以使用 Discord 登入</string>
     <string name="token">令牌</string>
     <string name="turn_off_timer">關閉定時器</string>
-    <string name="undo_dislike">撤銷不喜歡</string>
     <string name="verb_competing">參與</string>
     <string name="verb_listening">正在收聽</string>
     <string name="verb_playing">正在播放</string>
@@ -456,7 +414,6 @@
     <string name="lyrics_share_story">轉為快拍</string>
     <string name="lyrics_share_story_revert">轉為卡片</string>
     <string name="listening_shape">你的收聽規律</string>
-    <string name="member_since">加入時間</string>
     <string name="member_since_value">加入時間：%1$s</string>
     <string name="midday">中午</string>
     <string name="midnight">午夜</string>
@@ -466,7 +423,6 @@
     <string name="minutes_short">%1$d 分鐘</string>
     <string name="not_enough_listening">收聽記錄還不夠多</string>
     <string name="not_enough_this_month">本月再多播放幾首歌曲即可解鎖你的 Replay。</string>
-    <string name="pinned">已固定</string>
     <string name="replay_across">跨越</string>
     <string name="replay_album_end">佔據了你的關注。</string>
     <string name="replay_album_focus">同一張專輯</string>
@@ -485,11 +441,9 @@
     <string name="replay_intro_start">你的 </string>
     <string name="replay_minutes_end"> 的時間聆聽音樂。</string>
     <string name="replay_minutes_start">你花了 </string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="other">%1$s 分鐘</item>
     </plurals>
-    <string name="replay_mostly_around">，主要集中在%1$s左右。</string>
     <string name="replay_private_counting">根據你在此裝置上的收聽記錄私密生成</string>
     <string name="replay_share_card_description">一張精美的卡片，展示你的主要收聽亮點。</string>
     <string name="replay_share_summary_description">完整呈現歌曲、藝人、專輯、流派和收聽習慣。</string>
@@ -508,7 +462,6 @@
     <string name="top_song">熱門歌曲</string>
     <string name="when_you_listen_the_most">你最常收聽的時段</string>
     <string name="your_biggest_day">你收聽最多的一天：%1$s</string>
-    <string name="your_listening_experience">你的收聽體驗</string>
     <string name="your_lyrics_card">你的歌詞卡片</string>
     <string name="your_replay">你的 Replay</string>
     <plurals name="replay_artist_count">
@@ -526,9 +479,6 @@
     <string name="sort_title_ascending">按字母順序（A 到 Z）</string>
     <string name="sort_title_descending">按字母順序（Z 到 A）</string>
     <string name="sort_date_added">新增日期（最新優先）</string>
-    <string name="sort_date_modified">修改日期（最新優先）</string>
-    <string name="use_all_audio_folders">使用所有音訊資料夾</string>
-    <string name="use_all_audio_folders_subtitle">取消資料夾限制，掃描整個裝置上的音樂</string>
     <string name="album">專輯</string>
     <string name="artist">藝人</string>
     <string name="webdav">WebDAV</string>
@@ -536,7 +486,6 @@
     <string name="webdav_not_configured">請在“來源”中連線伺服器</string>
     <string name="webdav_empty">WebDAV 伺服器上沒有找到音訊檔案。請在設定中檢查 URL。</string>
     <string name="webdav_description">將 ReChord 指向一個 WebDAV 音樂資料夾 — 你的 Nextcloud 音樂目錄或任何支援 WebDAV 的伺服器。</string>
-    <string name="webdav_server_url">伺服器 URL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">斷開連線</string>
     <string name="webdav_test_failed">無法連線：%1$s</string>
@@ -569,12 +518,6 @@
     <string name="delete_download">刪除下載內容</string>
     <string name="delete_playlist_confirmation">刪除“%1$s”？再次點按以確認。</string>
     <string name="delete_download_confirmation">從此裝置中移除“%1$s”？再次點按以確認。</string>
-    <string name="running">執行中</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">未獲取</string>
-    <string name="version_cut_fetching">獲取中</string>
-    <string name="version_cut_measuring">分析中</string>
-    <string name="version_cut_aligned">已對齊</string>
     <string name="automix_enabled_subtitle">根據曲目本身自動把控每次過渡的時機與混合效果。如果手機發熱或播放卡頓，請將其關閉。</string>
     <string name="automix_disabled_subtitle">自動把控過渡的時機與混合效果，無需手動調節。在效能較弱的裝置上效果可能有所不同。</string>
     <string name="automix_addon_needed">第一次開啟時會下載 %1$d MB 的外掛。</string>
@@ -584,8 +527,6 @@
     <string name="automix_addon_remove">移除 Automix 外掛</string>
     <string name="automix_addon_remove_subtitle">釋放 %1$d MB 空間。重新開啟 Automix 時會再次下載外掛。</string>
     <string name="automix_addon_unsupported">這部手機無法使用 Automix。</string>
-    <string name="advanced_automix">高階自動混音</string>
-    <string name="advanced_automix_subtitle">像 DJ 一樣混音：保持節拍同步，每次切換都踩在拍子上，並在不搭的歌曲之間直接切換。無需額外處理。</string>
     <string name="no_lyrics_sources_enabled">無。將不會獲取歌詞。</string>
     <string name="song_cache_large_subtitle">最多在磁碟上保留 %1$s 的已下載音訊，這可能會佔用較多可用空間。</string>
     <string name="song_cache_limit_subtitle">將已下載的音訊保留在磁碟上，以便即時跳轉和重播</string>
@@ -618,21 +559,15 @@
     <string name="listen_together">一起聽</string>
     <string name="listen_together_subtitle">分享一個程式碼，同步播放同一首音樂</string>
     <string name="listen_together_in_party">派對中 · %1$s</string>
-    <string name="listen_together_server">派對伺服器</string>
     <string name="listen_together_server_online">線上 · %1$d 毫秒</string>
-    <string name="listen_together_server_online_fallback">線上（預設備用）· %1$d 毫秒</string>
     <string name="listen_together_server_offline">目前無法連線</string>
     <string name="listen_together_server_checking">正在檢查…</string>
-    <string name="listen_together_server_unknown">點按以檢查</string>
     <string name="listen_together_custom_server">使用自己的伺服器</string>
     <string name="listen_together_custom_server_footer">留空則使用內建伺服器。如果你執行自己的副本，派對中的所有人都必須指向同一個。</string>
     <string name="listen_together_using_default">正在使用內建伺服器</string>
     <string name="listen_together_remove_server">移除伺服器</string>
     <string name="listen_together_switched_to_default">已切換到預設伺服器</string>
-    <string name="listen_together_custom_server_saved">自定義伺服器已儲存</string>
     <string name="listen_together_create">建立派對</string>
-    <string name="listen_together_create_subtitle">獲取程式碼，分享給朋友</string>
-    <string name="listen_together_create_footer">你會得到一個六位程式碼。拿到程式碼的人都能加入，包括你自己最多 %1$d 臺裝置。</string>
     <string name="listen_together_profile">你的派對資料</string>
     <string name="listen_together_nickname_hint">此派對中的暱稱</string>
     <string name="listen_together_party_size">派對人數</string>
@@ -641,18 +576,6 @@
     <string name="listen_together_remove">移除</string>
     <string name="listen_together_activity">最近活動</string>
     <string name="listen_together_activity_footer">僅本次會話 · 最新在前 · 最多 100 條</string>
-    <string name="listen_together_activity_played">開始播放</string>
-    <string name="listen_together_activity_paused">暫停播放</string>
-    <string name="listen_together_activity_seeked">調整了播放進度</string>
-    <string name="listen_together_activity_skipped">跳到下一首</string>
-    <string name="listen_together_activity_went_back">返回上一首</string>
-    <string name="listen_together_activity_added">新增到佇列</string>
-    <string name="listen_together_activity_removed_track">從佇列中移除了一首</string>
-    <string name="listen_together_activity_cleared">清空了待播曲目</string>
-    <string name="listen_together_activity_reordered">重新排列了佇列</string>
-    <string name="listen_together_activity_removed_member">移除了一位聽眾</string>
-    <string name="listen_together_activity_changed_size">更改了派對人數</string>
-    <string name="listen_together_activity_updated">更新了派對</string>
     <string name="listen_together_join">加入派對</string>
     <string name="listen_together_join_action">加入</string>
     <string name="listen_together_code_hint">六位字母或數字</string>
@@ -683,7 +606,6 @@
     <string name="listen_together_share_link">分享連結</string>
     <string name="listen_together_scan_qr">掃描二維碼</string>
     <string name="listen_together_scan_qr_subtitle">讓朋友掃描此碼即可加入。</string>
-    <string name="listen_together_invite">邀請</string>
     <string name="listen_together_host_only">只有我能控制音樂</string>
     <string name="listen_together_host_only_subtitle">其他人一起收聽，並可在自己的裝置上暫停</string>
     <string name="listen_together_host_only_notice">只有主持人可以控制音樂</string>
@@ -697,8 +619,6 @@
     <string name="listen_together_custom_server_switch_and_join">切換並加入</string>
     <string name="listen_together_official_server_dialog_title">切換到官方伺服器？</string>
     <string name="listen_together_official_server_dialog_message">此派對託管在 ReChord 官方伺服器上。\n\n要切換回官方伺服器並加入派對 %1$s 嗎？</string>
-    <string name="listen_together_switch_failed_stayed_in_party">無法加入派對：%1$s。仍留在派對 %2$s 中。</string>
-    <string name="listen_together_switch_failed">無法加入派對：%1$s。</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">伺服器 URL 無效。請輸入有效地址（例如 https://your-server.com）</string>
@@ -717,7 +637,6 @@
 
     <string name="vietnamese">越南語</string>
 
-    <string name="miscellaneous_footer">啟用後，從最近任務介面關閉應用也會停止音樂播放。</string>
 
 
     <plurals name="track_count_plural">
@@ -758,33 +677,23 @@
     <string name="blur_unfocused_lyrics_subtitle">突出顯示當前歌詞行</string>
 
 
-    <string name="card_plays_format">%1$s 次播放</string>
-
-    <string name="card_songs_format">%1$s 首歌曲</string>
-
-    <string name="card_views_format">%1$s 次觀看</string>
-
-
-    <string name="channel_switch_instructions">透過頭像切換，然後點選使用此頻道</string>
-
-    <string name="choose_a_channel">選擇頻道</string>
 
 
 
-    <string name="converting_to_audio">正在轉換為音訊…</string>
 
-    <string name="current_account">當前賬號</string>
 
-    <string name="current_profile">當前個人資料</string>
+
+
+
+
+
 
 
     <string name="dolby_atmos">杜比全景聲 （Dolby Atmos）</string>
 
     <string name="dolby_atmos_subtitle">如果歌曲有更沉浸的環繞聲版本，則優先播放。</string>
 
-    <string name="dolby_atmos_unavailable">此裝置不支援杜比全景聲，歌曲將以普通版本播放</string>
 
-    <string name="export_compatible_downloads">匯出相容的下載</string>
 
     <string name="player_theme">播放器主題</string>
     <string name="player_theme_default">預設</string>
@@ -802,9 +711,7 @@
     <string name="liquid_glass_unavailable">需要 Android 12 或更高版本</string>
 
 
-    <string name="lyrics_debug_logs">歌詞除錯日誌</string>
 
-    <string name="lyrics_debug_logs_subtitle">在歌詞面板顯示實時 API 查詢與抓取動態</string>
 
 
     <string name="output_precision">輸出精度</string>
@@ -816,16 +723,9 @@
     <string name="play_resets_shuffle_subtitle">關：播放時保留你設定的隨機播放。開：播放專輯或播放列表時會關閉隨機播放，依序播放。</string>
     <string name="continue_next_album">繼續播放下一張專輯</string>
     <string name="continue_next_album_subtitle">專輯播放完畢後，自動播放下一張專輯</string>
-    <string name="loudness_target">目標響度</string>
-    <string name="loudness_target_subtitle">較低適合耳機；較高適合車載或手機揚聲器</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">響度</string>
-    <string name="pipeline_bit_exact">位元精確</string>
-    <string name="loudness_measuring">正在測量…</string>
     <string name="loudness_gain_db">%1$s dB</string>
 
 
-    <string name="profiles">個人資料</string>
 
 
 
@@ -836,21 +736,6 @@
     <string name="select_all">全選</string>
 
 
-    <string name="shelf_100_on_repeat">迴圈播放</string>
-
-
-    <string name="shelf_chart">排行榜</string>
-
-
-    <string name="shelf_commute">通勤路上</string>
-
-
-    <string name="shelf_energy_boosters">活力滿滿</string>
-
-
-    <string name="shelf_feel_good">心情愉悅</string>
-
-    <string name="shelf_focus">專注工作</string>
 
 
 
@@ -859,33 +744,33 @@
 
 
 
-    <string name="shelf_new_albums_singles">最新專輯與單曲</string>
-
-
-    <string name="shelf_party">聚會狂歡</string>
-
-
-
-
-    <string name="shelf_relax">放鬆身心</string>
-
-    <string name="shelf_romance">浪漫時刻</string>
-
-    <string name="shelf_sad">悲傷情緒</string>
-
-
-
-    <string name="shelf_single">單曲</string>
-
-    <string name="shelf_sleep">伴你入眠</string>
-
-    <string name="shelf_song_item">歌曲</string>
 
 
 
 
 
-    <string name="shelf_workout">健身運動</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     <string name="sort_date_added_oldest">新增日期（最舊優先）</string>
@@ -912,7 +797,6 @@
 
 
 
-    <string name="use_this_channel">使用此頻道</string>
 
 
 
@@ -955,9 +839,6 @@
     <string name="settings_search_empty">No settings match “%1$s”</string>
 
 
-    <string name="hide_recents">Hide Recents</string>
-    <string name="hide_top_picks">Hide Top Picks for You</string>
-    <string name="hide_home_moods">Hide Find Your Mood</string>
 
     <string name="equalizer_footer">Shapes the sound inside ReChord， before it reaches the system.</string>
 
@@ -1181,8 +1062,6 @@
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
     <string name="direct_source_stream">直接從來源串流</string>
     <string name="korean">韓語</string>
-    <string name="app_icon">應用程式圖示</string>
-    <string name="app_icon_default">預設</string>
     <string name="progressive_blur">漸進模糊</string>
     <string name="glass_performance">提升玻璃效能</string>
     <string name="artist_signatures">演出者簽名</string>
@@ -1274,7 +1153,6 @@
     <string name="bit_perfect_usb_request_failed">Android 無法啟用位元完美 USB 輸出</string>
     <string name="bit_perfect_status_usb_waiting">正在等待 Android 確認支援的 USB 輸出</string>
     <string name="bit_perfect_status_usb_pcm_changed">%1$s · 解碼後的 PCM 已在 USB 輸出前變更</string>
-    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 會以每首曲目本身的取樣率和位元深度開啟 DAC，不進行混音或重新取樣。</string>
     <string name="bit_perfect_requires_android_14">需要 Android 14 或以上版本</string>
     <string name="bit_perfect_mode_dap_exclusive">內建 DAC（AAudio 獨佔）</string>
     <string name="bit_perfect_mode_dap_exclusive_subtitle">適用於內建 DAC 的音樂播放器。以每首曲目本身的取樣率獨佔開啟耳機或線路輸出。並非所有裝置都允許獨佔模式。</string>
@@ -1282,9 +1160,6 @@
     <string name="bit_perfect_mode_usb_direct">USB DAC（直接驅動）</string>
     <string name="bit_perfect_mode_usb_direct_subtitle">ReChord 可在任何 Android 版本上直接驅動 DAC，並在 DAC 上設定音量。需要 USB 權限。聲音可能比一般輸出大得多。</string>
     <string name="dac_volume">DAC 音量</string>
-    <string name="dac_volume_subtitle">在 DAC 本身設定；音樂資料不會被縮放</string>
-    <string name="usb_allow_fixed_volume">允許沒有音量控制的 DAC</string>
-    <string name="usb_allow_fixed_volume_subtitle">否則這類 DAC 會透過一般輸出播放</string>
     <string name="usb_allow_fixed_volume_confirm_title">以滿刻度播放？</string>
     <string name="usb_allow_fixed_volume_confirm_message">ReChord 無法設定這類 DAC 的音量，因此會以滿刻度播放，只有 DAC 本身的旋鈕（如果有）才能控制響度。使用靈敏的耳機時，聲音可能大到危險。</string>
     <string name="convert_for_limited_dac">為低規格 DAC 轉換</string>
@@ -1307,11 +1182,9 @@
     <string name="usb_volume_android">Android 媒體音量</string>
     <string name="usb_software_volume">直接 USB 應用程式音量</string>
     <string name="usb_software_volume_subtitle">開啟：直接 USB 保持運作，ReChord 會為沒有自身音量控制的 DAC 設定音量。\n關閉：這些 DAC 改用 Android 的 USB 音訊播放。</string>
-    <string name="usb_volume_fixed_permission">允許改用固定音量</string>
     <string name="bit_perfect_standard_output">標準音訊輸出</string>
     <string name="local_album_artists">專輯演出者</string>
     <string name="local_recently_added">最近新增</string>
-    <string name="local_existing_library">現有音樂庫</string>
     <string name="local_singles_other">單曲及其他曲目</string>
     <string name="local_refresh_index">重新整理音樂庫</string>
     <string name="local_scan_running">正在更新音樂庫…</string>
@@ -1320,9 +1193,6 @@
     <string name="export_diagnostic_log">匯出診斷記錄</string>
     <string name="diagnostic_report_error">無法開啟或匯出診斷報告。</string>
     <string name="now_playing_layout">現正播放版面</string>
-    <string name="settings_app_appearance">應用程式外觀</string>
-    <string name="settings_now_playing_skin">播放介面外觀</string>
-    <string name="settings_lyrics_all_skins">歌詞（所有外觀）</string>
     <string name="poster_live_lyrics_subtitle">在海報介面顯示即時同步歌詞</string>
     <string name="lyrics_style">歌詞樣式</string>
     <string name="lyrics_style_scope">適用於展開的歌詞頁面。海報使用專屬歌詞效果。</string>
@@ -1507,7 +1377,6 @@
     <string name="sort_duration_longest">時長（最長）</string>
     <string name="sort_duration_shortest">時長（最短）</string>
     <string name="sort_filename">檔案名稱</string>
-    <string name="sort_sample_rate">取樣率（最高）</string>
     <string name="sort_title">標題</string>
     <string name="sort_year">年份</string>
     <string name="sort_duration">時長</string>

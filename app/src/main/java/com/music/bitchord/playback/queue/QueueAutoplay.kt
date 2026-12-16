@@ -10,31 +10,6 @@ import com.music.bitchord.playback.autoplayEnabledFor
 import com.music.bitchord.playback.autoplayQueueNeedsRefresh
 import com.music.bitchord.playback.fromAutoplay
 
-internal fun SessionQueue.toggleAutoplayFromNotification() {
-    val party = ListenTogether.state.value
-    val enabled = if (party.inParty) !party.playback.autoplayEnabled else !AppSettings.autoplay.value
-    if (party.inParty) {
-        // The party owns this setting while connected. The state frame
-        // wakes whichever connected member currently won the supplier
-        // election, including after the host has become unreachable.
-        ListenTogether.setAutoplay(enabled)
-        refreshCustomLayouts()
-        return
-    }
-    // Party AutoPlay is shared state; changing it must not overwrite the
-    // listener's separate local AutoPlay preference for when they leave.
-    AppSettings.setAutoplay(enabled)
-    if (!enabled) {
-        dropAutoplayTracksFromQueue()
-        // Switching AutoPlay off is the listener saying they don't want
-        // those tracks; leaving a stash behind would put them back the next
-        // time repeat-all ended.
-        repeatAllStash = emptyList()
-        repeatAllStashSeed = null
-    }
-    refreshCustomLayouts()
-}
-
 /**
  * What follows the track that has just become current: with "Continue to next
  * album" on, the library's next album once this one runs out.

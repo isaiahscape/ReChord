@@ -13,7 +13,6 @@ import com.music.bitchord.playback.ContinuationState
 import com.music.bitchord.playback.LastPlayed
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueWindow
-import com.music.bitchord.playback.beginRadioQueue
 import com.music.bitchord.playback.canonicalIndex
 import com.music.bitchord.playback.contextCycleId
 import com.music.bitchord.playback.queueEntryId
@@ -87,16 +86,6 @@ internal fun SessionQueue.saveBoundedContextSnapshot(player: ExoPlayer, immediat
         positionMs = player.currentPosition,
     )
     if (immediately) BoundedContextPersistence.saveImmediately(state) else BoundedContextPersistence.save(state)
-}
-
-/** Drop every service-side reference that could resurrect the former queue. */
-internal fun SessionQueue.beginRadioQueue() {
-    crossfade?.onSkipRequested()
-    clearBoundedContext()
-    repeatAllStash = emptyList()
-    repeatAllStashSeed = null
-    persistedQueueStart = 0
-    LastPlayed.clearImmediately()
 }
 
 /** Persist index and position without touching or serializing queue contents. */

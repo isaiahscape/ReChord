@@ -2,9 +2,7 @@ package com.music.bitchord.playback.session
 
 import android.os.Bundle
 import androidx.media3.session.SessionCommand
-import com.music.bitchord.playback.ACTION_BEGIN_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_CLEAR_BOUNDED_CONTEXT
-import com.music.bitchord.playback.ACTION_COMMIT_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_QUEUE_CLEAR_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_DRAG
 import com.music.bitchord.playback.ACTION_QUEUE_MOVE_TO_USER
@@ -13,7 +11,6 @@ import com.music.bitchord.playback.ACTION_QUEUE_REMOVE_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_REPLAY_HISTORY
 import com.music.bitchord.playback.ACTION_QUEUE_UNDO
 import com.music.bitchord.playback.ACTION_START_BOUNDED_CONTEXT
-import com.music.bitchord.playback.ACTION_TOGGLE_AUTOPLAY
 import com.music.bitchord.playback.ACTION_TOGGLE_FAVORITE
 import com.music.bitchord.playback.ACTION_TOGGLE_SHUFFLE
 
@@ -23,10 +20,7 @@ internal object SessionCommands {
     val boundedContextCommand = SessionCommand(ACTION_START_BOUNDED_CONTEXT, Bundle.EMPTY)
     val clearBoundedContextCommand = SessionCommand(ACTION_CLEAR_BOUNDED_CONTEXT, Bundle.EMPTY)
     val favoriteCommand = SessionCommand(ACTION_TOGGLE_FAVORITE, Bundle.EMPTY)
-    val autoplayCommand = SessionCommand(ACTION_TOGGLE_AUTOPLAY, Bundle.EMPTY)
     val shuffleCommand = SessionCommand(ACTION_TOGGLE_SHUFFLE, Bundle.EMPTY)
-    val beginRadioQueueCommand = SessionCommand(ACTION_BEGIN_RADIO_QUEUE, Bundle.EMPTY)
-    val commitRadioQueueCommand = SessionCommand(ACTION_COMMIT_RADIO_QUEUE, Bundle.EMPTY)
     val queueDragCommand = SessionCommand(ACTION_QUEUE_DRAG, Bundle.EMPTY)
     val queueMoveToUserCommand = SessionCommand(ACTION_QUEUE_MOVE_TO_USER, Bundle.EMPTY)
     val queueReplayHistoryCommand = SessionCommand(ACTION_QUEUE_REPLAY_HISTORY, Bundle.EMPTY)

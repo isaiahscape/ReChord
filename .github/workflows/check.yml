@@ -58,6 +58,10 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :shared:jvmTest :sharedUi:jvmTest :app:testDevDebugUnitTest --build-cache --max-workers=3
 
+      # No other workflow builds the watch app.
+      - name: Compile the watch app
+        run: ./gradlew :wearos:compileDevDebugKotlin :wearos:processDevDebugResources --build-cache --max-workers=3
+
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4

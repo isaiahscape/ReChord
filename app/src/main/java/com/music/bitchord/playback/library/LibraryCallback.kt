@@ -29,9 +29,7 @@ import com.music.bitchord.data.model.PlaybackSourceType
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.download.Downloads
-import com.music.bitchord.playback.ACTION_BEGIN_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_CLEAR_BOUNDED_CONTEXT
-import com.music.bitchord.playback.ACTION_COMMIT_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_QUEUE_CLEAR_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_DRAG
 import com.music.bitchord.playback.ACTION_QUEUE_MOVE_TO_USER
@@ -40,7 +38,6 @@ import com.music.bitchord.playback.ACTION_QUEUE_REMOVE_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_REPLAY_HISTORY
 import com.music.bitchord.playback.ACTION_QUEUE_UNDO
 import com.music.bitchord.playback.ACTION_START_BOUNDED_CONTEXT
-import com.music.bitchord.playback.ACTION_TOGGLE_AUTOPLAY
 import com.music.bitchord.playback.ACTION_TOGGLE_FAVORITE
 import com.music.bitchord.playback.ACTION_TOGGLE_SHUFFLE
 import com.music.bitchord.playback.BoundedContextRequests
@@ -49,12 +46,10 @@ import com.music.bitchord.playback.EXTRA_QUEUE_DRAG_ACTIVE
 import com.music.bitchord.playback.PartySync
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueSource
-import com.music.bitchord.playback.beginRadioQueue
 import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.cast.CastPlayback
 import com.music.bitchord.playback.moveQueueEntryToUser
 import com.music.bitchord.playback.queue.SessionQueue
-import com.music.bitchord.playback.queue.beginRadioQueue
 import com.music.bitchord.playback.queue.clearBoundedContext
 import com.music.bitchord.playback.queue.moveQueueEntryToUser
 import com.music.bitchord.playback.queue.prepareBoundedContext
@@ -63,7 +58,6 @@ import com.music.bitchord.playback.queue.removeQueueWithUndo
 import com.music.bitchord.playback.queue.replayFromHistory
 import com.music.bitchord.playback.queue.saveQueueSnapshotImmediately
 import com.music.bitchord.playback.queue.startBoundedContext
-import com.music.bitchord.playback.queue.toggleAutoplayFromNotification
 import com.music.bitchord.playback.queue.toggleShuffleFromSession
 import com.music.bitchord.playback.queue.undoQueueEdit
 import com.music.bitchord.playback.removeQueueEntriesWithUndo
@@ -139,10 +133,7 @@ internal class LibraryCallback(
             .add(SessionCommands.favoriteCommand)
             .add(SessionCommands.boundedContextCommand)
             .add(SessionCommands.clearBoundedContextCommand)
-            .add(SessionCommands.autoplayCommand)
             .add(SessionCommands.shuffleCommand)
-            .add(SessionCommands.beginRadioQueueCommand)
-            .add(SessionCommands.commitRadioQueueCommand)
             .add(SessionCommands.queueDragCommand)
             .add(SessionCommands.queueMoveToUserCommand)
             .add(SessionCommands.queueReplayHistoryCommand)
@@ -212,10 +203,7 @@ internal class LibraryCallback(
             }
             ACTION_START_BOUNDED_CONTEXT -> queue.startBoundedContext(args)
             ACTION_CLEAR_BOUNDED_CONTEXT -> queue.clearBoundedContext()
-            ACTION_TOGGLE_AUTOPLAY -> queue.toggleAutoplayFromNotification()
             ACTION_TOGGLE_SHUFFLE -> queue.toggleShuffleFromSession()
-            ACTION_BEGIN_RADIO_QUEUE -> queue.beginRadioQueue()
-            ACTION_COMMIT_RADIO_QUEUE -> player?.let(queue::saveQueueSnapshotImmediately)
             ACTION_QUEUE_DRAG -> {
                 if (args.getBoolean(EXTRA_QUEUE_DRAG_ACTIVE, false)) {
                     partySync?.beginQueueDrag()

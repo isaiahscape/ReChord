@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">ReChord</string>
     <string name="playback_channel_name">再生中</string>
-    <string name="download_channel_name">ダウンロード</string>
-    <string name="download_channel_description">ミュージックフォルダに保存中の曲</string>
     <string name="download_notification_title">ダウンロード中</string>
     <string name="download_notification_starting">開始しています</string>
-    <string name="download_notification_queued">%1$s · あと%2$d件が待機中</string>
     <string name="upload_channel_name">アップロード</string>
     <string name="upload_channel_description">WebDAVサーバーへ送信中の曲</string>
     <string name="upload_notification_title">アップロード中</string>
@@ -26,7 +23,6 @@
     <string name="downloaded_songs">ダウンロード済みの曲</string>
     <string name="local_music">ローカルの音楽</string>
     <string name="audio_files_on_device">デバイス内のオーディオファイル</string>
-    <string name="on_device">デバイス内</string>
     <string name="playlists">プレイリスト</string>
     <string name="new_playlist">新しいプレイリスト</string>
     <string name="retry">再試行</string>
@@ -37,7 +33,6 @@
     <string name="add_to_playlist">プレイリストに追加</string>
     <string name="download_all">すべてダウンロード</string>
     <string name="top_songs">よく聴いた曲</string>
-    <string name="song_count">%1$d曲</string>
     <plurals name="song_count_plural">
         <item quantity="other">%1$d曲</item>
     </plurals>
@@ -62,24 +57,14 @@
     <string name="songs">曲</string>
     <string name="artists">アーティスト</string>
     <string name="albums">アルバム</string>
-    <string name="no_album_metadata">これらの曲はどのアルバムに属するか示されていません。</string>
-    <string name="recent_searches">最近の検索</string>
     <string name="clear">消去</string>
-    <string name="search_hint">アーティスト、曲、歌詞など</string>
-    <string name="recent_search_remove">最近の検索から「%1$s」を削除</string>
     <string name="storage_required_save">曲を保存するにはストレージへのアクセスが必要です</string>
     <string name="storage_required_read">ローカルの音声ファイルを読み込むにはストレージの権限が必要です</string>
-    <string name="sharing_coming_soon">共有機能は近日公開予定です</string>
     <string name="already_downloaded">ダウンロード済み</string>
     <plurals name="downloading_song_count">
         <item quantity="other">%1$d曲をダウンロード中</item>
     </plurals>
     <string name="source">ソース</string>
-    <string name="lossless_audio">ロスレスオーディオ</string>
-    <string name="prefer_lossless">ロスレスを優先</string>
-    <string name="lossless_source_subtitle">ソースから直接FLACやALACを取得</string>
-    <string name="overridden">上書き済み</string>
-    <string name="add_module_source">モジュールソースを追加</string>
     <string name="remove_source">このソースを削除</string>
     <string name="test">テスト</string>
     <string name="testing">テスト中…</string>
@@ -92,12 +77,9 @@
     <string name="selected">選択済み</string>
     <string name="password">パスワード</string>
     <string name="username">ユーザー名</string>
-    <string name="login_failed">ログインに失敗しました</string>
     <string name="song_cache_cleared">曲のキャッシュを削除しました</string>
     <string name="image_cache_cleared">画像のキャッシュを削除しました</string>
     <string name="no_equalizer">このデバイスにはシステムイコライザーがありません</string>
-    <string name="no_dolby_atmos">このデバイスにはDolby Atmosパネルがありません</string>
-    <string name="dolby_atmos_open_failed">Dolby Atmosの設定を開けませんでした</string>
     <string name="update_available">アップデートが利用可能です：v%1$s</string>
     <string name="software_update">ソフトウェアアップデート</string>
     <string name="update_available_body">ReChord %1$s がダウンロード可能です。</string>
@@ -111,9 +93,6 @@
     <string name="try_again">再試行</string>
     <string name="open_releases_page">リリースページを開く</string>
     <string name="whats_new">新機能</string>
-    <string name="log_copied">ログをコピーしました · %1$d行</string>
-    <string name="sign_in_discord">Discordにログイン</string>
-    <string name="personalized_recommendations">あなたに合わせたおすすめを受け取る</string>
     <string name="play_next">次に再生</string>
     <string name="queue">再生キュー</string>
     <string name="source_setup_required">タップして設定を完了</string>
@@ -130,7 +109,6 @@
     <string name="widget_previous">前へ</string>
     <string name="widget_artwork">アルバムアート</string>
     <string name="widget_nothing_played">まだ何も再生されていません</string>
-    <string name="widget_open_bitchord">ReChordを開く</string>
     <string name="widget_preview_title">曲名</string>
     <string name="widget_preview_artist">アーティスト</string>
     <string name="widget_pill_label">再生中 4×1</string>
@@ -174,7 +152,6 @@
     <string name="hindi">ヒンディー語</string>
     <string name="japanese">日本語</string>
     <string name="russian">ロシア語</string>
-    <string name="chinese">中国語（簡体字）</string>
     <string name="chinese_simplified">中国語（簡体字）</string>
     <string name="chinese_traditional">中国語（繁体字）</string>
     <string name="hebrew">ヘブライ語</string>
@@ -183,8 +160,6 @@
     <string name="thai">タイ語</string>
     <string name="korean">韓国語</string>
     <string name="show_all">すべて表示</string>
-    <string name="grid_view">グリッド表示</string>
-    <string name="list_view">リスト表示</string>
     <string name="switch_to_grid_view">グリッド表示に切り替え</string>
     <string name="switch_to_list_view">リスト表示に切り替え</string>
     <string name="audio_quality">音質</string>
@@ -193,7 +168,6 @@
     <string name="storage">ストレージ</string>
     <string name="your_data">バックアップと復元</string>
     <string name="miscellaneous">その他</string>
-    <string name="lossless_hq_audio">ロスレス / 高音質オーディオ</string>
     <string name="on_wifi">Wi-Fi接続時</string>
     <string name="on_mobile_data">モバイルデータ接続時</string>
     <string name="in_use">使用中</string>
@@ -228,7 +202,6 @@
     <string name="stop_music_on_close">最近のアプリから終了したら音楽を停止</string>
     <string name="stop_music_on_close_subtitle">アプリを最近のアプリから消すと再生を停止します</string>
     <string name="hide_volume_bar">音量バーを隠す</string>
-    <string name="hide_volume_bar_subtitle">メインプレイヤーから音量スライダーを削除します</string>
     <string name="hide_status_bar_in_player">プレイヤーでステータスバーを隠す</string>
     <string name="hide_status_bar_in_player_subtitle">メインプレイヤーを開いている間、時計・バッテリー・通知アイコンを非表示にします</string>
     <string name="hide_song_status">曲のステータスを隠す</string>
@@ -252,7 +225,6 @@
     <string name="high_performance_mode">高パフォーマンスモード</string>
     <string name="high_performance_subtitle">フルアニメーションとぼかしを使用し、より高いディスプレイリフレッシュレートをリクエストします</string>
     <string name="high_performance_active">%1$d Hzをリクエスト中です。必要に応じてAndroidが下げることがあります。</string>
-    <string name="beta">ベータ</string>
     <string name="refresh_rate">リフレッシュレート</string>
     <string name="high_performance_before_enabling">有効にする前に</string>
     <string name="high_performance_battery_warning">まずReChordのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
@@ -348,12 +320,6 @@
     <string name="nothing_matches">「%1$s」に一致するものはありません</string>
     <string name="close_search">検索を閉じる</string>
     <string name="less">折りたたむ</string>
-    <string name="song_count_with_minutes">%1$s、%2$d分</string>
-    <string name="song_count_with_duration">%1$s、%2$s</string>
-    <string name="song_count_with_hours_minutes">%1$s、%2$s %3$d分</string>
-    <plurals name="hour_count">
-        <item quantity="other">%1$d時間</item>
-    </plurals>
     <plurals name="songs_will_play_next">
         <item quantity="other">%1$d曲が次に再生されます</item>
     </plurals>
@@ -384,8 +350,6 @@
     <string name="playlist_name">プレイリスト名</string>
     <string name="presence">プレゼンス</string>
     <string name="preview">プレビュー</string>
-    <string name="prioritize_syllable_lyrics">音節単位の歌詞を優先</string>
-    <string name="prioritize_syllable_lyrics_subtitle">行単位で一致しても、単語ごとの歌詞を求めて検索を続けます</string>
     <string name="quality_hourly">%1$s · %2$s</string>
     <string name="quality_per_track">%1$s · 1トラックあたり%2$s</string>
     <string name="queued">待機中</string>
@@ -398,21 +362,17 @@
     <string name="playlist_reordered">プレイリストの順序を保存しました</string>
     <string name="save_order">保存</string>
     <string name="reset_order">リセット</string>
-    <string name="tune_radio_to_this">この曲でラジオを調整</string>
     <string name="reset_to_default">デフォルトに戻す</string>
     <string name="rich_presence_footer">Discordのプロフィールに再生中の曲を表示します。</string>
     <string name="save_name">名前を保存</string>
     <string name="saved_to_downloads">ダウンロードに保存済み</string>
     <string name="scrobbling_footer">再生した曲をLast.fmとListenBrainzにスクロブルします。</string>
     <string name="scrobbling_paused_footer">Last.fmとListenBrainzは今回のリリースでは一時停止しており、後日再開されます。既存の連携は保存されたままです。</string>
-    <string name="search_this_folder">このフォルダ内を検索</string>
     <string name="search_this_list">このリスト内を検索</string>
     <string name="share">共有</string>
     <string name="sharing_as">@%1$sとして共有中</string>
     <string name="sharing_listens">再生履歴を共有中</string>
     <string name="show_what_playing">再生中の曲を表示する</string>
-    <string name="signed_in_as">%1$sとしてログイン済み</string>
-    <string name="signing_in">ログイン中…</string>
     <string name="sleep_timer">スリープタイマー</string>
     <string name="sleep_timer_custom">カスタム</string>
     <string name="start_sleep_timer">タイマーを開始</string>
@@ -430,11 +390,9 @@
     <string name="status_online">オンライン</string>
     <string name="status_online_detail">緑のドット</string>
     <string name="tap_to_connect">タップして接続</string>
-    <string name="tap_to_sign_in">タップしてログイン</string>
     <string name="tap_to_sign_in_discord">タップしてDiscordでログイン</string>
     <string name="token">トークン</string>
     <string name="turn_off_timer">タイマーをオフにする</string>
-    <string name="undo_dislike">低評価を取り消す</string>
     <string name="verb_competing">参加中</string>
     <string name="verb_listening">再生中</string>
     <string name="verb_playing">プレイ中</string>
@@ -457,7 +415,6 @@
     <string name="lyrics_share_story">ストーリーに変換</string>
     <string name="lyrics_share_story_revert">カードに変換</string>
     <string name="listening_shape">あなたの再生パターン</string>
-    <string name="member_since">登録日</string>
     <string name="member_since_value">登録日：%1$s</string>
     <string name="midday">正午</string>
     <string name="midnight">真夜中</string>
@@ -467,7 +424,6 @@
     <string name="minutes_short">%1$d分</string>
     <string name="not_enough_listening">再生履歴がまだ十分ではありません</string>
     <string name="not_enough_this_month">今月もう少し曲を再生するとReplayが解放されます。</string>
-    <string name="pinned">ピン留め済み</string>
     <string name="replay_across">にわたって</string>
     <string name="replay_album_end">があなたの心を掴みました。</string>
     <string name="replay_album_focus">1枚のアルバム</string>
@@ -486,11 +442,9 @@
     <string name="replay_intro_start">あなたの</string>
     <string name="replay_minutes_end">です。</string>
     <string name="replay_minutes_start">音楽と過ごした時間は</string>
-    <string name="replay_minutes_value">%1$s</string>
     <plurals name="replay_minutes_unit">
         <item quantity="other">%1$s分</item>
     </plurals>
-    <string name="replay_mostly_around">、主に%1$s頃でした。</string>
     <string name="replay_private_counting">このデバイス内の再生履歴から非公開で集計されています</string>
     <string name="replay_share_card_description">主な再生ハイライトをまとめた、洗練されたカードです。</string>
     <string name="replay_share_summary_description">曲、アーティスト、アルバム、ジャンル、傾向をまとめた全体像です。</string>
@@ -509,7 +463,6 @@
     <string name="top_song">トップ曲</string>
     <string name="when_you_listen_the_most">最もよく聴く時間帯</string>
     <string name="your_biggest_day">最も聴いた日：%1$s</string>
-    <string name="your_listening_experience">あなたの再生体験</string>
     <string name="your_lyrics_card">歌詞カード</string>
     <string name="your_replay">あなたのReplay</string>
     <plurals name="replay_artist_count">
@@ -527,9 +480,6 @@
     <string name="sort_title_ascending">アルファベット順（A→Z）</string>
     <string name="sort_title_descending">アルファベット順（Z→A）</string>
     <string name="sort_date_added">追加日（新しい順）</string>
-    <string name="sort_date_modified">更新日（新しい順）</string>
-    <string name="use_all_audio_folders">すべてのオーディオフォルダを使用</string>
-    <string name="use_all_audio_folders_subtitle">フォルダの制限を解除し、デバイス全体の音楽をスキャンします</string>
     <string name="album">アルバム</string>
     <string name="artist">アーティスト</string>
     <string name="webdav">WebDAV</string>
@@ -537,7 +487,6 @@
     <string name="webdav_not_configured">「ソース」でサーバーを接続してください</string>
     <string name="webdav_empty">WebDAVサーバーに音声ファイルが見つかりません。設定のURLを確認してください。</string>
     <string name="webdav_description">ReChordをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
-    <string name="webdav_server_url">サーバーURL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">接続を解除</string>
     <string name="webdav_test_failed">接続できません: %1$s</string>
@@ -570,12 +519,6 @@
     <string name="delete_download">ダウンロードを削除</string>
     <string name="delete_playlist_confirmation">「%1$s」を削除しますか？もう一度タップして確定します。</string>
     <string name="delete_download_confirmation">「%1$s」をこのデバイスから削除しますか？もう一度タップして確定します。</string>
-    <string name="running">実行中</string>
-    <string name="version_alignment_status">%1$s · %2$s</string>
-    <string name="version_cut_not_fetched">未取得</string>
-    <string name="version_cut_fetching">取得中</string>
-    <string name="version_cut_measuring">解析中</string>
-    <string name="version_cut_aligned">同期済み</string>
     <string name="automix_enabled_subtitle">トラック自体からすべての切り替えのタイミングとブレンドを計算します。端末が熱くなったり再生が途切れたりする場合はオフにしてください。</string>
     <string name="automix_disabled_subtitle">スライダーなしで切り替えのタイミングとブレンドを自動的に計算します。低スペック端末ではパフォーマンスが変わることがあります。</string>
     <string name="automix_addon_needed">初めてオンにするときに %1$d MB のアドオンをダウンロードします。</string>
@@ -585,8 +528,6 @@
     <string name="automix_addon_remove">Automix のアドオンを削除</string>
     <string name="automix_addon_remove_subtitle">%1$d MB 空きます。Automix を再びオンにすると、アドオンは再ダウンロードされます。</string>
     <string name="automix_addon_unsupported">このスマートフォンでは Automix を利用できません。</string>
-    <string name="advanced_automix">高度なオートミックス</string>
-    <string name="advanced_automix_subtitle">DJ のようにミックスします。ビートを揃え、切り替えを拍に合わせ、合わない曲同士はカットでつなぎます。追加の処理は不要です。</string>
     <string name="no_lyrics_sources_enabled">なし。歌詞は取得されません。</string>
     <string name="song_cache_large_subtitle">ダウンロードした音声を最大%1$sまでディスクに保持します。空き容量をかなり使用することがあります。</string>
     <string name="song_cache_limit_subtitle">即座にシークや再生ができるよう、ダウンロードした音声をディスクに保持します</string>
@@ -619,21 +560,15 @@
     <string name="listen_together">一緒に聴く</string>
     <string name="listen_together_subtitle">コードを共有して、同じ音楽を同時に再生</string>
     <string name="listen_together_in_party">パーティー中 · %1$s</string>
-    <string name="listen_together_server">パーティーサーバー</string>
     <string name="listen_together_server_online">オンライン · %1$d ms</string>
-    <string name="listen_together_server_online_fallback">オンライン（既定のフォールバック） · %1$d ms</string>
     <string name="listen_together_server_offline">今は接続できません</string>
     <string name="listen_together_server_checking">確認中…</string>
-    <string name="listen_together_server_unknown">タップして確認</string>
     <string name="listen_together_custom_server">自分のサーバーを使う</string>
     <string name="listen_together_custom_server_footer">空のままにすると内蔵サーバーを使います。自分でコピーを動かしている場合は、パーティーの全員が同じサーバーを指している必要があります。</string>
     <string name="listen_together_using_default">内蔵サーバーを使用中</string>
     <string name="listen_together_remove_server">サーバーを削除</string>
     <string name="listen_together_switched_to_default">既定のサーバーに切り替えました</string>
-    <string name="listen_together_custom_server_saved">カスタムサーバーを保存しました</string>
     <string name="listen_together_create">パーティーを作る</string>
-    <string name="listen_together_create_subtitle">友だちに共有するコードを取得</string>
-    <string name="listen_together_create_footer">6文字のコードが発行されます。コードを知っている人は誰でも参加でき、自分を含めて%1$d台までです。</string>
     <string name="listen_together_profile">パーティーでのプロフィール</string>
     <string name="listen_together_nickname_hint">このパーティーでのニックネーム</string>
     <string name="listen_together_party_size">パーティーの人数</string>
@@ -642,18 +577,6 @@
     <string name="listen_together_remove">削除</string>
     <string name="listen_together_activity">最近のアクティビティ</string>
     <string name="listen_together_activity_footer">このセッションのみ · 新しい順 · 最大100件</string>
-    <string name="listen_together_activity_played">再生を開始</string>
-    <string name="listen_together_activity_paused">再生を一時停止</string>
-    <string name="listen_together_activity_seeked">再生位置を移動</string>
-    <string name="listen_together_activity_skipped">次へスキップ</string>
-    <string name="listen_together_activity_went_back">前に戻る</string>
-    <string name="listen_together_activity_added">キューに追加</string>
-    <string name="listen_together_activity_removed_track">キューから曲を削除</string>
-    <string name="listen_together_activity_cleared">次の曲をクリア</string>
-    <string name="listen_together_activity_reordered">キューを並べ替え</string>
-    <string name="listen_together_activity_removed_member">リスナーを削除</string>
-    <string name="listen_together_activity_changed_size">パーティーの人数を変更</string>
-    <string name="listen_together_activity_updated">パーティーを更新</string>
     <string name="listen_together_join">パーティーに参加</string>
     <string name="listen_together_join_action">参加</string>
     <string name="listen_together_code_hint">英字か数字6文字</string>
@@ -684,7 +607,6 @@
     <string name="listen_together_share_link">リンクを共有</string>
     <string name="listen_together_scan_qr">QRコードをスキャン</string>
     <string name="listen_together_scan_qr_subtitle">友だちにスキャンしてもらうと参加できます。</string>
-    <string name="listen_together_invite">招待</string>
     <string name="listen_together_host_only">音楽の操作は自分だけ</string>
     <string name="listen_together_host_only_subtitle">ほかの人は一緒に聴けて、自分のデバイスで一時停止できます</string>
     <string name="listen_together_host_only_notice">音楽を操作できるのはホストだけです</string>
@@ -698,8 +620,6 @@
     <string name="listen_together_custom_server_switch_and_join">切り替えて参加</string>
     <string name="listen_together_official_server_dialog_title">公式サーバーに切り替えますか？</string>
     <string name="listen_together_official_server_dialog_message">このパーティーはReChord公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$s に参加しますか？</string>
-    <string name="listen_together_switch_failed_stayed_in_party">パーティーに参加できませんでした: %1$s。パーティー %2$s に残ります。</string>
-    <string name="listen_together_switch_failed">パーティーに参加できませんでした: %1$s。</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">サーバーURLが無効です。有効なアドレスを入力してください（例: https://your-server.com）</string>
@@ -718,20 +638,6 @@
 
     <string name="vietnamese">ベトナム語</string>
 
-    <string name="miscellaneous_footer">オンにすると、最近のアプリ画面からアプリを終了した際に音楽の再生も停止します。</string>
-
-
-
-
-    <string name="profiles">プロフィール</string>
-
-
-
-
-
-    <string name="current_account">現在のアカウント</string>
-
-    <string name="current_profile">現在のプロフィール</string>
 
 
 
@@ -741,7 +647,16 @@
 
 
 
-    <string name="export_compatible_downloads">互換性のあるダウンロードをエクスポート</string>
+
+
+
+
+
+
+
+
+
+
 
     <string name="output_precision">出力精度</string>
 
@@ -749,12 +664,6 @@
     <string name="play_resets_shuffle_subtitle">オフ：再生時はシャッフルの設定をそのまま保持します。オン：アルバムやプレイリストを再生するとシャッフルをオフにして、順番に再生します。</string>
     <string name="continue_next_album">次のアルバムを続けて再生</string>
     <string name="continue_next_album_subtitle">アルバム終了時、次のアルバムを自動で再生します</string>
-    <string name="loudness_target">目標ラウドネス</string>
-    <string name="loudness_target_subtitle">小さめはヘッドホン向け、大きめは車やスマホのスピーカー向けです</string>
-    <string name="loudness_target_value">%1$s LUFS</string>
-    <string name="pipeline_loudness">ラウドネス</string>
-    <string name="pipeline_bit_exact">ビットパーフェクト</string>
-    <string name="loudness_measuring">測定中…</string>
     <string name="loudness_gain_db">%1$s dB</string>
 
     <string name="blur_unfocused_lyrics">フォーカスされていない歌詞をぼかす</string>
@@ -762,9 +671,6 @@
     <string name="blur_unfocused_lyrics_subtitle">現在の行をハイライトします</string>
 
 
-    <string name="lyrics_debug_logs">歌詞デバッグログ</string>
-
-    <string name="lyrics_debug_logs_subtitle">歌詞パネルにライブ API クエリとスクレイパーのアクティビティを表示します</string>
 
 
 
@@ -779,51 +685,34 @@
 
 
 
-    <string name="shelf_energy_boosters">エネルギー チャージ</string>
-
-    <string name="shelf_feel_good">気分アップ</string>
-
-    <string name="shelf_commute">通勤・通学</string>
-
-    <string name="shelf_workout">ワークアウト</string>
-
-    <string name="shelf_focus">集中</string>
-
-    <string name="shelf_relax">リラックス</string>
-
-    <string name="shelf_sleep">睡眠</string>
-
-    <string name="shelf_party">パーティー</string>
-
-    <string name="shelf_romance">ロマンス</string>
-
-    <string name="shelf_sad">哀愁</string>
-
-    <string name="shelf_100_on_repeat">リピート再生中</string>
-
-    <string name="shelf_new_albums_singles">最新アルバム＆シングル</string>
 
 
 
 
 
 
-    <string name="shelf_single">シングル</string>
-
-    <string name="shelf_chart">チャート</string>
-
-    <string name="shelf_song_item">曲</string>
 
 
 
 
 
 
-    <string name="card_views_format">%1$s 回視聴</string>
 
-    <string name="card_plays_format">%1$s 回再生</string>
 
-    <string name="card_songs_format">%1$s 曲</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     <plurals name="track_count_plural">
@@ -856,18 +745,14 @@
     <string name="automix_performance_warning">高いパフォーマンスを設定すると分析が速くなりますが、バッテリーを多く消費し端末が温かくなる可能性があります。</string>
 
 
-    <string name="channel_switch_instructions">アバターで切り替え、[このチャンネルを使用] をタップします</string>
-
-    <string name="choose_a_channel">チャンネルを選択</string>
 
 
-    <string name="converting_to_audio">音声に変換中…</string>
+
 
     <string name="dolby_atmos">Dolby Atmos</string>
 
     <string name="dolby_atmos_subtitle">利用可能な場合は、より臨場感のあるサラウンド バージョンの曲を再生します。</string>
 
-    <string name="dolby_atmos_unavailable">このデバイスは Atmos を再生できないため、通常バージョンで再生されます</string>
 
     <string name="player_theme">プレーヤーのテーマ</string>
     <string name="player_theme_default">デフォルト</string>
@@ -915,7 +800,6 @@
 
 
 
-    <string name="use_this_channel">このチャンネルを使用</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>
@@ -957,9 +841,6 @@
     <string name="settings_search_empty">No settings match “%1$s”</string>
 
 
-    <string name="hide_recents">Hide Recents</string>
-    <string name="hide_top_picks">Hide Top Picks for You</string>
-    <string name="hide_home_moods">Hide Find Your Mood</string>
 
     <string name="equalizer_footer">Shapes the sound inside ReChord， before it reaches the system.</string>
 
@@ -1180,8 +1061,6 @@
     <string name="artist_signatures_test_failed">そのURLでAPIに到達できませんでした</string>
     <string name="search_source_addons">アドオン</string>
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
-    <string name="app_icon">アプリアイコン</string>
-    <string name="app_icon_default">デフォルト</string>
     <string name="show_queue_history">キューの履歴を表示</string>
     <string name="show_queue_history_subtitle">キューの「再生中」の上に、再生済みの曲を最大25曲表示します</string>
     <string name="not_enough_this_week">今週もう少し曲を再生するとReplayが解放されます。</string>
@@ -1279,7 +1158,6 @@
     <string name="bit_perfect_usb_request_failed">Android はビットパーフェクト USB 出力を有効にできませんでした</string>
     <string name="bit_perfect_status_usb_waiting">Android が対応する USB 出力を確認しています</string>
     <string name="bit_perfect_status_usb_pcm_changed">%1$s · USB 出力前にデコード済み PCM が変更されました</string>
-    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 が各トラックのサンプルレートとビット深度で DAC を開きます。ミキシングやリサンプリングは行いません。</string>
     <string name="bit_perfect_requires_android_14">Android 14 以降が必要です</string>
     <string name="bit_perfect_mode_dap_exclusive">内蔵 DAC（AAudio 排他）</string>
     <string name="bit_perfect_mode_dap_exclusive_subtitle">独自の DAC を備えた音楽プレーヤー向けです。ヘッドホン出力またはライン出力を各トラックのサンプルレートで排他的に開きます。排他モードを許可しないデバイスもあります。</string>
@@ -1287,9 +1165,6 @@
     <string name="bit_perfect_mode_usb_direct">USB DAC（ダイレクトドライバー）</string>
     <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも ReChord が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
     <string name="dac_volume">DAC の音量</string>
-    <string name="dac_volume_subtitle">DAC 本体で設定します。音楽データは変更されません</string>
-    <string name="usb_allow_fixed_volume">音量調節のない DAC を許可</string>
-    <string name="usb_allow_fixed_volume_subtitle">許可しない場合、そのような DAC は通常の出力で再生します</string>
     <string name="usb_allow_fixed_volume_confirm_title">フルスケールで再生しますか？</string>
     <string name="usb_allow_fixed_volume_confirm_message">ReChord はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
     <string name="convert_for_limited_dac">低スペック DAC 向けに変換</string>
@@ -1302,9 +1177,6 @@
     <string name="bit_perfect_status_waiting">対応する出力でロスレスのトラックを待っています</string>
     <string name="bit_perfect_status_unavailable">このトラックでは利用できません（%1$s）</string>
     <string name="automix_overview">Automixの概要</string>
-    <string name="diwali_title">ReChordからディワリのお祝いを申し上げます</string>
-    <string name="diwali_subtitle">この光の祭典が、ご家庭に喜びを、毎日に音楽をもたらしますように。</string>
-    <string name="diwali_cta">お祝いしましょう</string>
     <string name="usb_volume_software_active">ダイレクトUSB · ソフトウェア音量</string>
     <string name="usb_volume_software_inexact">ダイレクトUSB · ソフトウェア音量は音声サンプルを変更します</string>
     <string name="usb_volume_fixed">固定音量</string>
@@ -1312,11 +1184,9 @@
     <string name="usb_volume_android">Androidのメディア音量</string>
     <string name="usb_software_volume">直接 USB のアプリ音量</string>
     <string name="usb_software_volume_subtitle">オン: 直接 USB を維持し、独自の音量調整がない DAC では ReChord が音量を設定します。\nオフ: その DAC は代わりに Android の USB オーディオで再生します。</string>
-    <string name="usb_volume_fixed_permission">代替出力として固定音量を許可</string>
     <string name="bit_perfect_standard_output">標準の音声出力</string>
     <string name="local_album_artists">アルバムアーティスト</string>
     <string name="local_recently_added">最近追加した曲</string>
-    <string name="local_existing_library">既存のライブラリ</string>
     <string name="local_singles_other">シングルとその他の曲</string>
     <string name="local_refresh_index">音楽ライブラリを更新</string>
     <string name="local_scan_running">音楽ライブラリを更新中…</string>
@@ -1325,9 +1195,6 @@
     <string name="export_diagnostic_log">診断ログをエクスポート</string>
     <string name="diagnostic_report_error">診断レポートを開くかエクスポートできませんでした。</string>
     <string name="now_playing_layout">再生画面のレイアウト</string>
-    <string name="settings_app_appearance">アプリの外観</string>
-    <string name="settings_now_playing_skin">再生画面のスキン</string>
-    <string name="settings_lyrics_all_skins">歌詞（全スキン共通）</string>
     <string name="poster_live_lyrics_subtitle">ポスター画面に同期歌詞をライブ表示</string>
     <string name="lyrics_style">歌詞のスタイル</string>
     <string name="lyrics_style_scope">拡大した歌詞画面に適用されます。ポスターは専用のエフェクトを使います。</string>
@@ -1512,7 +1379,6 @@
     <string name="sort_duration_longest">再生時間（長い順）</string>
     <string name="sort_duration_shortest">再生時間（短い順）</string>
     <string name="sort_filename">ファイル名</string>
-    <string name="sort_sample_rate">サンプルレート（高い順）</string>
     <string name="sort_title">タイトル</string>
     <string name="sort_year">年</string>
     <string name="sort_duration">再生時間</string>
