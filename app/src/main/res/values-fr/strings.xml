@@ -1646,4 +1646,8 @@
     <string name="onboarding_skip">Passer pour l’instant</string>
     <string name="settings_group_your_music">Votre musique</string>
     <string name="settings_group_this_phone">Ce téléphone</string>
+    <string name="fluid_background">Fond fluide des paroles</string>
+    <string name="fluid_background_subtitle">Les couleurs de la pochette ondulent derrière les paroles, dessinées par l’application Diffuse</string>
+    <string name="fluid_background_missing">Nécessite l’application gratuite Diffuse. Touchez pour l’obtenir</string>
+    <string name="fluid_background_update">Nécessite une version plus récente de l’application Diffuse. Touchez pour l’obtenir</string>
 </resources>

@@ -1479,4 +1479,8 @@
     <string name="onboarding_skip">나중에 하기</string>
     <string name="settings_group_your_music">내 음악</string>
     <string name="settings_group_this_phone">이 휴대전화</string>
+    <string name="fluid_background">흐르는 가사 배경</string>
+    <string name="fluid_background_subtitle">Diffuse 앱이 그리는 커버 색상이 가사 뒤에서 흐릅니다</string>
+    <string name="fluid_background_missing">무료 Diffuse 앱이 필요합니다. 탭하여 받기</string>
+    <string name="fluid_background_update">최신 버전의 Diffuse 앱이 필요합니다. 탭하여 받기</string>
 </resources>

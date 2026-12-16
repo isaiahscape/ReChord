@@ -55,6 +55,12 @@ private val INSPIRATION_CREDITS = listOf(
         url = "https://github.com/realidkroo/Mochy-Music",
     ),
     CreditEntry(
+        title = "Diffuse",
+        license = null,
+        description = "Fluid live wallpaper, originally created by JustZht. Where the Diffuse app is installed it draws the fluid lyrics background. The connection follows the one Flick (MIT, moss-apps) uses.",
+        url = ProjectLinks.DIFFUSE_RELEASES,
+    ),
+    CreditEntry(
         title = "Auris",
         license = "GPL-3.0",
         description = "By @OreoMuncher45. Behavioral inspiration and adapted utilities for the Audio Fidelity UI & score, skeleton loading, and startup optimization.",

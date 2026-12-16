@@ -4,6 +4,7 @@ import app.shift.player.playback.smart.AutomixPack
 import app.shift.player.ui.expressive.ExpressiveChoice
 import app.shift.player.ui.expressive.SoftTextField
 import app.shift.player.ui.icons.SfIcons
+import app.shift.player.ui.player.DiffuseLink
 import app.shift.player.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
@@ -170,6 +171,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.SingletonImageLoader
 import app.shift.player.ui.components.PillSegmentedControl
 import app.shift.player.ui.components.isGlassSupported
@@ -2642,6 +2644,10 @@ private fun SettingsGroupScope.colourRows() {
     row(matchArt, "cover", "bottom bar", "navigation", "mini player", "menu", "colour", "color") {
         MatchAlbumArtSettingsRow(matchArt)
     }
+    val fluid = stringResource(R.string.fluid_background)
+    row(fluid, "diffuse", "lyrics", "background", "animated", "wallpaper", "add-on", "addon") {
+        FluidBackgroundSettingsRow(fluid)
+    }
 }
 
 /**
@@ -2751,6 +2757,44 @@ private fun MatchAlbumArtSettingsRow(title: String) {
         ),
         trailing = { ExpressiveSwitch(checked = match, onCheckedChange = AppSettings::setMatchAlbumArt) },
         onClick = { AppSettings.setMatchAlbumArt(!match) },
+    )
+}
+
+/** Diffuse behind the lyrics: a switch where it is installed, the way to it where it is not. */
+@Composable
+private fun FluidBackgroundSettingsRow(title: String) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val on by AppSettings.fluidBackground.collectAsStateWithLifecycle()
+    val diffuse by DiffuseLink.state.collectAsStateWithLifecycle()
+    // Again on every return: from installing it, most of all.
+    LifecycleResumeEffect(context) {
+        DiffuseLink.refresh(context)
+        onPauseOrDispose { }
+    }
+    val ready = diffuse == DiffuseLink.State.READY
+    SettingsRow(
+        icon = Icons.Rounded.Waves,
+        title = title,
+        subtitle = stringResource(
+            when (diffuse) {
+                DiffuseLink.State.READY -> R.string.fluid_background_subtitle
+                DiffuseLink.State.MISSING -> R.string.fluid_background_missing
+                DiffuseLink.State.REFUSED -> R.string.fluid_background_update
+            },
+        ),
+        trailing = if (ready) {
+            { ExpressiveSwitch(checked = on, onCheckedChange = AppSettings::setFluidBackground) }
+        } else {
+            null
+        },
+        onClick = {
+            if (ready) {
+                AppSettings.setFluidBackground(!on)
+            } else {
+                runCatching { uriHandler.openUri(ProjectLinks.DIFFUSE_RELEASES) }
+            }
+        },
     )
 }
 

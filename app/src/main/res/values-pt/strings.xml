@@ -1647,4 +1647,8 @@
     <string name="onboarding_skip">Pular por enquanto</string>
     <string name="settings_group_your_music">Sua música</string>
     <string name="settings_group_this_phone">Este telefone</string>
+    <string name="fluid_background">Fundo fluido da letra</string>
+    <string name="fluid_background_subtitle">As cores da capa fluem atrás da letra, desenhadas pelo app Diffuse</string>
+    <string name="fluid_background_missing">Precisa do app gratuito Diffuse. Toque para baixar</string>
+    <string name="fluid_background_update">Precisa de uma versão mais recente do app Diffuse. Toque para baixar</string>
 </resources>

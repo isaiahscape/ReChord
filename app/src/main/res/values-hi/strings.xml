@@ -1645,4 +1645,8 @@
     <string name="onboarding_skip">अभी के लिए छोड़ें</string>
     <string name="settings_group_your_music">आपका संगीत</string>
     <string name="settings_group_this_phone">यह फ़ोन</string>
+    <string name="fluid_background">लिरिक्स का बहता बैकग्राउंड</string>
+    <string name="fluid_background_subtitle">कवर के रंग लिरिक्स के पीछे बहते हैं, इन्हें Diffuse ऐप बनाता है</string>
+    <string name="fluid_background_missing">मुफ़्त Diffuse ऐप ज़रूरी है। पाने के लिए टैप करें</string>
+    <string name="fluid_background_update">Diffuse ऐप का नया वर्शन ज़रूरी है। पाने के लिए टैप करें</string>
 </resources>

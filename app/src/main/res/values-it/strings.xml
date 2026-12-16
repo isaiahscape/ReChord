@@ -1584,4 +1584,8 @@
     <string name="onboarding_skip">Salta per ora</string>
     <string name="settings_group_your_music">La tua musica</string>
     <string name="settings_group_this_phone">Questo telefono</string>
+    <string name="fluid_background">Sfondo fluido dei testi</string>
+    <string name="fluid_background_subtitle">I colori della copertina scorrono dietro il testo, disegnati dall’app Diffuse</string>
+    <string name="fluid_background_missing">Richiede l’app gratuita Diffuse. Tocca per ottenerla</string>
+    <string name="fluid_background_update">Richiede una versione più recente dell’app Diffuse. Tocca per ottenerla</string>
 </resources>

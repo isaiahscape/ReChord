@@ -1696,4 +1696,8 @@
     <string name="onboarding_skip">Пропустить пока</string>
     <string name="settings_group_your_music">Ваша музыка</string>
     <string name="settings_group_this_phone">Этот телефон</string>
+    <string name="fluid_background">Текучий фон текста</string>
+    <string name="fluid_background_subtitle">Цвета обложки плавно движутся за текстом, их рисует приложение Diffuse</string>
+    <string name="fluid_background_missing">Нужно бесплатное приложение Diffuse. Нажмите, чтобы скачать</string>
+    <string name="fluid_background_update">Нужна более новая версия приложения Diffuse. Нажмите, чтобы скачать</string>
 </resources>

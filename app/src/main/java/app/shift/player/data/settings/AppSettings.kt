@@ -594,6 +594,9 @@ object AppSettings {
     /** Colours the floating bar, the mini player and the song menu from the cover. */
     val matchAlbumArt = MutableStateFlow(true)
 
+    /** Lets the Diffuse app draw behind the lyrics, where it is installed. */
+    val fluidBackground = MutableStateFlow(true)
+
     /** Whether Android offers colours taken from the wallpaper. */
     val hasWallpaperColours: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val appFont = MutableStateFlow(AppFont.DEFAULT)
@@ -1277,6 +1280,7 @@ object AppSettings {
         appBackground.value = AppBackground.entries.firstOrNull { it.name == savedBackground } ?: AppBackground.COLOURFUL
         appAccent.value = accentOrDefault(prefs.getString(KEY_ACCENT, null), hasWallpaperColours)
         matchAlbumArt.value = prefs.getBoolean(KEY_MATCH_ALBUM_ART, true)
+        fluidBackground.value = prefs.getBoolean(KEY_FLUID_BACKGROUND, true)
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
@@ -1872,6 +1876,11 @@ object AppSettings {
     fun setMatchAlbumArt(value: Boolean) {
         matchAlbumArt.value = value
         prefs.edit().putBoolean(KEY_MATCH_ALBUM_ART, value).apply()
+    }
+
+    fun setFluidBackground(value: Boolean) {
+        fluidBackground.value = value
+        prefs.edit().putBoolean(KEY_FLUID_BACKGROUND, value).apply()
     }
 
     fun setAppFont(value: AppFont) {
@@ -3153,6 +3162,7 @@ object AppSettings {
     private const val KEY_BACKGROUND = "app_background"
     private const val KEY_ACCENT = "app_accent"
     private const val KEY_MATCH_ALBUM_ART = "match_album_art"
+    private const val KEY_FLUID_BACKGROUND = "fluid_background"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"

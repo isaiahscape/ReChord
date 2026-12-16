@@ -1617,4 +1617,8 @@
     <string name="onboarding_skip">Omitir por ahora</string>
     <string name="settings_group_your_music">Tu música</string>
     <string name="settings_group_this_phone">Este teléfono</string>
+    <string name="fluid_background">Fondo fluido en la letra</string>
+    <string name="fluid_background_subtitle">Los colores de la portada fluyen tras la letra, dibujados por la app Diffuse</string>
+    <string name="fluid_background_missing">Necesita la app gratuita Diffuse. Toca para obtenerla</string>
+    <string name="fluid_background_update">Necesita una versión más reciente de la app Diffuse. Toca para obtenerla</string>
 </resources>

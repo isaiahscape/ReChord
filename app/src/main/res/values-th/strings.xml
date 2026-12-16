@@ -1619,4 +1619,8 @@
     <string name="onboarding_skip">ข้ามไปก่อน</string>
     <string name="settings_group_your_music">เพลงของคุณ</string>
     <string name="settings_group_this_phone">โทรศัพท์เครื่องนี้</string>
+    <string name="fluid_background">พื้นหลังเนื้อเพลงแบบไหล</string>
+    <string name="fluid_background_subtitle">สีจากปกไหลอยู่หลังเนื้อเพลง วาดโดยแอป Diffuse</string>
+    <string name="fluid_background_missing">ต้องใช้แอป Diffuse ฟรี แตะเพื่อรับ</string>
+    <string name="fluid_background_update">ต้องใช้แอป Diffuse เวอร์ชันใหม่กว่า แตะเพื่อรับ</string>
 </resources>

@@ -1613,4 +1613,8 @@
     <string name="onboarding_skip">暫時略過</string>
     <string name="settings_group_your_music">你的音樂</string>
     <string name="settings_group_this_phone">這支手機</string>
+    <string name="fluid_background">流動歌詞背景</string>
+    <string name="fluid_background_subtitle">封面的顏色在歌詞後流動，由 Diffuse 應用程式繪製</string>
+    <string name="fluid_background_missing">需要免費的 Diffuse 應用程式。輕觸以取得</string>
+    <string name="fluid_background_update">需要較新版本的 Diffuse 應用程式。輕觸以取得</string>
 </resources>

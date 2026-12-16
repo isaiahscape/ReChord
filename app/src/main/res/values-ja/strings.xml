@@ -1614,4 +1614,8 @@
     <string name="onboarding_skip">今はスキップ</string>
     <string name="settings_group_your_music">あなたの音楽</string>
     <string name="settings_group_this_phone">このスマートフォン</string>
+    <string name="fluid_background">歌詞の流れる背景</string>
+    <string name="fluid_background_subtitle">Diffuse アプリが描くジャケットの色が歌詞の後ろで流れます</string>
+    <string name="fluid_background_missing">無料の Diffuse アプリが必要です。タップして入手</string>
+    <string name="fluid_background_update">新しいバージョンの Diffuse アプリが必要です。タップして入手</string>
 </resources>

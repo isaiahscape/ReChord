@@ -251,6 +251,10 @@ internal fun AlternateNowPlaying(
     landscape: Boolean = false,
     onToggleRotate: (() -> Unit)? = null,
     artPx: Int = ART_PX,
+    /** Behind everything while the lyrics are up. */
+    lyricsBackdrop: @Composable () -> Unit = {},
+    /** Over the upright lyrics with true, under them with false. */
+    lyricsChrome: @Composable (header: Boolean) -> Unit = {},
 ) {
     AlternateNowPlayingBody(
         AlternateNowPlayingArgs(
@@ -309,6 +313,8 @@ internal fun AlternateNowPlaying(
             landscape = landscape,
             onToggleRotate = onToggleRotate,
             artPx = artPx,
+            lyricsBackdrop = lyricsBackdrop,
+            lyricsChrome = lyricsChrome,
         ),
     )
 }
@@ -369,6 +375,8 @@ private class AlternateNowPlayingArgs(
     val landscape: Boolean,
     val onToggleRotate: (() -> Unit)?,
     val artPx: Int,
+    val lyricsBackdrop: @Composable () -> Unit,
+    val lyricsChrome: @Composable (Boolean) -> Unit,
 )
 
 @Composable
@@ -610,6 +618,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                     }
                 }
             }
+            lyricsBackdrop()
             val playerSafeInsets = WindowInsets.navigationBars
                 .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
             var inheritedInsets by remember { mutableStateOf(WindowInsets(0, 0, 0, 0)) }
@@ -1196,13 +1205,19 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                         }
                                                     }
                                                 }
-                                                PlayerPane.Lyrics, PlayerPane.Queue -> Box(
+                                                PlayerPane.Lyrics -> Column(
+                                                    Modifier.fillMaxSize().clipToBounds()
+                                                        .windowInsetsPadding(stableStatusBarInsets())
+                                                        .padding(start = 18.dp, top = DISMISS_STRIP_HEIGHT, end = paneEndInset),
+                                                ) {
+                                                    lyricsChrome(true)
+                                                    Box(Modifier.fillMaxWidth().weight(1f)) { lyricsPane(active) }
+                                                }
+                                                PlayerPane.Queue -> Box(
                                                     Modifier.fillMaxSize().clipToBounds()
                                                         .windowInsetsPadding(stableStatusBarInsets())
                                                         .padding(start = 18.dp, top = 48.dp, end = paneEndInset),
-                                                ) {
-                                                    if (shownPane == PlayerPane.Lyrics) lyricsPane(active) else queuePane(active)
-                                                }
+                                                ) { queuePane(active) }
                                             }
                                             if (queuePreview != null && shownPane == PlayerPane.Main) {
                                                 Box(Modifier.fillMaxSize().windowInsetsPadding(stableStatusBarInsets())
@@ -1224,7 +1239,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                         modifier = Modifier.clipToBounds(),
                                     ) {
                                         val inlinePaneControls = !compact && pane != PlayerPane.Main
-                                        Column(Modifier.fillMaxWidth().onSizeChanged { fullDeckHeight = it.height }) {
+                                        if (pane == PlayerPane.Lyrics) {
+                                            lyricsChrome(false)
+                                        } else Column(Modifier.fillMaxWidth().onSizeChanged { fullDeckHeight = it.height }) {
                                             if (inlinePaneControls) {
                                                 Column(
                                                     Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),

@@ -139,7 +139,7 @@ import kotlin.math.roundToInt
  * to undo work that has not landed yet. One tap is all a toggle can usefully
  * mean in that window, so the rest are dropped rather than queued behind it.
  */
-private const val SHUFFLE_TAP_WINDOW_MS = 400L
+internal const val SHUFFLE_TAP_WINDOW_MS = 400L
 
 /**
  * "Playing from …", "Played by …" or the radio station — what the player is
@@ -1309,7 +1309,7 @@ internal fun rememberControlsLocked(): Boolean {
 }
 
 @Composable
-private fun BottomGlyph(
+internal fun BottomGlyph(
     icon: ImageVector?,
     contentDescription: String,
     onClick: () -> Unit,
