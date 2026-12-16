@@ -39,7 +39,7 @@ class TvActivity : ComponentActivity() {
         setContent {
             BitChordTvTheme {
                 // The phone's Material theme too, so the components shared with
-                // it (lyrics, mood sleeves) are set in SF Pro on its type scale.
+                // it (the lyrics) are set in SF Pro on its type scale.
                 BitChordTheme(darkTheme = true) {
                     val mediaController = rememberMediaController()
                     val playerState = rememberPlayerState(mediaController)
@@ -67,7 +67,7 @@ class TvActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // Closing the app (back out of Home, or the task being swiped away)
+        // Closing the app (back out of Library, or the task being swiped away)
         // pauses the music rather than leaving it playing behind the launcher.
         if (isFinishing) {
             runCatching {

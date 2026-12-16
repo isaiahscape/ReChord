@@ -2,7 +2,6 @@ package com.music.bitchord.ui.tv.dialogs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -10,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -24,97 +21,102 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
-import com.music.bitchord.data.LikeState
-import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.LocalGroups
+import com.music.bitchord.data.LocalLibraryIndex
+import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.model.BrowseType
-import com.music.bitchord.data.model.LikeStatus
-import com.music.bitchord.data.model.PlaylistPrivacy
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.SleepTimer
-import com.music.bitchord.playback.beginRadioQueue
-import com.music.bitchord.playback.commitRadioQueue
-import com.music.bitchord.playback.playSongs
 import com.music.bitchord.playback.toMediaItem
-import com.music.bitchord.ui.MainViewModel
-import com.music.bitchord.ui.tv.components.TvActivityIndicator
+import com.music.bitchord.ui.LocalPages
+import com.music.bitchord.ui.isUnavailable
 import com.music.bitchord.ui.tv.components.TvArtwork
 import com.music.bitchord.ui.tv.components.TvDialog
 import com.music.bitchord.ui.tv.components.TvDialogButton
 import com.music.bitchord.ui.tv.components.TvListRow
-import com.music.bitchord.ui.tv.components.TvSongRow
 import com.music.bitchord.ui.tv.components.TvTextField
 import com.music.bitchord.ui.tv.components.tvInitialFocus
-import com.music.bitchord.ui.tv.theme.TvGlass
-import com.music.bitchord.ui.tv.theme.TvType
-import kotlinx.coroutines.launch
 
 /**
- * A song's actions from anywhere outside the player: works out whether it's
- * liked and where its album and artist pages are, then shows the menu.
+ * A song's actions from anywhere outside the player: works out which pages of
+ * the local library its album and artist have, then shows the menu.
  */
 @Composable
 fun TvSongMenu(
     song: Song,
-    viewModel: MainViewModel,
     mediaController: MediaController?,
     onNavigateToDetail: (browseId: String, title: String, subtitle: String, thumbnailUrl: String?, type: BrowseType) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val overrides by LikeState.overrides.collectAsState()
-    val isLiked = overrides[song.videoId] == LikeStatus.LIKE
+    val library by LocalLibraryIndex.songs.collectAsState()
+    val albumId = remember(song, library) { song.albumPage(library) }
+    val artistId = remember(song, library) { song.artistPage(library) }
     TvSongActionMenuDialog(
         song = song,
-        isLiked = isLiked,
-        viewModel = viewModel,
         mediaController = mediaController,
-        onToggleLike = { viewModel.toggleLike(song.videoId) },
-        onOpenAlbum = song.albumId?.let { id ->
-            { _: String -> onNavigateToDetail(id, song.albumName.orEmpty(), song.artist, song.thumbnailUrl, BrowseType.ALBUM) }
+        onOpenAlbum = albumId?.let { id ->
+            { onNavigateToDetail(id, song.albumName.orEmpty(), song.artist, song.thumbnailUrl, BrowseType.ALBUM) }
         },
-        onOpenArtist = song.artistId?.let { id ->
-            { _: String -> onNavigateToDetail(id, song.artist, "", null, BrowseType.ARTIST) }
+        onOpenArtist = artistId?.let { id ->
+            { onNavigateToDetail(id, song.artist, "", null, BrowseType.ARTIST) }
         },
         onDismiss = onDismiss,
     )
 }
 
+/** Whether this is a file on the TV or a drive, whose album and artist always have a page. */
+private val Song.isDeviceFile: Boolean
+    get() = localUri != null && (videoId.startsWith("content://") || videoId.startsWith("file://"))
+
+private fun Song.albumPage(library: List<Song>): String? =
+    if (isDeviceFile) {
+        albumName?.takeIf { it.isNotBlank() }?.let { LocalGroups.albumPageId(LocalPages.LIBRARY, it) }
+    } else {
+        LocalPages.album(albumName, library)
+    }
+
+private fun Song.artistPage(library: List<Song>): String? =
+    if (isDeviceFile) {
+        artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }
+            ?.let { LocalGroups.artistPageId(LocalPages.LIBRARY, it) }
+    } else {
+        LocalPages.artist(artist, library)
+    }
+
 /**
  * The tvOS action sheet for a track: the song itself at the top, then a short
  * list of plain actions — one line each, a glyph on the right, the white
- * platter on whichever has focus.
+ * platter on whichever has focus. Likes and playlists hold files, so a song that
+ * is only an add-on's stream does not offer them.
  */
 @Composable
 fun TvSongActionMenuDialog(
     song: Song,
-    isLiked: Boolean,
-    viewModel: MainViewModel,
     mediaController: MediaController?,
-    onToggleLike: () -> Unit,
-    onOpenAlbum: ((String) -> Unit)? = null,
-    onOpenArtist: ((String) -> Unit)? = null,
+    onOpenAlbum: (() -> Unit)? = null,
+    onOpenArtist: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
+    val saved by Downloads.saved.collectAsState()
+    val liked by OfflinePlaylists.liked.collectAsState()
+    // A song kept from an online catalogue, with no copy here, has nothing to queue.
+    val queueable = !isUnavailable(song, saved.keys)
+    val isFile = song.localUri != null
+    val isLiked = song.localUri?.let { it in liked } == true
     var sheet by remember { mutableStateOf(SongSheet.Actions) }
     val sleepDeadline by SleepTimer.deadline.collectAsState()
     val sleepAfterTrack by SleepTimer.afterTrack.collectAsState()
@@ -122,7 +124,7 @@ fun TvSongActionMenuDialog(
 
     when (sheet) {
         SongSheet.Playlist -> {
-            TvAddToPlaylistDialog(song = song, viewModel = viewModel, onDismiss = onDismiss)
+            TvAddToPlaylistDialog(song = song, onDismiss = onDismiss)
             return
         }
         SongSheet.Sleep -> {
@@ -151,54 +153,47 @@ fun TvSongActionMenuDialog(
                 .heightIn(max = 288.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            item {
-                TvListRow(
-                    title = "Play Next",
-                    trailingIcon = Icons.AutoMirrored.Rounded.QueueMusic,
-                    modifier = Modifier.tvInitialFocus(),
-                    onClick = {
-                        mediaController?.let { it.addMediaItem(it.currentMediaItemIndex + 1, song.toMediaItem()) }
-                        onDismiss()
-                    },
-                )
+            if (queueable) {
+                item {
+                    TvListRow(
+                        title = "Play Next",
+                        trailingIcon = Icons.AutoMirrored.Rounded.QueueMusic,
+                        modifier = Modifier.tvInitialFocus(),
+                        onClick = {
+                            mediaController?.let { it.addMediaItem(it.currentMediaItemIndex + 1, song.toMediaItem()) }
+                            onDismiss()
+                        },
+                    )
+                }
+                item {
+                    TvListRow(
+                        title = "Play Last",
+                        trailingIcon = Icons.Rounded.PlaylistPlay,
+                        onClick = {
+                            mediaController?.addMediaItem(song.toMediaItem())
+                            onDismiss()
+                        },
+                    )
+                }
             }
-            item {
-                TvListRow(
-                    title = "Play Last",
-                    trailingIcon = Icons.Rounded.PlaylistPlay,
-                    onClick = {
-                        mediaController?.addMediaItem(song.toMediaItem())
-                        onDismiss()
-                    },
-                )
-            }
-            item {
-                TvListRow(
-                    title = "Start Station",
-                    trailingIcon = Icons.Rounded.Radio,
-                    onClick = {
-                        val controller = mediaController
-                        if (controller != null) scope.launch { controller.startStation(song) }
-                        onDismiss()
-                    },
-                )
-            }
-            item {
-                TvListRow(
-                    title = if (isLiked) "Unlove" else "Love",
-                    trailingIcon = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    onClick = {
-                        onToggleLike()
-                        onDismiss()
-                    },
-                )
-            }
-            item {
-                TvListRow(
-                    title = "Add to Playlist…",
-                    trailingIcon = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                    onClick = { sheet = SongSheet.Playlist },
-                )
+            if (isFile) {
+                item {
+                    TvListRow(
+                        title = if (isLiked) "Unlove" else "Love",
+                        trailingIcon = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        onClick = {
+                            OfflinePlaylists.toggleLike(song)
+                            onDismiss()
+                        },
+                    )
+                }
+                item {
+                    TvListRow(
+                        title = "Add to Playlist…",
+                        trailingIcon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                        onClick = { sheet = SongSheet.Playlist },
+                    )
+                }
             }
             if (onOpenAlbum != null) {
                 item {
@@ -207,7 +202,7 @@ fun TvSongActionMenuDialog(
                         trailingIcon = Icons.Rounded.Album,
                         onClick = {
                             onDismiss()
-                            onOpenAlbum(song.albumId.orEmpty())
+                            onOpenAlbum()
                         },
                     )
                 }
@@ -219,7 +214,7 @@ fun TvSongActionMenuDialog(
                         trailingIcon = Icons.Rounded.Person,
                         onClick = {
                             onDismiss()
-                            onOpenArtist(song.artistId.orEmpty())
+                            onOpenArtist()
                         },
                     )
                 }
@@ -228,6 +223,7 @@ fun TvSongActionMenuDialog(
                 TvListRow(
                     title = "Equalizer",
                     trailingIcon = Icons.Rounded.Equalizer,
+                    modifier = Modifier.tvInitialFocus(enabled = !queueable),
                     onClick = { sheet = SongSheet.Equalizer },
                 )
             }
@@ -253,40 +249,17 @@ fun TvSongActionMenuDialog(
 
 private enum class SongSheet { Actions, Playlist, Sleep, Equalizer }
 
-/**
- * A station seeded from [song], as the phone builds one: YouTube's radio for
- * it, with the song itself first. If it's already the one playing, it keeps
- * playing and only the rest of the queue is replaced.
- */
-private suspend fun MediaController.startStation(song: Song) {
-    val related = YtMusicRepository.radio(song.videoId).getOrNull()
-        ?.filterNot { it.videoId == song.videoId }
-        ?: return
-    beginRadioQueue()
-    val index = currentMediaItemIndex
-    if (index >= 0 && currentMediaItem?.mediaId == song.videoId) {
-        if (index + 1 < mediaItemCount) removeMediaItems(index + 1, mediaItemCount)
-        if (index > 0) removeMediaItems(0, index)
-        addMediaItems(1, related.map { it.toMediaItem() })
-    } else {
-        playSongs(listOf(song) + related, 0)
-    }
-    commitRadioQueue()
-}
-
-/** Picks one of the account's playlists for the song, or names a new one for it. */
+/** Picks one of the playlists kept on this TV for the song, or names a new one for it. */
 @Composable
 fun TvAddToPlaylistDialog(
     song: Song,
-    viewModel: MainViewModel,
     onDismiss: () -> Unit,
 ) {
-    val playlists by viewModel.playlists.collectAsState()
-    val loading by viewModel.playlistsLoading.collectAsState()
+    val stored by OfflinePlaylists.playlists.collectAsState()
+    val playlists = remember(stored) { stored.filterNot { it.isLiked } }
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { if (playlists.isEmpty()) viewModel.loadPlaylists() }
 
     val done = result
     when {
@@ -295,12 +268,12 @@ fun TvAddToPlaylistDialog(
         }
         creating -> TvDialog(
             title = "New Playlist",
-            message = "It will be private, with this song in it.",
+            message = "It will be kept on this TV, with this song in it.",
             onDismissRequest = { creating = false },
         ) {
             val create = {
                 if (name.isNotBlank()) {
-                    viewModel.createPlaylist(name.trim(), PlaylistPrivacy.PRIVATE, song)
+                    OfflinePlaylists.create(name, listOf(song))
                     result = "Added to “${name.trim()}”"
                 }
             }
@@ -333,25 +306,13 @@ fun TvAddToPlaylistDialog(
                         onClick = { creating = true },
                     )
                 }
-                if (loading && playlists.isEmpty()) {
-                    item {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center) {
-                            TvActivityIndicator(size = 21.dp)
-                        }
-                    }
-                }
-                items(playlists, key = { it.playlistId }) { playlist ->
+                items(playlists, key = { it.id }) { playlist ->
                     TvListRow(
                         title = playlist.title,
-                        value = playlist.subtitle.takeIf { it.isNotBlank() },
+                        value = if (playlist.songs.size == 1) "1 song" else "${playlist.songs.size} songs",
                         onClick = {
-                            viewModel.addToPlaylists(listOf(playlist), song) { added, already, _ ->
-                                result = when {
-                                    added > 0 -> "Added to “${playlist.title}”"
-                                    already > 0 -> "Already in “${playlist.title}”"
-                                    else -> "Couldn't add to “${playlist.title}”"
-                                }
-                            }
+                            val added = OfflinePlaylists.add(listOf(playlist.id), listOf(song)).added
+                            result = if (added > 0) "Added to “${playlist.title}”" else "Already in “${playlist.title}”"
                         },
                     )
                 }

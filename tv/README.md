@@ -1,8 +1,13 @@
 # BitChord TV
 
 Android TV / Google TV build of BitChord: a remote-first Compose-for-TV interface
-(home, library, search, settings, a full-screen now-playing view with synced
-lyrics, display refresh-rate switching, spatial audio, and QR-code sign-in).
+(library, search, settings, a full-screen now-playing view with synced lyrics,
+display refresh-rate switching, spatial audio, and an optional PIN lock).
+
+It opens on Library: music on the TV and on USB drives, downloads, playlists kept
+on the device, liked songs and history, plus an SMB share or WebDAV server once
+one is set up. Search covers the library and any add-on servers that are on.
+There is no online catalogue and no sign-in.
 
 This module holds only what differs from the phone app. Everything else — the
 data and playback layers, resources, native code — is built straight from

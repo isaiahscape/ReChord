@@ -33,13 +33,13 @@ val localProps = Properties().apply {
  * Empty is a supported state, not a broken build: the field below is only the
  * *default* the address box on the Listen Together screen starts with, and
  * anything typed there wins and persists. So a fresh checkout without this line
- * builds and runs, and simply asks for an address the first time somebody opens
- * the screen. See ListenTogether.DEFAULT_SERVER.
+ * builds and runs, contacts no server, and keeps creating and joining off until
+ * somebody enters an address. See ListenTogether.defaultServer.
  */
 val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
         ?: System.getenv("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
-        ?: "https://bitchord-listen-together.onrender.com"
+        ?: ""
     ).trim().trimEnd('/')
 
 /*
@@ -61,7 +61,7 @@ val betaSuffix = ""
 
 android {
     namespace = "com.music.bitchord"
-    // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
+    // Compiled against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
 
     defaultConfig {
@@ -181,9 +181,8 @@ android {
              * shape the compiler emits, and the whole UI runs measurably slower.
              *
              * Nothing is renamed (-dontobfuscate), and every library that reaches
-             * for classes by name — Rhino running YouTube's player JavaScript,
-             * NewPipe, InnerTubeX, QuickJS, SMBJ and BouncyCastle, ONNX's JNI,
-             * protobuf-lite, Ktor — is kept whole: see proguard-rules.pro. What R8
+             * for classes by name — SMBJ and BouncyCastle, ONNX's JNI, Ktor — is
+             * kept whole: see proguard-rules.pro. What R8
              * is left to optimise is Compose, Media3, coroutines and our own
              * code, which is where the time goes. Checked on a device through the
              * `benchmark` build type below before it ships.
@@ -251,40 +250,6 @@ kotlin {
     }
 }
 
-/*
- * NewPipeExtractor ships its own org.schabi.newpipe.extractor.utils.Utils, and
- * app/src/main/java carries a patched copy at the same package path (see that
- * file for why it exists). A debug build keeps project and library dex separate,
- * so the project copy simply wins at class-load time and the two coexist; a
- * release build merges every input into one dex set, where D8 rejects the
- * duplicate type outright ("Utils is defined multiple times"). So the library's
- * copy is stripped from its jar before it reaches dexing, leaving exactly one
- * definition of the class in the build.
- *
- * The artifact is resolved on its own and non-transitive purely to re-jar it;
- * the transitive dependencies it would otherwise have carried are declared by
- * hand in the dependencies block below, since dropping the module drops them too.
- */
-val newPipeExtractorRaw: Configuration by configurations.creating {
-    isTransitive = false
-    isCanBeConsumed = false
-}
-dependencies {
-    newPipeExtractorRaw("com.github.TeamNewPipe:NewPipeExtractor:v0.26.3")
-}
-val newPipeExtractorStripped = tasks.register<org.gradle.api.tasks.bundling.Jar>(
-    "stripNewPipeExtractorUtils"
-) {
-    archiveFileName.set("NewPipeExtractor-v0.26.3-noutils.jar")
-    destinationDirectory.set(layout.buildDirectory.dir("stripped-libs"))
-    from(provider { newPipeExtractorRaw.map { zipTree(it) } }) {
-        // The class itself, plus any nested or synthetic siblings the upstream
-        // compiler emitted alongside it, so nothing from the jar's Utils survives.
-        exclude("org/schabi/newpipe/extractor/utils/Utils.class")
-        exclude("org/schabi/newpipe/extractor/utils/Utils\$*.class")
-    }
-}
-
 dependencies {
     implementation(project(":shared"))
     implementation(project(":sharedUi"))
@@ -310,7 +275,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     // ProcessLifecycleOwner: whether the app is on screen, for the open-app count.
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
-    // The scheduled check behind "Keep playlists updated"; see PlaylistSync.
+    // Work that outlives the screen: resuming downloads, Drive backups, scrobble retries.
     implementation("androidx.work:work-runtime-ktx:2.10.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
@@ -329,13 +294,10 @@ dependencies {
     // The lyrics share's video: a canvas clip, blurred, with the card laid over it.
     implementation("androidx.media3:media3-transformer:1.11.0")
     implementation("androidx.media3:media3-effect:1.11.0")
-    // Audio is progressive, but Apple serves its motion artwork as HLS — this
-    // is what lets the animated sleeve play it. See CanvasArtworkPlayer.
+    // An addon can answer a track with an HLS manifest rather than a file.
     implementation("androidx.media3:media3-exoplayer-hls:1.11.0")
-    // Source modules hand back manifests rather than files, and which kind is
-    // the backend's choice, not ours: the Tidal one served `.m3u8` until
-    // September 2026 and `.mpd` after it, for the same track and the same
-    // request. Without this artifact a DASH manifest is not merely unplayed —
+    // Or with a DASH one; which kind is the server's choice, not ours. Without
+    // this artifact a DASH manifest is not merely unplayed —
     // DefaultMediaSourceFactory cannot build a source for it, falls back to
     // progressive, and the extractors try to sniff XML as audio
     // (ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED). See withResolvedStreamType.
@@ -383,9 +345,9 @@ dependencies {
     implementation("com.halilibo.compose-richtext:richtext-ui-material3:0.20.0")
     implementation("com.halilibo.compose-richtext:richtext-commonmark:0.20.0")
 
-    // ---- Innertube (YouTube Music) client: Ktor + kotlinx.serialization ----
-    // Ktor and serialization are held at InnerTubeX's versions (below) so the
-    // upgrade it forces is explicit rather than resolved behind our backs.
+    // ---- HTTP: Ktor + kotlinx.serialization ----
+    // At the versions :shared declares, so the two cannot drift. The OkHttp the
+    // app calls directly is the one ktor-client-okhttp exposes.
     implementation("io.ktor:ktor-client-core:3.6.0")
     implementation("io.ktor:ktor-client-okhttp:3.6.0")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.0")
@@ -395,36 +357,12 @@ dependencies {
     // ---- Discord Rich Presence: the gateway is a WebSocket, so Ktor needs the plugin ----
     implementation("io.ktor:ktor-client-websockets:3.6.0")
 
-    // ---- YouTube stream extraction: live-benchmarked client catalog + cipher tiers ----
-    implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.13.2")
-
-    // ---- Stream resolution: NewPipe solves YouTube's signature + `n` throttling ----
-    // Pinned to v0.26.3, not the newer v0.26.4: v0.26.4's player-JS parser fails with
-    // "Could not parse deobfuscation function" on the current player build, which blocks
-    // WEB_REMIX's ciphered formats entirely. v0.26.3 solves the same signatures cleanly
-    // against the same player JS — confirmed side by side against PixelMusic-ref, which
-    // pins v0.26.3 and doesn't hit the parse failure.
-    //
-    // Consumed as a stripped jar rather than as the module, so its own
-    // Utils.class does not reach dexing. See newPipeExtractorStripped above; the
-    // transitive dependencies the module would have brought are listed here
-    // because dropping its artifact drops them too. If the version changes,
-    // re-derive this list with
-    //   ./gradlew :app:dependencies --configuration prodReleaseRuntimeClasspath
-    implementation(files(newPipeExtractorStripped))
-    implementation("com.github.TeamNewPipe:nanojson:e9d656ddb49a412a5a0a5d5ef20ca7ef09549996")
-    implementation("org.jsoup:jsoup:1.22.2")
+    // Annotations only: the crypto library below refers to them without
+    // carrying them, which R8 reports as missing classes.
     implementation("com.google.code.findbugs:jsr305:3.0.2")
-    implementation("com.google.protobuf:protobuf-javalite:4.35.0")
-    implementation("org.mozilla:rhino:1.8.1")
-    implementation("org.mozilla:rhino-engine:1.8.1")
 
     // ---- Auth/session storage ----
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
-
-    // ---- JS module execution: QuickJS VM for style source plugins ----
-    // Used only by QuickJsExecutor's module sources: InnerTubeX 0.11+ no longer uses QuickJS.
-    implementation("io.github.dokar3:quickjs-kt-android:1.0.14")
 
     // ---- SMB file shares: pure-Java SMB2/3 client (listing + streaming) ----
     implementation("com.hierynomus:smbj:0.15.0")

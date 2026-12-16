@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -83,11 +81,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
-import com.music.bitchord.data.model.MoodGenre
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
-import com.music.bitchord.ui.screens.MOOD_CARD_ASPECT
-import com.music.bitchord.ui.screens.MoodGenreSleeve
 import com.music.bitchord.ui.tv.theme.TvDimensions
 import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvType
@@ -226,18 +221,6 @@ fun TvChromeScrollEffect(state: LazyListState) {
     LaunchedEffect(requests) { if (requests != seen) state.animateScrollToItem(0) }
 }
 
-@Composable
-fun TvChromeScrollEffect(state: LazyGridState) {
-    val chrome = LocalTvChrome.current
-    val scrolled by remember(state) {
-        derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 32 }
-    }
-    LaunchedEffect(scrolled, chrome.epoch) { chrome.contentScrolled = scrolled }
-    val seen = remember { chrome.scrollToTopRequests }
-    val requests = chrome.scrollToTopRequests
-    LaunchedEffect(requests) { if (requests != seen) state.animateScrollToItem(0) }
-}
-
 /** For screens that never scroll under the bar (two-pane Library, Settings). */
 @Composable
 fun TvChromePinned() {
@@ -256,17 +239,6 @@ fun TvChromePinned() {
 @OptIn(ExperimentalFoundationApi::class)
 private object TvRowNoScrollSpec : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
-}
-
-/**
- * A feed's vertical scroll: the focused shelf is brought to one fixed line —
- * where the first shelf's cards rest — so the shelf in focus, captions and all,
- * is always wholly on screen, and every shelf stops in the same place.
- */
-@OptIn(ExperimentalFoundationApi::class)
-private class TvFeedScrollSpec(private val anchor: Float) : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-        offset - anchor
 }
 
 /**
@@ -342,8 +314,7 @@ fun <T> TvRow(
 }
 
 /**
- * A page that isn't all shelves (an artist page: a hero, then sections): a
- * focused element is scrolled only far enough to sit inside [top] and [bottom]
+ * A page with a header over a list: a focused element is scrolled only far enough to sit inside [top] and [bottom]
  * margins — enough below it for a lockup's caption. Always the remaining
  * distance to that edge, so it gives the same answer every frame of the scroll.
  */
@@ -367,15 +338,6 @@ fun ProvideTvComfortScrolling(top: Dp, bottom: Dp, content: @Composable () -> Un
     val spec = remember(density, top, bottom) {
         with(density) { TvComfortScrollSpec(top.toPx(), bottom.toPx()) }
     }
-    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
-}
-
-/** Brings a focused shelf in [content] to [anchor] from the top; see [TvFeedScrollSpec]. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun ProvideTvFeedScrolling(anchor: Dp, content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    val spec = remember(density, anchor) { TvFeedScrollSpec(with(density) { anchor.toPx() }) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
 }
 
@@ -520,36 +482,6 @@ fun TvShelfTitle(
             }
         }
         trailing?.invoke(this)
-    }
-}
-
-/**
- * A titled horizontal shelf. Rows run edge to edge — the first card starts at the
- * safe margin and the rest bleed off the right edge, as on Apple TV — with room
- * above and below for a lifted card's growth and shadow.
- */
-@Composable
-fun <T> TvShelf(
-    title: String,
-    items: List<T>,
-    key: (T) -> Any,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    spacing: Dp = TvDimensions.CardSpacing,
-    contentType: (T) -> Any? = { null },
-    trailing: (@Composable RowScope.() -> Unit)? = null,
-    itemContent: @Composable (T) -> Unit,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        TvShelfTitle(title = title, subtitle = subtitle, trailing = trailing)
-        TvRow(
-            items = items,
-            key = key,
-            spacing = spacing,
-            contentType = contentType,
-        ) { _, item ->
-            itemContent(item)
-        }
     }
 }
 
@@ -831,27 +763,6 @@ fun TvSongRow(
     }
 }
 
-/**
- * A mood or genre card — the phone's own sleeve ([MoodGenreSleeve]: colour stripe,
- * duotone cover, title), lifted on focus.
- */
-@Composable
-fun TvMoodCard(
-    item: MoodGenre,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    MoodGenreSleeve(
-        item = item,
-        titleStyle = TvType.Body.copy(fontSize = 14.sp),
-        modifier = modifier
-            .aspectRatio(MOOD_CARD_ASPECT)
-            .tvLift(interaction, RoundedCornerShape(13.dp), focusedScale = 1.07f)
-            .tvClick(interaction, onClick = onClick),
-    )
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Status
 // ─────────────────────────────────────────────────────────────────────────────
@@ -883,39 +794,6 @@ fun TvActivityIndicator(
                     end = Offset(center.x, center.y - radius * 0.94f),
                     strokeWidth = stroke,
                     cap = StrokeCap.Round,
-                )
-            }
-        }
-    }
-}
-
-/** Resting placeholders for a shelf that hasn't loaded. Static, so they cost nothing to draw. */
-@Composable
-fun TvShelfPlaceholder(
-    modifier: Modifier = Modifier,
-    count: Int = 6,
-    width: Dp = 128.dp,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .padding(horizontal = TvDimensions.SafeMarginHorizontal)
-                .size(width = 144.dp, height = 14.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(Color.White.copy(alpha = 0.06f)),
-        )
-        Spacer(modifier = Modifier.height(14.dp))
-        Row(
-            modifier = Modifier.padding(horizontal = TvDimensions.SafeMarginHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(TvDimensions.CardSpacing),
-        ) {
-            repeat(count) {
-                Box(
-                    modifier = Modifier
-                        .width(width)
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.06f)),
                 )
             }
         }

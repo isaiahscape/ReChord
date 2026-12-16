@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,8 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,9 +42,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,9 +75,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.media3.common.Player
 import com.music.bitchord.data.NerdStats
-import com.music.bitchord.data.canvas.CanvasArtwork
-import com.music.bitchord.data.canvas.CanvasRepository
-import com.music.bitchord.data.canvas.CanvasSource
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
@@ -96,7 +88,6 @@ import com.music.bitchord.sharedui.resources.ic_player_previous
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.data.settings.TvPlayerStyle
 import com.music.bitchord.ui.player.ArtworkMeshBackdrop
-import com.music.bitchord.ui.player.CanvasArtworkPlayer
 import com.music.bitchord.ui.player.SyncedLyricsPanel
 import com.music.bitchord.ui.player.rememberArtworkMesh
 import com.music.bitchord.ui.tv.components.TvActivityIndicator
@@ -169,13 +160,6 @@ internal fun TvNowPlayingStage(
 ) {
     // While the transport is up the lyrics fade out above it rather than run under it.
     val underControls by animateFloatAsState(if (controlsVisible) 1f else 0f, tween(320), label = "lyricsFade")
-    val canvasEnabled by AppSettings.animatedCanvas.collectAsState()
-    val disableSpotifyCanvas by AppSettings.disableSpotifyCanvas.collectAsState()
-    var canvas by remember(song.videoId) { mutableStateOf<CanvasArtwork?>(null) }
-    LaunchedEffect(song.videoId, canvasEnabled, disableSpotifyCanvas) {
-        canvas = null
-        canvas = if (canvasEnabled) CanvasRepository.canvasFor(song) else null
-    }
     val side by animateFloatAsState(if (showLyrics) 1f else 0f, tween(520), label = "artToSide")
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -205,9 +189,6 @@ internal fun TvNowPlayingStage(
                 },
         ) {
             TvArtwork(url = song.thumbnailUrl, px = 720, shape = RectangleShape, modifier = Modifier.fillMaxSize())
-            canvas?.takeIf { !disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY }?.let {
-                CanvasArtworkPlayer(canvas = it, isPlaying = isPlaying, modifier = Modifier.fillMaxSize())
-            }
         }
 
         // With the transport away, the song is named under the cover: the title and
@@ -335,7 +316,8 @@ internal fun TvTransport(
     onScrub: (Long) -> Unit,
     onSelectOnScrubber: () -> Unit,
     onOpenUpNext: () -> Unit,
-    onToggleLike: () -> Unit,
+    /** Null hides the button: only a song that is a file can be liked. */
+    onToggleLike: (() -> Unit)?,
     onToggleLyrics: () -> Unit,
     onToggleUpNext: () -> Unit,
     onMore: () -> Unit,
@@ -367,11 +349,13 @@ internal fun TvTransport(
                 TvQualityLine(showStats = showStats, modifier = Modifier.padding(top = 6.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                TvTransportButton(
-                    icon = if (isLiked) BitChordIcons.StarFilled else BitChordIcons.Star,
-                    contentDescription = if (isLiked) "Unfavorite" else "Favorite",
-                    onClick = onToggleLike,
-                )
+                if (onToggleLike != null) {
+                    TvTransportButton(
+                        icon = if (isLiked) BitChordIcons.StarFilled else BitChordIcons.Star,
+                        contentDescription = if (isLiked) "Unfavorite" else "Favorite",
+                        onClick = onToggleLike,
+                    )
+                }
                 TvTransportButton(
                     icon = BitChordIcons.LyricsQuote,
                     contentDescription = "Lyrics",
@@ -674,19 +658,17 @@ private fun khz(hz: Int): String {
 // Up Next
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** What plays after this song, with the queue's Shuffle, Repeat and Autoplay. */
+/** What plays after this song, with the queue's Shuffle and Repeat. */
 @Composable
 internal fun TvUpNext(
     queue: List<Song>,
     currentIndex: Int,
     shuffle: Boolean,
     repeatMode: Int,
-    autoplay: Boolean,
     firstCardFocus: FocusRequester,
     onJump: (Int) -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
-    onToggleAutoplay: () -> Unit,
 ) {
     val upcoming = remember(queue, currentIndex) { queue.drop(currentIndex + 1) }
     Column {
@@ -717,18 +699,11 @@ internal fun TvUpNext(
                     size = 32.dp,
                     onClick = onCycleRepeat,
                 )
-                TvTransportButton(
-                    icon = BitChordIcons.Infinity,
-                    contentDescription = "Autoplay",
-                    active = autoplay,
-                    size = 32.dp,
-                    onClick = onToggleAutoplay,
-                )
             }
         }
         if (upcoming.isEmpty()) {
             Text(
-                text = if (autoplay) "Similar music will play when this song ends." else "Nothing is queued after this song.",
+                text = "Nothing is queued after this song.",
                 style = TvType.Callout,
                 color = TvGlass.TextSecondary,
                 modifier = Modifier
@@ -832,7 +807,7 @@ internal fun TvNothingPlaying(onBrowse: () -> Unit, modifier: Modifier = Modifie
         Text(text = "Not Playing", style = TvType.Title, color = TvGlass.TextPrimary)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Choose something from Home, Explore or your Library.",
+            text = "Choose something from your Library or from Search.",
             style = TvType.Callout,
             color = TvGlass.TextSecondary,
             textAlign = TextAlign.Center,

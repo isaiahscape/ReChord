@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 enum class TvRefreshRatePreference(val label: String, val description: String) {
     SYSTEM_AUTO("Auto (Recommended)", "Allows the TV and Android system to manage the display refresh rate dynamically."),
     SMOOTH_60("Smooth 60 Hz", "Requests standard 60 Hz interface motion at native resolution."),
-    ULTRA_120("Ultra 120 Hz", "Requests up to 120 fps for interface motion on compatible displays. Canvas video maintains native source frame rate.");
+    ULTRA_120("Ultra 120 Hz", "Requests up to 120 fps for interface motion on compatible displays.");
 
     companion object {
         fun fromString(value: String): TvRefreshRatePreference = when (value.uppercase()) {

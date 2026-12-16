@@ -30,13 +30,13 @@ import com.music.bitchord.BuildConfig
 import com.music.bitchord.data.AppUpdateChecker
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.TvSettings
-import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.tv.TvAppMark
 import com.music.bitchord.ui.tv.audio.TvSpatialAudioEngine
 import com.music.bitchord.ui.tv.components.TvChromePinned
 import com.music.bitchord.ui.tv.components.TvListHeader
 import com.music.bitchord.ui.tv.components.TvListRow
 import com.music.bitchord.ui.tv.dialogs.TvAboutDialog
+import com.music.bitchord.ui.tv.dialogs.TvAppLockDialog
 import com.music.bitchord.ui.tv.dialogs.TvEqualizerDialog
 import com.music.bitchord.ui.tv.dialogs.TvLyricsSourcesDialog
 import com.music.bitchord.ui.tv.dialogs.TvRefreshRateDialog
@@ -51,7 +51,7 @@ import com.music.bitchord.ui.tv.theme.TvGlass
 import com.music.bitchord.ui.tv.theme.TvType
 
 // Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
-private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, Update, About }
+private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Scrobbling, LyricsSources, AppLock, Update, About }
 
 private const val DefaultBlurb = "Playback, sound and display preferences for ReChord on this TV."
 
@@ -62,26 +62,17 @@ private const val DefaultBlurb = "Playback, sound and display preferences for Re
  */
 @Composable
 fun TvSettingsScreen(
-    viewModel: MainViewModel,
-    onOpenAccount: () -> Unit,
     onRunSetupAgain: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TvChromePinned()
-    val signedIn by viewModel.signedIn.collectAsState()
-    val account by viewModel.account.collectAsState()
-
     val automix by AppSettings.smartFadeEnabled.collectAsState()
     val crossfade by AppSettings.crossfadeSeconds.collectAsState()
-    val autoplay by AppSettings.autoplay.collectAsState()
     val skipSilence by AppSettings.skipSilence.collectAsState()
     val eqEnabled by AppSettings.equalizerEnabled.collectAsState()
     val spatial by TvSettings.spatialAudioEnabled.collectAsState()
-    val loudness by AppSettings.loudnessNormalization.collectAsState()
     val syncedLyrics by AppSettings.syncedLyrics.collectAsState()
     val lyricsSources by AppSettings.lyricsSources.collectAsState()
-    val canvas by AppSettings.animatedCanvas.collectAsState()
-    val lyricsCanvas by TvSettings.tvLyricsCanvasEnabled.collectAsState()
     val nerdStats by AppSettings.showNerdStats.collectAsState()
     val themeId by TvSettings.tvTheme.collectAsState()
     val playerStyle by TvSettings.tvPlayerStyle.collectAsState()
@@ -92,6 +83,7 @@ fun TvSettingsScreen(
 
     var blurb by remember { mutableStateOf(DefaultBlurb) }
     var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
+    var appLocked by remember { mutableStateOf(TvSettings.isAppLocked()) }
     val update by AppUpdateChecker.available.collectAsState()
 
     Row(
@@ -131,16 +123,6 @@ fun TvSettingsScreen(
             contentPadding = PaddingValues(end = TvDimensions.SafeMarginHorizontal, bottom = 38.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            item { TvListHeader("Account") }
-            item {
-                TvListRow(
-                    title = "YouTube Music",
-                    value = if (signedIn) account?.name ?: "Signed In" else "Sign In",
-                    onFocused = { blurb = "Your library, playlists and recommendations come from this account." },
-                    onClick = onOpenAccount,
-                )
-            }
-
             item { TvListHeader("Playback") }
             item {
                 TvListRow(
@@ -165,14 +147,6 @@ fun TvSettingsScreen(
                             },
                         )
                     },
-                )
-            }
-            item {
-                TvListRow(
-                    title = "Autoplay",
-                    value = onOff(autoplay),
-                    onFocused = { blurb = "When the queue ends, keeps playing music similar to what you were listening to." },
-                    onClick = { AppSettings.setAutoplay(!autoplay) },
                 )
             }
             item {
@@ -204,14 +178,6 @@ fun TvSettingsScreen(
                     },
                 )
             }
-            item {
-                TvListRow(
-                    title = "Sound Check",
-                    value = onOff(loudness),
-                    onFocused = { blurb = "Plays every song at the same perceived loudness." },
-                    onClick = { AppSettings.setLoudnessNormalization(!loudness) },
-                )
-            }
 
             item { TvListHeader("Now Playing") }
             item {
@@ -228,22 +194,6 @@ fun TvSettingsScreen(
                     value = "${lyricsSources.size} On",
                     onFocused = { blurb = "Choose which lyric databases to ask, and in what order." },
                     onClick = { sheet = SettingsSheet.LyricsSources },
-                )
-            }
-            item {
-                TvListRow(
-                    title = "Motion Artwork",
-                    value = onOff(canvas),
-                    onFocused = { blurb = "Plays a song's looping video artwork behind the player, when it has one." },
-                    onClick = { AppSettings.setAnimatedCanvas(!canvas) },
-                )
-            }
-            item {
-                TvListRow(
-                    title = "Motion Artwork in Lyrics",
-                    value = onOff(lyricsCanvas),
-                    onFocused = { blurb = "Keeps the video artwork playing behind full-screen lyrics." },
-                    onClick = { TvSettings.setTvLyricsCanvasEnabled(!lyricsCanvas) },
                 )
             }
             item {
@@ -334,6 +284,14 @@ fun TvSettingsScreen(
             }
             item {
                 TvListRow(
+                    title = "App Lock",
+                    value = onOff(appLocked),
+                    onFocused = { blurb = "Asks for a 4-digit PIN each time ReChord opens." },
+                    onClick = { sheet = SettingsSheet.AppLock },
+                )
+            }
+            item {
+                TvListRow(
                     title = "Set Up Again",
                     onFocused = { blurb = "Go through the first-time setup again." },
                     onClick = onRunSetupAgain,
@@ -356,6 +314,13 @@ fun TvSettingsScreen(
         SettingsSheet.Equalizer -> TvEqualizerDialog(onDismiss = { sheet = null })
         SettingsSheet.Scrobbling -> TvScrobbleDialog(onDismiss = { sheet = null })
         SettingsSheet.LyricsSources -> TvLyricsSourcesDialog(onDismiss = { sheet = null })
+        SettingsSheet.AppLock -> TvAppLockDialog(
+            locked = appLocked,
+            onDismiss = {
+                appLocked = TvSettings.isAppLocked()
+                sheet = null
+            },
+        )
         SettingsSheet.Update -> update?.let { TvUpdateDialog(update = it, onDismiss = { sheet = null }) }
         SettingsSheet.About -> TvAboutDialog(onDismiss = { sheet = null })
         null -> Unit

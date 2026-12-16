@@ -36,12 +36,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
-import com.music.bitchord.data.LikeState
-import com.music.bitchord.data.model.LikeStatus
+import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.TvSettings
 import com.music.bitchord.playback.PlayerState
-import com.music.bitchord.playback.toggleAutoplay
 import com.music.bitchord.playback.toggleShuffle
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.tv.dialogs.TvSongActionMenuDialog
@@ -101,10 +99,10 @@ fun TvNowPlayingScreen(
 
     val lyrics by viewModel.lyrics.collectAsState()
     val lyricsChecked by viewModel.lyricsChecked.collectAsState()
-    val likeOverrides by LikeState.overrides.collectAsState()
-    val isLiked = likeOverrides[song.videoId] == LikeStatus.LIKE
+    val liked by OfflinePlaylists.liked.collectAsState()
+    val canLike = song.localUri != null
+    val isLiked = song.localUri?.let { it in liked } == true
     val shuffle by com.music.bitchord.playback.QueueShuffle.enabled.collectAsState()
-    val autoplay by AppSettings.autoplay.collectAsState()
     val playerStyle by TvSettings.tvPlayerStyle.collectAsState()
 
     LaunchedEffect(song.videoId, durationMs) {
@@ -190,6 +188,13 @@ fun TvNowPlayingScreen(
             delay(60)
             runCatching { upNextFocus.requestFocus() }
         } else if (controlsVisible) {
+            runCatching { scrubberFocus.requestFocus() }
+        }
+    }
+
+    // The like button goes away with a song that can't be liked, and focus on it would be lost.
+    LaunchedEffect(canLike) {
+        if (!canLike && controlsVisible && !upNextOpen && sheet == null) {
             runCatching { scrubberFocus.requestFocus() }
         }
     }
@@ -281,7 +286,7 @@ fun TvNowPlayingScreen(
                     if (scrubTarget != null) commitScrub() else togglePlay()
                 },
                 onOpenUpNext = { upNextOpen = true },
-                onToggleLike = { viewModel.toggleLike(song.videoId) },
+                onToggleLike = if (canLike) ({ OfflinePlaylists.toggleLike(song); Unit }) else null,
                 onToggleLyrics = { lyricsHidden = !lyricsHidden },
                 onToggleUpNext = { upNextOpen = !upNextOpen },
                 onMore = { sheet = PlayerSheet.Menu },
@@ -291,7 +296,6 @@ fun TvNowPlayingScreen(
                         currentIndex = playerState.queueIndex,
                         shuffle = shuffle,
                         repeatMode = playerState.repeatMode,
-                        autoplay = autoplay,
                         firstCardFocus = upNextFocus,
                         onJump = { index ->
                             mediaController?.seekToDefaultPosition(index)
@@ -309,7 +313,6 @@ fun TvNowPlayingScreen(
                                 it.repeatMode = next
                             }
                         },
-                        onToggleAutoplay = { mediaController?.toggleAutoplay() },
                     )
                 },
             )
@@ -325,10 +328,7 @@ fun TvNowPlayingScreen(
     when (sheet) {
         PlayerSheet.Menu -> TvSongActionMenuDialog(
             song = song,
-            isLiked = isLiked,
-            viewModel = viewModel,
             mediaController = mediaController,
-            onToggleLike = { viewModel.toggleLike(song.videoId) },
             onDismiss = { sheet = null },
         )
         null -> Unit

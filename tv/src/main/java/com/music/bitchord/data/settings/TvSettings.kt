@@ -37,8 +37,6 @@ object TvSettings {
     val tvSetupVersionCompleted = MutableStateFlow(0)
     val tvLiquidGlassEnabled = MutableStateFlow(true)
     val tvBlurIntensity = MutableStateFlow(0.85f)
-    val tvLyricsCanvasEnabled = MutableStateFlow(true)
-    val tvVideoAuto1080p = MutableStateFlow(true)
     val tvNavLayout = MutableStateFlow("left_rail")
     val tvPlayerStyle = MutableStateFlow(TvPlayerStyle.DEFAULT)
 
@@ -60,8 +58,6 @@ object TvSettings {
         tvUiScale.value = prefs.getFloat(KEY_TV_UI_SCALE, 1.0f).coerceIn(0.8f, 1.4f)
         tvLiquidGlassEnabled.value = prefs.getBoolean(KEY_TV_LIQUID_GLASS, true)
         tvBlurIntensity.value = prefs.getFloat(KEY_TV_BLUR_INTENSITY, 0.85f).coerceIn(0.0f, 1.0f)
-        tvLyricsCanvasEnabled.value = prefs.getBoolean(KEY_TV_LYRICS_CANVAS, true)
-        tvVideoAuto1080p.value = prefs.getBoolean(KEY_TV_VIDEO_AUTO_1080P, true)
         tvNavLayout.value = prefs.getString(KEY_TV_NAV_LAYOUT, "left_rail") ?: "left_rail"
         tvPlayerStyle.value = runCatching {
             TvPlayerStyle.valueOf(prefs.getString(KEY_TV_PLAYER_STYLE, null) ?: TvPlayerStyle.DEFAULT.name)
@@ -96,16 +92,6 @@ object TvSettings {
         val clamped = intensity.coerceIn(0.0f, 1.0f)
         tvBlurIntensity.value = clamped
         save { putFloat(KEY_TV_BLUR_INTENSITY, clamped) }
-    }
-
-    fun setTvLyricsCanvasEnabled(enabled: Boolean) {
-        tvLyricsCanvasEnabled.value = enabled
-        save { putBoolean(KEY_TV_LYRICS_CANVAS, enabled) }
-    }
-
-    fun setTvVideoAuto1080p(enabled: Boolean) {
-        tvVideoAuto1080p.value = enabled
-        save { putBoolean(KEY_TV_VIDEO_AUTO_1080P, enabled) }
     }
 
     fun setSpatialAudioEnabled(enabled: Boolean) {
@@ -235,6 +221,31 @@ object TvSettings {
         TvPinThrottle.resetAll()
     }
 
+    /**
+     * Whether the app itself is locked. A PIN set while this TV had accounts is
+     * filed under that account's profile and still counts: the app stays locked,
+     * and any PIN stored here opens it, so nobody who set one is shut out and
+     * nobody loses the lock.
+     */
+    fun isAppLocked(): Boolean = lockedIds().isNotEmpty()
+
+    /** Slow on purpose, once per stored PIN, so call it off the main thread. */
+    fun verifyAppPin(pin: String): Boolean = lockedIds().any { verifyProfilePin(it, pin) }
+
+    /** Makes [pin] the only one that opens the app. */
+    fun setAppPin(pin: String) {
+        wipeAllPins()
+        setProfilePin(APP_LOCK_ID, pin)
+    }
+
+    private fun lockedIds(): List<String> {
+        if (!this::prefs.isInitialized) return emptyList()
+        return prefs.all.keys
+            .filter { it.startsWith(KEY_PROFILE_PIN_PREFIX) }
+            .map { it.removePrefix(KEY_PROFILE_PIN_PREFIX) }
+            .filter(::isProfileLocked)
+    }
+
     fun getPinThrottleDelayRemainingMs(profileId: String): Long =
         TvPinThrottle.getDelayRemainingMs(profileId)
 
@@ -278,6 +289,9 @@ object TvSettings {
         return bytes
     }
 
+    /** What the app's own PIN is filed under, and what wrong entries are counted against. */
+    const val APP_LOCK_ID = "app"
+
     private const val KEY_PROFILE_PIN_PREFIX = "tv_profile_pin_"
     private const val PIN_HASH_PREFIX = "pbkdf2_sha256"
     private const val PIN_SALT_BYTES = 16
@@ -297,8 +311,6 @@ object TvSettings {
     private const val KEY_TV_UI_SCALE = "tv_ui_scale"
     private const val KEY_TV_LIQUID_GLASS = "tv_liquid_glass"
     private const val KEY_TV_BLUR_INTENSITY = "tv_blur_intensity"
-    private const val KEY_TV_LYRICS_CANVAS = "tv_lyrics_canvas"
-    private const val KEY_TV_VIDEO_AUTO_1080P = "tv_video_auto_1080p"
     private const val KEY_TV_NAV_LAYOUT = "tv_nav_layout"
     private const val KEY_TV_PLAYER_STYLE = "tv_player_style"
 }

@@ -1,11 +1,9 @@
 package com.music.bitchord.ui.tv.components
 
 import android.graphics.Bitmap
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,17 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,8 +61,8 @@ import kotlinx.coroutines.withContext
 private val cardColorCache = androidx.collection.LruCache<String, Color>(300)
 
 /**
- * A deep, saturated colour taken from the artwork — the footer of a Top Picks
- * card and the tint of the canvas behind everything. Decodes a 24px copy through
+ * A deep, saturated colour taken from the artwork — the wash over a page and the
+ * tint of the canvas behind everything. Decodes a 24px copy through
  * the app's shared loader, so the disk cache already holding the cover serves it.
  */
 @Composable
@@ -136,119 +128,6 @@ private fun sampleDominantColor(bitmap: Bitmap): Color {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Cards
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * The Apple Music "Top Picks" card: artwork over a footer tinted from it, title
- * and subtitle centred in the footer, an optional caption above the card.
- */
-@Composable
-fun TvCard(
-    title: String,
-    subtitle: String?,
-    artworkUrl: String?,
-    modifier: Modifier = Modifier,
-    cardWidth: Dp = 160.dp,
-    categoryLabel: String? = null,
-    aspectRatio: Float = 1.0f,
-    isCircle: Boolean = false,
-    isPlaying: Boolean = false,
-    badge: String? = null,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
-) {
-    if (isCircle) {
-        TvLockup(
-            title = title,
-            subtitle = subtitle,
-            artworkUrl = artworkUrl,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            width = cardWidth,
-            circle = true,
-            modifier = modifier,
-        )
-        return
-    }
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val footer = animateColorAsState(
-        targetValue = rememberDominantCardColor(artworkUrl),
-        animationSpec = tween(300),
-        label = "cardFooter",
-    )
-
-    Column(modifier = modifier.width(cardWidth)) {
-        if (!categoryLabel.isNullOrBlank()) {
-            Text(
-                text = categoryLabel,
-                style = TvType.Caption,
-                color = if (focused) TvGlass.TextPrimary else TvGlass.TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .tvLift(interaction, RoundedCornerShape(11.dp), focusedScale = 1.07f, elevation = 18.dp)
-                .tvClick(interaction, onLongClick = onLongClick, onClick = onClick)
-                .drawBehind { drawRect(footer.value) },
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(aspectRatio),
-            ) {
-                TvArtwork(url = artworkUrl, shape = RectangleShape, modifier = Modifier.fillMaxSize())
-                if (isPlaying) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                            .size(21.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.55f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        TvMiniEqualizer(isPlaying = true, barColor = Color.White, maxHeight = 9.dp)
-                    }
-                }
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(if (subtitle.isNullOrBlank()) 42.dp else 51.dp)
-                    .padding(horizontal = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = title,
-                    style = TvType.CardTitle.copy(fontWeight = FontWeight.W600),
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = TvType.Caption,
-                        color = Color.White.copy(alpha = 0.74f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Buttons
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -303,33 +182,6 @@ fun TvButton(
 // ─────────────────────────────────────────────────────────────────────────────
 // States
 // ─────────────────────────────────────────────────────────────────────────────
-
-@Composable
-fun TvErrorState(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(26.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(text = "Couldn't Load", style = TvType.Title.copy(fontSize = 19.sp), color = TvGlass.TextPrimary)
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = message,
-            style = TvType.Callout,
-            color = TvGlass.TextSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 416.dp),
-        )
-        Spacer(modifier = Modifier.height(19.dp))
-        TvButton(text = "Try Again", onClick = onRetry)
-    }
-}
 
 @Composable
 fun TvEmptyState(

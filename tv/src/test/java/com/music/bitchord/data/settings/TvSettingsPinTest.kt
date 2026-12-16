@@ -156,6 +156,48 @@ class TvSettingsPinTest {
         assertEquals("120000", fakePrefs.getString("tv_profile_pin_$profileId", null)!!.split(':')[1])
         assertTrue(TvSettings.verifyProfilePin(profileId, "2468"))
     }
+
+    @Test
+    fun testAppLockIsOffWithoutAPin() {
+        assertFalse(TvSettings.isAppLocked())
+        assertFalse(TvSettings.verifyAppPin("1234"))
+    }
+
+    @Test
+    fun testPinsSetUnderAccountProfilesStillLockAndOpenTheApp() {
+        TvSettings.setProfilePin("default:account_1", "1111")
+        TvSettings.setProfilePin("brand_2", "2222")
+
+        assertTrue(TvSettings.isAppLocked())
+        assertTrue(TvSettings.verifyAppPin("1111"))
+        assertTrue(TvSettings.verifyAppPin("2222"))
+        assertFalse(TvSettings.verifyAppPin("3333"))
+        // Opening the app takes nobody else's PIN away.
+        assertTrue(TvSettings.verifyAppPin("1111"))
+        assertTrue(TvSettings.isAppLocked())
+    }
+
+    @Test
+    fun testPlaintextPinFromAnOlderVersionOpensTheApp() {
+        fakePrefs.edit().putString("tv_profile_pin_old", "1234").commit()
+
+        assertTrue(TvSettings.isAppLocked())
+        assertFalse(TvSettings.verifyAppPin("9999"))
+        assertTrue(TvSettings.verifyAppPin("1234"))
+        assertTrue(TvSettings.isAppLocked())
+    }
+
+    @Test
+    fun testSettingTheAppPinReplacesEveryOtherPin() {
+        TvSettings.setProfilePin("profile_old", "1111")
+        TvSettings.setAppPin("5678")
+
+        assertTrue(TvSettings.verifyAppPin("5678"))
+        assertFalse(TvSettings.verifyAppPin("1111"))
+
+        TvSettings.wipeAllPins()
+        assertFalse(TvSettings.isAppLocked())
+    }
 }
 
 class FakeSharedPreferences : SharedPreferences {
