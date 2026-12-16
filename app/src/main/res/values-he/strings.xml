@@ -24,10 +24,7 @@
     <string name="search">חיפוש</string>
     <string name="clear_search">ניקוי חיפוש</string>
     <string name="library">ספרייה</string>
-    <string name="home">בית</string>
     <string name="play">הפעלה</string>
-    <string name="explore">גלה</string>
-    <string name="listen_now">האזן עכשיו</string>
     <string name="downloads">הורדות</string>
     <string name="downloaded_songs">שירים שהורדו</string>
     <string name="local_music">מוזיקה מקומית</string>
@@ -35,20 +32,12 @@
     <string name="on_device">במכשיר</string>
     <string name="playlists">פלייליסטים</string>
     <string name="new_playlist">פלייליסט חדש</string>
-    <string name="saved_to_youtube_music">נשמר ל-YouTube Music</string>
-    <string name="sign_in">התחברות</string>
-    <string name="sign_out">התנתקות</string>
-    <string name="signed_in">מחובר</string>
-    <string name="not_signed_in">לא מחובר</string>
     <string name="retry">ניסיון חוזר</string>
     <string name="shuffle">ערבוב</string>
     <string name="more">עוד</string>
     <string name="add_to_playlist">הוספה לפלייליסט</string>
-    <string name="add_to_library">הוספה לספרייה</string>
-    <string name="remove_from_library">הסרה מהספרייה</string>
     <string name="download_all">הורדת הכול</string>
     <string name="top_songs">השירים המובילים</string>
-    <string name="suggested">מומלץ</string>
     <string name="song_count">%1$d שיר</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d שיר</item>
@@ -82,11 +71,9 @@
     <string name="artists">אמנים</string>
     <string name="albums">אלבומים</string>
     <string name="no_album_metadata">אף אחת מהרצועות האלה לא מציינת מאיזה אלבום היא.</string>
-    <string name="search_empty">חפשו מיליוני שירים ב-YouTube Music.</string>
     <string name="recent_searches">חיפושים אחרונים</string>
     <string name="clear">ניקוי</string>
     <string name="search_hint">אמנים, שירים, מילות שיר ועוד</string>
-    <string name="recent_search_edit">עריכת “%1$s”</string>
     <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="storage_required_save">נדרשת גישה לאחסון כדי לשמור שירים</string>
     <string name="storage_required_read">נדרש אישור אחסון כדי לקרוא קובצי אודיו מקומיים</string>
@@ -134,7 +121,6 @@
     <string name="open_releases_page">פתיחת דף הגרסאות</string>
     <string name="whats_new">מה חדש</string>
     <string name="log_copied">היומן הועתק · %1$d שורות</string>
-    <string name="sign_in_youtube_music">התחברות ל-YouTube Music</string>
     <string name="sign_in_discord">התחברות ל-Discord</string>
     <string name="personalized_recommendations">קבל המלצות מותאמות אישית עבורך</string>
     <string name="play_next">נגן הבא</string>
@@ -164,7 +150,6 @@
     <string name="spatial_audio">אודיו מרחבי</string>
     <string name="spatial_audio_subtitle">מרחיב רצועות סטריאו לתחושה סוחפת יותר</string>
     <string name="spatial_audio_atmos_subtitle">מושהה עבור הרצועה הזו — Dolby Atmos כבר מרחבי</string>
-    <string name="animated_cover_cellular">הפעלת עטיפה מונפשת ברשת הסלולרית</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">השירים, האמנים, האלבומים והז\'אנרים המובילים שלך</string>
     <string name="work_out_genres">חישוב ז\'אנרים</string>
@@ -239,7 +224,6 @@
     <string name="disable_blend_effects">השבתת אפקטי מיזוג</string>
     <string name="disable_blend_effects_subtitle">מציג את סמלי הנגן, הטקסט והתפריטים הכהים בלבן רגיל במקום לצבוע אותם בצבעי העטיפה</string>
     <string name="full_screen_cover_art">עטיפת אלבום במסך מלא</string>
-    <string name="animated_cover_art">עטיפת אלבום מונפשת</string>
     <string name="synced_lyrics">מילות שיר מסונכרנות</string>
     <string name="synced_lyrics_subtitle">מדגיש את המילים בנגן בזמן שהן מושרות</string>
     <string name="lyrics_sources">מקורות מילות שיר</string>
@@ -249,7 +233,6 @@
     <string name="clear_image_cache">ניקוי מטמון תמונות</string>
     <string name="clear_image_cache_subtitle">משחרר שטח שתפוס על ידי עטיפות אלבומים</string>
     <string name="play_next_on_swipe">נגן הבא בהחלקה</string>
-    <string name="dont_repeat_songs">מניעת חזרה על שירים באותה הפעלה</string>
     <string name="stop_music_on_close">עצירת מוזיקה בסגירה מהאפליקציות האחרונות</string>
     <string name="stop_music_on_close_subtitle">עוצר את ההשמעה כשמחליקים את האפליקציה החוצה ממסך האפליקציות האחרונות</string>
     <string name="hide_volume_bar">הסתרת סרגל עוצמת הקול</string>
@@ -270,8 +253,6 @@
     <string name="full_screen_cover_art_subtitle">מותח את העטיפה עד לקצוות הנגן במקום עטיפה מרובעת</string>
     <string name="full_screen_detail_cover">עטיפת אלבום/פלייליסט במסך מלא</string>
     <string name="full_screen_detail_cover_subtitle">מותח את עטיפות האלבומים והפלייליסטים עד לקצוות העמוד במקום עטיפה ממוסגרת</string>
-    <string name="animated_cover_art_subtitle">מנגן את סרטון הלופ שמגיע עם חלק מההוצאות במקום עטיפה סטטית</string>
-    <string name="dont_repeat_songs_subtitle">ההשמעה האוטומטית לא תציע שיר שכבר הושמע או הוצע בהפעלה הנוכחית</string>
     <string name="download_quality_subtitle">%1$s לרצועה, ללא קשר לחיבור</string>
     <string name="filter_non_music_audio">סנן שמע שאינו מוזיקה</string>
     <string name="filter_non_music_audio_subtitle">מסתיר קטעים קצרים מ-30 שניות, קבצי WAV, הודעות קוליות, הקלטות וצלילי מערכת</string>
@@ -297,7 +278,6 @@
     <string name="activity_watching">צופה</string>
     <string name="add_to_queue">הוסף לתור</string>
     <string name="after_this_song">אחרי השיר הזה</string>
-    <string name="always_on">מופעל תמיד</string>
     <string name="api_token">אסימון API</string>
     <string name="audio_quality_connection">בעת חיבור ל-%1$s</string>
     <string name="back_in_future_version">יחזור בגרסה עתידית</string>
@@ -307,7 +287,6 @@
     <string name="connected_presence_off">מחובר, נוכחות כבויה</string>
     <string name="copy_log">העתק יומן</string>
     <string name="couldnt_find">לא מצאנו את %1$s</string>
-    <string name="couldnt_open_link">לא ניתן לפתוח קישור זה</string>
     <string name="create_playlist">צור רשימת השמעה</string>
     <string name="customize_card">התאם אישית כרטיס</string>
     <string name="customize_card_subtitle">סטטוס, ניסוח ושני הכפתורים</string>
@@ -325,7 +304,6 @@
     <string name="discord_token_description">הדבק את אסימון החשבון שלך בדיסקורד. הוא נשאר מוצפן על המכשיר הזה ונשלח רק לדיסקורד.</string>
     <string name="discord_token_rejected">דיסקורד דחתה את האסימון הזה.</string>
     <string name="discord_token_warning">דיסקורד אינה מציעה API המאפשר לאפליקציות להגדיר את הנוכחות שלך, ולכן תכונה זו מתחברת לחשבונך ומשתמשת בפרוטוקול של דיסקורד. האסימון שלך נשאר מוצפן במכשיר זה ונשלח רק לדיסקורד. הוא מעניק גישה מלאה לחשבון שלך, ואוטומציה של חשבון מפרה את תנאי דיסקורד. השתמש בו רק אם אתה מקבל את הסיכון.</string>
-    <string name="dislike">לא אוהב</string>
     <string name="done">בוצע</string>
     <string name="download">הורד</string>
     <string name="download_quality_dialog_subtitle">עבור קבצים השמורים במכשיר זה</string>
@@ -335,7 +313,6 @@
     <string name="enter_token_instead">הזן אסימון במקום זאת</string>
     <string name="enter_token_instead_subtitle">השתמש בזה אם עמוד ההתחברות אינו נטען</string>
     <string name="enter_token_to_enable">הזן אסימון כדי להפעיל</string>
-    <string name="first_button">כפתור ראשון</string>
     <string name="got_it">הבנתי</string>
     <string name="pause">השהה</string>
     <string name="shuffle_on">ערבוב מופעל</string>
@@ -350,37 +327,23 @@
     <string name="wifi_only_download_refusal">הורדות מוגבלות ל-Wi-Fi. כבה זאת בהגדרות כדי להשתמש בנתונים סלולריים.</string>
     <string name="pinned_playlist_limit">ניתן לנעוץ רק %1$d רשימות השמעה</string>
     <string name="downloaded_playlist">רשימת השמעה שהורדה</string>
-    <string name="library_sign_in_description">היכנס לחשבון הגוגל שלך כדי לראות את השירים שאהבת, רשימות ההשמעה והיסטוריית ה-YouTube Music.</string>
     <string name="downloads_progress">הורדות · %1$d%%</string>
     <string name="downloads_finished">הורדות · הסתיימו</string>
     <string name="downloading_progress">מוריד · %1$d%%</string>
     <string name="starting">מתחיל</string>
     <string name="saved_to_bitchord_folder">נשמר ב-Music/ReChord</string>
     <string name="nothing_downloading">שום דבר לא יורד</string>
-    <string name="nothing_to_explore">אין מה לחקור כרגע</string>
-    <string name="no_youtube_music_results">אין תוצאות מ-YouTube Music</string>
-    <string name="library_empty">שום דבר בספרייה שלך עדיין</string>
-    <string name="history_sign_in_required">היכנס כדי לראות למה האזנת</string>
     <string name="history_empty">שום דבר לא הושמע עדיין</string>
-    <string name="no_results">אין תוצאות</string>
     <string name="downloaded_playlist_empty">שום דבר מרשימת ההשמעה הזו לא נשאר במכשיר הזה</string>
     <string name="no_local_audio_found">לא נמצאו קבצי שמע במכשיר זה</string>
-    <string name="no_internet_connection">אין חיבור אינטרנט</string>
-    <string name="youtube_request_rejected">YouTube Music דחתה את הבקשה. נסה להתחבר שוב.</string>
-    <string name="something_went_wrong">משהו השתבש</string>
-    <string name="playlist_edit_failed">לא ניתן לעדכן את הפלייליסט. יש לנסות שוב.</string>
     <string name="unknown_artist">אמן לא ידוע</string>
     <string name="your_playlists">רשימות ההשמעה שלך</string>
-    <string name="who_can_see_it">מי יכול לראות את זה</string>
-    <string name="about_artist">אודות האמן</string>
-    <string name="about_album">אודות האלבום</string>
     <string name="nothing_matches">שום דבר כאן לא תואם ל-“%1$s”</string>
     <string name="close_search">סגור חיפוש</string>
     <string name="less">פחות</string>
     <string name="song_count_with_minutes">%1$s, %2$d דקות</string>
     <string name="song_count_with_duration">%1$s, %2$s</string>
     <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d דקות</string>
-    <string name="integrate_spotify_canvas">הגדר Spotify Canvas</string>
     <string name="lead_with_song">התחל עם השיר</string>
     <string name="lead_with_song_subtitle">שם את הכותרת בשורה המודגשת במקום את שם האמן</string>
     <string name="like">לייק</string>
@@ -388,7 +351,6 @@
     <string name="listenbrainz_token_description">הדבק את אסימון המשתמש של ListenBrainz כדי להפעיל scrobbling.</string>
     <string name="listening_history">היסטוריית האזנה</string>
     <string name="lyrics_sources_order">גררו את המקורות כדי לסדר אותם מחדש. הסדר קובע בין מילים שמתאימות באותה מידה.</string>
-    <string name="monthly_listeners">%1$s מאזינים חודשיים</string>
     <string name="name">שם</string>
     <string name="no_playlists_yet">עדיין אין רשימות השמעה. השתמש בשורה למעלה כדי ליצור אחת.</string>
     <string name="no_tracks_here">אין כאן רצועות</string>
@@ -417,18 +379,15 @@
     <string name="playlist_reordered">סדר הפלייליסט נשמר</string>
     <string name="save_order">שמור</string>
     <string name="reset_order">איפוס</string>
-    <string name="not_interested">לא מעניין אותי</string>
     <string name="tune_radio_to_this">כוונן רדיו לשיר זה</string>
     <string name="reset_to_default">אפס לברירת מחדל</string>
     <string name="rich_presence_footer">הראה במה אתה משחק בפרופיל דיסקורד שלך.</string>
     <string name="save_name">שמור שם</string>
     <string name="saved_to_downloads">נשמר בהורדות</string>
-    <string name="saved_to_youtube_music_account">נשמר בחשבון ה-YouTube Music שלך</string>
     <string name="scrobbling_footer">תעד את ההאזנות שלך ל-Last.fm ו-ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm ו-ListenBrainz מושהים בגרסה זו ויחזרו מאוחר יותר. חיבורים קיימים נשארים שמורים.</string>
     <string name="search_this_folder">חפש בתיקייה זו</string>
     <string name="search_this_list">חפש ברשימה זו</string>
-    <string name="second_button">כפתור שני</string>
     <string name="share">שתף</string>
     <string name="sharing_as">משתף כ-@%1$s</string>
     <string name="sharing_listens">משתף את ההאזנות שלך</string>
@@ -442,26 +401,7 @@
     <string name="sources_order_footer">אם למקור אין רצועה, ReChord מנסה את הבא. תוספים נבדקים מלמעלה למטה.</string>
     <string name="sources_order_header">מקורות, נוסו בסדר זה</string>
     <string name="sources_quality_capped">חיבור זה מוגדר מתחת לאיכות גבוהה, ולכן השידורים מומרים כדי להתאים למגבלה. הורדות אינן מושפעות.</string>
-    <string name="jiosaavn_mismatch_warning">עלול להתאים גרסה שגויה של שיר. ההפעלה על אחריותכם.</string>
-    <string name="enable_jiosaavn">להפעיל את JioSaavn?</string>
-    <string name="enable_anyway">להפעיל בכל זאת</string>
     <string name="sources_subtitle">מאיפה מגיע האודיו והסדר שבו נעשה שימוש</string>
-    <string name="source_matching">התאמת מקורות</string>
-    <string name="upgrade_length_slack">סבילות אורך רצועה</string>
-    <string name="upgrade_length_slack_subtitle">הפרש המשך המרבי המותר לזרם חלופי</string>
-    <string name="upgrade_length_slack_footer">סבילות גדולה יותר מקבלת יותר התאמות ממקורות; סבילות קטנה יותר מחמירה יותר. ברירת המחדל היא 5 שניות.</string>
-    <string name="seconds_short">%1$d שנ׳</string>
-    <string name="spdc_token">אסימון sp_dc</string>
-    <string name="spotify_canvas_setup">הגדרת Spotify</string>
-    <string name="spotify_canvas_setup_description">כדי להשתמש ב-Spotify Canvas, ספק את קובץ ה-cookie של sp_dc שלך מספוטיפיי.</string>
-    <string name="spotify_canvas_setup_steps">1. היכנס בכתובת open.spotify.com בדפדפן.
-2. פתח כלים למפתחים &gt; Application &gt; Cookies.
-3. העתק את הערך של העוגייה sp_dc.
-4. הדבק למטה.</string>
-    <string name="spotify_canvas_auto_hide">הסתרה אוטומטית של פקדי הנגן</string>
-    <string name="spotify_canvas_auto_hide_subtitle">מכווץ את חצי הנגן אחרי 5 שניות בזמן ש-Spotify Canvas פועל</string>
-    <string name="prioritize_spotify_canvas">העדפת Spotify Canvas</string>
-    <string name="prioritize_spotify_canvas_subtitle">לנסות את Spotify לפני Apple Music וספקי עטיפות מונפשות אחרים</string>
     <string name="status">סטטוס</string>
     <string name="status_dialog_message">מה החשבון שלך מראה בזמן שהנוכחות פעילה.</string>
     <string name="status_dnd">נא לא להפריע</string>
@@ -470,7 +410,6 @@
     <string name="status_idle_detail">סהר ענבר, מוצג כלא נמצא</string>
     <string name="status_online">מקוון</string>
     <string name="status_online_detail">נקודה ירוקה</string>
-    <string name="subscribers">%1$s מנויים</string>
     <string name="tap_to_connect">הקש כדי להתחבר</string>
     <string name="tap_to_sign_in">הקש כדי להיכנס</string>
     <string name="tap_to_sign_in_discord">הקש כדי להיכנס עם דיסקורד</string>
@@ -619,8 +558,6 @@
     <string name="swipe_plays_next">החלקה של שיר מנגנת אותו בהמשך</string>
     <string name="swipe_adds_to_queue">כאשר מושבת, החלקה מוסיפה את השיר לסוף התור</string>
     <string name="import_backup_warning">זה מחליף את ההגדרות והיסטוריית ההאזנה של מכשיר זה בתוכן הקובץ. ייצא את הנתונים הנוכחיים תחילה אם תרצה לשמור אותם.</string>
-    <string name="youtube_music_account">חשבון YouTube Music</string>
-    <string name="tap_to_sign_in_google">הקש כדי להתחבר עם גוגל</string>
     <string name="export_succeeded">הגדרות ו-%1$s יוצאו בהצלחה</string>
     <string name="export_failed">הייצוא נכשל: %1$s</string>
     <string name="import_succeeded">יובאו %1$s מ-v%2$s</string>
@@ -699,7 +636,6 @@
     <string name="listen_together">להאזין ביחד</string>
     <string name="listen_together_subtitle">שתפו קוד ונגנו את אותה מוזיקה, יחד</string>
     <string name="listen_together_in_party">במסיבה · %1$s</string>
-    <string name="listen_together_sign_in_footer">האזנה משותפת דורשת חשבון, כדי שכל מי שבמסיבה יראה מי עוד נמצא בה.</string>
     <string name="listen_together_server">שרת המסיבה</string>
     <string name="listen_together_server_online">מחובר · %1$d מ״ש</string>
     <string name="listen_together_server_online_fallback">מחובר (גיבוי ברירת מחדל) · %1$d מ״ש</string>
@@ -807,11 +743,8 @@
         <item quantity="other">%1$d רצועות</item>
     </plurals>
 
-    <string name="account_profiles_help">לחשבון Google יכולים להיות פרופילים אישיים ועסקיים, לכל אחד ספרייה והיסטוריה משלו.</string>
 
-    <string name="accounts">חשבונות</string>
 
-    <string name="add_account">הוסף חשבון</string>
 
     <string name="add_addon">הוסף תוסף</string>
 
@@ -843,7 +776,6 @@
 
     <string name="blur_unfocused_lyrics_subtitle">שומר על המיקוד בשורה הנוכחית</string>
 
-    <string name="brand_account">חשבון מותג</string>
 
     <string name="card_plays_format">%1$s השמעות</string>
 
@@ -851,16 +783,12 @@
 
     <string name="card_views_format">%1$s צפיות</string>
 
-    <string name="channel_session_unavailable">אין עדיין סשן כאן — פתח תחילה את YouTube Music</string>
 
     <string name="channel_switch_instructions">החלף באמצעות האווטאר, ואז לחץ על \'השתמש בערוץ זה\'</string>
 
     <string name="choose_a_channel">בחר ערוץ</string>
 
-    <string name="choose_profile">בחר פרופיל</string>
 
-    <string name="convert_to_audio">המר לאודיו</string>
-    <string name="convert_to_video">המרה לווידאו</string>
 
     <string name="converting_to_audio">ממיר לאודיו…</string>
 
@@ -868,7 +796,6 @@
 
     <string name="current_profile">פרופיל נוכחי</string>
 
-    <string name="default_youtube_profile">פרופיל ברירת מחדל של YouTube Music</string>
 
     <string name="dolby_atmos">Dolby Atmos</string>
 
@@ -877,12 +804,6 @@
     <string name="dolby_atmos_unavailable">מכשיר זה אינו תומך ב-Atmos, שירים ינוגנו בגרסה רגילה</string>
 
     <string name="export_compatible_downloads">ייצא הורדות תואמות</string>
-    <string name="sync_downloaded_playlists">שמירה על רשימות השמעה מעודכנות</string>
-    <string name="sync_downloaded_playlists_subtitle">בדיקה פעמיים ביום והורדה של שירים חדשים ברשימות ההשמעה שהורדת</string>
-    <string name="playlist_sync_ask_title">שירים חדשים ב-%1$s: %2$d</string>
-    <string name="playlist_sync_ask_text">יש להקיש כדי להוריד</string>
-    <string name="playlist_sync_done_title">נוספו אל %1$s: %2$d</string>
-    <string name="playlist_updates_channel">עדכוני רשימות השמעה</string>
 
     <string name="player_theme">ערכת נושא לנגן</string>
     <string name="player_theme_default">ברירת מחדל</string>
@@ -899,25 +820,17 @@
 
     <string name="liquid_glass_unavailable">דורש Android 12 ומעלה</string>
 
-    <string name="listen_as">האזן כ-</string>
 
     <string name="lyrics_debug_logs">יומני ניפוי שגיאות של מילים</string>
 
     <string name="lyrics_debug_logs_subtitle">הצג שאילתות API בזמן אמת בלוח המילים</string>
 
-    <string name="manage_accounts">נהל חשבונות</string>
 
     <string name="output_precision">דיוק פלט</string>
 
-    <string name="personal">אישי</string>
 
 
-    <string name="playlist_action">פלייליסט</string>
 
-    <string name="loudness_normalization">נרמול עוצמה</string>
-    <string name="loudness_normalization_subtitle">מביא כל רצועה לאותה עוצמה נשמעת</string>
-    <string name="loudness_off_on_speaker">השבתה ברמקול הטלפון</string>
-    <string name="loudness_off_on_speaker_subtitle">מכבה את נרמול עוצמת הקול בזמן ניגון ברמקול הטלפון</string>
     <string name="play_resets_shuffle">הפעלה מאפסת את הערבוב</string>
     <string name="play_resets_shuffle_subtitle">כבוי: הפעלה משאירה את הערבוב כפי שהשארת אותו. מופעל: הפעלת אלבום או רשימת השמעה מכבה את הערבוב כדי שינוגן לפי הסדר.</string>
     <string name="continue_next_album">המשך לאלבום הבא</string>
@@ -926,20 +839,14 @@
     <string name="loudness_target_subtitle">שקט יותר מתאים לאוזניות; חזק יותר לרכב או לרמקול הטלפון</string>
     <string name="loudness_target_value">%1$s LUFS</string>
     <string name="pipeline_loudness">עוצמה</string>
-    <string name="pipeline_loudness_gain">הגבר</string>
-    <string name="pipeline_loudness_measured">נמדד</string>
     <string name="pipeline_bit_exact">זהה ברמת הביט</string>
     <string name="loudness_measuring">מודד…</string>
     <string name="loudness_gain_db">%1$s dB</string>
-    <string name="loudness_lufs">%1$s LUFS</string>
 
-    <string name="profile_unavailable">אין עדיין פרופיל מחובר זמין בדף זה.</string>
 
     <string name="profiles">פרופילים</string>
 
-    <string name="radio_started">רדיו %1$s הופעל</string>
 
-    <string name="revert_to_original">שחזר למקור</string>
 
     <string name="scrobble_primary_artist_only">בצע סקרובל לאמן הראשי בלבד</string>
 
@@ -947,53 +854,37 @@
 
     <string name="select_all">בחר הכל</string>
 
-    <string name="selected_account">חשבון נבחר</string>
 
     <string name="shelf_100_on_repeat">בלופ חוזר</string>
 
-    <string name="shelf_artists_on_the_rise">אמנים בצמיחה</string>
 
     <string name="shelf_chart">מצעד</string>
 
-    <string name="shelf_charts">מצעדים</string>
 
     <string name="shelf_commute">בדרכים</string>
 
-    <string name="shelf_concerts">הופעות</string>
 
     <string name="shelf_energy_boosters">זריקת אנרגיה</string>
 
-    <string name="shelf_featured_playlists_for_you">פלייליסטים מומלצים עבורך</string>
 
     <string name="shelf_feel_good">מצב רוח טוב</string>
 
     <string name="shelf_focus">ריכוז</string>
 
-    <string name="shelf_for_you">עבורך</string>
 
-    <string name="shelf_forgotten_favorites">מועדפים שנשכחו</string>
 
-    <string name="shelf_from_the_community">מהקהילה</string>
 
-    <string name="shelf_from_your_library">מהספרייה שלך</string>
 
-    <string name="shelf_hits_today">הלהיטים של היום</string>
 
-    <string name="shelf_listen_again">האזן שוב</string>
 
-    <string name="shelf_mixed_for_you">מיקסים עבורך</string>
 
     <string name="shelf_new_albums_singles">אלבומים וסינגלים חדשים</string>
 
-    <string name="shelf_new_releases">יציאות חדשות</string>
 
     <string name="shelf_party">מסיבה</string>
 
-    <string name="shelf_quick_picks">בחירות מהירות</string>
 
-    <string name="shelf_recents">אחרונים</string>
 
-    <string name="shelf_recommended_music_videos">קליפים מומלצים</string>
 
     <string name="shelf_relax">רוגע</string>
 
@@ -1001,9 +892,7 @@
 
     <string name="shelf_sad">עצוב</string>
 
-    <string name="shelf_shorts">Shorts</string>
 
-    <string name="shelf_similar_to">דומה ל-%1$s</string>
 
     <string name="shelf_single">סינגל</string>
 
@@ -1011,17 +900,12 @@
 
     <string name="shelf_song_item">שיר</string>
 
-    <string name="shelf_top_music_videos">קליפים מובילים</string>
 
-    <string name="shelf_top_tunes_right_now">השירים החמים עכשיו</string>
 
-    <string name="shelf_trending">פופולרי עכשיו</string>
 
-    <string name="shelf_trending_community_playlists">פלייליסטים קהילתיים פופולריים</string>
 
     <string name="shelf_workout">אימון</string>
 
-    <string name="shelf_youtube_charts">מצעדי YouTube</string>
 
     <string name="sort_date_added_oldest">תאריך הוספה (מהישן לחדש)</string>
 
@@ -1037,27 +921,18 @@
 
     <string name="source_already_added">כבר נוסף בתור %1$s</string>
 
-    <string name="source_skipped_by_quality">לא בשימוש ב-%1$s · איכות הוגדרה ל-%2$s</string>
 
     <string name="source_unrecognised">ReChord לא זיהה את הקישור הזה</string>
 
-    <string name="start_radio">הפעל רדיו</string>
 
-    <string name="subscribe">הירשם כמנוי</string>
 
-    <string name="subscriptions">מנויים</string>
 
-    <string name="switch_account">החלף חשבון</string>
 
-    <string name="switch_profile_hint">החלף באמצעות האווטאר, ואז השתמש בפרופיל זה.</string>
 
-    <string name="unsubscribe">בטל מנוי</string>
 
-    <string name="upgrade_quality">שדרג איכות</string>
 
     <string name="use_this_channel">השתמש בערוץ זה</string>
 
-    <string name="use_this_profile">השתמש בפרופיל זה</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>
@@ -1066,27 +941,21 @@
 
 
 
-    <string name="auto_quick_picks">Quick picks</string>
 
     <string name="auto_recents">Recent</string>
 
     <string name="auto_liked">Liked songs</string>
 
-    <string name="auto_login_title">Sign in to YouTube on your phone</string>
 
-    <string name="auto_login_subtitle">Open ReChord on your phone to sign in</string>
 
     <string name="auto_empty_recents_title">No recent songs</string>
 
     <string name="auto_empty_recents_subtitle">Songs you play will appear here</string>
 
-    <string name="auto_empty_quick_picks_title">No suggestions</string>
 
-    <string name="auto_empty_quick_picks_subtitle">Check your connection and try again</string>
 
     <string name="auto_empty_playlists_title">No playlists available</string>
 
-    <string name="auto_empty_playlists_subtitle">Check your connection and try again</string>
 
     <string name="auto_empty_liked_title">No liked songs</string>
 
@@ -1105,18 +974,9 @@
     <string name="settings_search_empty">No settings match “%1$s”</string>
 
 
-    <string name="content_preferences">Content Preferences</string>
     <string name="hide_recents">Hide Recents</string>
-    <string name="hide_home_videos">Hide videos from Home</string>
-    <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
     <string name="hide_top_picks">Hide Top Picks for You</string>
     <string name="hide_home_moods">Hide Find Your Mood</string>
-    <string name="square_video_thumbnails">Square video thumbnails</string>
-    <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
-    <string name="prefer_music_only">Prefer music-only version</string>
-    <string name="prefer_music_only_subtitle">Music videos play as their audio version, and the next track in the queue is converted ahead of time so Automix and crossfade work</string>
-    <string name="smart_version_alignment">יישור אודיו חכם</string>
-    <string name="smart_version_alignment_subtitle">ניתוח צורות הגל כדי למצוא בדיוק את רגע ההשמעה התואם</string>
 
     <string name="equalizer_footer">Shapes the sound inside ReChord, before it reaches the system.</string>
 
@@ -1280,7 +1140,6 @@
 
 
 
-    <string name="shared_link">Shared link</string>
 
     <string name="song_will_play_next">Song will play next</string>
 
@@ -1327,37 +1186,11 @@
     <string name="song_cache_unlimited_subtitle">אין מגבלה. האודיו במטמון יכול לגדול עד שהאחסון יתמלא.</string>
     <string name="clear_song_cache_title">לנקות את מטמון השירים?</string>
     <string name="clear_song_cache_warning">כל השירים במטמון יימחקו ותיקיית השירים במטמון תתרוקן. הם יוזרמו שוב בפעם הבאה שתנגן אותם.</string>
-    <string name="import_spotify">ייבוא מ-Spotify</string>
-    <string name="import_spotify_subtitle">מקישור לפלייליסט</string>
     <string name="local_playlist_subtitle">%1$d שירים · במכשיר זה</string>
     <string name="lossless_output_permission_denied">הרשאת מכשירים בקרבת מקום כבויה</string>
     <string name="lossless_output_permission_denied_detail">הקישו לפתיחת ההגדרות ולאישור מכשירים בקרבת מקום — בלעדיה לא נוכל לזהות את מקודד ה-Bluetooth שלכם</string>
     <string name="recent_album">אלבום אחרון</string>
-    <string name="recent_ep">EP אחרון</string>
-    <string name="recent_single">סינגל אחרון</string>
-    <string name="spotify">Spotify</string>
-    <string name="spotify_connect_subtitle">התחברו כדי לטעון את הפלייליסטים שלכם. ההשמעה משתמשת ב-YouTube Music.</string>
-    <string name="spotify_disconnect">התנתקות</string>
-    <string name="spotify_empty_playlists">אין פלייליסטים בחשבון זה</string>
-    <string name="spotify_empty_tracks">לפלייליסט זה אין שירים</string>
-    <string name="spotify_import_button">ייבוא</string>
-    <string name="spotify_import_description">הדביקו קישור לפלייליסט ציבורי. השירים יותאמו ב-YouTube Music.</string>
-    <string name="spotify_import_description_local">הדביקו קישור לפלייליסט ציבורי. השירים יותאמו ב-YouTube Music ויישמרו במכשיר זה.</string>
-    <string name="spotify_import_done">„%1$s” יובאה</string>
     <string name="spotify_import_empty_playlist">אין שירים בפלייליסט זה</string>
-    <string name="spotify_import_failed">ייבוא הפלייליסט נכשל: %1$s</string>
-    <string name="spotify_import_fetching">קורא את הפלייליסט של Spotify…</string>
-    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
-    <string name="spotify_import_invalid">זהו לא קישור לפלייליסט של Spotify.</string>
-    <string name="spotify_import_local_fallback">לא ניתן היה ליצור אותה ב-YouTube Music, ולכן „%1$s” נשמרה במכשיר זה.</string>
-    <string name="spotify_import_matching">מתאים שירים %1$d מתוך %2$d</string>
-    <string name="spotify_import_none">אף אחד מהשירים הללו לא נמצא ב-YouTube Music.</string>
-    <string name="spotify_import_title">ייבוא פלייליסט מ-Spotify</string>
-    <string name="spotify_import_unmatched">%1$d שירים לא נמצאו ב-YouTube Music</string>
-    <string name="spotify_library_subtitle">הפלייליסטים שלכם ב-Spotify</string>
-    <string name="spotify_sign_in">התחברות עם Spotify</string>
-    <string name="spotify_use_spdc_token">שימוש באסימון sp_dc</string>
-    <string name="spotify_track_unavailable">לא נמצא שיר כזה ב-YouTube Music</string>
     <string name="artist_signatures">חתימות של אמנים</string>
     <string name="artist_signatures_subtitle">מציג חתימה בכתב יד של האמן כאשר ל-API של החתימות יש חתימה כזו</string>
     <string name="artist_signatures_url">כתובת API של חתימות</string>
@@ -1384,10 +1217,6 @@
     <string name="onboarding_name_hint">השם שלך</string>
     <string name="onboarding_name_footer">חברים רואים את זה כשמאזינים יחד. אפשר לשנות זאת מאוחר יותר בהגדרות.</string>
     <string name="onboarding_next">הבא</string>
-    <string name="onboarding_connect_title">חיבור חשבון YouTube</string>
-    <string name="onboarding_connect_body">הביאו איתכם את הספרייה, הפלייליסטים והמיקסים, והתחילו מסיבת האזנה משותפת עם חברים.</string>
-    <string name="onboarding_sign_in_google">התחברות עם Google</string>
-    <string name="onboarding_skip_sign_in">דילוג על ההתחברות</string>
     <string name="onboarding_back">חזרה</string>
     <string name="wear_os_section">ReChord ל-Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
@@ -1425,17 +1254,7 @@
     <string name="signed_by">נחתם על ידי %1$s</string>
     <string name="song_info">מידע על השיר</string>
     <string name="song_info_album">אלבום</string>
-    <string name="song_info_release_date">תאריך יציאה</string>
-    <string name="song_info_views">השמעות / צפיות</string>
-    <string name="song_info_likes">לייקים</string>
-    <string name="song_info_comments">תגובות</string>
     <string name="song_info_unavailable">לא זמין</string>
-    <string name="song_info_error">לא ניתן לטעון חלק מהמידע.</string>
-    <string name="song_info_retry">ניסיון חוזר</string>
-    <string name="no_audio_version">No audio version found for this video</string>
-    <string name="no_video_version">No video version found for this song</string>
-    <string name="video_picture_unavailable">לא ניתן להציג את הסרטון המסונכרן. השמע נשאר ללא שינוי.</string>
-    <string name="version_switch_in_party">Everyone in Listen Together hears the same version</string>
     <string name="opened_file">קובץ שנפתח</string>
     <string name="folders">תיקיות</string>
     <string name="folder">תיקייה</string>
@@ -1445,14 +1264,8 @@
     <string name="saved_on_this_device">נשמר במכשיר הזה</string>
     <string name="direct_source_stream_in_party">כבוי בזמן מסיבת Listen Together</string>
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
-    <string name="find_your_mood">מצא את מצב הרוח שלך</string>
     <string name="progressive_blur">טשטוש הדרגתי</string>
     <string name="glass_performance">ביצועים טובים יותר לזכוכית</string>
-    <string name="remove_from_history">הסרה מההיסטוריה</string>
-    <string name="remove_from_history_failed">לא ניתן להסיר מההיסטוריה</string>
-    <string name="addon_blocked_title">לא ניתן לנגן את השיר הזה</string>
-    <string name="addon_blocked_quality">איכות האודיו ב-%1$s מוגדרת ל-%2$s. שירים מ-%3$s מתנגנים רק ב-Lossless — יש לשנות זאת בהגדרות → איכות אודיו כדי לנגן את השיר.</string>
-    <string name="addon_blocked_watch">המוזיקה מתנגנת דרך השעון שלך, שמגביל את האודיו מתחת ל-Lossless. שירים מ-%1$s יתנגנו שוב כשהטלפון יחזור לנגן את המוזיקה.</string>
     <string name="download_addon_left_out_title">מוריד בלי %1$s</string>
     <string name="download_addon_not_allowed">%1$s לא מאפשר הורדות, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
     <string name="download_addon_needs_lossless_output">%1$s מספק מוזיקה רק כשמחוברות אוזניות חוטיות, USB או ברמת LDAC. ההורדות מדלגות עליו עד שיתחברו אוזניות כאלה, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
@@ -1517,15 +1330,6 @@
     <string name="local_refresh_index">רענון ספריית המוזיקה</string>
     <string name="local_scan_running">ספריית המוזיקה מתעדכנת…</string>
     <string name="local_scan_unavailable">מקור המוזיקה אינו זמין · ניסיון חוזר</string>
-    <string name="home_featured_carousel">קרוסלת תוכן נבחר</string>
-    <string name="home_show_carousel">הצגת הקרוסלה</string>
-    <string name="home_continue_listening">המשך האזנה</string>
-    <string name="home_new_from_artists">חדש מהאמנים שלך</string>
-    <string name="home_song_recommendations">שירים מומלצים</string>
-    <string name="home_artist_recommendations">אמנים מומלצים</string>
-    <string name="home_shelves">מדורים בדף הבית</string>
-    <string name="home_recently_played">הושמעו לאחרונה</string>
-    <string name="home_trending">פופולרי עכשיו</string>
     <string name="diagnostics">אבחון</string>
     <string name="export_diagnostic_log">ייצוא יומן אבחון</string>
     <string name="diagnostic_report_error">לא ניתן לפתוח או לייצא את דוח האבחון.</string>
@@ -1536,7 +1340,6 @@
     <string name="poster_live_lyrics_subtitle">הצג מילים מסונכרנות במסך הפוסטר</string>
     <string name="lyrics_style">סגנון המילים</string>
     <string name="lyrics_style_scope">חל על תצוגת המילים המורחבת. לפוסטר יש אפקט משלו.</string>
-    <string name="video_mode">מצב וידאו</string>
     <string name="vinyl_appearance">מראה התקליט</string>
     <string name="poster_visualizer">Curved rim visualizer</string>
     <string name="poster_visualizer_subtitle">Show live audio bars along the curved Poster edge</string>
@@ -1554,17 +1357,11 @@
     </plurals>
     <string name="sleep_timer_fade_out">עמעום לפני השהיה</string>
     <string name="sleep_timer_fade_out_subtitle">מנמיך את עוצמת הקול בהדרגה ב־30 השניות האחרונות</string>
-    <string name="disable_spotify_canvas">השבתת Spotify Canvas</string>
-    <string name="disable_spotify_canvas_subtitle">לעולם לא להשתמש ב־Spotify Canvas. עטיפות מונפשות יגיעו מהמקורות האחרים</string>
-    <string name="lyrics_share_canvas">קנבס</string>
     <string name="lyrics_share_video">וידאו</string>
     <string name="lyrics_share_image">תמונה</string>
     <string name="lyrics_share_saving">שומר…</string>
-    <string name="lyrics_share_gradient">מעבר צבע</string>
     <string name="lyrics_share_show_logo">הצגת הלוגו של ReChord</string>
     <string name="sort_track_number">מספר רצועה</string>
-    <string name="download_liked_songs">הורדת שירים שאהבת</string>
-    <string name="download_liked_songs_subtitle">מוריד את המוזיקה שאהבת וכל שיר שתאהב מעכשיו</string>
     <string name="queue_removed_song">הוסר %1$s</string>
     <string name="queue_undo_action">ביטול</string>
     <string name="queue_cleared">התור נוקה</string>
@@ -1778,7 +1575,6 @@
     <string name="local_tab_hi_res">Hi-Res</string>
     <string name="local_filter_hi_res_only">Hi-Res בלבד</string>
     <string name="no_hi_res_tracks">אין כאן רצועות Hi-Res</string>
-    <string name="playlist_updating">מתעדכן</string>
     <string name="advanced_audio">Advanced audio</string>
     <string name="advanced_audio_subtitle">USB driver, headphone jack mode, and precision overrides</string>
     <string name="usb_dac_driver">USB DAC driver</string>
@@ -1872,10 +1668,6 @@
     <string name="local_folder_excluded">%1$s הוחרגה מהספרייה</string>
     <string name="local_respect_nomedia_title">דלג על תיקיות .nomedia</string>
     <string name="local_respect_nomedia_subtitle">התעלם מתיקיות המכילות קובץ .nomedia בזמן סריקה</string>
-    <string name="app_mode_title">מצב אפליקציה</string>
-    <string name="app_mode_subtitle">בחר בין הזרמה מקוונת עם מוזיקה מקומית או קבצים מקומיים בלבד</string>
-    <string name="app_mode_online_local">מקוון ומקומי</string>
-    <string name="app_mode_local_only">מקומי בלבד</string>
     <string name="playback_fade">עמעום בהפעלה, השהיה ודילוג</string>
     <string name="playback_fade_subtitle">מעמעם את עוצמת הקול בעדינות בהפעלה, השהיה או דילוג בין רצועות</string>
     <string name="change_artwork">שנה עטיפה</string>
@@ -1883,16 +1675,10 @@
     <string name="change_cover">שנה עטיפה</string>
     <string name="reset_cover">אפס עטיפה</string>
     <string name="choose_from_device">בחר מהמכשיר</string>
-    <string name="search_artwork_hint">חפש אמן או אלבום</string>
-    <string name="artwork_source_all">הכול</string>
-    <string name="artwork_source_itunes">iTunes</string>
-    <string name="artwork_source_deezer">Deezer</string>
-    <string name="artwork_source_ytm">YouTube Music</string>
     <string name="artwork_updating_progress">מעדכן %1$d / %2$d שירים…</string>
     <string name="artwork_updated">העטיפה עודכנה</string>
     <string name="artwork_updated_app_only">העטיפה נשמרה ב-ReChord</string>
     <string name="artwork_update_failed">לא ניתן היה לעדכן את העטיפה</string>
-    <string name="artwork_no_results">לא נמצאו עטיפות</string>
     <string name="artwork_apply">החל</string>
     <string name="artwork_tracks_count">%1$d שירים</string>
     <string name="artwork_reset_done">העטיפה אופסה</string>
@@ -1910,7 +1696,6 @@
     <string name="discord_artwork_source_auto_detail">נסה את Apple Music, לאחר מכן Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">חפש עטיפות ב-Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">חפש עטיפות ב-Deezer</string>
-    <string name="discord_artwork_source_youtube_music_detail">חפש עטיפות ב-YouTube Music</string>
     <string name="discord_artwork_source_off_detail">הצג את סמל ReChord במקום לחפש עטיפות</string>
     <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">גיבוי ל-Google Drive</string>
@@ -1976,7 +1761,6 @@
     <string name="drive_backup_row_subtitle">גיבוי וסנכרון של Replay בין המכשירים שלך</string>
     <string name="drive_over_cellular">סנכרון בחבילת גלישה</string>
     <string name="drive_over_cellular_subtitle">כשכבוי, סנכרונים אוטומטיים ממתינים ל-Wi-Fi</string>
-    <string name="radio">רדיו</string>
     <string name="onboarding_add_server">הוספת שרת או תוסף</string>
     <string name="onboarding_skip">דילוג לעת עתה</string>
 </resources>

@@ -23,10 +23,7 @@
     <string name="search">Cerca</string>
     <string name="clear_search">Cancella ricerca</string>
     <string name="library">Libreria</string>
-    <string name="home">Home</string>
     <string name="play">Riproduci</string>
-    <string name="explore">Esplora</string>
-    <string name="listen_now">Ascolta ora</string>
     <string name="downloads">Download</string>
     <string name="downloaded_songs">Brani scaricati</string>
     <string name="local_music">Musica locale</string>
@@ -34,25 +31,14 @@
     <string name="on_device">Sul dispositivo</string>
     <string name="playlists">Playlist</string>
     <string name="new_playlist">Nuova playlist</string>
-    <string name="saved_to_youtube_music">Salvato su YouTube Music</string>
-    <string name="sign_in">Accedi</string>
-    <string name="sign_out">Esci</string>
-    <string name="signed_in">Accesso effettuato</string>
-    <string name="not_signed_in">Non hai effettuato l\'accesso</string>
     <string name="retry">Riprova</string>
     <string name="shuffle">Casuale</string>
     <string name="more">Altro</string>
-    <string name="auto_quick_picks">Scelte rapide</string>
     <string name="auto_recents">Recenti</string>
     <string name="auto_liked">Brani che ti piacciono</string>
-    <string name="auto_login_title">Accedi a YouTube sullo smartphone</string>
-    <string name="auto_login_subtitle">Apri ReChord sul telefono per accedere</string>
     <string name="auto_empty_recents_title">Nessun brano recente</string>
     <string name="auto_empty_recents_subtitle">I brani ascoltati appariranno qui</string>
-    <string name="auto_empty_quick_picks_title">Nessun suggerimento</string>
-    <string name="auto_empty_quick_picks_subtitle">Controlla la connessione e riprova</string>
     <string name="auto_empty_playlists_title">Nessuna playlist disponibile</string>
-    <string name="auto_empty_playlists_subtitle">Controlla la connessione e riprova</string>
     <string name="auto_empty_liked_title">Nessun brano piaciuto</string>
     <string name="auto_empty_liked_subtitle">Tocca il cuore su un brano per salvarlo qui</string>
     <string name="auto_empty_offline_title">Nessun brano offline</string>
@@ -60,11 +46,8 @@
     <string name="auto_unavailable_title">Contenuto non disponibile</string>
     <string name="auto_unavailable_subtitle">Riapri la cartella e riprova</string>
     <string name="add_to_playlist">Aggiungi alla playlist</string>
-    <string name="add_to_library">Aggiungi alla libreria</string>
-    <string name="remove_from_library">Rimuovi dalla libreria</string>
     <string name="download_all">Scarica tutto</string>
     <string name="top_songs">Brani più ascoltati</string>
-    <string name="suggested">Consigliati</string>
     <string name="song_count">%1$d brano</string>
     <plurals name="song_count_plural">
         <item quantity="one">%1$d brano</item>
@@ -102,11 +85,9 @@
     <string name="artists">Artisti</string>
     <string name="albums">Album</string>
     <string name="no_album_metadata">Nessuno di questi brani indica da quale album proviene.</string>
-    <string name="search_empty">Cerca milioni di brani su YouTube Music.</string>
     <string name="recent_searches">Ricerche recenti</string>
     <string name="clear">Cancella</string>
     <string name="search_hint">Artisti, brani, testi e altro</string>
-    <string name="recent_search_edit">Modifica “%1$s”</string>
     <string name="recent_search_remove">Rimuovi “%1$s” dalle ricerche recenti</string>
     <string name="storage_required_save">È necessario l\'accesso allo spazio di archiviazione per salvare i brani</string>
     <string name="storage_required_read">È necessaria l\'autorizzazione di archiviazione per leggere i file audio locali</string>
@@ -155,9 +136,7 @@
     <string name="open_releases_page">Apri la pagina delle release</string>
     <string name="whats_new">Novità</string>
     <string name="log_copied">Log copiato · %1$d righe</string>
-    <string name="sign_in_youtube_music">Accedi a YouTube Music</string>
     <string name="choose_a_channel">Scegli un canale</string>
-    <string name="channel_session_unavailable">Nessuna sessione ancora su questa pagina — apri prima YouTube Music</string>
     <string name="channel_switch_instructions">Passa da un account all\'altro con l\'avatar, poi tocca Usa questo canale</string>
     <string name="use_this_channel">Usa questo canale</string>
     <string name="sign_in_discord">Accedi a Discord</string>
@@ -186,14 +165,10 @@
     <string name="widget_preview_pill">Titolo brano - Artista</string>
     <string name="download_quality">Qualità download</string>
     <string name="download_wifi_only">Scarica solo via Wi-Fi</string>
-    <string name="convert_to_audio">Converti in audio</string>
-    <string name="convert_to_video">Converti in video</string>
     <string name="converting_to_audio">Conversione in audio…</string>
-    <string name="revert_to_original">Ripristina originale</string>
     <string name="spatial_audio">Audio spaziale</string>
     <string name="spatial_audio_subtitle">Amplia le tracce stereo per un ascolto più immersivo</string>
     <string name="spatial_audio_atmos_subtitle">In pausa per questo brano: il Dolby Atmos è già spaziale</string>
-    <string name="animated_cover_cellular">Riproduci copertina animata con dati mobili</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">I tuoi brani, artisti, album e generi più ascoltati</string>
     <string name="work_out_genres">Rileva i generi</string>
@@ -281,7 +256,6 @@
     <string name="liquid_glass_subtitle">Vetro rifrangente reale sulla barra di navigazione flottante. Solo Android 12+; usa più GPU.</string>
     <string name="liquid_glass_unavailable">Richiede Android 12 o versioni successive</string>
     <string name="full_screen_cover_art">Copertina a tutto schermo</string>
-    <string name="animated_cover_art">Copertina animata</string>
     <string name="synced_lyrics">Testi sincronizzati</string>
     <string name="synced_lyrics_subtitle">Evidenzia le parole sul player mentre vengono cantate</string>
     <string name="lyrics_sources">Sorgenti testi</string>
@@ -291,7 +265,6 @@
     <string name="clear_image_cache">Svuota cache immagini</string>
     <string name="clear_image_cache_subtitle">Libera lo spazio usato dalle copertine</string>
     <string name="play_next_on_swipe">Riproduci dopo con swipe</string>
-    <string name="dont_repeat_songs">Non ripetere i brani nella sessione corrente</string>
     <string name="stop_music_on_close">Interrompi la musica chiudendo dai recenti</string>
     <string name="stop_music_on_close_subtitle">Interrompe la riproduzione quando l\'app viene rimossa dalle app recenti</string>
     <string name="hide_volume_bar">Nascondi barra volume</string>
@@ -312,8 +285,6 @@
     <string name="full_screen_cover_art_subtitle">Estende la copertina fino ai bordi del player invece di un quadrato</string>
     <string name="full_screen_detail_cover">Copertina album/playlist a tutto schermo</string>
     <string name="full_screen_detail_cover_subtitle">Estende le copertine di album e playlist fino ai bordi della pagina invece di incorniciarle</string>
-    <string name="animated_cover_art_subtitle">Riproduce il video in loop fornito da alcune release invece di una copertina statica</string>
-    <string name="dont_repeat_songs_subtitle">AutoPlay non suggerirà un brano già riprodotto o suggerito in questa sessione</string>
     <string name="download_quality_subtitle">%1$s per brano, indipendentemente dalla connessione</string>
     <string name="filter_non_music_audio">Filtra audio non musicale</string>
     <string name="filter_non_music_audio_subtitle">Nasconde clip sotto i 30 secondi, file WAV, note vocali, registrazioni e suoni di sistema</string>
@@ -339,7 +310,6 @@
     <string name="activity_watching">In visione</string>
     <string name="add_to_queue">Aggiungi alla coda</string>
     <string name="after_this_song">Dopo questo brano</string>
-    <string name="always_on">Sempre attivo</string>
     <string name="api_token">Token API</string>
     <string name="audio_quality_connection">Con %1$s</string>
     <string name="back_in_future_version">Tornerà in una versione futura</string>
@@ -349,7 +319,6 @@
     <string name="connected_presence_off">Connesso, presenza disattivata</string>
     <string name="copy_log">Copia log</string>
     <string name="couldnt_find">Impossibile trovare %1$s</string>
-    <string name="couldnt_open_link">Impossibile aprire quel link</string>
     <string name="create_playlist">Crea playlist</string>
     <string name="customize_card">Personalizza la scheda</string>
     <string name="customize_card_subtitle">Stato, testo ed entrambi i pulsanti</string>
@@ -367,7 +336,6 @@
     <string name="discord_token_description">Incolla il token del tuo account Discord. Resta cifrato su questo dispositivo e viene inviato solo a Discord.</string>
     <string name="discord_token_rejected">Discord ha rifiutato quel token.</string>
     <string name="discord_token_warning">Discord non offre un\'API che permetta alle app di impostare la tua presenza, quindi questa funzione accede come il tuo account e usa il protocollo di Discord. Il tuo token resta cifrato su questo dispositivo e viene inviato solo a Discord. Concede accesso all\'intero account e l\'automazione dell\'account viola i termini di Discord. Usala solo se accetti questo rischio.</string>
-    <string name="dislike">Non mi piace</string>
     <string name="done">Fatto</string>
     <string name="download">Download</string>
     <string name="download_quality_dialog_subtitle">Per i file conservati su questo dispositivo</string>
@@ -377,7 +345,6 @@
     <string name="enter_token_instead">Inserisci un token invece</string>
     <string name="enter_token_instead_subtitle">Usalo se la pagina di accesso non si carica</string>
     <string name="enter_token_to_enable">Inserisci un token per attivare</string>
-    <string name="first_button">Primo pulsante</string>
     <string name="got_it">Capito</string>
     <string name="pause">Pausa</string>
     <string name="shuffle_on">Casuale attivo</string>
@@ -392,27 +359,15 @@
     <string name="wifi_only_download_refusal">I download sono limitati al Wi-Fi. Disattivalo nelle Impostazioni per usare i dati mobili.</string>
     <string name="pinned_playlist_limit">È possibile fissare solo %1$d playlist</string>
     <string name="downloaded_playlist">Playlist scaricata</string>
-    <string name="library_sign_in_description">Accedi al tuo account Google per vedere i brani che ti piacciono, le playlist e la cronologia di YouTube Music.</string>
     <string name="downloads_progress">Download · %1$d%%</string>
     <string name="downloads_finished">Download · completati</string>
     <string name="downloading_progress">Download in corso · %1$d%%</string>
     <string name="starting">Avvio</string>
-    <string name="start_radio">Avvia radio</string>
-    <string name="radio_started">Radio %1$s avviata</string>
     <string name="saved_to_bitchord_folder">Salvato in Musica/ReChord</string>
     <string name="nothing_downloading">Nessun download in corso</string>
-    <string name="nothing_to_explore">Niente da esplorare al momento</string>
-    <string name="no_youtube_music_results">Nessun risultato da YouTube Music</string>
-    <string name="library_empty">Ancora niente nella tua libreria</string>
-    <string name="history_sign_in_required">Accedi per vedere cosa hai ascoltato</string>
     <string name="history_empty">Ancora niente riprodotto</string>
-    <string name="no_results">Nessun risultato</string>
     <string name="downloaded_playlist_empty">Nulla di questa playlist rimane su questo dispositivo</string>
     <string name="no_local_audio_found">Nessun file audio trovato su questo dispositivo</string>
-    <string name="no_internet_connection">Nessuna connessione a internet</string>
-    <string name="youtube_request_rejected">YouTube Music ha rifiutato la richiesta. Prova ad accedere di nuovo.</string>
-    <string name="something_went_wrong">Qualcosa è andato storto</string>
-    <string name="playlist_edit_failed">Impossibile aggiornare la playlist. Riprova.</string>
     <string name="unknown_artist">Artista sconosciuto</string>
     <plurals name="downloads_failed_count">
         <item quantity="one">Download · %1$d non riuscito</item>
@@ -435,9 +390,6 @@
         <item quantity="other">Tutti i %1$d brani scaricati</item>
     </plurals>
     <string name="your_playlists">Le tue playlist</string>
-    <string name="who_can_see_it">Chi può vederlo</string>
-    <string name="about_artist">Informazioni sull\'artista</string>
-    <string name="about_album">Informazioni sull\'album</string>
     <string name="nothing_matches">Niente corrisponde a “%1$s”</string>
     <string name="close_search">Chiudi ricerca</string>
     <string name="less">Meno</string>
@@ -460,7 +412,6 @@
         <item quantity="one">Log copiato · %1$d riga</item>
         <item quantity="other">Log copiato · %1$d righe</item>
     </plurals>
-    <string name="integrate_spotify_canvas">Configura Spotify Canvas</string>
     <string name="scrobble_primary_artist_only">Registra solo l\'artista principale</string>
     <string name="scrobble_primary_artist_only_subtitle">Usa il primo artista quando un brano accredita più artisti</string>
     <string name="lead_with_song">Inizia con il brano</string>
@@ -470,7 +421,6 @@
     <string name="listenbrainz_token_description">Incolla il tuo token utente ListenBrainz per attivare lo scrobbling.</string>
     <string name="listening_history">Cronologia di ascolto</string>
     <string name="lyrics_sources_order">Trascina le sorgenti per riordinarle. L\'ordine decide fra testi ugualmente adatti.</string>
-    <string name="monthly_listeners">%1$s ascoltatori mensili</string>
     <string name="name">Nome</string>
     <string name="no_playlists_yet">Ancora nessuna playlist. Usa la riga sopra per crearne una.</string>
     <string name="no_tracks_here">Nessun brano qui</string>
@@ -499,18 +449,15 @@
     <string name="playlist_reordered">Ordine della playlist salvato</string>
     <string name="save_order">Salva</string>
     <string name="reset_order">Ripristina</string>
-    <string name="not_interested">Non mi interessa</string>
     <string name="tune_radio_to_this">Sintonizza radio su questo</string>
     <string name="reset_to_default">Ripristina predefiniti</string>
     <string name="rich_presence_footer">Mostra cosa stai ascoltando sul tuo profilo Discord.</string>
     <string name="save_name">Salva nome</string>
     <string name="saved_to_downloads">Salvato in Download</string>
-    <string name="saved_to_youtube_music_account">Salvato nel tuo account YouTube Music</string>
     <string name="scrobbling_footer">Registra i tuoi ascolti su Last.fm e ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm e ListenBrainz sono in pausa per questa versione e torneranno più avanti. Le connessioni esistenti restano salvate.</string>
     <string name="search_this_folder">Cerca in questa cartella</string>
     <string name="search_this_list">Cerca in questo elenco</string>
-    <string name="second_button">Secondo pulsante</string>
     <string name="share">Condividi</string>
     <string name="sharing_as">Condivisione come @%1$s</string>
     <string name="sharing_listens">Condivisione dei tuoi ascolti</string>
@@ -524,23 +471,7 @@
     <string name="sources_order_footer">Se una sorgente non ha un brano o non è raggiungibile, ReChord prova la successiva. I componenti aggiuntivi vengono provati dall\'alto verso il basso.</string>
     <string name="sources_order_header">Sorgenti, provate in quest\'ordine</string>
     <string name="sources_quality_capped">Questa connessione è impostata sotto Alta qualità, quindi gli stream vengono transcodificati per rispettare questo limite. I download non ne risentono.</string>
-    <string name="jiosaavn_mismatch_warning">Potrebbe trovare la versione sbagliata di un brano. Attivalo a tuo rischio.</string>
-    <string name="enable_jiosaavn">Attivare JioSaavn?</string>
-    <string name="enable_anyway">Attiva comunque</string>
     <string name="sources_subtitle">Da dove proviene l\'audio e l\'ordine usato</string>
-    <string name="source_matching">Corrispondenza delle sorgenti</string>
-    <string name="upgrade_length_slack">Tolleranza sulla durata</string>
-    <string name="upgrade_length_slack_subtitle">Differenza di durata massima consentita per uno stream sostitutivo</string>
-    <string name="upgrade_length_slack_footer">Una tolleranza più ampia accetta più corrispondenze; una più stretta è più severa. Il valore predefinito è 5 secondi.</string>
-    <string name="seconds_short">%1$d s</string>
-    <string name="spdc_token">Token sp_dc</string>
-    <string name="spotify_canvas_setup">Configura Spotify</string>
-    <string name="spotify_canvas_setup_description">Per usare Spotify Canvas, fornisci il tuo cookie sp_dc di Spotify.</string>
-    <string name="spotify_canvas_setup_steps">1. Accedi su open.spotify.com in un browser.\n2. Apri gli Strumenti per sviluppatori, poi Applicazione e Cookie.\n3. Copia il valore del cookie sp_dc.\n4. Incollalo qui sotto.</string>
-    <string name="spotify_canvas_auto_hide">Nascondi automaticamente i controlli</string>
-    <string name="spotify_canvas_auto_hide_subtitle">Riduce il mezzo player dopo 5 secondi mentre è in riproduzione uno Spotify Canvas</string>
-    <string name="prioritize_spotify_canvas">Dai priorità a Spotify Canvas</string>
-    <string name="prioritize_spotify_canvas_subtitle">Prova Spotify prima di Apple Music e degli altri fornitori di copertine animate</string>
     <string name="status">Stato</string>
     <string name="status_dialog_message">Cosa mostra il tuo account mentre la presenza è attiva.</string>
     <string name="status_dnd">Non disturbare</string>
@@ -549,7 +480,6 @@
     <string name="status_idle_detail">Mezzaluna ambra, mostrato come assente</string>
     <string name="status_online">Online</string>
     <string name="status_online_detail">Punto verde</string>
-    <string name="subscribers">%1$s iscritti</string>
     <string name="tap_to_connect">Tocca per connettere</string>
     <string name="tap_to_sign_in">Tocca per accedere</string>
     <string name="tap_to_sign_in_discord">Tocca per accedere con Discord</string>
@@ -686,7 +616,6 @@
     <string name="smb_disconnect">Disconnetti</string>
     <string name="smb_test_failed">Impossibile raggiungerlo: %1$s</string>
     <string name="playlist">playlist</string>
-    <string name="playlist_action">Playlist</string>
     <string name="open">Apri</string>
     <string name="open_playlist">Apri playlist</string>
     <string name="pin">Fissa</string>
@@ -715,8 +644,6 @@
     <string name="swipe_plays_next">Scorrere un brano lo riproduce come successivo</string>
     <string name="swipe_adds_to_queue">Quando disattivato, scorrere aggiunge il brano alla fine della coda</string>
     <string name="import_backup_warning">Questo sostituisce le impostazioni e la cronologia di ascolto di questo dispositivo con il contenuto del file. Esporta prima i dati attuali se vuoi conservarli.</string>
-    <string name="youtube_music_account">Account YouTube Music</string>
-    <string name="tap_to_sign_in_google">Tocca per accedere con Google</string>
     <string name="export_succeeded">Impostazioni e %1$s esportati</string>
     <string name="export_failed">Esportazione non riuscita: %1$s</string>
     <string name="import_succeeded">%1$s importati da v%2$s</string>
@@ -737,29 +664,14 @@
     <string name="this_month">Questo mese</string>
     <string name="this_year">Quest\'anno</string>
     <string name="all_time">Sempre</string>
-    <string name="switch_account">Cambia account</string>
-    <string name="accounts">Account</string>
     <string name="profiles">Profili</string>
-    <string name="personal">Personale</string>
-    <string name="brand_account">Account brand</string>
-    <string name="add_account">Aggiungi account</string>
-    <string name="manage_accounts">Gestisci account</string>
     <string name="current_account">Account attuale</string>
     <string name="current_profile">Profilo attuale</string>
-    <string name="selected_account">Account selezionato</string>
-    <string name="listen_as">Ascolta come</string>
-    <string name="default_youtube_profile">Profilo predefinito di YouTube Music</string>
-    <string name="account_profiles_help">Un account Google può avere profili Personale e Brand. Ciascuno ha la propria libreria, i propri Mi piace e la propria cronologia.</string>
-    <string name="choose_profile">Scegli un profilo</string>
-    <string name="use_this_profile">Usa questo profilo</string>
-    <string name="switch_profile_hint">Cambia usando l\'avatar, poi usa questo profilo.</string>
-    <string name="profile_unavailable">Nessun profilo con accesso effettuato è ancora disponibile su questa pagina.</string>
 
     <!-- Listen together -->
     <string name="listen_together">Ascoltare insieme</string>
     <string name="listen_together_subtitle">Condividi un codice e ascoltate la stessa musica, in sincrono</string>
     <string name="listen_together_in_party">In un party · %1$s</string>
-    <string name="listen_together_sign_in_footer">Per ascoltare insieme serve un account, così tutti nel party vedono chi altro c’è.</string>
     <string name="listen_together_server">Server del party</string>
     <string name="listen_together_server_online">Online · %1$d ms</string>
     <string name="listen_together_server_online_fallback">Online (riserva predefinita) · %1$d ms</string>
@@ -886,12 +798,6 @@
     <string name="dolby_atmos_unavailable">Questo dispositivo non supporta Atmos, i brani saranno riprodotti nella versione standard</string>
 
     <string name="export_compatible_downloads">Esporta download compatibili</string>
-    <string name="sync_downloaded_playlists">Mantieni aggiornate le playlist</string>
-    <string name="sync_downloaded_playlists_subtitle">Controlla due volte al giorno e scarica i brani aggiunti alle playlist scaricate</string>
-    <string name="playlist_sync_ask_title">Nuovi brani in %1$s: %2$d</string>
-    <string name="playlist_sync_ask_text">Tocca per scaricare</string>
-    <string name="playlist_sync_done_title">Aggiunti a %1$s: %2$d</string>
-    <string name="playlist_updates_channel">Aggiornamenti playlist</string>
 
     <string name="player_theme">Tema del lettore</string>
     <string name="player_theme_default">Predefinito</string>
@@ -908,10 +814,6 @@
 
     <string name="output_precision">Precisione di uscita</string>
 
-    <string name="loudness_normalization">Normalizzazione del volume</string>
-    <string name="loudness_normalization_subtitle">Porta ogni brano alla stessa intensità sonora</string>
-    <string name="loudness_off_on_speaker">Disattiva sull\'altoparlante del telefono</string>
-    <string name="loudness_off_on_speaker_subtitle">Disattiva la normalizzazione del volume durante la riproduzione dall’altoparlante del telefono</string>
     <string name="play_resets_shuffle">Riproduci reimposta il casuale</string>
     <string name="play_resets_shuffle_subtitle">Disattivo: Riproduci mantiene il casuale come lo hai lasciato. Attivo: riproduci un album o una playlist disattiva il casuale così viene riprodotto in ordine.</string>
     <string name="continue_next_album">Continua con l\'album successivo</string>
@@ -920,58 +822,40 @@
     <string name="loudness_target_subtitle">Più bassa per le cuffie; più alta per l\'auto o l\'altoparlante del telefono</string>
     <string name="loudness_target_value">%1$s LUFS</string>
     <string name="pipeline_loudness">Intensità</string>
-    <string name="pipeline_loudness_gain">Guadagno</string>
-    <string name="pipeline_loudness_measured">Misurata</string>
     <string name="pipeline_bit_exact">Bit-exact</string>
     <string name="loudness_measuring">Misurazione…</string>
     <string name="loudness_gain_db">%1$s dB</string>
-    <string name="loudness_lufs">%1$s LUFS</string>
 
     <string name="shelf_100_on_repeat">In ripetizione continua</string>
 
-    <string name="shelf_artists_on_the_rise">Artisti emergenti</string>
 
     <string name="shelf_chart">Classifica</string>
 
-    <string name="shelf_charts">Classifiche</string>
 
     <string name="shelf_commute">In viaggio</string>
 
-    <string name="shelf_concerts">Concerti</string>
 
     <string name="shelf_energy_boosters">Carica di energia</string>
 
-    <string name="shelf_featured_playlists_for_you">Playlist in primo piano per te</string>
 
     <string name="shelf_feel_good">Buonumore</string>
 
     <string name="shelf_focus">Concentrazione</string>
 
-    <string name="shelf_for_you">Per te</string>
 
-    <string name="shelf_forgotten_favorites">Preferiti dimenticati</string>
 
-    <string name="shelf_from_the_community">Dalla community</string>
 
-    <string name="shelf_from_your_library">Dalla tua raccolta</string>
 
-    <string name="shelf_hits_today">Hit di oggi</string>
 
-    <string name="shelf_listen_again">Ascolta di nuovo</string>
 
-    <string name="shelf_mixed_for_you">Mix per te</string>
 
     <string name="shelf_new_albums_singles">Nuovi album e singoli</string>
 
-    <string name="shelf_new_releases">Nuove uscite</string>
 
     <string name="shelf_party">Festa</string>
 
-    <string name="shelf_quick_picks">Scelte rapide</string>
 
-    <string name="shelf_recents">Recenti</string>
 
-    <string name="shelf_recommended_music_videos">Video musicali consigliati</string>
 
     <string name="shelf_relax">Relax</string>
 
@@ -979,9 +863,7 @@
 
     <string name="shelf_sad">Malinconia</string>
 
-    <string name="shelf_shorts">Shorts</string>
 
-    <string name="shelf_similar_to">Simile a %1$s</string>
 
     <string name="shelf_single">Singolo</string>
 
@@ -989,19 +871,13 @@
 
     <string name="shelf_song_item">Brano</string>
 
-    <string name="shelf_top_music_videos">Migliori video musicali</string>
 
-    <string name="shelf_top_tunes_right_now">Brani del momento</string>
 
-    <string name="shelf_trending">Tendenze</string>
 
-    <string name="shelf_trending_community_playlists">Playlist popolari della community</string>
 
     <string name="shelf_workout">Allenamento</string>
 
-    <string name="shelf_youtube_charts">Classifiche di YouTube</string>
 
-    <string name="subscriptions">Iscrizioni</string>
 
     <string name="sort_date_added_toggle">Data di aggiunta</string>
     <string name="sort_date_modified_toggle">Data di modifica</string>
@@ -1011,9 +887,7 @@
 
     <string name="source_unrecognised">ReChord non riconosce questo link</string>
 
-    <string name="source_skipped_by_quality">Non usato su %1$s · qualità impostata su %2$s</string>
 
-    <string name="subscribe">Iscriviti</string>
 
     <string name="sort_date_added_oldest">Data di aggiunta (meno recenti prima)</string>
 
@@ -1023,9 +897,7 @@
 
     <string name="sort_default">Ordine predefinito</string>
 
-    <string name="unsubscribe">Annulla iscrizione</string>
 
-    <string name="upgrade_quality">Migliora qualità</string>
 
 
     <string name="lyrics_offset">Lyrics offset</string>
@@ -1039,18 +911,9 @@
     <string name="settings_search_empty">No settings match “%1$s”</string>
 
 
-    <string name="content_preferences">Content Preferences</string>
     <string name="hide_recents">Hide Recents</string>
-    <string name="hide_home_videos">Hide videos from Home</string>
-    <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
     <string name="hide_top_picks">Hide Top Picks for You</string>
     <string name="hide_home_moods">Hide Find Your Mood</string>
-    <string name="square_video_thumbnails">Square video thumbnails</string>
-    <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
-    <string name="prefer_music_only">Prefer music-only version</string>
-    <string name="prefer_music_only_subtitle">Music videos play as their audio version, and the next track in the queue is converted ahead of time so Automix and crossfade work</string>
-    <string name="smart_version_alignment">Allineamento audio intelligente</string>
-    <string name="smart_version_alignment_subtitle">Analizza le forme d\'onda per trovare l\'esatto punto di riproduzione corrispondente</string>
 
     <string name="equalizer_footer">Shapes the sound inside ReChord, before it reaches the system.</string>
 
@@ -1214,7 +1077,6 @@
 
 
 
-    <string name="shared_link">Shared link</string>
 
     <string name="song_will_play_next">Song will play next</string>
 
@@ -1261,37 +1123,11 @@
     <string name="song_cache_unlimited_subtitle">Nessun limite. L’audio in cache può crescere fino a riempire la memoria.</string>
     <string name="clear_song_cache_title">Svuotare la cache dei brani?</string>
     <string name="clear_song_cache_warning">Tutti i brani in cache verranno eliminati e la cartella dei brani in cache verrà svuotata. Verranno riprodotti di nuovo in streaming la prossima volta.</string>
-    <string name="import_spotify">Importa da Spotify</string>
-    <string name="import_spotify_subtitle">Da un collegamento playlist</string>
     <string name="local_playlist_subtitle">%1$d brani · Su questo dispositivo</string>
     <string name="lossless_output_permission_denied">L’autorizzazione Dispositivi nelle vicinanze è spenta</string>
     <string name="lossless_output_permission_denied_detail">Tocca per aprire Impostazioni e consentire Dispositivi nelle vicinanze — senza, non possiamo leggere il tuo codec Bluetooth</string>
     <string name="recent_album">Album recente</string>
-    <string name="recent_ep">EP recente</string>
-    <string name="recent_single">Singolo recente</string>
-    <string name="spotify">Spotify</string>
-    <string name="spotify_connect_subtitle">Accedi per caricare le tue playlist. La riproduzione usa YouTube Music.</string>
-    <string name="spotify_disconnect">Disconnetti</string>
-    <string name="spotify_empty_playlists">Nessuna playlist su questo account</string>
-    <string name="spotify_empty_tracks">Questa playlist non ha brani</string>
-    <string name="spotify_import_button">Importa</string>
-    <string name="spotify_import_description">Incolla il collegamento di una playlist pubblica. I brani vengono abbinati su YouTube Music.</string>
-    <string name="spotify_import_description_local">Incolla il collegamento di una playlist pubblica. I brani vengono abbinati su YouTube Music e salvati su questo dispositivo.</string>
-    <string name="spotify_import_done">«%1$s» importata</string>
     <string name="spotify_import_empty_playlist">Nessun brano in questa playlist</string>
-    <string name="spotify_import_failed">Impossibile importare la playlist: %1$s</string>
-    <string name="spotify_import_fetching">Lettura della playlist Spotify…</string>
-    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
-    <string name="spotify_import_invalid">Non è un collegamento a una playlist Spotify.</string>
-    <string name="spotify_import_local_fallback">Impossibile crearla su YouTube Music, quindi «%1$s» è stata salvata su questo dispositivo.</string>
-    <string name="spotify_import_matching">Abbinamento brani %1$d di %2$d</string>
-    <string name="spotify_import_none">Nessuno di quei brani è stato trovato su YouTube Music.</string>
-    <string name="spotify_import_title">Importa playlist Spotify</string>
-    <string name="spotify_import_unmatched">%1$d brani non sono stati trovati su YouTube Music</string>
-    <string name="spotify_library_subtitle">Le tue playlist Spotify</string>
-    <string name="spotify_sign_in">Accedi con Spotify</string>
-    <string name="spotify_use_spdc_token">Usa token sp_dc</string>
-    <string name="spotify_track_unavailable">Impossibile trovare quel brano su YouTube Music</string>
     <string name="artist_signatures">Firme degli artisti</string>
     <string name="artist_signatures_subtitle">Mostra una firma a mano dell\'artista quando la tua API delle firme ne ha una</string>
     <string name="artist_signatures_url">URL dell\'API delle firme</string>
@@ -1318,10 +1154,6 @@
     <string name="onboarding_name_hint">Il tuo nome</string>
     <string name="onboarding_name_footer">Gli amici lo vedono quando usi Ascolto condiviso. Potrai cambiarlo più tardi in Impostazioni.</string>
     <string name="onboarding_next">Avanti</string>
-    <string name="onboarding_connect_title">Collega il tuo account YouTube</string>
-    <string name="onboarding_connect_body">Porta con te libreria, playlist e mix e avvia una sessione di Ascolto condiviso con gli amici.</string>
-    <string name="onboarding_sign_in_google">Accedi con Google</string>
-    <string name="onboarding_skip_sign_in">Salta l’accesso</string>
     <string name="onboarding_back">Indietro</string>
     <string name="wear_os_section">ReChord per Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
@@ -1359,17 +1191,7 @@
     <string name="signed_by">Firmato da %1$s</string>
     <string name="song_info">Informazioni sul brano</string>
     <string name="song_info_album">Album</string>
-    <string name="song_info_release_date">Data di uscita</string>
-    <string name="song_info_views">Riproduzioni / visualizzazioni</string>
-    <string name="song_info_likes">Mi piace</string>
-    <string name="song_info_comments">Commenti</string>
     <string name="song_info_unavailable">Non disponibile</string>
-    <string name="song_info_error">Impossibile caricare alcune informazioni.</string>
-    <string name="song_info_retry">Riprova</string>
-    <string name="no_audio_version">No audio version found for this video</string>
-    <string name="no_video_version">No video version found for this song</string>
-    <string name="video_picture_unavailable">Impossibile mostrare il video sincronizzato. L’audio rimane invariato.</string>
-    <string name="version_switch_in_party">Everyone in Listen Together hears the same version</string>
     <string name="opened_file">File aperto</string>
     <string name="folders">Cartelle</string>
     <string name="folder">Cartella</string>
@@ -1379,14 +1201,8 @@
     <string name="saved_on_this_device">Salvata su questo dispositivo</string>
     <string name="direct_source_stream_in_party">Disattivato durante una festa Listen Together</string>
     <string name="direct_source_stream">Streaming diretto dalla fonte</string>
-    <string name="find_your_mood">Trova il tuo mood</string>
     <string name="progressive_blur">Sfocatura progressiva</string>
     <string name="glass_performance">Prestazioni migliori per il vetro</string>
-    <string name="remove_from_history">Rimuovi dalla cronologia</string>
-    <string name="remove_from_history_failed">Impossibile rimuovere dalla cronologia</string>
-    <string name="addon_blocked_title">Impossibile riprodurre questo brano</string>
-    <string name="addon_blocked_quality">La qualità audio su %1$s è impostata su %2$s. I brani di %3$s si riproducono solo in Lossless: cambiala in Impostazioni → Qualità audio per riprodurre questo.</string>
-    <string name="addon_blocked_watch">La musica viene riprodotta dall\'orologio, che limita l\'audio sotto Lossless. I brani di %1$s torneranno a suonare quando il telefono riprenderà la musica.</string>
     <string name="download_addon_left_out_title">Download senza %1$s</string>
     <string name="download_addon_not_allowed">%1$s non consente i download, quindi i tuoi brani vengono salvati dalle altre fonti.</string>
     <string name="download_addon_needs_lossless_output">%1$s fornisce musica solo con cuffie cablate, USB o di classe LDAC collegate. I download lo saltano finché non ne colleghi una, quindi i tuoi brani vengono salvati dalle altre fonti.</string>
@@ -1451,15 +1267,6 @@
     <string name="local_refresh_index">Aggiorna la libreria musicale</string>
     <string name="local_scan_running">Aggiornamento della libreria musicale…</string>
     <string name="local_scan_unavailable">Sorgente musicale non disponibile · Riprova</string>
-    <string name="home_featured_carousel">Carosello in evidenza</string>
-    <string name="home_show_carousel">Mostra il carosello</string>
-    <string name="home_continue_listening">Continua ad ascoltare</string>
-    <string name="home_new_from_artists">Novità dai tuoi artisti</string>
-    <string name="home_song_recommendations">Brani consigliati</string>
-    <string name="home_artist_recommendations">Artisti consigliati</string>
-    <string name="home_shelves">Sezioni della Home</string>
-    <string name="home_recently_played">Ascoltati di recente</string>
-    <string name="home_trending">Di tendenza</string>
     <string name="diagnostics">Diagnostica</string>
     <string name="export_diagnostic_log">Esporta registro di diagnostica</string>
     <string name="diagnostic_report_error">Impossibile aprire o esportare il rapporto di diagnostica.</string>
@@ -1470,7 +1277,6 @@
     <string name="poster_live_lyrics_subtitle">Mostra i testi sincronizzati nella schermata Poster</string>
     <string name="lyrics_style">Stile del testo</string>
     <string name="lyrics_style_scope">Si applica alla vista dei testi estesa. Poster usa un effetto proprio.</string>
-    <string name="video_mode">Modalità video</string>
     <string name="vinyl_appearance">Aspetto del vinile</string>
     <string name="poster_visualizer">Curved rim visualizer</string>
     <string name="poster_visualizer_subtitle">Show live audio bars along the curved Poster edge</string>
@@ -1488,17 +1294,11 @@
     </plurals>
     <string name="sleep_timer_fade_out">Dissolvenza prima della pausa</string>
     <string name="sleep_timer_fade_out_subtitle">Abbassa gradualmente il volume negli ultimi 30 secondi</string>
-    <string name="disable_spotify_canvas">Disattiva Spotify Canvas</string>
-    <string name="disable_spotify_canvas_subtitle">Non usare mai Spotify Canvas. Le copertine animate arrivano dalle altre fonti</string>
-    <string name="lyrics_share_canvas">Canvas</string>
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Immagine</string>
     <string name="lyrics_share_saving">Salvataggio…</string>
-    <string name="lyrics_share_gradient">Sfumatura</string>
     <string name="lyrics_share_show_logo">Mostra logo ReChord</string>
     <string name="sort_track_number">Numero traccia</string>
-    <string name="download_liked_songs">Scarica i brani che ti piacciono</string>
-    <string name="download_liked_songs_subtitle">Scarica i brani che ti piacciono e ogni brano a cui metti mi piace da ora in poi</string>
     <string name="queue_removed_song">%1$s rimosso</string>
     <string name="queue_undo_action">Annulla</string>
     <string name="queue_cleared">Coda svuotata</string>
@@ -1712,7 +1512,6 @@
     <string name="local_tab_hi_res">Hi-Res</string>
     <string name="local_filter_hi_res_only">Solo Hi-Res</string>
     <string name="no_hi_res_tracks">Nessun brano Hi-Res qui</string>
-    <string name="playlist_updating">Aggiornamento</string>
     <string name="advanced_audio">Advanced audio</string>
     <string name="advanced_audio_subtitle">USB driver, headphone jack mode, and precision overrides</string>
     <string name="usb_dac_driver">USB DAC driver</string>
@@ -1806,10 +1605,6 @@
     <string name="local_folder_excluded">%1$s esclusa dalla libreria</string>
     <string name="local_respect_nomedia_title">Salta cartelle .nomedia</string>
     <string name="local_respect_nomedia_subtitle">Ignora le cartelle con un file .nomedia durante la scansione</string>
-    <string name="app_mode_title">Modalità app</string>
-    <string name="app_mode_subtitle">Scegli tra streaming online con musica locale o solo file locali</string>
-    <string name="app_mode_online_local">Online e locale</string>
-    <string name="app_mode_local_only">Solo locale</string>
     <string name="playback_fade">Dissolvenza su riproduci, pausa e salta</string>
     <string name="playback_fade_subtitle">Sfuma dolcemente il volume all\'avvio, in pausa o al cambio brano</string>
     <string name="change_artwork">Cambia copertina</string>
@@ -1817,16 +1612,10 @@
     <string name="change_cover">Cambia copertina</string>
     <string name="reset_cover">Ripristina copertina</string>
     <string name="choose_from_device">Scegli dal dispositivo</string>
-    <string name="search_artwork_hint">Cerca artista o album</string>
-    <string name="artwork_source_all">Tutti</string>
-    <string name="artwork_source_itunes">iTunes</string>
-    <string name="artwork_source_deezer">Deezer</string>
-    <string name="artwork_source_ytm">YouTube Music</string>
     <string name="artwork_updating_progress">Aggiornamento %1$d / %2$d brani…</string>
     <string name="artwork_updated">Copertina aggiornata</string>
     <string name="artwork_updated_app_only">Copertina salvata in ReChord</string>
     <string name="artwork_update_failed">Impossibile aggiornare la copertina</string>
-    <string name="artwork_no_results">Nessuna copertina trovata</string>
     <string name="artwork_apply">Applica</string>
     <string name="artwork_tracks_count">%1$d brani</string>
     <string name="artwork_reset_done">Copertina ripristinata</string>
@@ -1844,7 +1633,6 @@
     <string name="discord_artwork_source_auto_detail">Prova Apple Music, poi Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Cerca copertine su Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Cerca copertine su Deezer</string>
-    <string name="discord_artwork_source_youtube_music_detail">Cerca copertine su YouTube Music</string>
     <string name="discord_artwork_source_off_detail">Mostra l\'icona di ReChord invece di cercare copertine</string>
     <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Backup su Google Drive</string>
@@ -1910,7 +1698,6 @@
     <string name="drive_backup_row_subtitle">Backup e sincronizzazione di Replay tra i tuoi dispositivi</string>
     <string name="drive_over_cellular">Sincronizza con dati mobili</string>
     <string name="drive_over_cellular_subtitle">Se disattivato, le sincronizzazioni automatiche attendono il Wi-Fi</string>
-    <string name="radio">Radio</string>
     <string name="onboarding_add_server">Aggiungi un server o un componente aggiuntivo</string>
     <string name="onboarding_skip">Salta per ora</string>
 </resources>
