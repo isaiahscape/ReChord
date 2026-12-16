@@ -37,21 +37,18 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +60,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +74,9 @@ import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.ui.player.sheet.PlayerSheet
+import com.music.bitchord.ui.player.sheet.PlayerSheetState
+import com.music.bitchord.ui.player.sheet.playerSheetScrimColor
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -98,7 +99,6 @@ import kotlinx.coroutines.launch
  * than one list, and a sheet that closed on the first tap meant opening it
  * again for each. [onAdd] gets every ticked playlist at once.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistPickerSheet(
     playlists: List<UserPlaylist>,
@@ -122,7 +122,10 @@ fun PlaylistPickerSheet(
     val listState = rememberLazyListState()
     LaunchedEffect(query) { listState.scrollToItem(0) }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val density = LocalDensity.current
+    val sheetState = rememberSaveable(saver = PlayerSheetState.saver(density) { true }) {
+        PlayerSheetState(density)
+    }
     val scope = rememberCoroutineScope()
     // Once only: a second tap while the sheet slides away adds nothing twice.
     var closing by remember { mutableStateOf(false) }
@@ -134,18 +137,20 @@ fun PlaylistPickerSheet(
         }
     }
 
-    ModalBottomSheet(
+    // Opened from Now Playing as often as from a page, so it is the player's kind
+    // of sheet: the rows stay above the keyboard while a playlist is searched for.
+    PlayerSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        state = sheetState,
         // It reaches the top of the screen, where corners would only cut two
         // notches out of the status bar's background.
         shape = RectangleShape,
         containerColor = MaterialTheme.colorScheme.background,
-        dragHandle = null,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        // Back is this sheet's to carry out, below: left to M3 it closes the whole
-        // sheet from either panel, and takes the ticks with it.
-        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
+        scrimColor = playerSheetScrimColor,
+        maxWidth = 640.dp,
+        // Back is this sheet's to carry out, below: left to the sheet it closes the
+        // whole of it from either panel, and takes the ticks with it.
+        dismissOnBack = false,
     ) {
         BackHandler {
             if (creating && !startCreating) creating = false else closeAfter {}

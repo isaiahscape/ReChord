@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
@@ -56,6 +57,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.music.bitchord.ui.theme.PlayerTheme
@@ -64,7 +66,7 @@ import kotlin.math.min
 import kotlinx.coroutines.launch
 
 /**
- * The sheet Now Playing lives in: material3 1.3.1's `ModalBottomSheet`, kept in
+ * The sheet Now Playing and its playlist picker live in: material3 1.3.1's `ModalBottomSheet`, kept in
  * the app so the player opens, drags and closes as it always has whatever
  * Material the rest of the app is drawn with.
  *
@@ -79,10 +81,11 @@ import kotlinx.coroutines.launch
  * Everything inside is drawn in [PlayerTheme].
  *
  * Left out, because the player uses none of it: the half-open position, the
- * drag handle, the width cap, content insets and tonal elevation.
+ * drag handle, content insets and tonal elevation.
  *
  * @param dismissOnBack whether a back press hides the sheet by itself. Off when
  * the caller handles back.
+ * @param maxWidth how wide the sheet may get before it is centred instead.
  */
 @Composable
 fun PlayerSheet(
@@ -92,6 +95,7 @@ fun PlayerSheet(
     containerColor: Color,
     scrimColor: Color,
     dismissOnBack: Boolean,
+    maxWidth: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -129,6 +133,7 @@ fun PlayerSheet(
                     state = state,
                     shape = shape,
                     containerColor = containerColor,
+                    maxWidth = maxWidth,
                     content = content,
                 )
             }
@@ -146,6 +151,7 @@ private fun BoxScope.PlayerSheetContent(
     state: PlayerSheetState,
     shape: Shape,
     containerColor: Color,
+    maxWidth: Dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetPaneTitle =
@@ -154,6 +160,7 @@ private fun BoxScope.PlayerSheetContent(
     Surface(
         modifier = Modifier
             .align(Alignment.TopCenter)
+            .widthIn(max = maxWidth)
             .fillMaxWidth()
             .nestedScroll(remember(state) { playerSheetNestedScroll(state, settleToDismiss) })
             .draggableAnchors(state.draggable, Orientation.Vertical) { sheetSize, constraints ->

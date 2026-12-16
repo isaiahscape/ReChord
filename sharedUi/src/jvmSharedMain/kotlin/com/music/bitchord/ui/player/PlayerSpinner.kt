@@ -53,7 +53,7 @@ fun PlayerSpinner(
     color: Color,
     strokeWidth: Dp,
 ) {
-    val stroke = with(LocalDensity.current) { Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Square) }
+    val stroke = with(LocalDensity.current) { Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round) }
 
     val transition = rememberInfiniteTransition(label = "playerSpinner")
     // Which of the five turns that make up a whole cycle this is.
