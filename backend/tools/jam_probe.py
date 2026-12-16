@@ -20,8 +20,6 @@ import uuid
 import websockets
 from urllib.request import Request, urlopen
 
-DEFAULT_SERVER = "https://bitchord-67v8.onrender.com"
-
 
 def post(url, body):
     req = Request(
@@ -242,7 +240,9 @@ async def probe_autoplay_flag_on_join(base, report):
 
 
 async def main():
-    base = (sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SERVER).rstrip("/")
+    if len(sys.argv) < 2:
+        sys.exit("usage: jam_probe.py https://your-party-server")
+    base = sys.argv[1].rstrip("/")
     print(f"probing {base}\n")
     results = []
 

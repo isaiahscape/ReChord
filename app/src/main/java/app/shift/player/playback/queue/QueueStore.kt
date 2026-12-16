@@ -1,0 +1,196 @@
+package app.shift.player.playback.queue
+
+import androidx.media3.common.Player
+import app.shift.player.playback.safeCurrentIndex
+import androidx.media3.exoplayer.ExoPlayer
+import app.shift.player.data.listentogether.ListenTogether
+import app.shift.player.data.model.QueueTier
+import app.shift.player.data.settings.AppSettings
+import app.shift.player.playback.BoundedContextPersistence
+import app.shift.player.playback.BoundedContextRequests
+import app.shift.player.playback.BoundedQueueEdits
+import app.shift.player.playback.ContinuationState
+import app.shift.player.playback.LastPlayed
+import app.shift.player.playback.QueueShuffle
+import app.shift.player.playback.QueueWindow
+import app.shift.player.playback.canonicalIndex
+import app.shift.player.playback.contextCycleId
+import app.shift.player.playback.queueEntryId
+import app.shift.player.playback.queueTier
+import app.shift.player.playback.toMediaItem
+import app.shift.player.playback.toSong
+
+/** Serialize only the bounded window needed for a future cold-start resume. */
+internal fun SessionQueue.saveQueueSnapshot(player: ExoPlayer) {
+    if (ListenTogether.state.value.inParty) return
+    if (player.mediaItemCount == 0) {
+        persistedQueueStart = 0
+        LastPlayed.clear()
+        BoundedContextPersistence.clear()
+        return
+    }
+    val range = LastPlayed.window(player.mediaItemCount, player.currentMediaItemIndex)
+    if (range.isEmpty()) return
+    persistedQueueStart = range.first
+    LastPlayed.saveQueue(
+        songs = range.map { player.getMediaItemAt(it).toSong() },
+        index = player.currentMediaItemIndex - range.first,
+    )
+    saveBoundedContextSnapshot(player)
+    savePlaybackState(player)
+}
+
+/** Make the newly installed radio queue the durable cold-start boundary. */
+internal fun SessionQueue.saveQueueSnapshotImmediately(player: ExoPlayer) {
+    if (ListenTogether.state.value.inParty) return
+    if (player.mediaItemCount == 0) {
+        persistedQueueStart = 0
+        LastPlayed.clearImmediately()
+        BoundedContextPersistence.clearImmediately()
+        return
+    }
+    val range = LastPlayed.window(player.mediaItemCount, player.currentMediaItemIndex)
+    persistedQueueStart = range.first
+    LastPlayed.saveQueueImmediately(
+        songs = range.map { player.getMediaItemAt(it).toSong() },
+        index = player.currentMediaItemIndex - range.first,
+        positionMs = player.currentPosition,
+    )
+    saveBoundedContextSnapshot(player, immediately = true)
+}
+
+/** Capture logical state and only the materialized bounded projection. */
+internal fun SessionQueue.saveBoundedContextSnapshot(player: ExoPlayer, immediately: Boolean = false) {
+    if (ListenTogether.state.value.inParty) return
+    val window = boundedContextWindow ?: return
+    val context = boundedContextRegistry.snapshot() ?: return
+    val source = boundedContextSource ?: return
+    if (context.contextToken != boundedContextToken || context.songs.isEmpty()) return
+    val currentIndex = safeCurrentIndex(player.currentMediaItemIndex, player.mediaItemCount)
+    val range = LastPlayed.window(player.mediaItemCount, currentIndex)
+    if (range.isEmpty()) return
+    val entries = range.map { index ->
+        val item = player.getMediaItemAt(index)
+        BoundedContextPersistence.Entry(
+            song = item.toSong(),
+            canonicalIndex = if (item.queueTier == QueueTier.CONTEXT) item.canonicalIndex else null,
+            cycleId = if (item.queueTier == QueueTier.CONTEXT) item.contextCycleId else null,
+        )
+    }
+    val state = BoundedContextPersistence.State(
+        context = context,
+        source = source,
+        window = window.snapshot(),
+        entries = entries,
+        currentIndex = currentIndex - range.first,
+        positionMs = player.currentPosition,
+    )
+    if (immediately) BoundedContextPersistence.saveImmediately(state) else BoundedContextPersistence.save(state)
+}
+
+/** Persist index and position without touching or serializing queue contents. */
+internal fun SessionQueue.savePlaybackState(player: ExoPlayer) {
+    if (player.mediaItemCount == 0) return
+    if (boundedContextWindow != null && !ListenTogether.state.value.inParty) {
+        BoundedContextPersistence.savePlaybackState(
+            currentEntryId = player.currentMediaItem?.queueEntryId,
+            positionMs = player.currentPosition,
+        )
+    }
+    LastPlayed.savePlaybackState(
+        index = player.currentMediaItemIndex - persistedQueueStart,
+        positionMs = player.currentPosition,
+    )
+}
+
+/** Restore the bounded queue without preparing or resolving a stream. */
+internal fun SessionQueue.restoreLastQueue(player: ExoPlayer): Boolean {
+    val last = LastPlayed.load() ?: return false
+    if (last.songs.isEmpty()) return false
+    persistedQueueStart = 0
+    player.setMediaItems(last.songs.map { it.toMediaItem() }, last.index, last.positionMs)
+    return true
+}
+
+/**
+ * Restore the logical bounded context first, falling back to the unchanged
+ * LastPlayed physical snapshot when the new record is absent or unsafe.
+ */
+internal fun SessionQueue.restoreBoundedQueueOrLast(player: ExoPlayer): Boolean {
+    val persisted = BoundedContextPersistence.load()
+    if (persisted != null && restoreBoundedQueue(player, persisted)) return true
+    if (persisted != null) BoundedContextPersistence.clearImmediately()
+    return restoreLastQueue(player)
+}
+
+internal fun SessionQueue.restoreBoundedQueue(
+    exoPlayer: ExoPlayer,
+    persisted: BoundedContextPersistence.State,
+): Boolean {
+    val projected = BoundedContextPersistence.restoreProjection(
+        persisted,
+        repeatAll = exoPlayer.repeatMode == Player.REPEAT_MODE_ALL,
+    ) ?: return false
+    val restoredWindow = runCatching { QueueWindow.restore(projected.window) }.getOrNull()
+        ?: return false
+    if (restoredWindow.canonicalSize != projected.context.songs.size) return false
+    val restoredCurrent = restoredWindow.currentCanonicalIndex ?: return false
+    if (projected.currentIndex !in projected.entries.indices) return false
+
+    val restoredContext = runCatching {
+        // A list saved half-loaded by an earlier version has nothing left that
+        // could finish it, and would otherwise never count as played out.
+        boundedContextRegistry.restore(
+            projected.context.copy(continuationToken = null, continuationState = ContinuationState.EXHAUSTED),
+        )
+    }.getOrNull() ?: return false
+    if (restoredContext.songs.isEmpty()) return false
+
+    val contextToken = restoredContext.contextToken
+    val canonicalMediaItems = restoredContext.songs.mapIndexed { index, song ->
+        val canonical = song.copy(queueEntryId = "context:$contextToken:$index")
+        QueueShuffle.withQueueMetadata(
+            canonical.toMediaItem(),
+            newEntryId = canonical.queueEntryId,
+            newCanonicalIndex = index,
+            newTier = QueueTier.CONTEXT,
+        )
+    }
+    QueueShuffle.setCanonicalContext(canonicalMediaItems)
+
+    val items = projected.entries.map { entry ->
+        val canonicalIndex = entry.canonicalIndex
+        if (canonicalIndex == null) {
+            entry.song.toMediaItem()
+        } else {
+            boundedMediaItem(
+                entry.song.copy(queueTier = QueueTier.CONTEXT),
+                canonicalIndex,
+                entry.cycleId ?: restoredWindow.cycleId,
+            )
+        }
+    }
+    if (items.size != projected.entries.size) return false
+
+    boundedContextWindow = restoredWindow
+    if (boundedContextToken != contextToken) resetQueueContinuation()
+    boundedContextToken = contextToken
+    boundedContextSource = persisted.source
+    boundedContextRequest = BoundedContextRequests.restore(
+        BoundedContextRequests.Request(
+            songs = restoredContext.songs,
+            startIndex = restoredCurrent,
+            source = persisted.source,
+            continuationToken = null,
+            shuffle = restoredWindow.isShuffleEnabled,
+        ),
+    )
+    boundedEditState = BoundedQueueEdits.invalidateContext(boundedEditState)
+    persistedQueueStart = 0
+    // The restored physical queue is authoritative: keep the button and
+    // persisted preference aligned instead of showing a stale Shuffle state.
+    QueueShuffle.setEnabled(restoredWindow.isShuffleEnabled)
+    AppSettings.setShuffleEnabled(restoredWindow.isShuffleEnabled)
+    exoPlayer.setMediaItems(items, projected.currentIndex, projected.positionMs)
+    return true
+}

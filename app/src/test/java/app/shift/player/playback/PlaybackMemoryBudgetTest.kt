@@ -1,0 +1,63 @@
+package app.shift.player.playback
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PlaybackMemoryBudgetTest {
+    @Test
+    fun keepsActiveReadAheadAheadOfStandbyAndReducesCombinedTargetOnLowRam() {
+        val normal = PlaybackMemoryBudget(384L * MIB, lowRamDevice = false)
+        val constrained = PlaybackMemoryBudget(384L * MIB, lowRamDevice = true)
+        val smallHeap = PlaybackMemoryBudget(128L * MIB, lowRamDevice = false)
+
+        assertEquals(12 * MIB, totalTarget(normal, underPressure = false))
+        assertEquals(8 * MIB, totalTarget(constrained, underPressure = false))
+        assertEquals(totalTarget(constrained, false), totalTarget(smallHeap, false))
+        assertTrue(constrained.artworkCacheBytes < normal.artworkCacheBytes)
+        assertTrue(constrained.browseCacheEntries < normal.browseCacheEntries)
+        assertTrue(constrained.backBufferMs < normal.backBufferMs)
+        for (budget in listOf(normal, constrained, smallHeap)) {
+            for (underPressure in listOf(false, true)) {
+                assertTrue(
+                    budget.targetBytes(PlaybackBufferRole.ACTIVE, underPressure) >
+                        budget.targetBytes(PlaybackBufferRole.STANDBY, underPressure),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun pressureReducesAllTargetsAndLeavesRoomForLosslessProof() {
+        val budget = PlaybackMemoryBudget(192L * MIB, lowRamDevice = false)
+
+        assertFalse(budget.isUnderPressure(143L * MIB))
+        assertTrue(budget.isUnderPressure(144L * MIB))
+        assertEquals(6 * MIB, totalTarget(budget, underPressure = true))
+        for (role in PlaybackBufferRole.entries) {
+            assertTrue(budget.targetBytes(role, true) < budget.targetBytes(role, false))
+        }
+    }
+
+    @Test
+    fun tightHeapDevicesScaleDownSessionCaches() {
+        val flagship = PlaybackMemoryBudget(512L * MIB, lowRamDevice = false)
+        val dap268 = PlaybackMemoryBudget(268L * MIB, lowRamDevice = false)
+        val lowRam = PlaybackMemoryBudget(192L * MIB, lowRamDevice = true)
+
+        assertFalse(flagship.tightHeap)
+        assertTrue(dap268.tightHeap)
+        assertFalse(dap268.constrained)
+        assertTrue(lowRam.constrained)
+        assertTrue(dap268.maxWholeTrackAnalysisSeconds < flagship.maxWholeTrackAnalysisSeconds)
+        assertTrue(lowRam.analysisResultCacheEntries < flagship.analysisResultCacheEntries)
+    }
+
+    private fun totalTarget(budget: PlaybackMemoryBudget, underPressure: Boolean): Int =
+        PlaybackBufferRole.entries.sumOf { budget.targetBytes(it, underPressure) }
+
+    private companion object {
+        const val MIB = 1024 * 1024
+    }
+}

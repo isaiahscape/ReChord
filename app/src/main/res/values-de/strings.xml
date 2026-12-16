@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ReChord</string>
+    <string name="app_name">Shift</string>
     <string name="playback_channel_name">Wird wiedergegeben</string>
     <string name="download_notification_title">Wird heruntergeladen</string>
     <string name="download_notification_starting">Wird gestartet</string>
@@ -91,10 +91,10 @@
     <string name="no_equalizer">Kein System-Equalizer auf diesem Gerät</string>
     <string name="update_available">Update verfügbar: v%1$s</string>
     <string name="software_update">Softwareupdate</string>
-    <string name="update_available_body">ReChord %1$s steht zum Download bereit.</string>
-    <string name="update_downloading_body">ReChord %1$s wird heruntergeladen…</string>
-    <string name="update_ready_body">ReChord %1$s ist bereit zur Installation.</string>
-    <string name="update_failed_body">ReChord %1$s konnte nicht heruntergeladen werden.</string>
+    <string name="update_available_body">Shift %1$s steht zum Download bereit.</string>
+    <string name="update_downloading_body">Shift %1$s wird heruntergeladen…</string>
+    <string name="update_ready_body">Shift %1$s ist bereit zur Installation.</string>
+    <string name="update_failed_body">Shift %1$s konnte nicht heruntergeladen werden.</string>
     <string name="download_now">Jetzt herunterladen</string>
     <string name="install_now">Jetzt installieren</string>
     <string name="later">Später</string>
@@ -138,7 +138,7 @@
     <string name="reset_listening_stats">Hörstatistiken zurücksetzen</string>
     <string name="reset_listening_stats_subtitle">Löscht alle auf diesem Gerät gespeicherten Replay-Statistiken</string>
     <string name="reset_listening_stats_title">Hörstatistiken zurücksetzen?</string>
-    <string name="reset_listening_stats_warning">Dadurch werden alle auf diesem Gerät gespeicherten ReChord-Replay-Statistiken dauerhaft gelöscht. Deine Titel, Playlists und Einstellungen bleiben unverändert.</string>
+    <string name="reset_listening_stats_warning">Dadurch werden alle auf diesem Gerät gespeicherten Shift-Replay-Statistiken dauerhaft gelöscht. Deine Titel, Playlists und Einstellungen bleiben unverändert.</string>
     <string name="reset_listening_stats_include_local">Auch Wiedergabeverlauf der lokalen Musik zurücksetzen</string>
     <string name="reset_listening_stats_confirm">Zurücksetzen</string>
     <string name="reset_listening_stats_done">Hörstatistiken zurückgesetzt</string>
@@ -150,7 +150,7 @@
     <string name="cancel_all">Alle abbrechen</string>
     <string name="language">Sprache</string>
     <string name="app_language">App-Sprache</string>
-    <string name="app_language_description">Wähle die von ReChord verwendete Sprache.</string>
+    <string name="app_language_description">Wähle die von Shift verwendete Sprache.</string>
     <string name="english">Englisch</string>
     <string name="spanish">Spanisch</string>
     <string name="french">Französisch</string>
@@ -236,10 +236,10 @@
     <string name="high_performance_active">%1$d Hz angefordert. Android kann die Rate bei Bedarf verringern.</string>
     <string name="refresh_rate">Bildwiederholrate</string>
     <string name="high_performance_before_enabling">Vor der Aktivierung</string>
-    <string name="high_performance_battery_warning">Stelle zuerst den Akkuverbrauch von ReChord auf Uneingeschränkt. Höhere Bildwiederholraten verbrauchen mehr Akku, CPU und GPU und können dein Gerät erwärmen.</string>
+    <string name="high_performance_battery_warning">Stelle zuerst den Akkuverbrauch von Shift auf Uneingeschränkt. Höhere Bildwiederholraten verbrauchen mehr Akku, CPU und GPU und können dein Gerät erwärmen.</string>
     <string name="open_battery_settings">Akku-Einstellungen öffnen</string>
     <string name="enable_high_performance_title">Hochleistungsmodus aktivieren?</string>
-    <string name="enable_high_performance_confirmation">Aktiviere dies nur, wenn der Akkuverbrauch von ReChord auf Uneingeschränkt gesetzt ist. Android kann die Bildwiederholrate weiterhin einschränken, wenn das Gerät heiß ist oder der Akku schwach ist.</string>
+    <string name="enable_high_performance_confirmation">Aktiviere dies nur, wenn der Akkuverbrauch von Shift auf Uneingeschränkt gesetzt ist. Android kann die Bildwiederholrate weiterhin einschränken, wenn das Gerät heiß ist oder der Akku schwach ist.</string>
     <string name="enable">Aktivieren</string>
     <string name="not_yet">Noch nicht</string>
     <string name="activity">Aktivität</string>
@@ -272,7 +272,7 @@
     <string name="discord_presence_footer">Die Karte wird aktualisiert, wenn sich Titel, Position oder Wiedergabestatus ändern. Sie wird geleert, sobald die Wiedergabe stoppt.</string>
     <string name="discord_show_audio_quality">Audioqualität anzeigen</string>
     <string name="discord_show_audio_quality_subtitle">Hi-Res-, Lossless- und Dolby-Angaben auf der Statuskarte</string>
-    <string name="discord_sign_in_footer">Die Anmeldung öffnet Discords Login-Seite. Es wird nichts in ReChord eingegeben.</string>
+    <string name="discord_sign_in_footer">Die Anmeldung öffnet Discords Login-Seite. Es wird nichts in Shift eingegeben.</string>
     <string name="discord_token">Discord-Token</string>
     <string name="discord_token_description">Füge deinen Discord-Konto-Token ein. Er bleibt verschlüsselt auf diesem Gerät gespeichert und wird nur an Discord gesendet.</string>
     <string name="discord_token_rejected">Discord hat diesen Token abgelehnt.</string>
@@ -304,7 +304,7 @@
     <string name="downloads_finished">Downloads · fertig</string>
     <string name="downloading_progress">Wird heruntergeladen · %1$d%%</string>
     <string name="starting">Wird gestartet</string>
-    <string name="saved_to_bitchord_folder">In Music/ReChord gespeichert</string>
+    <string name="saved_to_music_folder">In Music/Shift gespeichert</string>
     <string name="nothing_downloading">Nichts wird heruntergeladen</string>
     <string name="history_empty">Noch nichts gespielt</string>
     <string name="downloaded_playlist_empty">Von dieser Playlist ist nichts mehr auf diesem Gerät vorhanden</string>
@@ -394,7 +394,7 @@
     <string name="sleep_timer_custom">Benutzerdefiniert</string>
     <string name="start_sleep_timer">Timer starten</string>
     <string name="sources_no_lossless">Keine aktivierte Quelle kann verlustfreies Audio liefern. Füge ein eigenes Modul hinzu, um verfügbare verlustfreie Dateien ohne Transkodierung abzuspielen.</string>
-    <string name="sources_order_footer">Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht ReChord die nächste. Add-ons werden von oben nach unten ausprobiert.</string>
+    <string name="sources_order_footer">Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht Shift die nächste. Add-ons werden von oben nach unten ausprobiert.</string>
     <string name="sources_order_header">Quellen, in dieser Reihenfolge versucht</string>
     <string name="sources_quality_capped">Diese Verbindung ist unter Hohe Qualität eingestellt, daher werden Streams transkodiert, um dieses Limit einzuhalten. Downloads sind davon nicht betroffen.</string>
     <string name="sources_subtitle">Woher Audio stammt und in welcher Reihenfolge</string>
@@ -421,7 +421,7 @@
     <string name="biggest_day_note">Dein größter Tag war %1$s mit %2$s Hörzeit.</string>
     <string name="close_replay">Replay schließen</string>
     <string name="couldnt_draw_picture">Das Bild konnte nicht erstellt werden</string>
-    <string name="default_replay_holder">ReChord-Hörer</string>
+    <string name="default_replay_holder">Shift-Hörer</string>
     <string name="different_albums">Verschiedene Alben</string>
     <string name="genres_pending">Genres erscheinen, sobald dein Hörverlauf wächst</string>
     <string name="hour_am">%1$d Uhr vorm.</string>
@@ -449,7 +449,7 @@
     <string name="replay_artist_end"> zurück.</string>
     <string name="replay_artist_focus">Ein Künstler</string>
     <string name="replay_artist_start">Den ganzen Monat kehrtest du immer wieder zu </string>
-    <string name="replay_empty_description">Höre etwas mehr, und ReChord verwandelt deinen Verlauf in ein Replay.</string>
+    <string name="replay_empty_description">Höre etwas mehr, und Shift verwandelt deinen Verlauf in ein Replay.</string>
     <string name="replay_genre_end"> deinen Sound.</string>
     <string name="replay_genre_focus">Deine Genres</string>
     <string name="replay_genre_start">Zusammen prägten </string>
@@ -508,7 +508,7 @@
     <string name="webdav_subtitle">Musik auf deinem Server</string>
     <string name="webdav_not_configured">Verbinde unter „Quellen“ einen Server</string>
     <string name="webdav_empty">Keine Audiodateien auf dem WebDAV-Server gefunden. Prüfe die URL in den Einstellungen.</string>
-    <string name="webdav_description">Verbinde ReChord mit einem WebDAV-Musikordner – deinem Nextcloud-Musikverzeichnis oder einem beliebigen WebDAV-Server.</string>
+    <string name="webdav_description">Verbinde Shift mit einem WebDAV-Musikordner – deinem Nextcloud-Musikverzeichnis oder einem beliebigen WebDAV-Server.</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Trennen</string>
     <string name="webdav_test_failed">Nicht erreichbar: %1$s</string>
@@ -524,7 +524,7 @@
     <string name="smb_subtitle">Musik auf einer Dateifreigabe</string>
     <string name="smb_not_configured">Verbinde unter „Quellen“ eine Freigabe</string>
     <string name="smb_empty">Keine Audiodateien auf der SMB-Freigabe gefunden. Prüfe den Server unter „Quellen“.</string>
-    <string name="smb_description">Verbinde ReChord mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB.</string>
+    <string name="smb_description">Verbinde Shift mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB.</string>
     <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
     <string name="smb_share_hint">Freigabename, z. B. Music</string>
     <string name="smb_folder_hint">Ordner (optional)</string>
@@ -570,11 +570,11 @@
     </plurals>
     <string name="no_local_albums">Hier gehört noch nichts zu einem Album oder einer Playlist. Lade ein vollständiges Album oder eine Playlist herunter, dann erscheint es hier.</string>
     <string name="no_local_albums_device">Noch keine Alben. Songs werden anhand ihrer Tags in Alben gruppiert, Dateien ohne Album-Tag bleiben unter Songs.</string>
-    <string name="no_tracks_device">Keine Musik gefunden. Wähle unter Ordner verwalten im Menü aus, wo gesucht werden soll, und prüfe, ob ReChord deine Musik lesen kann.</string>
+    <string name="no_tracks_device">Keine Musik gefunden. Wähle unter Ordner verwalten im Menü aus, wo gesucht werden soll, und prüfe, ob Shift deine Musik lesen kann.</string>
     <string name="local_invert_selection">Auswahl umkehren</string>
     <string name="local_recently_added_note">Zuletzt hinzugefügt: %1$d Songs</string>
     <string name="play_your_replay">Dein Replay abspielen</string>
-    <string name="counted_on_device_with_bitchord">Auf diesem Gerät mit ReChord gezählt</string>
+    <string name="counted_on_device">Auf diesem Gerät mit Shift gezählt</string>
     <string name="this_month">Dieser Monat</string>
     <string name="this_year">Dieses Jahr</string>
     <string name="all_time">Gesamt</string>
@@ -606,7 +606,7 @@
     <string name="listen_together_code">Party-Code</string>
     <string name="listen_together_code_footer">Lies ihn vor oder schick ihn. O und I kommen nicht vor, ein „O“ ist also immer eine Null.</string>
     <string name="copy_code">Code kopieren</string>
-    <string name="listen_together_share_text">Hör mit mir auf ReChord – Party-Code %1$s</string>
+    <string name="listen_together_share_text">Hör mit mir auf Shift – Party-Code %1$s</string>
     <string name="listen_together_now_playing">Wird wiedergegeben</string>
     <string name="listen_together_nothing_playing">Noch nichts in Wiedergabe</string>
     <string name="listen_together_listening">Hören · %1$d von %2$d</string>
@@ -642,7 +642,7 @@
     <string name="listen_together_custom_server_dialog_message">Diese Party läuft auf einem externen Server:\n\n%1$s\n\nMöchtest du deinen Party-Server wechseln und der Party %2$s beitreten?</string>
     <string name="listen_together_custom_server_switch_and_join">Wechseln &amp; beitreten</string>
     <string name="listen_together_official_server_dialog_title">Zum offiziellen Server wechseln?</string>
-    <string name="listen_together_official_server_dialog_message">Diese Party läuft auf dem offiziellen ReChord-Server.\n\nMöchtest du zurück zum offiziellen Server wechseln und der Party %1$s beitreten?</string>
+    <string name="listen_together_official_server_dialog_message">Diese Party läuft auf dem offiziellen Shift-Server.\n\nMöchtest du zurück zum offiziellen Server wechseln und der Party %1$s beitreten?</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">Ungültige Server-URL. Bitte gib eine gültige Adresse ein (z. B. https://your-server.com)</string>
@@ -673,7 +673,7 @@
 
     <string name="add_addon">Add-on hinzufügen</string>
 
-    <string name="add_addon_detail">Verbinde ReChord mit einem Add-on-Server</string>
+    <string name="add_addon_detail">Verbinde Shift mit einem Add-on-Server</string>
 
     <string name="addon_url_description">Füge die URL des Add-ons ein — Stammverzeichnis oder manifest.json.</string>
 
@@ -813,7 +813,7 @@
     <string name="source_already_added">Bereits als %1$s hinzugefügt</string>
 
 
-    <string name="source_unrecognised">ReChord konnte diesen Link nicht erkennen</string>
+    <string name="source_unrecognised">Shift konnte diesen Link nicht erkennen</string>
 
 
 
@@ -865,7 +865,7 @@
 
 
 
-    <string name="equalizer_footer">Shapes the sound inside ReChord, before it reaches the system.</string>
+    <string name="equalizer_footer">Shapes the sound inside Shift, before it reaches the system.</string>
 
     <string name="equalizer_dynamic">Dynamic</string>
 
@@ -919,7 +919,7 @@
 
     <string name="system_equalizer_subtitle">Your device\'s own panel</string>
 
-    <string name="system_equalizer_footer">Runs after ReChord\'s, on the whole audio session. Using both applies both.</string>
+    <string name="system_equalizer_footer">Runs after Shift\'s, on the whole audio session. Using both applies both.</string>
 
     <string name="eq_preset_flat">Flat</string>
 
@@ -1097,13 +1097,13 @@
     <string name="replay_period_monthly">Monatlich</string>
     <string name="replay_period_yearly">Jährlich</string>
     <string name="replay_period_lifetime">Gesamt</string>
-    <string name="onboarding_title">Deine Musik, auf ReChord</string>
+    <string name="onboarding_title">Deine Musik, auf Shift</string>
     <string name="onboarding_name_prompt">Wie sollen wir dich nennen?</string>
     <string name="onboarding_name_hint">Dein Name</string>
     <string name="onboarding_name_footer">Freunde sehen das bei Gemeinsam hören. Du kannst es später in den Einstellungen ändern.</string>
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_back">Zurück</string>
-    <string name="wear_os_section">ReChord für Wear OS</string>
+    <string name="wear_os_section">Shift für Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Deine Uhren</string>
     <string name="wear_os_value_none">Keine Uhr</string>
@@ -1113,7 +1113,7 @@
     <string name="wear_os_no_watch">Keine Uhr verbunden</string>
     <string name="wear_os_no_watch_subtitle">Koppel zuerst eine Wear-OS-Uhr in deren Begleit-App mit diesem Smartphone.</string>
     <string name="wear_os_checking">Wird geprüft…</string>
-    <string name="wear_os_not_installed">ReChord ist nicht auf dieser Uhr</string>
+    <string name="wear_os_not_installed">Shift ist nicht auf dieser Uhr</string>
     <string name="wear_os_up_to_date">Aktuell · %1$s</string>
     <string name="wear_os_update_available">Update verfügbar</string>
     <string name="wear_os_unknown">Installiert · Version konnte nicht geprüft werden</string>
@@ -1130,7 +1130,7 @@
     <string name="wear_os_searching">Suche nach deiner Uhr im WLAN…</string>
     <string name="wear_os_found">Uhr gefunden</string>
     <string name="wear_os_pairing">Kopplung läuft…</string>
-    <string name="wear_os_installing">ReChord wird auf deiner Uhr installiert…</string>
+    <string name="wear_os_installing">Shift wird auf deiner Uhr installiert…</string>
     <string name="wear_os_installed">Installiert. Du kannst das Debugging über WLAN wieder ausschalten.</string>
     <string name="wear_os_failed">Das hat nicht geklappt (%1$s). Prüfe den Code und versuche es erneut.</string>
     <string name="wear_os_unsupported">Die Installation auf einer Uhr erfordert Android 11 oder neuer auf diesem Smartphone.</string>
@@ -1172,8 +1172,8 @@
     <string name="font_footer">„Klassisch“ bringt die kräftigere, engere Schrift zurück, die die App verwendete, bevor sie an Apple Music angepasst wurde.</string>
     <string name="bit_perfect_output">Bit-perfekte Ausgabe</string>
     <string name="bit_perfect_bypassed_footer">Die bit-perfekte Ausgabe ist bereit, daher werden die ausgegrauten Einstellungen umgangen und keine Dolby-Atmos-Versionen angefordert. Sie funktionieren wieder, wenn der DAC getrennt oder der Modus ausgeschaltet wird.</string>
-    <string name="bit_perfect_sheet_warning">Sendet den Titel unverändert an den DAC. Equalizer, Lautstärkenormalisierung, Überblendung, Automix, Wiedergabegeschwindigkeit und die Lautstärke von ReChord werden umgangen.</string>
-    <string name="bit_perfect_mode_off_subtitle">Der Ton läuft über den Android-Mixer und die Effekte von ReChord.</string>
+    <string name="bit_perfect_sheet_warning">Sendet den Titel unverändert an den DAC. Equalizer, Lautstärkenormalisierung, Überblendung, Automix, Wiedergabegeschwindigkeit und die Lautstärke von Shift werden umgangen.</string>
+    <string name="bit_perfect_mode_off_subtitle">Der Ton läuft über den Android-Mixer und die Effekte von Shift.</string>
     <string name="bit_perfect_mode_usb_android">USB-DAC</string>
     <string name="bit_perfect_mode_usb_android_request">Fordert eine bitgenaue Wiedergabe für dekodiertes Audio an, wenn Android und der DAC dessen PCM-Format unterstützen.</string>
     <string name="bit_perfect_usb_no_profiles">Standard-USB-Ausgabe von Android wird verwendet</string>
@@ -1188,10 +1188,10 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Für Musikplayer mit eigenem DAC. Öffnet den Kopfhörer- oder Line-Ausgang exklusiv mit der Abtastrate des jeweiligen Titels. Nicht jedes Gerät gewährt den Exklusivmodus.</string>
     <string name="bit_perfect_requires_android_8_1">Erfordert Android 8.1 oder neuer</string>
     <string name="bit_perfect_mode_usb_direct">USB-DAC (direkter Treiber)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">ReChord steuert den DAC selbst, unter jeder Android-Version, und stellt die Lautstärke am DAC ein. Fragt nach der USB-Berechtigung. Kann deutlich lauter sein als die normale Ausgabe.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Shift steuert den DAC selbst, unter jeder Android-Version, und stellt die Lautstärke am DAC ein. Fragt nach der USB-Berechtigung. Kann deutlich lauter sein als die normale Ausgabe.</string>
     <string name="dac_volume">DAC-Lautstärke</string>
     <string name="usb_allow_fixed_volume_confirm_title">Mit voller Aussteuerung abspielen?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">ReChord kann die Lautstärke dieser Art von DAC nicht einstellen. Er spielt daher mit voller Aussteuerung, und nur sein eigener Regler, falls vorhanden, ändert die Lautstärke. Mit empfindlichen Kopfhörern kann das gefährlich laut sein.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Shift kann die Lautstärke dieser Art von DAC nicht einstellen. Er spielt daher mit voller Aussteuerung, und nur sein eigener Regler, falls vorhanden, ändert die Lautstärke. Mit empfindlichen Kopfhörern kann das gefährlich laut sein.</string>
     <string name="convert_for_limited_dac">Für einfachere DACs umwandeln</string>
     <string name="convert_for_limited_dac_subtitle">USB und kabelgebunden. Wird nur neu abgetastet, wenn ein Titel über der höchsten Abtastrate deines DACs liegt.</string>
     <string name="bit_perfect_confirm_title">Bit-perfekte Ausgabe einschalten?</string>
@@ -1208,7 +1208,7 @@
     <string name="usb_volume_waiting">Warten auf direktes USB · vorübergehend Android-Medienlautstärke</string>
     <string name="usb_volume_android">Android-Medienlautstärke</string>
     <string name="usb_software_volume">Direktes USB: App-Lautstärke</string>
-    <string name="usb_software_volume_subtitle">Ein: Direktes USB bleibt aktiv, und ReChord regelt die Lautstärke für DACs ohne eigene Lautstärkeregelung.\nAus: Diese DACs spielen stattdessen über das USB-Audio von Android ab.</string>
+    <string name="usb_software_volume_subtitle">Ein: Direktes USB bleibt aktiv, und Shift regelt die Lautstärke für DACs ohne eigene Lautstärkeregelung.\nAus: Diese DACs spielen stattdessen über das USB-Audio von Android ab.</string>
     <string name="bit_perfect_standard_output">Standard-Audioausgabe</string>
     <string name="local_album_artists">Albuminterpreten</string>
     <string name="local_recently_added">Kürzlich hinzugefügt</string>
@@ -1243,7 +1243,7 @@
     <string name="lyrics_share_video">Video</string>
     <string name="lyrics_share_image">Bild</string>
     <string name="lyrics_share_saving">Wird gespeichert…</string>
-    <string name="lyrics_share_show_logo">ReChord-Logo anzeigen</string>
+    <string name="lyrics_share_show_logo">Shift-Logo anzeigen</string>
     <string name="sort_track_number">Titelnummer</string>
     <string name="queue_removed_song">%1$s entfernt</string>
     <string name="queue_undo_action">Rückgängig</string>
@@ -1260,7 +1260,7 @@
     <string name="replay_year_open">Dein Replay %1$s öffnen</string>
     <string name="replay_year_building">Dein Jahr wird erstellt…</string>
     <string name="replay_year_opener_start">Dein</string>
-    <string name="replay_year_opener_end">in ReChord</string>
+    <string name="replay_year_opener_end">in Shift</string>
     <string name="replay_year_opener_detail">Schauen wir zurück auf das, was du gehört hast.</string>
     <string name="replay_year_minutes_start">Dieses Jahr hast du gehört:</string>
     <string name="replay_year_minutes_days_start">Das sind</string>
@@ -1451,7 +1451,7 @@
     <string name="local_delete_done">Deleted from device</string>
     <string name="local_delete_failed">Could not delete file(s)</string>
     <string name="local_all_files_prompt_title">Allow file management access?</string>
-    <string name="local_all_files_prompt_message">Granting All files access lets ReChord edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
+    <string name="local_all_files_prompt_message">Granting All files access lets Shift edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
     <string name="local_all_files_open_settings">Open Settings</string>
     <string name="local_all_files_continue_prompt">Ask each time</string>
     <string name="local_tab_hi_res">Hi-Res</string>
@@ -1483,7 +1483,7 @@
     <string name="dac_volume_software">Software-Lautstärke</string>
     <string name="download_save_to">Speichern unter</string>
     <string name="download_save_to_subtitle">Vorhandene Downloads bleiben am bisherigen Speicherort. Offline-Stream-Pakete bleiben immer privat, und Kopien in mehreren Ordnern verbrauchen zusätzlichen Speicherplatz.</string>
-    <string name="download_save_mode_music">Music/ReChord</string>
+    <string name="download_save_mode_music">Music/Shift</string>
     <string name="download_save_mode_music_detail">Für Dateimanager und andere Musik-Apps sichtbar (Standard)</string>
     <string name="download_save_mode_custom">Ordner wählen</string>
     <string name="download_save_mode_custom_detail">Beliebigen Ordner im internen Speicher oder auf einer SD-Karte auswählen</string>
@@ -1521,7 +1521,7 @@
     <string name="vinyl_landscape_full_disc">Ganze Schallplatte im Querformat</string>
     <string name="vinyl_landscape_full_disc_subtitle">Im Querformat die ganze Platte statt des Hochformat-Ausschnitts zeigen</string>
     <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
-    <string name="keep_screen_on_subtitle">Verhindert, dass sich der Bildschirm bei der Nutzung von ReChord ausschaltet</string>
+    <string name="keep_screen_on_subtitle">Verhindert, dass sich der Bildschirm bei der Nutzung von Shift ausschaltet</string>
     <string name="keep_screen_on_off">Aus</string>
     <string name="keep_screen_on_now_playing">Aktuelle Wiedergabe</string>
     <string name="keep_screen_on_always">Immer</string>
@@ -1559,7 +1559,7 @@
     <string name="choose_from_device">Vom Gerät wählen</string>
     <string name="artwork_updating_progress">Aktualisiere %1$d / %2$d Titel…</string>
     <string name="artwork_updated">Cover aktualisiert</string>
-    <string name="artwork_updated_app_only">Cover in ReChord gespeichert</string>
+    <string name="artwork_updated_app_only">Cover in Shift gespeichert</string>
     <string name="artwork_update_failed">Cover konnte nicht aktualisiert werden</string>
     <string name="artwork_apply">Übernehmen</string>
     <string name="artwork_tracks_count">%1$d Titel</string>
@@ -1568,8 +1568,6 @@
     <string name="local_switch_to_hub">Zum Menü wechseln</string>
     <string name="detail_mesh_background">Cover-Mesh-Hintergrund</string>
     <string name="detail_mesh_background_subtitle">Mehrfarbigen Cover-Verlauf aus der Wiedergabeansicht hinter Alben und Künstlern verwenden</string>
-    <string name="support_developer">Entwickler unterstützen</string>
-    <string name="support_developer_subtitle">Spendiere mir einen Kaffee</string>
     <string name="credits">Mitwirkende</string>
     <string name="discord_artwork_source">Albumcover-Quelle</string>
     <string name="discord_artwork_source_subtitle">Online-Katalog für lokale Albumcover</string>
@@ -1578,7 +1576,7 @@
     <string name="discord_artwork_source_auto_detail">Zuerst Apple Music, dann Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Cover bei Apple Music suchen</string>
     <string name="discord_artwork_source_deezer_detail">Cover bei Deezer suchen</string>
-    <string name="discord_artwork_source_off_detail">ReChord-Symbol statt Online-Cover anzeigen</string>
+    <string name="discord_artwork_source_off_detail">Shift-Symbol statt Online-Cover anzeigen</string>
     <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google Drive-Sicherung</string>
     <string name="drive_backup_unavailable">Die Google Drive-Sicherung benötigt Google Play-Dienste, die auf diesem Gerät fehlen.</string>

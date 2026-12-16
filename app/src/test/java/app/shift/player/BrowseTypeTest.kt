@@ -1,0 +1,31 @@
+package app.shift.player
+
+import app.shift.player.data.LocalGroups
+import app.shift.player.data.OfflinePlaylists
+import app.shift.player.data.model.BrowseType
+import app.shift.player.download.Downloads
+import app.shift.player.ui.MainViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BrowseTypeTest {
+
+    @Test
+    fun `an album grouped out of a folder is an album`() {
+        val id = LocalGroups.albumPageId("local:all", "Discovery")
+        assertEquals(BrowseType.ALBUM, MainViewModel.browseTypeOf(id))
+    }
+
+    @Test
+    fun `device and downloaded playlists are playlists`() {
+        assertEquals(BrowseType.PLAYLIST, MainViewModel.browseTypeOf(OfflinePlaylists.PREFIX + OfflinePlaylists.LIKED_ID))
+        assertEquals(BrowseType.PLAYLIST, MainViewModel.browseTypeOf("${Downloads.PLAYLIST_PREFIX}local_downloads"))
+    }
+
+    @Test
+    fun `preserves fallback when browse ID prefix is unknown`() {
+        assertEquals(BrowseType.ALBUM, MainViewModel.browseTypeOf("unknown_id", fallback = BrowseType.ALBUM))
+        assertEquals(BrowseType.ARTIST, MainViewModel.browseTypeOf("custom_source", fallback = BrowseType.ARTIST))
+        assertEquals(BrowseType.OTHER, MainViewModel.browseTypeOf("unrecognized_prefix"))
+    }
+}

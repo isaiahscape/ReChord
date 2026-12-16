@@ -133,7 +133,7 @@
     <string name="shelf_song_item">曲</string>
     <string name="show_all">すべて表示</string>
     <string name="your_listening_experience">あなたの再生体験</string>
-    <string name="default_replay_holder">ReChordリスナー</string>
+    <string name="default_replay_holder">Shiftリスナー</string>
     <string name="member_since">登録日</string>
     <string name="search_library_empty">ローカル音楽フォルダ内の曲を検索します。</string>
     <string name="search_library_hint">曲・アーティスト・アルバム</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">レコード</string>
     <string name="layout_poster">ポスター</string>
     <string name="apply_layout">適用</string>
-    <string name="lyrics_style_default">ReChord 標準</string>
+    <string name="lyrics_style_default">Shift 標準</string>
     <string name="lyrics_style_motion">浮き上がりと発光</string>
     <string name="lyrics_style_wave">きらめくハイライト</string>
     <string name="lyrics_style_lift">単語の浮き上がり</string>

@@ -133,7 +133,7 @@
     <string name="shelf_song_item">Song</string>
     <string name="show_all">แสดงทั้งหมด</string>
     <string name="your_listening_experience">ประสบการณ์การฟังของคุณ</string>
-    <string name="default_replay_holder">ผู้ฟัง ReChord</string>
+    <string name="default_replay_holder">ผู้ฟัง Shift</string>
     <string name="member_since">สมาชิกตั้งแต่</string>
     <string name="search_library_empty">ค้นหาเพลงในโฟลเดอร์เพลงในเครื่องของคุณ</string>
     <string name="search_library_hint">เพลง ศิลปิน และอัลบั้ม</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">แผ่นเสียง</string>
     <string name="layout_poster">โปสเตอร์</string>
     <string name="apply_layout">ใช้</string>
-    <string name="lyrics_style_default">ค่าเริ่มต้นของ ReChord</string>
+    <string name="lyrics_style_default">ค่าเริ่มต้นของ Shift</string>
     <string name="lyrics_style_motion">ลอยขึ้นและเรืองแสง</string>
     <string name="lyrics_style_wave">ไฮไลต์ระยิบระยับ</string>
     <string name="lyrics_style_lift">ยกคำขึ้น</string>

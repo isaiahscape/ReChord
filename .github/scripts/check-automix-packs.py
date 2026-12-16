@@ -12,7 +12,7 @@ lines = (root / "app/src/main/assets/automix.properties").read_text(encoding="ut
 want = dict(line.split("=", 1) for line in lines if line and not line.startswith("#"))
 
 for abi in ABIS:
-    pack = pathlib.Path(sys.argv[1]) / f"ReChord-Automix-{want['version']}_{abi}.zip"
+    pack = pathlib.Path(sys.argv[1]) / f"Shift-Automix-{want['version']}_{abi}.zip"
     expected = {"libonnxruntime.so": want[f"engine.{abi}"], **{name: want[name] for name in MODELS}}
     with zipfile.ZipFile(pack) as files:
         assert sorted(files.namelist()) == sorted(expected), f"{pack.name} holds {files.namelist()}"

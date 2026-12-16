@@ -133,7 +133,7 @@
     <string name="shelf_song_item">歌曲</string>
     <string name="show_all">查看全部</string>
     <string name="your_listening_experience">你的收听体验</string>
-    <string name="default_replay_holder">ReChord 听众</string>
+    <string name="default_replay_holder">Shift 听众</string>
     <string name="member_since">加入时间</string>
     <string name="search_library_empty">搜索本地音乐文件夹中的歌曲。</string>
     <string name="search_library_hint">歌曲、艺人和专辑</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">黑胶</string>
     <string name="layout_poster">海报</string>
     <string name="apply_layout">应用</string>
-    <string name="lyrics_style_default">ReChord 默认</string>
+    <string name="lyrics_style_default">Shift 默认</string>
     <string name="lyrics_style_motion">上浮与发光</string>
     <string name="lyrics_style_wave">闪光扫过</string>
     <string name="lyrics_style_lift">逐词上浮</string>

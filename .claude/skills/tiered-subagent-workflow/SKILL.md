@@ -1,6 +1,6 @@
 ---
 name: tiered-subagent-workflow
-description: Use for planning, features, bug fixes, codebase exploration, UI layout review and build/CI verification in ReChord. Applies the project's helper-agent workflow as adapted for Claude Code.
+description: Use for planning, features, bug fixes, codebase exploration, UI layout review and build/CI verification in Shift. Applies the project's helper-agent workflow as adapted for Claude Code.
 ---
 # Tiered Workflow (Claude Code)
 

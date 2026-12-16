@@ -1,10 +1,11 @@
 # Maintainers
 
-ReChord is a community fork of [BitChord](https://github.com/kushagrasinghx/BitChord). This document lists ReChord's maintainer alongside upstream BitChord's creator and contributors.
+Shift is a modified version of [ReChord](https://github.com/dabestakoh/ReChord), itself a community fork of [BitChord](https://github.com/kushagrasinghx/BitChord). This document lists Shift's maintainer alongside the creators and contributors of both.
 
 | Maintainer | GitHub | Responsibilities |
 |---|---|---|
-| ReChord Maintainer | [@dabestakoh](https://github.com/dabestakoh) | ReChord fork maintenance, releases, and PR reviews |
+| Shift Maintainer | [@isaiahscape](https://github.com/isaiahscape) | Shift maintenance, releases, and PR reviews |
+| ReChord Maintainer | [@dabestakoh](https://github.com/dabestakoh) | ReChord, the fork Shift is modified from |
 | Kushagra Singh | [@kushagrasinghx](https://github.com/kushagrasinghx) | Upstream BitChord creator, core architecture, and foundation |
 
 ## Responsibilities

@@ -60,7 +60,7 @@ val listenTogetherServer: String = (
 val betaSuffix = ""
 
 android {
-    namespace = "com.music.bitchord"
+    namespace = "app.shift.player"
     // Compiled against 37.1, which Compose 1.13 requires; targetSdk (runtime behaviour) stays 36.
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     // The NDK the native audio code has always been built with, not AGP's newer default.
@@ -69,7 +69,7 @@ android {
     defaultConfig {
         // Its own id, so the TV app is a separate install from the phone app
         // rather than an upgrade over it (or under it).
-        applicationId = "com.music.rechord.tv"
+        applicationId = "app.shift.player.tv"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
@@ -87,16 +87,16 @@ android {
         // Anonymous active-device telemetry is a phone feature; empty disables pings on TV.
         buildConfigField("String", "STATS_API_URL", "\"\"")
         // The TV APKs share a GitHub release with the phone ones and are told
-        // apart by name (ReChordTV-v1.8.apk, ReChordTV-v1.8_x86_64.apk), so
+        // apart by name (ShiftTV-v1.8.apk, ShiftTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"ReChordTV-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"ShiftTV-\"")
         // The TV app carries Automix itself; on the phone it is an add-on.
         buildConfigField("String", "AUTOMIX_URL", "\"\"")
         buildConfigField("boolean", "AUTOMIX_BUNDLED", "true")
         // Set by the Preview CI to the run number so a tester can tell builds
         // apart; empty for every other build. Not part of versionName.
-        buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("bitchord.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
+        buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("shift.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
     }
 
     splits {
@@ -146,12 +146,12 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.rechord.preview.tv"
-            resValue("string", "app_name", "ReChord TV")
+            applicationId = "app.shift.player.tv.preview"
+            resValue("string", "app_name", "Shift TV")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "ReChord TV")
+            resValue("string", "app_name", "Shift TV")
         }
     }
 
@@ -336,7 +336,7 @@ dependencies {
     // a camera scanner and an Activity with it, and nothing here reads a code —
     // a party is joined by tapping somebody else's link or typing six
     // characters. This produces the bit matrix; the drawing is ours, in
-    // [com.music.bitchord.ui.components.QrCode], so the result is styled like
+    // [app.shift.player.ui.components.QrCode], so the result is styled like
     // the rest of the app rather than a stock black-and-white bitmap.
     implementation("com.google.zxing:core:3.5.3")
 
@@ -377,8 +377,8 @@ dependencies {
     // ---- Casting: Google Cast sender + the route discovery it sits on ----
     // The framework and the router only. media3-cast is left out on purpose:
     // its CastPlayer hands the receiver whatever URI a MediaItem carries, and
-    // ours are `bitchord://` addresses that only the service's resolver can
-    // turn into a real stream — see [com.music.bitchord.playback.cast.CastPlayback].
+    // ours are `shift://` addresses that only the service's resolver can
+    // turn into a real stream — see [app.shift.player.playback.cast.CastPlayback].
     implementation("com.google.android.gms:play-services-cast-framework:22.2.0")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
 
@@ -421,10 +421,10 @@ val verifyDevInstall = tasks.register("verifyDevInstall") {
             .drop(1)
             .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 && it[1] == "device" }?.get(0) }
         serials.forEach { serial ->
-            logger.lifecycle("verifyDevInstall: compiling com.dev.bitchord on $serial")
+            logger.lifecycle("verifyDevInstall: compiling app.shift.player.tv.preview on $serial")
             ProcessBuilder(
                 adbPath, "-s", serial, "shell", "cmd", "package", "compile",
-                "-m", "verify", "-f", "com.dev.bitchord",
+                "-m", "verify", "-f", "app.shift.player.tv.preview",
             ).inheritIO().start().waitFor()
         }
     }

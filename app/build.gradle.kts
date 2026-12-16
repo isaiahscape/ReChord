@@ -44,23 +44,23 @@ val listenTogetherServer: String = (
     ).trim().trimEnd('/')
 
 // See the root build.gradle.kts: one version for the phone and its watch app.
-val betaSuffix = rootProject.extra["bitchordBetaSuffix"] as String
+val betaSuffix = rootProject.extra["shiftBetaSuffix"] as String
 
 android {
-    namespace = "com.music.bitchord"
+    namespace = "app.shift.player"
     // Compiled against 37.1, which Compose 1.13 requires; targetSdk (runtime behaviour) stays 36.
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     // The NDK the native audio code has always been built with, not AGP's newer default.
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.music.rechord"
+        applicationId = "app.shift.player"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = rootProject.extra["bitchordVersionCode"] as Int
-        versionName = rootProject.extra["bitchordVersionName"] as String
+        versionCode = rootProject.extra["shiftVersionCode"] as Int
+        versionName = rootProject.extra["shiftVersionName"] as String
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -78,23 +78,23 @@ android {
         // Which release assets are this app's: the phone and TV APKs ship in
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"ReChord-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"Shift-\"")
         // The Automix add-on: not in this app but beside it in the same release.
         // The release and Preview builds say which one that is.
-        val automixUrl = providers.gradleProperty("bitchord.automixUrl").orNull?.takeIf { it.isNotBlank() }
-            ?: "https://github.com/dabestakoh/ReChord/releases/download/v${rootProject.extra["bitchordVersionName"]}"
+        val automixUrl = providers.gradleProperty("shift.automixUrl").orNull?.takeIf { it.isNotBlank() }
+            ?: "https://github.com/isaiahscape/shift/releases/download/v${rootProject.extra["shiftVersionName"]}"
         buildConfigField("String", "AUTOMIX_URL", "\"${automixUrl.trimEnd('/')}\"")
         buildConfigField("boolean", "AUTOMIX_BUNDLED", "false")
         // Set by the Preview CI to the run number so a tester can tell builds
         // apart; empty for every other build. Not part of versionName.
-        buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("bitchord.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
+        buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("shift.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
     }
 
     splits {
         abi {
             isEnable = true
             reset()
-            if (providers.gradleProperty("bitchordArm64Only").orNull == "true") {
+            if (providers.gradleProperty("shiftArm64Only").orNull == "true") {
                 include("arm64-v8a")
                 isUniversalApk = false
             } else {
@@ -124,8 +124,8 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.rechord.preview"
-            resValue("string", "app_name", "ReChord Preview")
+            applicationId = "app.shift.player.preview"
+            resValue("string", "app_name", "Shift Preview")
         }
         create("prod") {
             dimension = "env"
@@ -135,7 +135,7 @@ android {
 
     signingConfigs {
         // One persistent debug certificate for repeatable ARM64 Preview APK updates.
-        if (providers.gradleProperty("bitchordArm64Only").orNull == "true") {
+        if (providers.gradleProperty("shiftArm64Only").orNull == "true") {
             getByName("debug") {
                 storeFile = rootProject.file("ci-debug.keystore")
                 storePassword = "android"
@@ -190,11 +190,11 @@ android {
             )
             // Null without a keystore to sign with: the build then produces
             // app-release-unsigned.apk instead of failing outright.
-            // ARM64 CI Preview builds (-PbitchordArm64Only=true) sign devRelease
+            // ARM64 CI Preview builds (-PshiftArm64Only=true) sign devRelease
             // with the persistent Preview keystore so updates install in-place
             // with full R8 + non-debuggable release performance.
             signingConfig = signingConfigs.findByName("release")
-                ?: if (providers.gradleProperty("bitchordArm64Only").orNull == "true") {
+                ?: if (providers.gradleProperty("shiftArm64Only").orNull == "true") {
                     signingConfigs.getByName("debug")
                 } else {
                     null
@@ -338,7 +338,7 @@ dependencies {
     // a camera scanner and an Activity with it, and nothing here reads a code —
     // a party is joined by tapping somebody else's link or typing six
     // characters. This produces the bit matrix; the drawing is ours, in
-    // [com.music.bitchord.ui.components.QrCode], so the result is styled like
+    // [app.shift.player.ui.components.QrCode], so the result is styled like
     // the rest of the app rather than a stock black-and-white bitmap.
     implementation("com.google.zxing:core:3.5.3")
 
@@ -379,24 +379,24 @@ dependencies {
     // ---- Casting: Google Cast sender + the route discovery it sits on ----
     // The framework and the router only. media3-cast is left out on purpose:
     // its CastPlayer hands the receiver whatever URI a MediaItem carries, and
-    // ours are `bitchord://` addresses that only the service's resolver can
-    // turn into a real stream — see [com.music.bitchord.playback.cast.CastPlayback].
+    // ours are `shift://` addresses that only the service's resolver can
+    // turn into a real stream — see [app.shift.player.playback.cast.CastPlayback].
     implementation("com.google.android.gms:play-services-cast-framework:22.2.0")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
 
     // ---- The watch app (wearos/): Data Layer state out, commands in ----
-    // See com.music.bitchord.wear.WearBridge. Rides on the Play services base
+    // See app.shift.player.wear.WearBridge. Rides on the Play services base
     // the Cast framework already brings, so it adds very little.
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
 
     // ---- Google Drive backup: the device's own Google sign-in ----
-    // See com.music.bitchord.data.backup.DriveAuth. Only the authorization
+    // See app.shift.player.data.backup.DriveAuth. Only the authorization
     // client: Drive itself is plain REST calls over OkHttp.
     implementation("com.google.android.gms:play-services-auth:21.3.0")
     // Opens the watch app after an update, so its install prompt is on screen.
     implementation("androidx.wear:wear-remote-interactions:1.1.0")
 
-    // ---- "BitChord for Wear OS": the first install onto a watch ----
+    // ---- "Shift for Wear OS": the first install onto a watch ----
     // Without the Play Store only ADB can install on a watch, so this phone is
     // the ADB client, over the watch's Wireless debugging — see WatchInstaller.
     // GPL-3.0/Apache-2.0 dual-licensed. Its own BouncyCastle (jdk15to18) is the
@@ -443,10 +443,10 @@ val verifyDevInstall = tasks.register("verifyDevInstall") {
             .drop(1)
             .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 && it[1] == "device" }?.get(0) }
         serials.forEach { serial ->
-            logger.lifecycle("verifyDevInstall: compiling com.rechord.preview on $serial")
+            logger.lifecycle("verifyDevInstall: compiling app.shift.player.preview on $serial")
             ProcessBuilder(
                 adbPath, "-s", serial, "shell", "cmd", "package", "compile",
-                "-m", "verify", "-f", "com.rechord.preview",
+                "-m", "verify", "-f", "app.shift.player.preview",
             ).inheritIO().start().waitFor()
         }
     }
@@ -475,7 +475,7 @@ for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
             includeEmptyDirs = false
         }
         from("../native/automix") { include("*.onnx") }
-        archiveFileName.set("ReChord-Automix-${automixVersion}_$abi.zip")
+        archiveFileName.set("Shift-Automix-${automixVersion}_$abi.zip")
         destinationDirectory.set(layout.buildDirectory.dir("outputs/automix"))
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
@@ -484,7 +484,7 @@ for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
 }
 
 /*
- * The watch app rides inside the phone app, so "BitChord for Wear OS" in
+ * The watch app rides inside the phone app, so "Shift for Wear OS" in
  * Settings can put it on a watch — or update it — with no computer involved.
  *
  * Each phone variant carries the watch build of the same flavor *and* build
@@ -493,7 +493,7 @@ for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
  * all. A SHA-256 travels with it, so the phone can tell the watch's build from
  * the one it carries even when the version numbers match.
  *
- * Costs a watch build per phone build; -Pbitchord.bundleWear=false skips it
+ * Costs a watch build per phone build; -Pshift.bundleWear=false skips it
  * for a quick local iteration (Settings then offers no install).
  */
 abstract class BundleWearApk : DefaultTask() {
@@ -510,7 +510,7 @@ abstract class BundleWearApk : DefaultTask() {
         out.mkdirs()
         val apk = apks.asFileTree.matching { include("*.apk") }.files.singleOrNull()
             ?: throw GradleException("Expected exactly one watch APK in ${apks.files}")
-        val target = out.resolve("BitChordWear.apk")
+        val target = out.resolve("ShiftWear.apk")
         apk.copyTo(target, overwrite = true)
         val digest = MessageDigest.getInstance("SHA-256")
         target.inputStream().use { input ->
@@ -521,11 +521,11 @@ abstract class BundleWearApk : DefaultTask() {
                 digest.update(buffer, 0, read)
             }
         }
-        out.resolve("BitChordWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
+        out.resolve("ShiftWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
     }
 }
 
-if (providers.gradleProperty("bitchord.bundleWear").orNull != "false" && findProject(":wearos") != null) {
+if (providers.gradleProperty("shift.bundleWear").orNull != "false" && findProject(":wearos") != null) {
     androidComponents.onVariants { variant ->
         val flavor = variant.productFlavors.firstOrNull { it.first == "env" }?.second ?: return@onVariants
         val type = variant.buildType ?: return@onVariants

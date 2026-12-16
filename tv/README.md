@@ -1,6 +1,6 @@
-# BitChord TV
+# Shift TV
 
-Android TV / Google TV build of BitChord: a remote-first Compose-for-TV interface
+Android TV / Google TV build of Shift: a remote-first Compose-for-TV interface
 (library, search, settings, a full-screen now-playing view with synced lyrics,
 display refresh-rate switching, spatial audio, and an optional PIN lock).
 
@@ -28,4 +28,4 @@ data and playback layers, resources, native code — is built straight from
 
 The module is only included when an Android SDK is available, like `:app`.
 
-> Part of the ReChord docs: see the [Documentation Map](../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../AGENTS.md#documentation-map).

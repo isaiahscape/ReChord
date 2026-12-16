@@ -2,7 +2,7 @@
 paths:
   - "**/*Screen*.kt"
   - "**/*Component*.kt"
-  - "app/src/main/java/com/music/bitchord/ui/**/*.kt"
+  - "app/src/main/java/app/shift/player/ui/**/*.kt"
   - "sharedUi/**/*.kt"
   - "tv/**/*.kt"
   - "wearos/**/*.kt"

@@ -133,7 +133,7 @@
     <string name="shelf_song_item">שיר</string>
     <string name="show_all">הצג הכול</string>
     <string name="your_listening_experience">חווית ההאזנה שלך</string>
-    <string name="default_replay_holder">מאזין ReChord</string>
+    <string name="default_replay_holder">מאזין Shift</string>
     <string name="member_since">חבר מאז</string>
     <string name="search_library_empty">מחפש את השירים בתיקיית המוזיקה המקומית שלכם.</string>
     <string name="search_library_hint">שירים, אמנים ואלבומים</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">תקליט</string>
     <string name="layout_poster">כרזה</string>
     <string name="apply_layout">החלה</string>
-    <string name="lyrics_style_default">ברירת המחדל של ReChord</string>
+    <string name="lyrics_style_default">ברירת המחדל של Shift</string>
     <string name="lyrics_style_motion">הרמה וזוהר</string>
     <string name="lyrics_style_wave">הדגשה מנצנצת</string>
     <string name="lyrics_style_lift">הרמת מילים</string>

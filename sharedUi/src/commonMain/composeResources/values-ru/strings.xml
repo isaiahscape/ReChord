@@ -133,7 +133,7 @@
     <string name="shelf_song_item">Трек</string>
     <string name="show_all">Показать все</string>
     <string name="your_listening_experience">Ваш опыт прослушивания</string>
-    <string name="default_replay_holder">Слушатель ReChord</string>
+    <string name="default_replay_holder">Слушатель Shift</string>
     <string name="member_since">Участник с</string>
     <string name="search_library_empty">Поиск треков в папке локальной музыки.</string>
     <string name="search_library_hint">Треки, исполнители и альбомы</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">Винил</string>
     <string name="layout_poster">Постер</string>
     <string name="apply_layout">Применить</string>
-    <string name="lyrics_style_default">Стиль ReChord</string>
+    <string name="lyrics_style_default">Стиль Shift</string>
     <string name="lyrics_style_motion">Подъём и свечение</string>
     <string name="lyrics_style_wave">Мерцающая подсветка</string>
     <string name="lyrics_style_lift">Подъём слов</string>

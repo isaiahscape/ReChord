@@ -1,0 +1,119 @@
+package app.shift.player.ui.replay.year
+
+import android.content.Context
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.util.Log
+import app.shift.player.data.lyrics.EmbeddedLyrics
+import app.shift.player.data.lyrics.LyricLine
+import app.shift.player.data.lyrics.LyricsRepository
+import app.shift.player.data.model.Song
+import app.shift.player.data.model.durationMillis
+import app.shift.player.data.settings.AppSettings
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Songs' best parts ([BestPart]) for the Replay year story and the player's
+ * Best Part button.
+ *
+ * Nothing is kept on disk. A start depends on the lyrics, and those are not
+ * stored anywhere in this app, so it is worked out again each time from
+ * whatever lyrics come back.
+ */
+object BestParts {
+
+    /** Starts already worked out this run, so reopening the story doesn't ask twice. */
+    private val starts = ConcurrentHashMap<String, BestPartStart>()
+
+    /** What is already known about [videoId], without asking anything. */
+    fun known(videoId: String): BestPartStart? = starts[videoId]
+
+    /**
+     * Where [song]'s best part starts.
+     *
+     * Asks the listener's own lyrics sources for synced words. An answer that
+     * hasn't come in time is done without, so this always returns: at worst
+     * with [BestPart.fallbackMs].
+     */
+    suspend fun startFor(context: Context, song: Song): BestPartStart {
+        starts[song.videoId]?.let { return it }
+        // The listening files keep a track on the device under its own URI.
+        val file = song.localUri
+            ?: song.videoId.takeIf { it.startsWith("content://") || it.startsWith("file://") }
+        // The Replay's songs come off the listening files, which keep no
+        // length, and a lyrics lookup can't match without one, so a file on the
+        // device is asked for its own.
+        val durationMs = song.durationText.durationMillis().takeIf { it > 0 }
+            ?: file?.let { lengthOf(context, it) }
+            ?: 0L
+        val lines = syncedLines(context, song, file, durationMs).orEmpty()
+        val result = BestPart.pick(lines, durationMs)
+        // A fallback is not remembered: the network may be back next time.
+        if (result.source != BestPartStart.Source.FALLBACK) starts[song.videoId] = result
+        return result
+    }
+
+    private suspend fun lengthOf(context: Context, uri: String): Long? = withContext(Dispatchers.IO) {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, Uri.parse(uri))
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        } catch (e: Exception) {
+            Log.d(TAG, "no length for $uri: ${e.message}")
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
+    // ── The words ───────────────────────────────────────────────────────────
+
+    /**
+     * Synced lyrics for [song], or null.
+     *
+     * The same sources and order the player uses, and nothing when synced
+     * lyrics are switched off: a source somebody turned off is one this app
+     * doesn't contact, and that holds here too. A file's own embedded lyrics
+     * come first, since they cost nothing.
+     */
+    private suspend fun syncedLines(
+        context: Context,
+        song: Song,
+        file: String?,
+        durationMs: Long,
+    ): List<LyricLine>? {
+        if (!AppSettings.syncedLyrics.value) return null
+        return withTimeoutOrNull(LYRICS_TIMEOUT_MS) {
+            try {
+                file
+                    ?.let { EmbeddedLyrics.forUri(context, it) }
+                    ?.takeIf(EmbeddedLyrics::isSynced)
+                    ?: if (durationMs > 0) {
+                        LyricsRepository.lyrics(
+                            videoId = song.videoId,
+                            title = song.title,
+                            artist = song.artist,
+                            durationMs = durationMs,
+                            album = song.albumName,
+                            sources = AppSettings.lyricsSources.value,
+                            order = AppSettings.lyricsSourceOrder.value,
+                        )?.lines?.takeIf(EmbeddedLyrics::isSynced)
+                    } else {
+                        null
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d(TAG, "no lyrics for ${song.videoId}: ${e.message}")
+                null
+            }
+        }
+    }
+
+    private const val TAG = "ShiftBestPart"
+    private const val LYRICS_TIMEOUT_MS = 6_000L
+}

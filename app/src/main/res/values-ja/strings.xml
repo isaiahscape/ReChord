@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ReChord</string>
+    <string name="app_name">Shift</string>
     <string name="playback_channel_name">再生中</string>
     <string name="download_notification_title">ダウンロード中</string>
     <string name="download_notification_starting">開始しています</string>
@@ -82,10 +82,10 @@
     <string name="no_equalizer">このデバイスにはシステムイコライザーがありません</string>
     <string name="update_available">アップデートが利用可能です：v%1$s</string>
     <string name="software_update">ソフトウェアアップデート</string>
-    <string name="update_available_body">ReChord %1$s がダウンロード可能です。</string>
-    <string name="update_downloading_body">ReChord %1$s をダウンロード中…</string>
-    <string name="update_ready_body">ReChord %1$s のインストール準備ができました。</string>
-    <string name="update_failed_body">ReChord %1$s をダウンロードできませんでした。</string>
+    <string name="update_available_body">Shift %1$s がダウンロード可能です。</string>
+    <string name="update_downloading_body">Shift %1$s をダウンロード中…</string>
+    <string name="update_ready_body">Shift %1$s のインストール準備ができました。</string>
+    <string name="update_failed_body">Shift %1$s をダウンロードできませんでした。</string>
     <string name="download_now">今すぐダウンロード</string>
     <string name="install_now">今すぐインストール</string>
     <string name="later">後で</string>
@@ -129,7 +129,7 @@
     <string name="reset_listening_stats">再生統計をリセット</string>
     <string name="reset_listening_stats_subtitle">このデバイスに保存されたReplay統計をすべて削除します</string>
     <string name="reset_listening_stats_title">再生統計をリセットしますか？</string>
-    <string name="reset_listening_stats_warning">このデバイスに保存されたReChord Replayの再生統計と傾向履歴を完全に削除します。楽曲、プレイリスト、設定はそのまま残ります。</string>
+    <string name="reset_listening_stats_warning">このデバイスに保存されたShift Replayの再生統計と傾向履歴を完全に削除します。楽曲、プレイリスト、設定はそのまま残ります。</string>
     <string name="reset_listening_stats_include_local">ローカル音楽の再生履歴もリセットする</string>
     <string name="reset_listening_stats_confirm">リセット</string>
     <string name="reset_listening_stats_done">再生統計をリセットしました</string>
@@ -141,7 +141,7 @@
     <string name="cancel_all">すべてキャンセル</string>
     <string name="language">言語</string>
     <string name="app_language">アプリの言語</string>
-    <string name="app_language_description">ReChordで使用する言語を選択してください。</string>
+    <string name="app_language_description">Shiftで使用する言語を選択してください。</string>
     <string name="english">英語</string>
     <string name="spanish">スペイン語</string>
     <string name="french">フランス語</string>
@@ -227,10 +227,10 @@
     <string name="high_performance_active">%1$d Hzをリクエスト中です。必要に応じてAndroidが下げることがあります。</string>
     <string name="refresh_rate">リフレッシュレート</string>
     <string name="high_performance_before_enabling">有効にする前に</string>
-    <string name="high_performance_battery_warning">まずReChordのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
+    <string name="high_performance_battery_warning">まずShiftのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
     <string name="open_battery_settings">バッテリー設定を開く</string>
     <string name="enable_high_performance_title">高パフォーマンスモードを有効にしますか？</string>
-    <string name="enable_high_performance_confirmation">ReChordのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。</string>
+    <string name="enable_high_performance_confirmation">Shiftのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。</string>
     <string name="enable">有効にする</string>
     <string name="not_yet">今はしない</string>
     <string name="activity">アクティビティ</string>
@@ -263,7 +263,7 @@
     <string name="discord_presence_footer">曲、再生位置、再生状態が変わるとカードが更新されます。再生が止まると消去されます。</string>
     <string name="discord_show_audio_quality">音質を表示</string>
     <string name="discord_show_audio_quality_subtitle">ステータスカードにハイレゾ・ロスレス・Dolbyの仕様を表示</string>
-    <string name="discord_sign_in_footer">ログインするとDiscordのログインページが開きます。ReChordに何かが入力されることはありません。</string>
+    <string name="discord_sign_in_footer">ログインするとDiscordのログインページが開きます。Shiftに何かが入力されることはありません。</string>
     <string name="discord_token">Discordトークン</string>
     <string name="discord_token_description">Discordアカウントトークンを貼り付けてください。このデバイス内で暗号化され、Discordにのみ送信されます。</string>
     <string name="discord_token_rejected">Discordがそのトークンを拒否しました。</string>
@@ -295,7 +295,7 @@
     <string name="downloads_finished">ダウンロード · 完了</string>
     <string name="downloading_progress">ダウンロード中 · %1$d%%</string>
     <string name="starting">開始しています</string>
-    <string name="saved_to_bitchord_folder">Music/ReChordに保存済み</string>
+    <string name="saved_to_music_folder">Music/Shiftに保存済み</string>
     <string name="nothing_downloading">ダウンロード中の項目はありません</string>
     <string name="history_empty">まだ何も再生されていません</string>
     <string name="downloaded_playlist_empty">このプレイリストの曲はこのデバイスに残っていません</string>
@@ -377,7 +377,7 @@
     <string name="sleep_timer_custom">カスタム</string>
     <string name="start_sleep_timer">タイマーを開始</string>
     <string name="sources_no_lossless">有効なソースの中にロスレスオーディオを提供できるものがありません。トランスコードなしでロスレスファイルを再生するにはカスタムモジュールを追加してください。</string>
-    <string name="sources_order_footer">ソースにトラックがない、またはアクセスできない場合、ReChordは次のソースを試します。アドオンは上から順に試されます。</string>
+    <string name="sources_order_footer">ソースにトラックがない、またはアクセスできない場合、Shiftは次のソースを試します。アドオンは上から順に試されます。</string>
     <string name="sources_order_header">ソース（この順番で試行）</string>
     <string name="sources_quality_capped">この接続は「高音質」より低く設定されているため、ストリームはその上限に合わせてトランスコードされます。ダウンロードには影響しません。</string>
     <string name="sources_subtitle">音声の取得元と使用する順序</string>
@@ -403,7 +403,7 @@
     <string name="biggest_day_note">最も聴いた日は%1$sで、%2$sの再生時間でした。</string>
     <string name="close_replay">Replayを閉じる</string>
     <string name="couldnt_draw_picture">画像を作成できませんでした</string>
-    <string name="default_replay_holder">ReChordリスナー</string>
+    <string name="default_replay_holder">Shiftリスナー</string>
     <string name="different_albums">さまざまなアルバム</string>
     <string name="genres_pending">再生履歴が増えるとジャンルが表示されます</string>
     <string name="hour_am">午前%1$d時</string>
@@ -431,7 +431,7 @@
     <string name="replay_artist_end">に何度も戻ってきました。</string>
     <string name="replay_artist_focus">1組のアーティスト</string>
     <string name="replay_artist_start">今月はずっと、</string>
-    <string name="replay_empty_description">もう少し聴くと、ReChordがあなたの履歴からReplayを作成します。</string>
+    <string name="replay_empty_description">もう少し聴くと、Shiftがあなたの履歴からReplayを作成します。</string>
     <string name="replay_genre_end">があなたのサウンドを形作りました。</string>
     <string name="replay_genre_focus">あなたのジャンル</string>
     <string name="replay_genre_start">合わせて、</string>
@@ -486,7 +486,7 @@
     <string name="webdav_subtitle">サーバー上の音楽</string>
     <string name="webdav_not_configured">「ソース」でサーバーを接続してください</string>
     <string name="webdav_empty">WebDAVサーバーに音声ファイルが見つかりません。設定のURLを確認してください。</string>
-    <string name="webdav_description">ReChordをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
+    <string name="webdav_description">ShiftをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">接続を解除</string>
     <string name="webdav_test_failed">接続できません: %1$s</string>
@@ -502,7 +502,7 @@
     <string name="smb_subtitle">共有フォルダーの音楽</string>
     <string name="smb_not_configured">「ソース」で共有フォルダーを接続してください</string>
     <string name="smb_empty">SMB共有に音声ファイルが見つかりません。「ソース」でサーバーを確認してください。</string>
-    <string name="smb_description">ReChordを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。</string>
+    <string name="smb_description">Shiftを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。</string>
     <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
     <string name="smb_share_hint">共有名（例: Music）</string>
     <string name="smb_folder_hint">フォルダー（任意）</string>
@@ -547,11 +547,11 @@
     </plurals>
     <string name="no_local_albums">ここにはまだアルバムやプレイリストに属するものがありません。完全なアルバムやプレイリストをダウンロードするとここに表示されます。</string>
     <string name="no_local_albums_device">まだアルバムがありません。曲はタグに基づいてアルバムにまとめられるため、アルバムタグのないファイルは「曲」に残ります。</string>
-    <string name="no_tracks_device">音楽が見つかりません。メニューの「フォルダを管理」で検索場所を選び、ReChordが音楽を読み取れるか確認してください。</string>
+    <string name="no_tracks_device">音楽が見つかりません。メニューの「フォルダを管理」で検索場所を選び、Shiftが音楽を読み取れるか確認してください。</string>
     <string name="local_invert_selection">選択を反転</string>
     <string name="local_recently_added_note">最近追加された曲 %1$d 件</string>
     <string name="play_your_replay">あなたのReplayを再生</string>
-    <string name="counted_on_device_with_bitchord">ReChordでこのデバイス内で集計</string>
+    <string name="counted_on_device">Shiftでこのデバイス内で集計</string>
     <string name="this_month">今月</string>
     <string name="this_year">今年</string>
     <string name="all_time">すべての期間</string>
@@ -583,7 +583,7 @@
     <string name="listen_together_code">パーティーコード</string>
     <string name="listen_together_code_footer">読み上げるか送ってください。O と I は使われないので、「オー」は必ずゼロです。</string>
     <string name="copy_code">コードをコピー</string>
-    <string name="listen_together_share_text">ReChord で一緒に聴こう — パーティーコード %1$s</string>
+    <string name="listen_together_share_text">Shift で一緒に聴こう — パーティーコード %1$s</string>
     <string name="listen_together_now_playing">再生中</string>
     <string name="listen_together_nothing_playing">まだ何も再生していません</string>
     <string name="listen_together_listening">参加中 · %1$d / %2$d</string>
@@ -619,7 +619,7 @@
     <string name="listen_together_custom_server_dialog_message">このパーティーは外部サーバーでホストされています:\n\n%1$s\n\nパーティーサーバーを切り替えて、パーティー %2$s に参加しますか？</string>
     <string name="listen_together_custom_server_switch_and_join">切り替えて参加</string>
     <string name="listen_together_official_server_dialog_title">公式サーバーに切り替えますか？</string>
-    <string name="listen_together_official_server_dialog_message">このパーティーはReChord公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$s に参加しますか？</string>
+    <string name="listen_together_official_server_dialog_message">このパーティーはShift公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$s に参加しますか？</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="listen_together_server_offline_dash">—</string>
     <string name="listen_together_invalid_server_url">サーバーURLが無効です。有効なアドレスを入力してください（例: https://your-server.com）</string>
@@ -721,9 +721,9 @@
 
     <string name="add_addon">アドオンを追加</string>
 
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを ReChord に指定します</string>
+    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Shift に指定します</string>
 
-    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。ReChord が検索および再生できる曲を読み取ります。</string>
+    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。Shift が検索および再生できる曲を読み取ります。</string>
 
     <string name="automix_mode_balanced">バランス</string>
 
@@ -794,7 +794,7 @@
     <string name="source_already_added">%1$s として追加済み</string>
 
 
-    <string name="source_unrecognised">ReChord はそのリンクを認識できませんでした</string>
+    <string name="source_unrecognised">Shift はそのリンクを認識できませんでした</string>
 
 
 
@@ -842,7 +842,7 @@
 
 
 
-    <string name="equalizer_footer">Shapes the sound inside ReChord， before it reaches the system.</string>
+    <string name="equalizer_footer">Shapes the sound inside Shift， before it reaches the system.</string>
 
     <string name="equalizer_dynamic">Dynamic</string>
 
@@ -896,7 +896,7 @@
 
     <string name="system_equalizer_subtitle">Your device\'s own panel</string>
 
-    <string name="system_equalizer_footer">Runs after ReChord\'s， on the whole audio session. Using both applies both.</string>
+    <string name="system_equalizer_footer">Runs after Shift\'s， on the whole audio session. Using both applies both.</string>
 
     <string name="eq_preset_flat">Flat</string>
 
@@ -1072,13 +1072,13 @@
     <string name="replay_period_monthly">月間</string>
     <string name="replay_period_yearly">年間</string>
     <string name="replay_period_lifetime">全期間</string>
-    <string name="onboarding_title">あなたの音楽を ReChord で</string>
+    <string name="onboarding_title">あなたの音楽を Shift で</string>
     <string name="onboarding_name_prompt">どうお呼びしましょうか?</string>
     <string name="onboarding_name_hint">あなたの名前</string>
     <string name="onboarding_name_footer">いっしょに聴くを使うと、友だちにこの名前が表示されます。あとから設定で変更できます。</string>
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_back">戻る</string>
-    <string name="wear_os_section">Wear OS 向け ReChord</string>
+    <string name="wear_os_section">Wear OS 向け Shift</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">お使いのウォッチ</string>
     <string name="wear_os_value_none">ウォッチなし</string>
@@ -1088,7 +1088,7 @@
     <string name="wear_os_no_watch">接続されたウォッチがありません</string>
     <string name="wear_os_no_watch_subtitle">まず、ウォッチのコンパニオンアプリで Wear OS ウォッチをこのスマートフォンとペア設定してください。</string>
     <string name="wear_os_checking">確認中…</string>
-    <string name="wear_os_not_installed">このウォッチには ReChord がインストールされていません</string>
+    <string name="wear_os_not_installed">このウォッチには Shift がインストールされていません</string>
     <string name="wear_os_up_to_date">最新 · %1$s</string>
     <string name="wear_os_update_available">アップデートあり</string>
     <string name="wear_os_unknown">インストール済み · バージョンを確認できませんでした</string>
@@ -1105,7 +1105,7 @@
     <string name="wear_os_searching">Wi-Fi でウォッチを検索中…</string>
     <string name="wear_os_found">ウォッチが見つかりました</string>
     <string name="wear_os_pairing">ペア設定中…</string>
-    <string name="wear_os_installing">ウォッチに ReChord をインストール中…</string>
+    <string name="wear_os_installing">ウォッチに Shift をインストール中…</string>
     <string name="wear_os_installed">インストールしました。ワイヤレスデバッグはオフに戻して構いません。</string>
     <string name="wear_os_failed">うまくいきませんでした（%1$s）。コードを確認してもう一度お試しください。</string>
     <string name="wear_os_unsupported">ウォッチへのインストールには、このスマートフォンが Android 11 以降である必要があります。</string>
@@ -1147,8 +1147,8 @@
     <string name="font_footer">「従来」では、Apple Music に合わせる前にアプリで使われていた、太めで詰まった書体に戻します。</string>
     <string name="bit_perfect_output">ビットパーフェクト出力</string>
     <string name="bit_perfect_bypassed_footer">ビットパーフェクト出力の準備ができているため、淡色表示の設定はバイパスされ、Dolby Atmos 版はリクエストされません。DAC を取り外すかモードをオフにすると、再び機能します。</string>
-    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、ReChord の音量はバイパスされます。</string>
-    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと ReChord のエフェクトを通ります。</string>
+    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Shift の音量はバイパスされます。</string>
+    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Shift のエフェクトを通ります。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_request">Android と DAC が PCM 形式に対応している場合、デコード済み音声のビットパーフェクト再生を要求します。</string>
     <string name="bit_perfect_usb_no_profiles">Android の標準 USB 出力を使用中</string>
@@ -1163,10 +1163,10 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">独自の DAC を備えた音楽プレーヤー向けです。ヘッドホン出力またはライン出力を各トラックのサンプルレートで排他的に開きます。排他モードを許可しないデバイスもあります。</string>
     <string name="bit_perfect_requires_android_8_1">Android 8.1 以降が必要です</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC（ダイレクトドライバー）</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも ReChord が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも Shift が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
     <string name="dac_volume">DAC の音量</string>
     <string name="usb_allow_fixed_volume_confirm_title">フルスケールで再生しますか？</string>
-    <string name="usb_allow_fixed_volume_confirm_message">ReChord はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Shift はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
     <string name="convert_for_limited_dac">低スペック DAC 向けに変換</string>
     <string name="convert_for_limited_dac_subtitle">USB と有線。曲のサンプルレートが DAC の最高サンプルレートを超える場合のみ変換します。</string>
     <string name="bit_perfect_confirm_title">ビットパーフェクト出力をオンにしますか？</string>
@@ -1183,7 +1183,7 @@
     <string name="usb_volume_waiting">ダイレクトUSBを待機中 · 代替出力ではAndroidのメディア音量を使用</string>
     <string name="usb_volume_android">Androidのメディア音量</string>
     <string name="usb_software_volume">直接 USB のアプリ音量</string>
-    <string name="usb_software_volume_subtitle">オン: 直接 USB を維持し、独自の音量調整がない DAC では ReChord が音量を設定します。\nオフ: その DAC は代わりに Android の USB オーディオで再生します。</string>
+    <string name="usb_software_volume_subtitle">オン: 直接 USB を維持し、独自の音量調整がない DAC では Shift が音量を設定します。\nオフ: その DAC は代わりに Android の USB オーディオで再生します。</string>
     <string name="bit_perfect_standard_output">標準の音声出力</string>
     <string name="local_album_artists">アルバムアーティスト</string>
     <string name="local_recently_added">最近追加した曲</string>
@@ -1217,7 +1217,7 @@
     <string name="lyrics_share_video">動画</string>
     <string name="lyrics_share_image">画像</string>
     <string name="lyrics_share_saving">保存中…</string>
-    <string name="lyrics_share_show_logo">ReChordのロゴを表示</string>
+    <string name="lyrics_share_show_logo">Shiftのロゴを表示</string>
     <string name="sort_track_number">トラック番号</string>
     <string name="queue_removed_song">%1$sを削除しました</string>
     <string name="queue_undo_action">元に戻す</string>
@@ -1234,7 +1234,7 @@
     <string name="replay_year_open">Replay %1$s を開く</string>
     <string name="replay_year_building">1年をまとめています…</string>
     <string name="replay_year_opener_start">あなたの</string>
-    <string name="replay_year_opener_end">ReChord の記録</string>
+    <string name="replay_year_opener_end">Shift の記録</string>
     <string name="replay_year_opener_detail">再生した音楽を振り返りましょう。</string>
     <string name="replay_year_minutes_start">今年の再生時間は</string>
     <string name="replay_year_minutes_days_start">なんと</string>
@@ -1420,7 +1420,7 @@
     <string name="local_delete_done">Deleted from device</string>
     <string name="local_delete_failed">Could not delete file(s)</string>
     <string name="local_all_files_prompt_title">Allow file management access?</string>
-    <string name="local_all_files_prompt_message">Granting All files access lets ReChord edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
+    <string name="local_all_files_prompt_message">Granting All files access lets Shift edit tags and delete local audio files directly without a system prompt each time. You can also continue without it and approve each action.</string>
     <string name="local_all_files_open_settings">Open Settings</string>
     <string name="local_all_files_continue_prompt">Ask each time</string>
     <string name="local_tab_hi_res">Hi-Res</string>
@@ -1452,7 +1452,7 @@
     <string name="dac_volume_software">ソフトウェア音量</string>
     <string name="download_save_to">保存先</string>
     <string name="download_save_to_subtitle">既存のダウンロードは現在の場所に残ります。オフラインストリームパッケージは常にプライベートに保たれ、複数のフォルダーにコピーすると追加のストレージを消費します。</string>
-    <string name="download_save_mode_music">Music/ReChord</string>
+    <string name="download_save_mode_music">Music/Shift</string>
     <string name="download_save_mode_music_detail">ファイルマネージャーや他の音楽アプリから参照可能（デフォルト）</string>
     <string name="download_save_mode_custom">フォルダーを選択</string>
     <string name="download_save_mode_custom_detail">内部ストレージまたは SD カード上の任意のフォルダーを選択</string>
@@ -1490,7 +1490,7 @@
     <string name="vinyl_landscape_full_disc">横向きでレコード全体を表示</string>
     <string name="vinyl_landscape_full_disc_subtitle">縦向きのトリミング表示ではなく、横向きでレコード全体を表示します</string>
     <string name="keep_screen_on">画面を常にオン</string>
-    <string name="keep_screen_on_subtitle">ReChordの使用中に画面がスリープしないようにします</string>
+    <string name="keep_screen_on_subtitle">Shiftの使用中に画面がスリープしないようにします</string>
     <string name="keep_screen_on_off">オフ</string>
     <string name="keep_screen_on_now_playing">再生中</string>
     <string name="keep_screen_on_always">常にオン</string>
@@ -1528,7 +1528,7 @@
     <string name="choose_from_device">端末から選択</string>
     <string name="artwork_updating_progress">%1$d / %2$d 曲を更新中…</string>
     <string name="artwork_updated">アートワークを更新しました</string>
-    <string name="artwork_updated_app_only">ReChord にアートワークを保存しました</string>
+    <string name="artwork_updated_app_only">Shift にアートワークを保存しました</string>
     <string name="artwork_update_failed">アートワークを更新できませんでした</string>
     <string name="artwork_apply">適用</string>
     <string name="artwork_tracks_count">%1$d 曲</string>
@@ -1537,8 +1537,6 @@
     <string name="local_switch_to_hub">メニュー表示に切り替え</string>
     <string name="detail_mesh_background">アートワークメッシュ背景</string>
     <string name="detail_mesh_background_subtitle">アルバムやアーティスト画面の背景に再生画面と同じマルチカラーメッシュを使用</string>
-    <string name="support_developer">開発者を支援</string>
-    <string name="support_developer_subtitle">コーヒーをおごる</string>
     <string name="credits">クレジット</string>
     <string name="discord_artwork_source">アルバムアートワークの取得元</string>
     <string name="discord_artwork_source_subtitle">ローカル曲のジャケット検索に使うオンラインカタログ</string>
@@ -1547,7 +1545,7 @@
     <string name="discord_artwork_source_auto_detail">Apple Music、Deezer の順に検索</string>
     <string name="discord_artwork_source_apple_music_detail">Apple Music でジャケットを検索</string>
     <string name="discord_artwork_source_deezer_detail">Deezer でジャケットを検索</string>
-    <string name="discord_artwork_source_off_detail">ジャケットを検索せず ReChord アイコンを表示</string>
+    <string name="discord_artwork_source_off_detail">ジャケットを検索せず Shift アイコンを表示</string>
     <!-- Google Drive backup (DriveBackupScreen) -->
     <string name="drive_backup_title">Google ドライブにバックアップ</string>
     <string name="drive_backup_unavailable">Google ドライブへのバックアップには Google Play 開発者サービスが必要ですが、このデバイスにはありません。</string>

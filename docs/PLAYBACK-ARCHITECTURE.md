@@ -1,6 +1,6 @@
 # Playback architecture
 
-Phone playback in `app/src/main/java/com/music/bitchord/playback/`. `PlaybackService` owns the players, the session and the order things start and stop in; each job lives in its own unit.
+Phone playback in `app/src/main/java/app/shift/player/playback/`. `PlaybackService` owns the players, the session and the order things start and stop in; each job lives in its own unit.
 
 ## Path of a track
 
@@ -36,7 +36,7 @@ Still in `PlaybackService`: the player and analytics listeners, crossfade wiring
 | Device file (`content://`, `file://`) | Media3, directly |
 | SMB (`smb://`) | `SmbDataSource` |
 | WebDAV (`http(s)://` with the saved login) | Media3's HTTP source |
-| Add-on (`bitchord://source`) | `PlaybackStreamResolver`, through `SourceResolver` |
+| Add-on (`shift://source`) | `PlaybackStreamResolver`, through `SourceResolver` |
 
 There is no other kind of source.
 
@@ -58,4 +58,4 @@ Every trigger goes `OutputTriggers` -> `requestOutputReconfiguration` -> `Output
 
 Put it in the unit that owns the job, or a new one. `PlaybackArchitectureTest` fails if the service grows past its 2,000 line budget or output calls spread.
 
-> Part of the ReChord docs: see the [Documentation Map](../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../AGENTS.md#documentation-map).

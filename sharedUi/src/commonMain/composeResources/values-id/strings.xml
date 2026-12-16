@@ -133,7 +133,7 @@
     <string name="shelf_song_item">Lagu</string>
     <string name="show_all">Lihat semua</string>
     <string name="your_listening_experience">Pengalaman mendengarkan Anda</string>
-    <string name="default_replay_holder">Pendengar ReChord</string>
+    <string name="default_replay_holder">Pendengar Shift</string>
     <string name="member_since">Anggota sejak</string>
     <string name="search_library_empty">Cari lagu di folder Musik Lokal Anda.</string>
     <string name="search_library_hint">Lagu, Artis, dan Album</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">Vinil</string>
     <string name="layout_poster">Poster</string>
     <string name="apply_layout">Terapkan</string>
-    <string name="lyrics_style_default">Bawaan ReChord</string>
+    <string name="lyrics_style_default">Bawaan Shift</string>
     <string name="lyrics_style_motion">Naik dan berpendar</string>
     <string name="lyrics_style_wave">Sorotan berkilau</string>
     <string name="lyrics_style_lift">Kata terangkat</string>

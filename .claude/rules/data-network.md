@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/src/main/java/com/music/bitchord/data/**/*.kt"
-  - "app/src/main/java/com/music/bitchord/auth/**/*.kt"
-  - "app/src/main/java/com/music/bitchord/download/**/*.kt"
+  - "app/src/main/java/app/shift/player/data/**/*.kt"
+  - "app/src/main/java/app/shift/player/auth/**/*.kt"
+  - "app/src/main/java/app/shift/player/download/**/*.kt"
   - "shared/**/*.kt"
 ---
 # Data, Storage & Networking Rules

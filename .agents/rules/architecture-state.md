@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: "app/src/main/java/com/music/bitchord/playback/**/*.kt, app/src/main/java/com/music/bitchord/wear/**/*.kt, shared/**/*.kt"
+globs: "app/src/main/java/app/shift/player/playback/**/*.kt, app/src/main/java/app/shift/player/wear/**/*.kt, shared/**/*.kt"
 ---
 # Architecture, State & Playback Rules
 
@@ -11,4 +11,4 @@ globs: "app/src/main/java/com/music/bitchord/playback/**/*.kt, app/src/main/java
 - **Bit-Perfect & Volume Safety:** Report verified audio paths separately (Built-in DAP Hi-Res, Android 14+ USB, Direct USB). A DAC starts at the listener's saved level, or 40% when it has none or setting it fails; Android outputs other than the bit-perfect mixer follow Android media volume. Never surface internal error codes in user-facing DAC copy.
 - **Settings & Add-ons:** Seed new-install-only defaults via `prefs.all.isEmpty()` at the start of `AppSettings.init()` before migrations. Keep listening history on the device, never bundle an add-on address, and preserve `q`-only add-on compatibility.
 
-> Part of the ReChord docs: see the [Documentation Map](../../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../../AGENTS.md#documentation-map).

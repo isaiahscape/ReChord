@@ -1,4 +1,4 @@
-name: ReChord Check
+name: Shift Check
 
 on:
   push:
@@ -73,6 +73,21 @@ jobs:
             app/build/reports/tests/
           if-no-files-found: ignore
 
+  backend:
+    name: Party server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go vet ./... && go test ./...
+
   # Started by hand (Run workflow): it builds a whole debug APK, which the unit
   # tests above don't have, so there DexRegisterBudgetTest skips itself.
   register-budget:
@@ -114,9 +129,9 @@ jobs:
 
       - name: Build the debug APK and measure it
         run: |
-          ./gradlew :app:assembleDevDebug -PbitchordArm64Only=true -Pbitchord.bundleWear=false \
+          ./gradlew :app:assembleDevDebug -PshiftArm64Only=true -Pshift.bundleWear=false \
             --build-cache --max-workers=3
-          ./gradlew :app:testDevDebugUnitTest --tests "com.music.bitchord.DexRegisterBudgetTest" \
+          ./gradlew :app:testDevDebugUnitTest --tests "app.shift.player.DexRegisterBudgetTest" \
             --build-cache --max-workers=3
 
       # Not a reason to fail anything: the servers are other people's.
@@ -124,7 +139,7 @@ jobs:
         continue-on-error: true
         env:
           LYRICS_LIVE: "1"
-        run: ./gradlew :shared:jvmTest --tests "com.music.bitchord.data.lyrics.LyricsPlusTest" --max-workers=3
+        run: ./gradlew :shared:jvmTest --tests "app.shift.player.data.lyrics.LyricsPlusTest" --max-workers=3
 
       - name: Build the Automix add-on and check it
         run: |
@@ -140,6 +155,6 @@ jobs:
 
       - name: Fail if the test skipped itself
         run: |
-          report=app/build/test-results/testDevDebugUnitTest/TEST-com.music.bitchord.DexRegisterBudgetTest.xml
+          report=app/build/test-results/testDevDebugUnitTest/TEST-app.shift.player.DexRegisterBudgetTest.xml
           head -n 3 "$report"
           grep -q 'skipped="0"' "$report"

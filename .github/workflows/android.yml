@@ -1,4 +1,4 @@
-name: ReChord Signed Android Release
+name: Shift Signed Android Release
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rechord-production-release
+  group: shift-production-release
   cancel-in-progress: false
 
 jobs:
@@ -66,27 +66,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(sed -nE 's/.*bitchordVersionName.*= *"([^"]+)".*/\1/p' build.gradle.kts | head -n 1)"
-          beta="$(sed -nE 's/.*bitchordBetaSuffix.*= *"([^"]*)".*/\1/p' build.gradle.kts | head -n 1)"
+          version="$(sed -nE 's/.*shiftVersionName.*= *"([^"]+)".*/\1/p' build.gradle.kts | head -n 1)"
+          beta="$(sed -nE 's/.*shiftBetaSuffix.*= *"([^"]*)".*/\1/p' build.gradle.kts | head -n 1)"
           test -n "$version"
           if [ -n "$beta" ]; then
             echo "::error::Release requires a blank beta suffix; found $beta"
             exit 1
           fi
-          echo "RECHORD_VERSION=$version" >> "$GITHUB_ENV"
-          code="$(sed -nE 's/.*bitchordVersionCode.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
-          hotfix="$(sed -nE 's/.*bitchordReleaseHotfix.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
+          echo "SHIFT_VERSION=$version" >> "$GITHUB_ENV"
+          code="$(sed -nE 's/.*shiftVersionCode.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
+          hotfix="$(sed -nE 's/.*shiftReleaseHotfix.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
           [[ "$code" =~ ^[1-9][0-9]*$ ]]
-          title="ReChord $version"
+          title="Shift $version"
           tag="v$version"
           if [ -n "$hotfix" ]; then
             [[ "$hotfix" =~ ^[1-9][0-9]*$ ]]
             title+=" Hotfix $hotfix"
             tag+="-hotfix.$hotfix"
           fi
-          echo "RECHORD_VERSION_CODE=$code" >> "$GITHUB_ENV"
-          echo "RECHORD_RELEASE_TITLE=$title" >> "$GITHUB_ENV"
-          echo "RECHORD_TAG=$tag" >> "$GITHUB_ENV"
+          echo "SHIFT_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "SHIFT_RELEASE_TITLE=$title" >> "$GITHUB_ENV"
+          echo "SHIFT_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Restore persistent production signing certificate
         shell: bash
@@ -109,11 +109,11 @@ jobs:
             printf 'LISTEN_TOGETHER_SERVER=%s\n' "$LISTEN_TOGETHER_SERVER" >> local.properties
           fi
           umask 077
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > bitchord-release.p12
-          test -s bitchord-release.p12
-          keytool -list -storetype PKCS12 -keystore bitchord-release.p12 \
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > shift-release.p12
+          test -s shift-release.p12
+          keytool -list -storetype PKCS12 -keystore shift-release.p12 \
             -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
-          printf 'storeFile=bitchord-release.p12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+          printf 'storeFile=shift-release.p12\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_ALIAS" "$RELEASE_KEY_PASSWORD" > keystore.properties
 
       - name: Build signed production APK
@@ -121,8 +121,8 @@ jobs:
           STATS_API_URL: ${{ vars.STATS_API_URL }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleProdRelease :app:automixPacks -Pbitchord.bundleWear=false \
-            -Pbitchord.automixUrl="https://github.com/$GITHUB_REPOSITORY/releases/download/$RECHORD_TAG" \
+          ./gradlew :app:assembleProdRelease :app:automixPacks -Pshift.bundleWear=false \
+            -Pshift.automixUrl="https://github.com/$GITHUB_REPOSITORY/releases/download/$SHIFT_TAG" \
             --build-cache --parallel --max-workers=4 --stacktrace
 
       - name: Verify package, version and signing certificate
@@ -133,7 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
-          expected="$(keytool -exportcert -storetype PKCS12 -keystore bitchord-release.p12 \
+          expected="$(keytool -exportcert -storetype PKCS12 -keystore shift-release.p12 \
             -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" 2>/dev/null | sha256sum | awk '{print $1}')"
           test -n "$expected"
           shopt -s nullglob
@@ -147,9 +147,9 @@ jobs:
               head -n1 | tr '[:upper:]' '[:lower:]' | tr -d ':')"
             if [ "$signer" != "$expected" ]; then echo "::error::Signing mismatch: $apk"; exit 1; fi
             info="$("$tools/aapt" dump badging "$apk")"
-            grep -q "package: name='com.music.rechord' " <<< "$info"
-            grep -Fq "versionCode='$RECHORD_VERSION_CODE'" <<< "$info"
-            grep -Fq "versionName='$RECHORD_VERSION'" <<< "$info"
+            grep -q "package: name='app.shift.player' " <<< "$info"
+            grep -Fq "versionCode='$SHIFT_VERSION_CODE'" <<< "$info"
+            grep -Fq "versionName='$SHIFT_VERSION'" <<< "$info"
             name="$(basename "$apk")"
             case "$name" in
               *arm64-v8a*) suffix="_arm64-v8a" ;;
@@ -158,7 +158,7 @@ jobs:
               *x86*) suffix="_x86" ;;
               *) suffix="" ;;
             esac
-            target="release-assets/ReChord-$RECHORD_TAG$suffix.apk"
+            target="release-assets/Shift-$SHIFT_TAG$suffix.apk"
             if [ -e "$target" ]; then echo "::error::Duplicate APK asset: $target"; exit 1; fi
             cp "$apk" "$target"
             echo "Verified: $target"
@@ -170,7 +170,7 @@ jobs:
       - name: Upload signed APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ReChord-${{ env.RECHORD_TAG }}-signed
+          name: Shift-${{ env.SHIFT_TAG }}-signed
           path: release-assets/*
           if-no-files-found: error
           compression-level: 0
@@ -182,7 +182,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          notes="docs/releases/$RECHORD_TAG.md"
+          notes="docs/releases/$SHIFT_TAG.md"
           if [ ! -f "$notes" ]; then
             echo "::error::Missing release notes: $notes"
             exit 1
@@ -191,24 +191,24 @@ jobs:
           trap 'rm -f "$release_notes"' EXIT
           cat "$notes" > "$release_notes"
           if ! grep -Fq "GNU GPL-3.0" "$release_notes"; then
-            printf '\n---\nLicensed under **GNU GPL-3.0** — built on [BitChord](https://github.com/kushagrasinghx/BitChord). Full Corresponding Source for `%s` is available in this tag ([LICENSE](https://github.com/%s/blob/%s/LICENSE) · [NOTICE](https://github.com/%s/blob/%s/NOTICE)).\n' \
-              "$RECHORD_TAG" "$GITHUB_REPOSITORY" "$RECHORD_TAG" "$GITHUB_REPOSITORY" "$RECHORD_TAG" >> "$release_notes"
+            printf '\n---\nLicensed under **GNU GPL-3.0** — built on [BitChord](https://github.com/kushagrasinghx/BitChord) and [ReChord](https://github.com/dabestakoh/ReChord). Full Corresponding Source for `%s` is available in this tag ([LICENSE](https://github.com/%s/blob/%s/LICENSE) · [NOTICE](https://github.com/%s/blob/%s/NOTICE)).\n' \
+              "$SHIFT_TAG" "$GITHUB_REPOSITORY" "$SHIFT_TAG" "$GITHUB_REPOSITORY" "$SHIFT_TAG" >> "$release_notes"
           fi
-          if gh release view "$RECHORD_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view "$SHIFT_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # A previously published build is immutable, but its release notes
             # can be clarified without changing the APKs or tag.
-            gh release edit "$RECHORD_TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "$RECHORD_RELEASE_TITLE" --notes-file "$release_notes"
+            gh release edit "$SHIFT_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$SHIFT_RELEASE_TITLE" --notes-file "$release_notes"
             echo "Updated existing release notes; APK assets unchanged."
             exit 0
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$RECHORD_TAG" >/dev/null 2>&1; then
-            echo "::error::Tag $RECHORD_TAG exists without a release. Manual review required."
+          if git ls-remote --exit-code --tags origin "refs/tags/$SHIFT_TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $SHIFT_TAG exists without a release. Manual review required."
             exit 1
           fi
-          gh release create "$RECHORD_TAG" release-assets/* \
+          gh release create "$SHIFT_TAG" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "$RECHORD_RELEASE_TITLE" \
+            --title "$SHIFT_RELEASE_TITLE" \
             --notes-file "$release_notes" \
             --latest

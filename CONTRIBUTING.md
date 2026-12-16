@@ -1,6 +1,6 @@
-# Contributing to ReChord
+# Contributing to Shift
 
-ReChord is a fork of BitChord. See the [ReChord engineering standards](docs/RECHORD-STANDARDS.md) for coding, UI, playback, and release guidance, [docs/UPSTREAM-SYNC-POLICY.md](docs/UPSTREAM-SYNC-POLICY.md) for intentionally omitted upstream features and precedence rules, and [AGENTS.md](AGENTS.md) for agent instructions.
+Shift is a modified version of ReChord, itself a fork of BitChord. See the [Shift engineering standards](docs/STANDARDS.md) for coding, UI, playback, and release guidance, [docs/UPSTREAM-SYNC-POLICY.md](docs/UPSTREAM-SYNC-POLICY.md) for intentionally omitted upstream features and precedence rules, and [AGENTS.md](AGENTS.md) for agent instructions.
 
 ## Proposing Contributions
 - Substantial features, refactors, or UI redesigns should normally be discussed before implementation. Open an issue on GitHub to outline your proposal.
@@ -12,7 +12,7 @@ Always check the repository for the current active version or development branch
 Use the branch agreed for the task. New feature or fix branches usually start from `develop`. Coordinate branch creation or switches with the maintainer. Approved changes move through `develop` before `main`, with releases run when authorized.
 
 When contributing:
-- Fork the repository and create a descriptive branch (e.g., `fix/streaming-buffer`, `docs/translation-guide`). Never include `BitChord` / `bitchord` in branch names, commit messages, or PR titles — name them strictly after the ReChord feature or fix.
+- Fork the repository and create a descriptive branch (e.g., `fix/streaming-buffer`, `docs/translation-guide`). Never include `BitChord` / `bitchord` in branch names, commit messages, or PR titles — name them strictly after the Shift feature or fix.
 - Keep pull requests focused on a single change or bug fix. Avoid mixing unrelated refactors, cosmetic tweaks, or mass reformatting with functional changes.
 - Keep your branch reasonably synchronized with the target base branch.
 - Provide a clear PR description explaining what was changed and why.
@@ -51,7 +51,7 @@ Windows:
 
 Run a specific test:
 ```bash
-./gradlew testDevDebugUnitTest --tests "com.music.bitchord.playback.audio.DirectAudioStreamingRegressionTest"
+./gradlew testDevDebugUnitTest --tests "app.shift.player.playback.audio.DirectAudioStreamingRegressionTest"
 ```
 
 ## Code Quality
@@ -70,7 +70,7 @@ Distinguish clearly between source metadata, decoder format, internal DSP format
 All pull requests require review and approval by repository maintainers before merging. Maintainers review changes for correctness, architecture fit, and maintainability.
 
 ## Dependencies and Licensing
-ReChord and its upstream project BitChord are licensed under the **GNU General Public License v3.0 (GPLv3)**.
+Shift and the projects it comes from, ReChord and BitChord, are licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
 All contributed code and dependencies must be strictly compatible with GPLv3. Avoid introducing external dependencies unless strictly necessary; any new dependency must be evaluated for necessity, binary size, and license compliance.
 

@@ -142,7 +142,7 @@
     <string name="shelf_song_item">Song</string>
     <string name="show_all">Show all</string>
     <string name="your_listening_experience">Your listening experience</string>
-    <string name="default_replay_holder">ReChord listener</string>
+    <string name="default_replay_holder">Shift listener</string>
     <string name="member_since">Member since</string>
     <string name="mix_view_bars">%1$d Bars</string>
     <string name="mix_view_one_bar">1 Bar</string>
@@ -155,7 +155,7 @@
     <string name="layout_vinyl">Vinyl</string>
     <string name="layout_poster">Poster</string>
     <string name="apply_layout">Apply</string>
-    <string name="lyrics_style_default">ReChord Default</string>
+    <string name="lyrics_style_default">Shift Default</string>
     <string name="lyrics_style_motion">Rise and glow</string>
     <string name="lyrics_style_wave">Shimmer sweep</string>
     <string name="lyrics_style_lift">Word lift</string>

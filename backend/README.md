@@ -1,4 +1,4 @@
-# BitChord — Listen Together
+# Shift — Listen Together
 
 The party server behind **Listen together**: create a six-character code, share
 it, and up to five devices listen to the same thing at the same time.
@@ -122,8 +122,8 @@ handshake. Tokens are intentionally not accepted in the URL, which prevents
 them from being recorded in common HTTP access logs.
 
 A browser cannot set that header on a WebSocket, so a browser client may offer
-the token as a subprotocol instead: `Sec-WebSocket-Protocol: bitchord.v1,
-bitchord.token.<token>`. The server answers `bitchord.v1` and never echoes the
+the token as a subprotocol instead: `Sec-WebSocket-Protocol: shift.v1,
+shift.token.<token>`. The server answers `shift.v1` and never echoes the
 token. The browser's `Origin` must be in `JAM_ALLOWED_ORIGINS`.
 
 Client → server:
@@ -321,4 +321,4 @@ main_test.go          REST endpoints and WebSocket integration tests
 party/party_test.go   Capacity limits, queue limits, delta moves, step
 ```
 
-> Part of the ReChord docs: see the [Documentation Map](../AGENTS.md#documentation-map).
+> Part of the Shift docs: see the [Documentation Map](../AGENTS.md#documentation-map).

@@ -59,7 +59,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.music.bitchord.shared"
+    namespace = "app.shift.player.shared"
     // OkHttp 5.5 asks for 37.
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     // Without a minSdk the library's manifest has no <uses-sdk>, which the

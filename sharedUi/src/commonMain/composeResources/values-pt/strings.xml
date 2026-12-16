@@ -133,7 +133,7 @@
     <string name="shelf_song_item">Música</string>
     <string name="show_all">Ver tudo</string>
     <string name="your_listening_experience">Sua experiência de escuta</string>
-    <string name="default_replay_holder">Ouvinte ReChord</string>
+    <string name="default_replay_holder">Ouvinte Shift</string>
     <string name="member_since">Membro desde</string>
     <string name="search_library_empty">Pesquise as músicas da sua pasta de Música local.</string>
     <string name="search_library_hint">Músicas, artistas e álbuns</string>
@@ -144,7 +144,7 @@
     <string name="layout_vinyl">Vinil</string>
     <string name="layout_poster">Póster</string>
     <string name="apply_layout">Aplicar</string>
-    <string name="lyrics_style_default">Predefinição do ReChord</string>
+    <string name="lyrics_style_default">Predefinição do Shift</string>
     <string name="lyrics_style_motion">Elevação e brilho</string>
     <string name="lyrics_style_wave">Realce cintilante</string>
     <string name="lyrics_style_lift">Elevação das palavras</string>
