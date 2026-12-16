@@ -72,7 +72,7 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
     CreditEntry(
         title = "Echo Music",
         license = "GPL-3.0",
-        description = "Floating navigation bar and Liquid Glass integration.",
+        description = "Liquid Glass integration. Earlier versions also used its floating navigation bar.",
         url = "https://github.com/EchoMusicApp/Echo-Music",
     ),
     CreditEntry(
@@ -84,7 +84,7 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
     CreditEntry(
         title = "compose-floating-tab-bar",
         license = "Apache-2.0 · MIT",
-        description = "By elyesmansour. Floating tab bar component (with GlassSelectionPill © 2025 Ahmed Gamil, MIT).",
+        description = "Used in earlier versions. By elyesmansour. Floating tab bar component (with GlassSelectionPill © 2025 Ahmed Gamil, MIT).",
         url = "https://github.com/elyesmansour/compose-floating-tab-bar",
     ),
     CreditEntry(

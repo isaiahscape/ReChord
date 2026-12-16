@@ -16,7 +16,7 @@ Designed to run on `flash_lite` (on-demand `/repo-health-check` or Desktop App A
      `.\gradlew.bat :app:compileDevDebugKotlin --console=plain --quiet --build-cache --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx4096m" "-Dkotlin.daemon.jvm.options=-Xmx4096m"`
 3. **Output Format (Strict ≤10 lines, caveman-terse):**
    - Branch + clean/dirty count
-   - Version (`shiftVersionName` / `shiftVersionCode`) + R8 pin intact?
+   - Version (`shiftVersionName` / `shiftVersionCode`) + no R8 pin?
    - CI / compile result (`PASS` or exact `e:` error count)
    - Stray files or action needed (or `None`)
 

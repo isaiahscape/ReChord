@@ -5,7 +5,7 @@
  * EchoMusicApp/Echo-Music's GlassEffectConfig/Modifier.liquidGlass
  * (GPL-3.0), cut down from Echo's full per-component/vibrancy-slider config
  * to the single on/off switch Shift exposes in Settings. It is used by the
- * floating nav bar and, while enabled, the app-wide floating top controls.
+ * pinned tabs of Local Music and the frost of the player's menus.
  */
 package app.shift.player.ui.components
 
@@ -50,8 +50,7 @@ val LocalAppBackdrop = staticCompositionLocalOf<Backdrop> { error("No AppBackdro
  * Where a [liquidGlass] surface composed under it also records the glass it
  * draws — the sampled, blurred and tinted backdrop, without its rim or shadow —
  * so a lens above it can refract that surface rather than the page behind it.
- * The tab bar's travelling selection pill is the one reader; see
- * [app.shift.player.ui.components.floatingtabbar.GlassSelectionPill].
+ * Nothing reads it since the glass tab bar went.
  */
 internal val LocalGlassExport = compositionLocalOf<LayerBackdrop?> { null }
 

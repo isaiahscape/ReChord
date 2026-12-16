@@ -38,10 +38,9 @@ the same signing key. So the watch app takes the phone app's ids:
 | `prodRelease` | `app.shift.player` | the phone's `prodRelease` (release key) |
 
 A watch build only finds a phone build of the same flavor **and** signed with
-the same key. Published phone APKs are signed in CI with the key from
-`secrets.KEYSTORE_BASE64`, which is not the keystore in a local checkout, so
-the prod watch APK for those phones has to come from CI too. `android.yml`
-uploads it as `shift-wear-prod-release-signed`.
+the same key. Published phone APKs are signed in CI with the release key, so the
+watch APK for those phones has to be signed with it too. The release and Preview
+workflows don't build the watch app yet; `check.yml` only compiles it.
 
 ## Build and install
 

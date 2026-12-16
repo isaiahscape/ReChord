@@ -34,7 +34,7 @@ Features adopted from BitChord with explicit Shift scope boundaries that must be
   - Mini-player AutoMix artwork (`rememberMiniAutoMixArtwork` in [`AutoMixCover.kt`](../sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/player/AutoMixCover.kt)) must preserve `PlayerDock.reportMiniImage` so Shift's synchronized dock-flight transitions remain intact.
 
 - **Google Drive Backup & Cross-Device Replay Sync:**
-  - Uses Google Play Services `play-services-auth:21.3.0` (`drive.appdata` scope) in both `:app` and `:tv`, with Shift's package IDs (`app.shift.player`, `app.shift.player.preview`) registered in Shift's own Google Cloud project.
+  - Uses Google Play Services `play-services-auth:21.3.0` (`drive.appdata` scope) in both `:app` and `:tv`, with Shift's package IDs (`app.shift.player`, `app.shift.player.preview`) which have to be registered, with the signing key, in a Google Cloud project of Shift's own (not done yet: until then Drive sign-in fails).
   - Preserves Shift's local SAF Export/Import (`Backup.kt` with `localViewPrefs` and `"shift"` branding), initializes `ListeningStats` + `PeerListening` synchronously before `DriveBackup.init()`, excludes Drive prefs/caches from Android Auto Backup (`backup_rules.xml`, `data_extraction_rules.xml`), refreshes `ReplayYearModel` on `peerRevision`, and clears `listening-synced/` on Reset listening stats.
 
 - **Split playback service:** `PlaybackService.kt` is divided into units (see [PLAYBACK-ARCHITECTURE.md](PLAYBACK-ARCHITECTURE.md)). Port upstream changes to that file into the unit that now owns the code.
@@ -61,10 +61,10 @@ When upstream changes conflict with any of the following Shift areas, retain Shi
 ## 4. Upstream Sync History & Pre-Merge Audit Checklist
 
 ### Sync Log
-| Upstream Tag | Upstream Commit | Shift Merge Commit (`develop`) | Notes |
+| Upstream Tag | Upstream Commit | ReChord Merge Commit (`develop`) | Notes |
 | --- | --- | --- | --- |
 | `v1.10` | `2135620` | `43dab3b` | Selectively ported playback, queue, lyrics, Replay Year, Best Part, Animated Lyrics Share, and Default-skin-only AutoMix artwork transitions; omitted Google Drive Backup, on-demand AutoMix model downloads, Radio tab, Diwali overlay, and manual YT Premium toggle. |
-| `v1.10.1` | `f4170ce2` | `0ac597b9` | Ported security/privacy, scrobble outbox, account transition journal, addon/WebDAV hardening, download durability, JNI guards, updater verification, playback safety fixes, StableSessionPlayer facade, lyrics provider removal (Musixmatch, PaxSenix). Skipped: usb_transport short-packet policy, BitPerfect sink/idle-release, TV CI upload, debug download harness, version bumps. Shift additions kept on top: seamless quality upgrade with held start, lossless look-ahead 3 tracks deep in every mode, parties follow BitChord's plain restart swap (no party upgrade setting) except Direct USB, which is never swapped mid-track, joiner follows a same-track restart after ending, a stopped joiner is prepared again after an output error, a USB DAC still being released no longer condemns Direct USB, pipeline dialog names a replayed cached FLAC's source, Best Part off by default. |
+| `v1.10.1` | `f4170ce2` | `0ac597b9` | Ported security/privacy, scrobble outbox, account transition journal, addon/WebDAV hardening, download durability, JNI guards, updater verification, playback safety fixes, StableSessionPlayer facade, lyrics provider removal (Musixmatch, PaxSenix). Skipped: usb_transport short-packet policy, BitPerfect sink/idle-release, TV CI upload, debug download harness, version bumps. ReChord additions kept on top: seamless quality upgrade with held start, lossless look-ahead 3 tracks deep in every mode, parties follow BitChord's plain restart swap (no party upgrade setting) except Direct USB, which is never swapped mid-track, joiner follows a same-track restart after ending, a stopped joiner is prepared again after an output error, a USB DAC still being released no longer condemns Direct USB, pipeline dialog names a replayed cached FLAC's source, Best Part off by default. |
 
 These entries record what was ported at the time. Parts that belonged to an online platform have since been removed.
 

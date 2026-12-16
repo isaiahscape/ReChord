@@ -2,8 +2,11 @@ package app.shift.player.data.stats
 
 import app.shift.player.data.OfflinePlaylist
 import app.shift.player.data.model.Song
+import app.shift.player.data.model.normalizedArtistName
+import app.shift.player.data.playlistKey
 import app.shift.player.data.spotify.LocalPlaylist
 import kotlinx.serialization.Serializable
+import java.net.URI
 
 /**
  * A playlist as a backup file holds it, for both kinds kept on the device: the
@@ -129,8 +132,8 @@ internal fun mergeOffline(current: List<OfflinePlaylist>, incoming: List<Offline
             ?: return@map mine
         left.remove(theirs)
         if (mine.isLiked) {
-            val known = mine.songs.mapTo(HashSet()) { it.localUri }
-            mine.copy(songs = mine.songs + theirs.songs.filter { known.add(it.localUri) })
+            val known = mine.songs.mapTo(HashSet()) { it.playlistKey() }
+            mine.copy(songs = mine.songs + theirs.songs.filter { known.add(it.playlistKey()) })
         } else {
             theirs.copy(customCoverPath = mine.customCoverPath)
         }
@@ -143,4 +146,55 @@ internal fun mergeImported(current: List<LocalPlaylist>, incoming: List<LocalPla
     val theirs = incoming.associateBy { it.id }
     val mine = current.mapTo(HashSet()) { it.id }
     return current.map { theirs[it.id] ?: it } + theirs.values.filterNot { it.id in mine }
+}
+
+/** A song file as this device lists it, for [relinked]. */
+internal class DeviceFile(
+    val uri: String,
+    val path: String?,
+    val title: String,
+    val artist: String,
+    val artworkUrl: String?,
+)
+
+/**
+ * These playlists with every song pointing at its file on this device.
+ *
+ * A song is saved by the number Android gave its file, and another phone gives
+ * the same number to another file. So the number is believed only when the file
+ * behind it is in the same place or carries the same title and artist.
+ * Otherwise the song is looked for by its place, then by title and artist. One
+ * that isn't here keeps its row under the place it had: it stays hidden, and
+ * never plays something else.
+ */
+internal fun List<BackupPlaylist>.relinked(files: List<DeviceFile>): List<BackupPlaylist> {
+    fun tags(title: String, artist: String) = normalizedArtistName(title) to normalizedArtistName(artist)
+    val byUri = files.associateBy { it.uri }
+    val byPath = files.filter { it.path != null }.associateBy { it.path }
+    val byTags = files.groupBy { tags(it.title, it.artist) }
+
+    fun relink(song: BackupSong): BackupSong {
+        val uri = song.localUri ?: return song
+        val wanted = tags(song.title, song.artist)
+        val same = byUri[uri]?.takeIf { it.path == song.localPath || tags(it.title, it.artist) == wanted }
+        if (same != null) return song
+        val alike = byTags[wanted].orEmpty()
+        val name = song.localPath?.substringAfterLast('/')
+        val found = song.localPath?.let(byPath::get)
+            ?: alike.firstOrNull { name != null && it.path?.endsWith("/$name") == true }
+            ?: alike.singleOrNull()
+        val newUri = when {
+            found != null -> found.uri
+            uri.startsWith("content://") -> "file://" + URI(null, null, song.localPath ?: "/${song.title}", null).rawPath
+            else -> return song
+        }
+        return song.copy(
+            videoId = if (song.videoId == uri) newUri else song.videoId,
+            localUri = newUri,
+            localPath = found?.path ?: song.localPath,
+            // Covers are numbered by the device too.
+            thumbnailUrl = found?.artworkUrl ?: song.thumbnailUrl?.takeUnless { it.startsWith("content://media/") },
+        )
+    }
+    return map { playlist -> playlist.copy(songs = playlist.songs.map(::relink)) }
 }

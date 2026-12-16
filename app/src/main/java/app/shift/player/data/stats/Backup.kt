@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import app.shift.player.BuildConfig
 import app.shift.player.data.LegacyNames
+import app.shift.player.data.LocalMediaRepository
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.SearchHistory
@@ -83,6 +84,7 @@ object Backup {
                 listening = buckets,
                 localViewPrefs = localView,
                 playlists = OfflinePlaylists.playlists.value.map(BackupPlaylist::of),
+                dismissedPlaylistFiles = OfflinePlaylists.dismissedSources(),
                 importedPlaylists = LocalPlaylistStore.playlists.value.map(BackupPlaylist::of),
             )
             val text = encodeBackup(file)
@@ -158,7 +160,10 @@ object Backup {
                     }
                 }.apply()
             }
-            OfflinePlaylists.restore(file.playlists.map { it.toOffline() })
+            // Null without permission to read music: nothing to check against, so taken as they are.
+            val files = LocalMediaRepository.deviceFiles(context)
+            val playlists = if (files == null) file.playlists else file.playlists.relinked(files)
+            OfflinePlaylists.restore(playlists.map { it.toOffline() }, file.dismissedPlaylistFiles)
             LocalPlaylistStore.restore(file.importedPlaylists.map { it.toImported() })
             // Shares AppSettings' preference file, so it has already been
             // overwritten by the line above — it just doesn't know yet.
@@ -203,6 +208,8 @@ object Backup {
         val localViewPrefs: Map<String, PrefValue> = emptyMap(),
         /** The user's own playlists, likes included. Older files have none. */
         val playlists: List<BackupPlaylist> = emptyList(),
+        /** Playlist files on the device whose playlist the user deleted, so a scan leaves them alone. */
+        val dismissedPlaylistFiles: List<String> = emptyList(),
         /** Playlists brought in from elsewhere. */
         val importedPlaylists: List<BackupPlaylist> = emptyList(),
     )

@@ -139,13 +139,6 @@ object OfflinePlaylists {
     internal fun distinctPlaylistSongs(songs: List<Song>): List<Song> =
         songs.filter { it.localUri != null }.distinctBy { it.playlistKey() }.map { it.stored() }
 
-    private fun Song.playlistKey(): String =
-        if (clipStartMs != null || clipEndMs != null) {
-            "${localUri.orEmpty()}#${clipStartMs ?: 0L}:${clipEndMs ?: -1L}"
-        } else {
-            localUri.orEmpty()
-        }
-
     class AddResult(val added: Int, val alreadyThere: Int)
 
     /**
@@ -266,10 +259,19 @@ object OfflinePlaylists {
         return changed
     }
 
-    /** Takes in the playlists of a backup. See [mergeOffline]. */
-    fun restore(incoming: List<OfflinePlaylist>) {
-        if (incoming.isNotEmpty()) mutate { mergeOffline(it, incoming) }
+    /** Takes in the playlists of a backup, see [mergeOffline], and the playlist files whose playlist was deleted. */
+    fun restore(incoming: List<OfflinePlaylist>, dismissed: Collection<String>) {
+        synchronized(lock) {
+            if (dismissed.isNotEmpty()) {
+                dismissedSources = dismissedSources + dismissed
+                persistDismissedSourcesLocked(dismissedSources)
+            }
+            if (incoming.isNotEmpty()) publish(mergeOffline(_playlists.value, incoming))
+        }
     }
+
+    /** The playlist files not to import again, for a backup. */
+    fun dismissedSources(): List<String> = synchronized(lock) { dismissedSources.sorted() }
 
     fun isSourceDismissed(sourceKey: String): Boolean = synchronized(lock) { sourceKey in dismissedSources }
 
@@ -463,6 +465,14 @@ object OfflinePlaylists {
         )
     }
 }
+
+/** What makes a row the same row: its file, and for a track of a CUE album the part of the file it is. */
+internal fun Song.playlistKey(): String =
+    if (clipStartMs != null || clipEndMs != null) {
+        "${localUri.orEmpty()}#${clipStartMs ?: 0L}:${clipEndMs ?: -1L}"
+    } else {
+        localUri.orEmpty()
+    }
 
 /**
  * As the Playlists tab lists it and its page opens — the same [LocalGroup]

@@ -67,7 +67,7 @@ class BackupCompatibilityTest {
                 "scroll_style": { "type": "string", "value": "BAR", "values": [] }
             }
         }
-    """.trimIndent().replace("LISTENING", Json.encodeToString(StoredBucket.serializer(), StoredBucket("2026-12")))
+    """.trimIndent().replace("LISTENING", Json.encodeToString(StoredBucket.serializer(), StoredBucket(month = "2026-12")))
 
     @Test
     fun `restores a backup made by ReChord`() {
@@ -226,6 +226,48 @@ class BackupCompatibilityTest {
         assertEquals("/cover.jpg", merged[2].customCoverPath)
         assertEquals("Edited", merged[3].title)
         assertEquals(here, mergeOffline(here, emptyList()))
+    }
+
+    @Test
+    fun `restoring keeps every liked track of a one-file album`() {
+        fun clip(from: Long, to: Long) = song("content://media/external/audio/media/9", "Part $from").copy(clipStartMs = from, clipEndMs = to)
+        val file = OfflinePlaylist(OfflinePlaylists.LIKED_ID, "Liked", listOf(clip(0, 10), clip(10, 20), clip(20, 30)))
+        val merged = mergeOffline(listOf(OfflinePlaylist(OfflinePlaylists.LIKED_ID, "Liked", listOf(clip(10, 20)))), listOf(file))
+        assertEquals(listOf(10L, 0L, 20L), merged.single().songs.map { it.clipStartMs })
+    }
+
+    @Test
+    fun `on another phone a song is found by its place or its name, never by its number`() {
+        fun id(n: Int) = "content://media/external/audio/media/$n"
+        fun saved(n: Int, title: String, path: String?) = BackupSong(videoId = id(n), title = title, artist = "Artist", localUri = id(n), localPath = path, thumbnailUrl = "content://media/external/audio/albumart/1")
+        fun here(n: Int, title: String, path: String) = DeviceFile(id(n), path, title, "Artist", "content://media/external/audio/albumart/$n")
+        val files = listOf(
+            here(1, "Same", "/m/same.flac"),
+            here(2, "Retagged", "/m/place.flac"),
+            here(3, "Renamed", "/m/new name.flac"),
+            here(7, "Somebody else", "/m/other.flac"),
+            here(8, "Twice", "/a/twice.flac"),
+            here(9, "Twice", "/b/twice 2.flac"),
+        )
+        val songs = listOf(
+            saved(1, "Same", "/m/same.flac"),
+            saved(7, "Old title", "/m/place.flac"),
+            saved(7, "renamed", "/m/old name.flac"),
+            saved(7, "Not here", "/m/not here.flac"),
+            saved(7, "Twice", "/x/twice 2.flac"),
+            saved(7, "Twice", "/x/unknown.flac"),
+            saved(7, "No place", null),
+        )
+        val relinked = listOf(BackupPlaylist("p", "P", songs)).relinked(files).single().songs
+
+        assertEquals(songs[0], relinked[0])
+        assertEquals(
+            listOf(id(2), id(3), "file:///m/not%20here.flac", id(9), "file:///x/unknown.flac", "file:///No%20place"),
+            relinked.drop(1).map { it.localUri },
+        )
+        assertEquals(relinked.map { it.localUri }, relinked.map { it.videoId })
+        assertEquals("content://media/external/audio/albumart/2", relinked[1].thumbnailUrl)
+        assertEquals(null, relinked[3].thumbnailUrl)
     }
 
     @Test

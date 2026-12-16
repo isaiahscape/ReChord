@@ -1,5 +1,6 @@
 package app.shift.player
 
+import app.shift.player.data.LegacyNames
 import app.shift.player.data.lyrics.EmbeddedLyrics
 import app.shift.player.data.lyrics.LrcLib
 import app.shift.player.data.lyrics.LyricLine
@@ -288,6 +289,30 @@ class EmbeddedLyricsTest {
             (size ushr 24).toByte(), (size ushr 16).toByte(),
             (size ushr 8).toByte(), size.toByte(),
         ) + type.toByteArray(Charsets.ISO_8859_1) + payload
+    }
+
+    @Test
+    fun `word lyrics in songs downloaded under the old name are still read`() {
+        val field = LegacyNames.WORD_LYRICS_FIELD
+        val words = "[00:01.00]<00:01.00>one <00:01.50>two<00:02.00>"
+        val text = words.toByteArray()
+        fun le(v: Int) = byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte())
+        fun be(v: Int) = le(v).reversedArray()
+
+        val comments = listOf("LYRICS=$lrc", "$field=$words").map { it.toByteArray() }
+        val block = le(0) + le(comments.size) + comments.fold(ByteArray(0)) { all, c -> all + le(c.size) + c }
+        val flac = "fLaC".toByteArray() + byteArrayOf(0x84.toByte()) + be(block.size).drop(1) + block
+        assertEquals(words, EmbeddedLyrics.fromBytes(flac))
+
+        fun box(type: String, body: ByteArray) = be(body.size + 8) + type.toByteArray() + body
+        val value = box("data", be(1) + be(0) + text)
+        val mp4 = box("ftyp", "M4A ".toByteArray() + be(0)) + box("moov", box("name", be(0) + field.toByteArray()) + value)
+        assertEquals(words, EmbeddedLyrics.fromBytes(mp4))
+
+        val webm = minimalWebm() +
+            byteArrayOf(0x45, 0xA3.toByte(), (0x80 or field.length).toByte()) + field.toByteArray() +
+            byteArrayOf(0x44, 0x87.toByte(), (0x80 or text.size).toByte()) + text
+        assertEquals(words, EmbeddedLyrics.fromBytes(webm))
     }
 
     /** `fLaC`, a last-block STREAMINFO, then a byte standing in for the frames. */

@@ -1,5 +1,7 @@
 package app.shift.player.data.lyrics
 
+import app.shift.player.data.LegacyNames
+
 /**
  * Turns parsed lines back into the text of an LRC file.
  *
@@ -70,6 +72,9 @@ private fun LyricLine.flattened(): String =
  * back with no end, and the player reads a silence out of that.
  */
 const val WORD_LYRICS_FIELD = "SHIFT_LYRICS"
+
+/** Every name that field may have in a file, newest first: songs downloaded before the app was Shift keep theirs. */
+val WORD_LYRICS_FIELDS = listOf(WORD_LYRICS_FIELD, LegacyNames.WORD_LYRICS_FIELD)
 
 fun List<LyricLine>.toEnhancedLrc(): String {
     if (isEmpty()) return ""

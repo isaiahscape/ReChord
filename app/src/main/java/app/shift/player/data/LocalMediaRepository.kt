@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import app.shift.player.data.stats.DeviceFile
 import app.shift.player.data.DebugLog as Log
 import androidx.core.content.ContextCompat
 import app.shift.player.data.model.Song
@@ -1264,6 +1265,31 @@ object LocalMediaRepository {
     // Lazy so loading this object doesn't touch the framework: unit tests of
     // the pure helpers here run against a stub Uri.parse that returns null.
     private val ALBUM_ART_URI: Uri by lazy { Uri.parse("content://media/external/audio/albumart") }
+
+    /**
+     * Every song file Android lists on this device, for a restore to find the
+     * songs of a backup among. Null when they can't be read.
+     */
+    internal fun deviceFiles(context: Context): List<DeviceFile>? {
+        if (!hasStoragePermission(context)) return null
+        return runCatching {
+            context.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                AUDIO_PROJECTION_BASE,
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val columns = AudioColumns(cursor)
+                buildList {
+                    while (cursor.moveToNext()) {
+                        val song = columns.song(cursor, emptyMap())
+                        add(DeviceFile(song.localUri ?: continue, song.localPath, song.title, song.artist, song.thumbnailUrl))
+                    }
+                }
+            }
+        }.onFailure { Log.w(TAG, "couldn't list the device's songs: ${it.message}") }.getOrNull()
+    }
 
     /**
      * Which of [songs] still have a file behind them, in their order — for an
