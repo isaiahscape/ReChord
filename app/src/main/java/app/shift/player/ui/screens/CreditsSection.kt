@@ -12,7 +12,7 @@ private data class CreditEntry(
     val url: String? = null,
 )
 
-private val CREDIT_DIVIDER_INSET = 18.dp
+private val CREDIT_DIVIDER_INSET = ROW_INSET
 
 private val FOUNDATION_CREDITS = listOf(
     CreditEntry(

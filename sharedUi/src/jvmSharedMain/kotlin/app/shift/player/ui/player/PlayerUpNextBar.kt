@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -111,6 +112,8 @@ internal fun UpNextSlot(
 private fun UpNextContent(upNext: UpNext, coverOnly: Boolean) {
     val ink = LocalPlayerAccent.current
     val song = upNext.song
+    // Two lines of enlarged text are taller than the row: the name is the one to keep.
+    val twoLines = LocalDensity.current.fontScale <= TWO_LINE_FONT_SCALE
     Row(
         modifier = if (coverOnly) Modifier else Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -143,7 +146,7 @@ private fun UpNextContent(upNext: UpNext, coverOnly: Boolean) {
         if (!coverOnly) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                if (song != null) {
+                if (song != null && twoLines) {
                     Text(
                         text = when {
                             upNext.tier == QueueTier.AUTOPLAY ->
@@ -174,3 +177,4 @@ private fun UpNextContent(upNext: UpNext, coverOnly: Boolean) {
 }
 
 private val UP_NEXT_HEIGHT = 44.dp
+private const val TWO_LINE_FONT_SCALE = 1.16f

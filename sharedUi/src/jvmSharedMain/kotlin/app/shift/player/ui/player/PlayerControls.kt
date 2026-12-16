@@ -684,7 +684,8 @@ internal fun PlayerActionRow(
         val room = maxWidth - BOTTOM_ACTION_SIZE * 2
         val segmentWidth = ((room - 9.dp) / 2).coerceIn(32.dp, PILL_SEGMENT_WIDTH)
         val showAdd = room >= BOTTOM_ACTION_SIZE * 2
-        val coverOnly = compactToFit || maxWidth < UP_NEXT_TEXT_MIN_WIDTH
+        val textRoom = room - UP_NEXT_COVER_ROOM - (if (showAdd) BOTTOM_ACTION_SIZE else 0.dp)
+        val coverOnly = compactToFit || textRoom < UP_NEXT_TEXT_MIN_WIDTH
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AnimatedContent(
                 targetState = queueOpen,
@@ -756,8 +757,11 @@ internal fun PlayerActionRow(
     }
 }
 
-/** Narrower than this, the next song is its cover alone. */
-private val UP_NEXT_TEXT_MIN_WIDTH = 260.dp
+/** The next song's cover and the gap after it. */
+private val UP_NEXT_COVER_ROOM = 54.dp
+
+/** With less than this left for its words, the next song is its cover alone. */
+private val UP_NEXT_TEXT_MIN_WIDTH = 64.dp
 
 @Composable
 internal fun PlayerQueueModes(

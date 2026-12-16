@@ -521,7 +521,7 @@ fun ListenTogetherScreen(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET + 4.dp, top = 12.dp),
+                    modifier = Modifier.padding(start = GROUP_INSET + 20.dp, end = GROUP_INSET + 20.dp, top = 12.dp),
                 )
             }
         }

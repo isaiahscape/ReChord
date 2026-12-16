@@ -62,7 +62,7 @@ fun ExpressiveSwitch(
             checkedTrackColor = scheme.primary,
             uncheckedThumbColor = scheme.onSurfaceVariant,
             // Over the card it sits on, whichever grey that is.
-            uncheckedTrackColor = scheme.onSurface.copy(alpha = 0.16f),
+            uncheckedTrackColor = scheme.onSurface.copy(alpha = 0.28f),
             uncheckedBorderColor = Color.Transparent,
             disabledUncheckedBorderColor = Color.Transparent,
         ),

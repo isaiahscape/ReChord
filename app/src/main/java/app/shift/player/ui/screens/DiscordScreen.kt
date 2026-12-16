@@ -441,7 +441,7 @@ private fun DiscordAccountCard(
             .clip(GroupShape)
             .background(cardColor)
             .then(if (connected) Modifier else Modifier.clickable(onClick = onConnect))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp)) {
@@ -488,7 +488,7 @@ private fun DiscordAccountCard(
                 )
             }
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
             Text(
                 text = if (connected) name.ifEmpty { stringResource(R.string.connected) }
