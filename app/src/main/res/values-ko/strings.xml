@@ -390,7 +390,7 @@
     <string name="player_theme_legacy_subtitle">v1.5 버전의 플레이어 뒤에서 떠다니던 색상 거품을 다시 표시합니다</string>
     <string name="animated_cover_art">움직이는 커버 아트</string>
     <string name="artist_signatures">아티스트 서명</string>
-    <string name="artist_signatures_subtitle">Apple Music에 타이틀 로고가 없으면 자필 서명을 표시합니다</string>
+    <string name="artist_signatures_subtitle">아티스트 서명 API에 서명이 있으면 자필 서명을 표시합니다</string>
     <string name="artist_signatures_url">서명 API URL</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">설정하지 않음 — 눌러서 API URL을 설정하세요</string>
@@ -481,7 +481,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Discord 계정</string>
     <string name="discord_button_variables">{song_name}, {artist_name}, {album_name}은 현재 곡의 정보로 교체됩니다.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name}, {album_name}은 현재 곡의 정보로 교체됩니다. 첫 번째 버튼은 YouTube Music에서 곡을 열고, 두 번째 버튼은 이 프로젝트를 엽니다.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name}, {album_name}은 현재 곡의 정보로 교체됩니다. 버튼은 이 프로젝트를 엽니다.</string>
     <string name="discord_presence_footer">카드는 음악, 위치, 재생 상태가 바뀔 때 업데이트됩니다. 재생이 중지되면 카드를 지웁니다.</string>
     <string name="discord_show_audio_quality">오디오 품질 표시</string>
     <string name="discord_show_audio_quality_subtitle">활동 카드에 고품질, 무손실, Dolby 사양 표시</string>
@@ -694,7 +694,7 @@
     <string name="signing_in">로그인하는 중…</string>
     <string name="sleep_timer">수면 타이머</string>
     <string name="sources_no_lossless">켜진 소스 중 무손실 오디오를 지원하는 소스가 없습니다. 트랜스코딩 없이 무손실 파일을 재생하려면 애드온을 추가하세요.</string>
-    <string name="sources_order_footer">해당 소스에 음악이 없거나 연결할 수 없으면, ReChord에서 다음 소스 연결을 시도합니다. YouTube보다 상위에 있는 소스에서 더 나은 버전을 제공하는 경우 기존 음원을 교체할 수 있습니다.</string>
+    <string name="sources_order_footer">해당 소스에 음악이 없거나 연결할 수 없으면, ReChord에서 다음 소스 연결을 시도합니다. 애드온은 위에서 아래 순서로 시도됩니다.</string>
     <string name="sources_order_header">소스, 이 순서로 연결 시도</string>
     <string name="sources_quality_capped">이 연결 환경에서는 고품질 이하로 설정되었기 때문에, 스트림을 제한에 맞추어 트랜스코딩합니다. 다운로드에는 영향을 주지 않습니다.</string>
     <string name="jiosaavn_mismatch_warning">틀린 버전의 음악을 찾을 수도 있습니다. 위험을 감수할 수 있는 경우에만 켜세요.</string>
@@ -1005,7 +1005,7 @@
     <string name="listen_together_join_question">%1$s의 파티에 참여하시겠습니까?</string>
     <string name="listen_together_join_question_unnamed">이 파티에 참여하시겠습니까?</string>
     <string name="listen_together_not_now">나중에</string>
-    <string name="listen_together_preview_footer">파티 인원들이 내 이름과 프로필 사진을 보게 됩니다.</string>
+    <string name="listen_together_preview_footer">파티 인원들이 내 이름을 보게 됩니다.</string>
     <string name="listen_together_invite_title">친구들을 파티에 초대하기</string>
     <string name="listen_together_share_link">링크 공유</string>
     <string name="listen_together_scan_qr">QR 코드 스캔</string>
@@ -1065,7 +1065,7 @@
     <string name="play_resets_shuffle">재생하면 셔플이 초기화됩니다</string>
     <string name="play_resets_shuffle_subtitle">끔: 재생할 때 셔플 설정을 그대로 유지합니다. 켬: 앨범이나 재생목록을 재생하면 셔플을 끄고 순서대로 재생합니다.</string>
     <string name="continue_next_album">다음 앨범 이어서 재생</string>
-    <string name="continue_next_album_subtitle">앨범이 끝나면 자동 재생보다 먼저 다음 앨범을 자동으로 재생합니다</string>
+    <string name="continue_next_album_subtitle">앨범이 끝나면 다음 앨범을 자동으로 재생합니다</string>
 
     <string name="loudness_target">목표 체감 음량</string>
 
@@ -1190,10 +1190,10 @@
     <string name="lossless_output_permission_denied_detail">눌러서 설정을 열고 근처 기기 권한을 허용하세요. 권한 없이는 블루투스 코덱 정보를 읽을 수 없습니다</string>
     <string name="lossless_output_permission_detail">근처 기기 권한을 허용하고 LDAC 또는 LHDC 헤드폰에서 무손실 전용 애드온을 이용하세요</string>
     <string name="cached_songs">캐시된 음악</string>
-    <string name="cached_songs_subtitle">YouTube와 JioSaavn에서 가져와 캐시로 저장한 음악</string>
-    <string name="cached_songs_empty">아직 캐시된 음악이 없습니다. YouTube나 JioSaavn에서 음악을 재생하면 여기에 나타납니다.</string>
+    <string name="cached_songs_subtitle">음악 캐시에 있는 애드온 음악</string>
+    <string name="cached_songs_empty">아직 캐시된 음악이 없습니다. 애드온에서 음악을 재생하면 여기에 나타납니다.</string>
     <string name="show_cache_folder">캐시된 음악 폴더 표시</string>
-    <string name="show_cache_folder_subtitle">YouTube와 JioSaavn에서 가져와 캐시로 저장한 음악이 든 \'캐시된 음악\' 폴더를 라이브러리에 추가합니다</string>
+    <string name="show_cache_folder_subtitle">음악 캐시에 저장된 애드온 음악이 든 \'캐시된 음악\' 폴더를 라이브러리에 추가합니다</string>
     <string name="song_cache_unlimited">무제한</string>
     <string name="song_cache_unlimited_subtitle">제한 없음. 저장소가 가득 찰 때까지 캐시한 오디오가 늘어날 수 있습니다.</string>
     <string name="clear_song_cache_title">음악 캐시를 지우시겠습니까?</string>
@@ -1216,7 +1216,7 @@
     <string name="local_playlist_subtitle">%1$d곡 · 이 기기</string>
     <string name="spotify_import_empty_playlist">이 플레이리스트에는 곡이 없습니다</string>
     <string name="spotify_library_subtitle">내 Spotify 플레이리스트</string>
-    <string name="onboarding_title">수많은 곡들을, ReChord에서 스트리밍</string>
+    <string name="onboarding_title">내 음악, ReChord에서</string>
     <string name="onboarding_name_prompt">어떻게 불러드릴까요?</string>
     <string name="onboarding_name_hint">내 이름</string>
     <string name="onboarding_name_footer">함께 듣기 시 친구들이 보게 될 이름입니다. 나중에 설정에서 바꿀 수 있습니다.</string>
@@ -1423,7 +1423,7 @@
     <string name="automix_mini_art_transition">미니 플레이어 아트워크 전환</string>
     <string name="automix_mini_art_transition_subtitle">기본 레이아웃에서 AutoMix 중 미니 플레이어에 아트워크 전환을 표시합니다.</string>
     <string name="show_best_part">하이라이트 버튼</string>
-    <string name="show_best_part_subtitle">가장 많이 다시 재생된 구간으로 이동하는 버튼을 아트워크에 표시합니다</string>
+    <string name="show_best_part_subtitle">가사에 위치가 표시되면, 아트워크의 버튼으로 후렴구로 건너뜁니다</string>
     <string name="replay_year_open">Replay %1$s 열기</string>
     <string name="replay_year_building">한 해를 정리하는 중…</string>
     <string name="replay_year_opener_start">당신의</string>
@@ -1749,7 +1749,7 @@
     <string name="discord_artwork_source_subtitle">로컬 트랙 커버 검색에 사용할 온라인 카탈로그</string>
     <string name="discord_artwork_source_dialog_message">로컬 또는 네트워크 파일을 재생할 때 앨범 커버를 검색할 온라인 카탈로그를 선택하세요.</string>
     <string name="discord_artwork_source_auto">자동</string>
-    <string name="discord_artwork_source_auto_detail">Apple Music, Deezer, YouTube Music 순으로 검색</string>
+    <string name="discord_artwork_source_auto_detail">Apple Music, Deezer 순으로 검색</string>
     <string name="discord_artwork_source_apple_music_detail">Apple Music에서 커버 검색</string>
     <string name="discord_artwork_source_deezer_detail">Deezer에서 커버 검색</string>
     <string name="discord_artwork_source_youtube_music_detail">YouTube Music에서 커버 검색</string>
@@ -1819,4 +1819,6 @@
     <string name="drive_over_cellular">모바일 데이터로 동기화</string>
     <string name="drive_over_cellular_subtitle">끄면 자동 동기화가 Wi-Fi를 기다립니다</string>
     <string name="radio">라디오</string>
+    <string name="onboarding_add_server">서버 또는 애드온 추가</string>
+    <string name="onboarding_skip">나중에 하기</string>
 </resources>

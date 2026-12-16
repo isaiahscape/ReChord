@@ -333,7 +333,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Аккаунт Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} и {album_name} заменяются данными текущего трека.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Первая кнопка открывает песню в YouTube Music, а вторая — этот проект.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Кнопка открывает этот проект.</string>
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_show_audio_quality">Показывать качество звука</string>
     <string name="discord_show_audio_quality_subtitle">Характеристики Hi-Res, lossless и Dolby в карточке статуса</string>
@@ -501,7 +501,7 @@
     <string name="sleep_timer_custom">Свой</string>
     <string name="start_sleep_timer">Запустить таймер</string>
     <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
-    <string name="sources_order_footer">Если у источника нет трека или он недоступен, ReChord пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
+    <string name="sources_order_footer">Если у источника нет трека или он недоступен, ReChord пробует следующий. Плагины проверяются сверху вниз.</string>
     <string name="sources_order_header">Источники, пробуются в этом порядке</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
     <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
@@ -789,7 +789,7 @@
     <string name="listen_together_join_question">Присоединиться к вечеринке %1$s?</string>
     <string name="listen_together_join_question_unnamed">Присоединиться к этой вечеринке?</string>
     <string name="listen_together_not_now">Не сейчас</string>
-    <string name="listen_together_preview_footer">Участники вечеринки увидят ваше имя и фото профиля.</string>
+    <string name="listen_together_preview_footer">Участники вечеринки увидят ваше имя.</string>
     <string name="listen_together_invite_title">Пригласите друзей на вечеринку</string>
     <string name="listen_together_share_link">Поделиться ссылкой</string>
     <string name="listen_together_scan_qr">Сканировать QR-код</string>
@@ -952,7 +952,7 @@
     <string name="play_resets_shuffle">Играть сбрасывает перемешивание</string>
     <string name="play_resets_shuffle_subtitle">Выключено: «Играть» сохраняет перемешивание как есть. Включено: запуск альбома или плейлиста выключает перемешивание, и треки идут по порядку.</string>
     <string name="continue_next_album">Переходить к следующему альбому</string>
-    <string name="continue_next_album_subtitle">По окончании альбома автоматически включать следующий перед автовоспроизведением</string>
+    <string name="continue_next_album_subtitle">По окончании альбома автоматически включать следующий</string>
     <string name="loudness_target">Целевая громкость</string>
     <string name="loudness_target_subtitle">Тише — для наушников; громче — для машины или динамика телефона</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1350,14 +1350,14 @@
     <string name="lossless_output_permission">Проверить Bluetooth-кодек</string>
     <string name="lossless_output_permission_detail">Разрешите доступ к устройствам поблизости, чтобы наушники LDAC или LHDC открыли аддоны без потерь</string>
     <string name="cached_songs">Кэшированные треки</string>
-    <string name="cached_songs_subtitle">Треки из YouTube и JioSaavn в кэше треков</string>
-    <string name="cached_songs_empty">Кэшированных треков пока нет. Здесь появятся треки, которые вы слушаете из YouTube или JioSaavn.</string>
+    <string name="cached_songs_subtitle">Треки из плагинов в кэше треков</string>
+    <string name="cached_songs_empty">Кэшированных треков пока нет. Здесь появятся треки, которые вы слушаете из плагина.</string>
     <string name="cached_song_partial">Частично</string>
     <string name="remove_from_cache">Удалить из кеша</string>
     <string name="cached_song_remove">Удалить</string>
     <string name="removed_from_cache">Удалено из кеша треков</string>
     <string name="show_cache_folder">Показывать папку кэшированных треков</string>
-    <string name="show_cache_folder_subtitle">Добавляет в Библиотеку папку с треками из YouTube и JioSaavn, сохранёнными в кэше</string>
+    <string name="show_cache_folder_subtitle">Добавляет в Библиотеку папку с треками из плагинов, сохранёнными в кэше</string>
     <string name="song_cache_unlimited">Без ограничений</string>
     <string name="song_cache_unlimited_subtitle">Без ограничений. Кэшированное аудио может расти, пока не заполнится память.</string>
     <string name="clear_song_cache_title">Очистить кэш треков?</string>
@@ -1394,7 +1394,7 @@
     <string name="spotify_use_spdc_token">Использовать токен sp_dc</string>
     <string name="spotify_track_unavailable">Не удалось найти этот трек на YouTube Music</string>
     <string name="artist_signatures">Подписи исполнителей</string>
-    <string name="artist_signatures_subtitle">Показывает подпись от руки, если в Apple Music нет заголовочного логотипа</string>
+    <string name="artist_signatures_subtitle">Показывает подпись исполнителя от руки, если в вашем API подписей она есть</string>
     <string name="artist_signatures_url">URL API подписей</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Не настроено — нажмите, чтобы задать URL API</string>
@@ -1414,7 +1414,7 @@
     <string name="replay_period_monthly">Месяц</string>
     <string name="replay_period_yearly">Год</string>
     <string name="replay_period_lifetime">Всё время</string>
-    <string name="onboarding_title">Миллионы треков в ReChord</string>
+    <string name="onboarding_title">Ваша музыка в ReChord</string>
     <string name="onboarding_name_prompt">Как к вам обращаться?</string>
     <string name="onboarding_name_hint">Ваше имя</string>
     <string name="onboarding_name_footer">Друзья увидят его в режиме «Слушать вместе». Позже вы сможете изменить его в Настройках.</string>
@@ -1613,7 +1613,7 @@
     <string name="automix_mini_art_transition">Переход обложки в мини-плеере</string>
     <string name="automix_mini_art_transition_subtitle">Показывает переходы обложек в мини-плеере во время AutoMix в стандартном стиле.</string>
     <string name="show_best_part">Кнопка «Лучший момент»</string>
-    <string name="show_best_part_subtitle">Кнопка на обложке, перематывающая к самой популярной части трека</string>
+    <string name="show_best_part_subtitle">Кнопка на обложке, переходящая к припеву, когда в тексте видно, где он</string>
     <string name="replay_year_open">Открыть ваш Replay %1$s</string>
     <string name="replay_year_building">Собираем ваш год…</string>
     <string name="replay_year_opener_start">Ваш</string>
@@ -1954,7 +1954,7 @@
     <string name="discord_artwork_source_subtitle">Онлайн-каталог для обложек локальных треков</string>
     <string name="discord_artwork_source_dialog_message">Выберите онлайн-каталог для поиска обложек при воспроизведении локальных или сетевых файлов.</string>
     <string name="discord_artwork_source_auto">Авто</string>
-    <string name="discord_artwork_source_auto_detail">Сначала Apple Music, затем Deezer, затем YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Сначала Apple Music, затем Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Искать обложки в Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Искать обложки в Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">Искать обложки в YouTube Music</string>
@@ -2024,4 +2024,6 @@
     <string name="drive_over_cellular">Синхронизировать по мобильной сети</string>
     <string name="drive_over_cellular_subtitle">Если выключено, автосинхронизация ждёт Wi-Fi</string>
     <string name="radio">Радио</string>
+    <string name="onboarding_add_server">Добавить сервер или плагин</string>
+    <string name="onboarding_skip">Пропустить пока</string>
 </resources>

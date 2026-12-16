@@ -306,7 +306,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Akun Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek yang sedang diputar.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek tersebut. Tombol pertama membuka lagu di YouTube Music dan tombol kedua membuka proyek ini.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek tersebut. Tombol membuka proyek ini.</string>
     <string name="discord_presence_footer">Kartu diperbarui saat trek, posisi, atau status pemutaran berubah. Kartu akan hilang saat pemutaran berhenti.</string>
     <string name="discord_show_audio_quality">Tampilkan kualitas audio</string>
     <string name="discord_show_audio_quality_subtitle">Spesifikasi Hi-Res, lossless, dan Dolby di kartu status</string>
@@ -456,7 +456,7 @@
     <string name="sleep_timer_custom">Kustom</string>
     <string name="start_sleep_timer">Mulai timer</string>
     <string name="sources_no_lossless">Tidak ada sumber aktif yang dapat menyediakan audio lossless. Tambahkan modul kustom untuk memutar file lossless yang tersedia tanpa transcoding.</string>
-    <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, ReChord mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik.</string>
+    <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, ReChord mencoba sumber berikutnya. Addon dicoba dari atas ke bawah.</string>
     <string name="sources_order_header">Sumber, dicoba dalam urutan ini</string>
     <string name="sources_quality_capped">Koneksi ini diatur di bawah Kualitas tinggi, sehingga stream ditranskode agar sesuai dengan batas tersebut. Unduhan tidak terpengaruh.</string>
     <string name="jiosaavn_mismatch_warning">Bisa mencocokkan versi lagu yang salah. Aktifkan dengan risiko sendiri.</string>
@@ -731,7 +731,7 @@
     <string name="listen_together_join_question">Ikut pesta %1$s?</string>
     <string name="listen_together_join_question_unnamed">Ikut pesta ini?</string>
     <string name="listen_together_not_now">Nanti saja</string>
-    <string name="listen_together_preview_footer">Orang di pesta akan melihat nama dan foto profilmu.</string>
+    <string name="listen_together_preview_footer">Orang di pesta akan melihat namamu.</string>
     <string name="listen_together_invite_title">Ajak teman ke pestamu</string>
     <string name="listen_together_share_link">Bagikan link</string>
     <string name="listen_together_scan_qr">Pindai kode QR</string>
@@ -891,7 +891,7 @@
     <string name="play_resets_shuffle">Putar mengatur ulang acak</string>
     <string name="play_resets_shuffle_subtitle">Nonaktif: Putar mempertahankan acak seperti yang Anda atur. Aktif: Putar album atau playlist menonaktifkan acak agar diputar berurutan.</string>
     <string name="continue_next_album">Lanjutkan ke album berikutnya</string>
-    <string name="continue_next_album_subtitle">Saat album selesai, putar otomatis album berikutnya sebelum Putar Otomatis</string>
+    <string name="continue_next_album_subtitle">Saat album selesai, putar otomatis album berikutnya</string>
     <string name="loudness_target">Target kenyaringan</string>
     <string name="loudness_target_subtitle">Lebih pelan cocok untuk headphone; lebih keras cocok untuk mobil atau speaker ponsel</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1283,14 +1283,14 @@
     <string name="lossless_output_permission">Periksa codec Bluetooth</string>
     <string name="lossless_output_permission_detail">Izinkan Perangkat di sekitar agar headphone LDAC atau LHDC bisa membuka addon lossless</string>
     <string name="cached_songs">Lagu dalam cache</string>
-    <string name="cached_songs_subtitle">Lagu dari YouTube dan JioSaavn di cache lagu</string>
-    <string name="cached_songs_empty">Belum ada lagu dalam cache. Lagu yang kamu putar dari YouTube atau JioSaavn akan muncul di sini.</string>
+    <string name="cached_songs_subtitle">Lagu addon di cache lagu</string>
+    <string name="cached_songs_empty">Belum ada lagu dalam cache. Lagu yang kamu putar dari addon akan muncul di sini.</string>
     <string name="cached_song_partial">Sebagian</string>
     <string name="remove_from_cache">Hapus dari cache</string>
     <string name="cached_song_remove">Hapus</string>
     <string name="removed_from_cache">Dihapus dari cache lagu</string>
     <string name="show_cache_folder">Tampilkan folder lagu dalam cache</string>
-    <string name="show_cache_folder_subtitle">Menambahkan folder di Pustaka berisi lagu YouTube dan JioSaavn yang disimpan di cache lagu</string>
+    <string name="show_cache_folder_subtitle">Menambahkan folder di Pustaka berisi lagu addon yang disimpan di cache lagu</string>
     <string name="song_cache_unlimited">Tanpa batas</string>
     <string name="song_cache_unlimited_subtitle">Tanpa batas. Audio dalam cache bisa terus bertambah hingga penyimpanan penuh.</string>
     <string name="clear_song_cache_title">Hapus cache lagu?</string>
@@ -1327,7 +1327,7 @@
     <string name="spotify_use_spdc_token">Gunakan token sp_dc</string>
     <string name="spotify_track_unavailable">Lagu itu tidak ditemukan di YouTube Music</string>
     <string name="artist_signatures">Tanda tangan artis</string>
-    <string name="artist_signatures_subtitle">Menampilkan tanda tangan tulisan tangan saat Apple Music tidak memiliki logo judul</string>
+    <string name="artist_signatures_subtitle">Menampilkan tanda tangan tulisan tangan artis saat API tanda tangan Anda memilikinya</string>
     <string name="artist_signatures_url">URL API tanda tangan</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Belum dikonfigurasi — ketuk untuk mengatur URL API</string>
@@ -1347,7 +1347,7 @@
     <string name="replay_period_monthly">Bulanan</string>
     <string name="replay_period_yearly">Tahunan</string>
     <string name="replay_period_lifetime">Sepanjang masa</string>
-    <string name="onboarding_title">Jutaan lagu, streaming di ReChord</string>
+    <string name="onboarding_title">Musikmu, di ReChord</string>
     <string name="onboarding_name_prompt">Anda ingin dipanggil apa?</string>
     <string name="onboarding_name_hint">Nama Anda</string>
     <string name="onboarding_name_footer">Teman akan melihatnya saat Anda memakai Dengarkan Bersama. Anda bisa mengubahnya nanti di Pengaturan.</string>
@@ -1543,7 +1543,7 @@
     <string name="automix_mini_art_transition">Transisi sampul pemutar mini</string>
     <string name="automix_mini_art_transition_subtitle">Menampilkan transisi sampul di pemutar mini saat AutoMix pada tata letak Bawaan.</string>
     <string name="show_best_part">Tombol Bagian Terbaik</string>
-    <string name="show_best_part_subtitle">Tombol pada sampul yang melompat ke bagian lagu yang paling sering diputar ulang</string>
+    <string name="show_best_part_subtitle">Tombol pada sampul yang melompat ke bagian chorus, saat lirik menunjukkan lokasinya</string>
     <string name="replay_year_open">Buka Replay %1$s Anda</string>
     <string name="replay_year_building">Menyusun tahun Anda…</string>
     <string name="replay_year_opener_start">Tahun</string>
@@ -1869,7 +1869,7 @@
     <string name="discord_artwork_source_subtitle">Katalog online untuk sampul lagu lokal</string>
     <string name="discord_artwork_source_dialog_message">Pilih katalog online yang digunakan untuk mencari sampul album saat memutar file lokal atau jaringan.</string>
     <string name="discord_artwork_source_auto">Otomatis</string>
-    <string name="discord_artwork_source_auto_detail">Coba Apple Music, lalu Deezer, lalu YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Coba Apple Music, lalu Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Cari sampul di Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Cari sampul di Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">Cari sampul di YouTube Music</string>
@@ -1939,4 +1939,6 @@
     <string name="drive_over_cellular">Sinkronkan lewat data seluler</string>
     <string name="drive_over_cellular_subtitle">Jika nonaktif, sinkronisasi otomatis menunggu Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="onboarding_add_server">Tambah server atau addon</string>
+    <string name="onboarding_skip">Lewati dulu</string>
 </resources>

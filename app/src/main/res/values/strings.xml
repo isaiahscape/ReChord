@@ -426,7 +426,7 @@
     <string name="player_theme_legacy_subtitle">Brings back the drifting colour blobs behind the player from v1.5</string>
     <string name="animated_cover_art">Animated cover art</string>
     <string name="artist_signatures">Artist signatures</string>
-    <string name="artist_signatures_subtitle">Shows a handwritten signature when Apple Music has no title logo</string>
+    <string name="artist_signatures_subtitle">Shows a handwritten artist signature when your signature API has one</string>
     <string name="artist_signatures_url">Signature API URL</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Not configured — tap to set the API URL</string>
@@ -517,7 +517,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Discord account</string>
     <string name="discord_button_variables">{song_name}, {artist_name} and {album_name} are replaced with the current track.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} and {album_name} are replaced with the track. The first button opens the song on YouTube Music and the second opens this project.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} and {album_name} are replaced with the track. The button opens this project.</string>
     <string name="discord_presence_footer">The card updates when the track, position or playback state changes. It clears when playback stops.</string>
     <string name="discord_show_audio_quality">Show audio quality</string>
     <string name="discord_show_audio_quality_subtitle">Hi-Res, lossless and Dolby specs on the presence card</string>
@@ -525,7 +525,7 @@
     <string name="discord_artwork_source_subtitle">Online catalog used for local track covers</string>
     <string name="discord_artwork_source_dialog_message">Choose which online catalog looks up album covers when playing local or network files.</string>
     <string name="discord_artwork_source_auto">Auto</string>
-    <string name="discord_artwork_source_auto_detail">Try Apple Music, then Deezer, then YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Try Apple Music, then Deezer</string>
     <string name="discord_artwork_source_apple_music" translatable="false">Apple Music</string>
     <string name="discord_artwork_source_apple_music_detail">Look up covers in Apple Music</string>
     <string name="discord_artwork_source_deezer" translatable="false">Deezer</string>
@@ -745,7 +745,7 @@
     <string name="sleep_timer_custom">Custom</string>
     <string name="start_sleep_timer">Start timer</string>
     <string name="sources_no_lossless">No enabled source can provide lossless audio. Add an addon to play lossless files without transcoding.</string>
-    <string name="sources_order_footer">If a source does not have a track or cannot be reached, ReChord tries the next one. Sources above YouTube can replace its recording when they return a better version.</string>
+    <string name="sources_order_footer">If a source does not have a track or cannot be reached, ReChord tries the next one. Add-ons are tried from top to bottom.</string>
     <string name="sources_order_header">Sources, tried in this order</string>
     <string name="sources_quality_capped">This connection is set below High quality, so streams are transcoded to fit that limit. Downloads are unaffected.</string>
     <string name="jiosaavn_mismatch_warning">May match the wrong version of a song. Enable at your own risk.</string>
@@ -1060,7 +1060,7 @@
     <string name="listen_together_join_question">Join %1$s’s party?</string>
     <string name="listen_together_join_question_unnamed">Join this party?</string>
     <string name="listen_together_not_now">Not now</string>
-    <string name="listen_together_preview_footer">People in the party will see your name and profile picture.</string>
+    <string name="listen_together_preview_footer">People in the party will see your name.</string>
     <string name="listen_together_invite_title">Invite friends to your party</string>
     <string name="listen_together_share_link">Share link</string>
     <string name="listen_together_scan_qr">Scan QR code</string>
@@ -1174,7 +1174,7 @@
     <string name="play_resets_shuffle">Play resets shuffle</string>
     <string name="play_resets_shuffle_subtitle">Off: Play keeps shuffle as you left it. On: Play on an album or playlist turns shuffle off so it plays in order.</string>
     <string name="continue_next_album">Continue to next album</string>
-    <string name="continue_next_album_subtitle">When an album finishes, automatically play the next album before Autoplay</string>
+    <string name="continue_next_album_subtitle">When an album finishes, automatically play the next album</string>
 
     <string name="loudness_target">Target loudness</string>
 
@@ -1299,8 +1299,8 @@
     <string name="lossless_output_permission_denied_detail">Tap to open Settings and allow Nearby devices — without it we can’t read your Bluetooth codec</string>
     <string name="lossless_output_permission_detail">Allow Nearby devices so LDAC, LHDC or Samsung UHQ headphones can unlock lossless-only addons</string>
     <string name="cached_songs">Cached songs</string>
-    <string name="cached_songs_subtitle">Songs from YouTube and JioSaavn in the song cache</string>
-    <string name="cached_songs_empty">No cached songs yet. Songs you play from YouTube or JioSaavn will show up here.</string>
+    <string name="cached_songs_subtitle">Add-on songs in the song cache</string>
+    <string name="cached_songs_empty">No cached songs yet. Songs you play from an add-on will show up here.</string>
     <string name="cached_song_partial">Partial</string>
     <string name="remove_from_cache">Remove from cache</string>
     <string name="remove_from_history">Remove from history</string>
@@ -1308,7 +1308,7 @@
     <string name="cached_song_remove">Remove</string>
     <string name="removed_from_cache">Removed from the song cache</string>
     <string name="show_cache_folder">Show cached songs folder</string>
-    <string name="show_cache_folder_subtitle">Adds a Cached songs folder to Library with the YouTube and JioSaavn songs kept in the song cache</string>
+    <string name="show_cache_folder_subtitle">Adds a Cached songs folder to Library with the add-on songs kept in the song cache</string>
     <string name="song_cache_unlimited">Unlimited</string>
     <string name="song_cache_unlimited_subtitle">No limit. Cached audio can keep growing until your storage is full.</string>
     <string name="clear_song_cache_title">Clear song cache?</string>
@@ -1340,7 +1340,7 @@
     <string name="spotify_import_language_preference" translatable="false">Language preference</string>
     <string name="spotify_import_language_hint" translatable="false">e.g. Punjabi, Marathi, Korean…</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
-    <string name="onboarding_title">Millions of songs, stream on ReChord</string>
+    <string name="onboarding_title">Your music, on ReChord</string>
     <string name="onboarding_name_prompt">What should we call you?</string>
     <string name="onboarding_name_hint">Your name</string>
     <string name="onboarding_name_footer">Friends see this when you Listen Together. You can change it later in Settings.</string>
@@ -1452,7 +1452,7 @@
     <string name="automix_mini_art_transition">Mini-player art transition</string>
     <string name="automix_mini_art_transition_subtitle">Shows artwork transitions in the mini-player during AutoMix on the Default layout.</string>
     <string name="show_best_part">Best Part button</string>
-    <string name="show_best_part_subtitle">A button on the artwork that skips to the part of the song people replay most</string>
+    <string name="show_best_part_subtitle">A button on the artwork that skips to the chorus, when the lyrics show where it is</string>
     <string name="hide_lyrics_preview">Hide Lyrics Preview</string>
     <string name="hide_lyrics_preview_subtitle">Hides the lyrics line on the main player screen</string>
     <string name="show_total_duration">Show total duration</string>
@@ -1850,4 +1850,6 @@
     <string name="drive_over_cellular">Sync over mobile data</string>
     <string name="drive_over_cellular_subtitle">When off, automatic syncs wait for Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="onboarding_add_server">Add a server or addon</string>
+    <string name="onboarding_skip">Skip for now</string>
 </resources>

@@ -330,7 +330,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">บัญชี Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็กปัจจุบัน</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็ก ปุ่มแรกเปิดเพลงบน YouTube Music ส่วนปุ่มที่สองเปิดโปรเจกต์นี้</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็ก ปุ่มจะเปิดโปรเจกต์นี้</string>
     <string name="discord_presence_footer">การ์ดจะอัปเดตเมื่อแทร็ก ตำแหน่ง หรือสถานะการเล่นเปลี่ยนไป และจะล้างเมื่อหยุดเล่น</string>
     <string name="discord_show_audio_quality">แสดงคุณภาพเสียง</string>
     <string name="discord_show_audio_quality_subtitle">ข้อมูล Hi-Res, Lossless และ Dolby บนการ์ดสถานะ</string>
@@ -484,7 +484,7 @@
     <string name="sleep_timer_custom">กำหนดเอง</string>
     <string name="start_sleep_timer">เริ่มตั้งเวลา</string>
     <string name="sources_no_lossless">ไม่มีแหล่งข้อมูลที่เปิดใช้งานสามารถให้เสียงแบบไม่สูญเสียคุณภาพได้ เพิ่มแอดออนเพื่อเล่นไฟล์ไม่สูญเสียคุณภาพโดยไม่ต้องแปลงไฟล์</string>
-    <string name="sources_order_footer">หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ ReChord จะลองแหล่งถัดไป แหล่งข้อมูลที่อยู่เหนือ YouTube สามารถแทนที่การบันทึกของ YouTube ได้เมื่อให้เวอร์ชันที่ดีกว่า</string>
+    <string name="sources_order_footer">หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ ReChord จะลองแหล่งถัดไป ระบบจะลองแอดออนจากบนลงล่าง</string>
     <string name="sources_order_header">แหล่งข้อมูล เรียงตามลำดับที่ลอง</string>
     <string name="sources_quality_capped">การเชื่อมต่อนี้ตั้งไว้ต่ำกว่าคุณภาพสูง สตรีมจึงถูกแปลงให้พอดีกับขีดจำกัดนั้น การดาวน์โหลดไม่ได้รับผลกระทบ</string>
     <string name="jiosaavn_mismatch_warning">อาจจับคู่กับเพลงผิดเวอร์ชัน เปิดใช้โดยยอมรับความเสี่ยงเอง</string>
@@ -777,7 +777,7 @@
     <string name="listen_together_join_question">เข้าร่วมปาร์ตี้ของ %1$s ไหม</string>
     <string name="listen_together_join_question_unnamed">เข้าร่วมปาร์ตี้นี้ไหม</string>
     <string name="listen_together_not_now">ไว้ทีหลัง</string>
-    <string name="listen_together_preview_footer">คนในปาร์ตี้จะเห็นชื่อและรูปโปรไฟล์ของคุณ</string>
+    <string name="listen_together_preview_footer">คนในปาร์ตี้จะเห็นชื่อของคุณ</string>
     <string name="listen_together_invite_title">ชวนเพื่อนมาปาร์ตี้ของคุณ</string>
     <string name="listen_together_share_link">แชร์ลิงก์</string>
     <string name="listen_together_scan_qr">สแกนคิวอาร์โค้ด</string>
@@ -1129,7 +1129,7 @@
     <string name="play_resets_shuffle">เล่นจะรีเซ็ตการสุ่มเล่น</string>
     <string name="play_resets_shuffle_subtitle">ปิด: เล่นจะคงการสุ่มเล่นไว้ตามที่คุณตั้งค่า เปิด: เล่นอัลบั้มหรือเพลย์ลิสต์จะปิดการสุ่มเล่นเพื่อให้เล่นตามลำดับ</string>
     <string name="continue_next_album">เล่นอัลบั้มถัดไปต่อ</string>
-    <string name="continue_next_album_subtitle">เมื่อจบอัลบั้ม ให้เล่นอัลบั้มถัดไปโดยอัตโนมัติก่อนการเล่นอัตโนมัติ</string>
+    <string name="continue_next_album_subtitle">เมื่อจบอัลบั้ม ให้เล่นอัลบั้มถัดไปโดยอัตโนมัติ</string>
     <string name="loudness_target">ความดังเป้าหมาย</string>
     <string name="loudness_target_subtitle">เบาลงเหมาะกับหูฟัง ดังขึ้นเหมาะกับในรถหรือลำโพงโทรศัพท์</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1289,14 +1289,14 @@
     <string name="lossless_output_permission">ตรวจสอบตัวแปลงสัญญาณ Bluetooth</string>
     <string name="lossless_output_permission_detail">อนุญาตอุปกรณ์ใกล้เคียงเพื่อให้หูฟัง LDAC หรือ LHDC ปลดล็อกส่วนเสริมแบบ lossless</string>
     <string name="cached_songs">เพลงในแคช</string>
-    <string name="cached_songs_subtitle">เพลงจาก YouTube และ JioSaavn ในแคชเพลง</string>
-    <string name="cached_songs_empty">ยังไม่มีเพลงในแคช เพลงที่คุณเล่นจาก YouTube หรือ JioSaavn จะแสดงที่นี่</string>
+    <string name="cached_songs_subtitle">เพลงจากแอดออนในแคชเพลง</string>
+    <string name="cached_songs_empty">ยังไม่มีเพลงในแคช เพลงที่คุณเล่นจากแอดออนจะแสดงที่นี่</string>
     <string name="cached_song_partial">บางส่วน</string>
     <string name="remove_from_cache">นำออกจากแคช</string>
     <string name="cached_song_remove">นำออก</string>
     <string name="removed_from_cache">นำออกจากแคชเพลงแล้ว</string>
     <string name="show_cache_folder">แสดงโฟลเดอร์เพลงในแคช</string>
-    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในคลังเพลงที่มีเพลงจาก YouTube และ JioSaavn ที่เก็บไว้ในแคช</string>
+    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในคลังเพลงที่มีเพลงจากแอดออนที่เก็บไว้ในแคช</string>
     <string name="song_cache_unlimited">ไม่จำกัด</string>
     <string name="song_cache_unlimited_subtitle">ไม่มีขีดจำกัด เสียงในแคชอาจเพิ่มขึ้นจนพื้นที่จัดเก็บเต็ม</string>
     <string name="clear_song_cache_title">ล้างแคชเพลงใช่ไหม</string>
@@ -1333,7 +1333,7 @@
     <string name="spotify_use_spdc_token">ใช้โทเค็น sp_dc</string>
     <string name="spotify_track_unavailable">หาเพลงนั้นบน YouTube Music ไม่พบ</string>
     <string name="artist_signatures">ลายเซ็นศิลปิน</string>
-    <string name="artist_signatures_subtitle">แสดงลายเซ็นลายมือเมื่อ Apple Music ไม่มีโลโก้ชื่อเรื่อง</string>
+    <string name="artist_signatures_subtitle">แสดงลายเซ็นลายมือของศิลปินเมื่อ API ลายเซ็นของคุณมีลายเซ็นนั้น</string>
     <string name="artist_signatures_url">URL API ลายเซ็น</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">ยังไม่ได้กำหนดค่า — แตะเพื่อตั้งค่า URL API</string>
@@ -1353,7 +1353,7 @@
     <string name="replay_period_monthly">รายเดือน</string>
     <string name="replay_period_yearly">รายปี</string>
     <string name="replay_period_lifetime">ตลอดกาล</string>
-    <string name="onboarding_title">เพลงนับล้าน สตรีมบน ReChord</string>
+    <string name="onboarding_title">เพลงของคุณ บน ReChord</string>
     <string name="onboarding_name_prompt">ให้เราเรียกคุณว่าอะไรดี</string>
     <string name="onboarding_name_hint">ชื่อของคุณ</string>
     <string name="onboarding_name_footer">เพื่อน ๆ จะเห็นชื่อนี้เมื่อคุณฟังด้วยกัน คุณเปลี่ยนได้ภายหลังในการตั้งค่า</string>
@@ -1549,7 +1549,7 @@
     <string name="automix_mini_art_transition">การเปลี่ยนภาพปกในมินิเพลเยอร์</string>
     <string name="automix_mini_art_transition_subtitle">แสดงการเปลี่ยนภาพปกในมินิเพลเยอร์ระหว่าง AutoMix ในเลย์เอาต์เริ่มต้น</string>
     <string name="show_best_part">ปุ่มท่อนที่ดีที่สุด</string>
-    <string name="show_best_part_subtitle">ปุ่มบนภาพปกเพื่อข้ามไปยังท่อนที่มีคนฟังซ้ำมากที่สุดของเพลง</string>
+    <string name="show_best_part_subtitle">ปุ่มบนภาพปกที่ข้ามไปยังท่อนฮุกเมื่อเนื้อเพลงแสดงตำแหน่งของมัน</string>
     <string name="replay_year_open">เปิด Replay %1$s ของคุณ</string>
     <string name="replay_year_building">กำลังสร้างสรุปรายปีของคุณ…</string>
     <string name="replay_year_opener_start">ปี</string>
@@ -1875,7 +1875,7 @@
     <string name="discord_artwork_source_subtitle">แค็ตตาล็อกออนไลน์สำหรับปกเพลงในเครื่อง</string>
     <string name="discord_artwork_source_dialog_message">เลือกแค็ตตาล็อกออนไลน์ที่ใช้ค้นหาปกอัลบั้มเมื่อเล่นไฟล์ในเครื่องหรือบนเครือข่าย</string>
     <string name="discord_artwork_source_auto">อัตโนมัติ</string>
-    <string name="discord_artwork_source_auto_detail">ลอง Apple Music แล้วตามด้วย Deezer และ YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">ลอง Apple Music แล้วตามด้วย Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">ค้นหาปกใน Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">ค้นหาปกใน Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">ค้นหาปกใน YouTube Music</string>
@@ -1945,4 +1945,6 @@
     <string name="drive_over_cellular">ซิงค์ผ่านอินเทอร์เน็ตมือถือ</string>
     <string name="drive_over_cellular_subtitle">เมื่อปิด การซิงค์อัตโนมัติจะรอ Wi-Fi</string>
     <string name="radio">วิทยุ</string>
+    <string name="onboarding_add_server">เพิ่มเซิร์ฟเวอร์หรือแอดออน</string>
+    <string name="onboarding_skip">ข้ามไปก่อน</string>
 </resources>

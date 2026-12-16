@@ -328,7 +328,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Cuenta de Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} y {album_name} se reemplazan por los datos de la canción actual.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} y {album_name} se reemplazan por los datos de la canción. El primer botón abre la canción en YouTube Music y el segundo abre este proyecto.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} y {album_name} se reemplazan por los datos de la canción. El botón abre este proyecto.</string>
     <string name="discord_presence_footer">La tarjeta se actualiza al cambiar la canción, la posición o el estado de reproducción. Se borra cuando la reproducción se detiene.</string>
     <string name="discord_show_audio_quality">Mostrar calidad de audio</string>
     <string name="discord_show_audio_quality_subtitle">Especificaciones Hi-Res, sin pérdida y Dolby en la tarjeta de estado</string>
@@ -487,7 +487,7 @@
     <string name="sleep_timer_custom">Personalizado</string>
     <string name="start_sleep_timer">Iniciar temporizador</string>
     <string name="sources_no_lossless">Ninguna fuente activa ofrece audio sin pérdida. Agrega un módulo personalizado para reproducir archivos sin pérdida disponibles sin transcodificarlos.</string>
-    <string name="sources_order_footer">Si una fuente no tiene una canción o no responde, ReChord prueba la siguiente. Las fuentes situadas antes de YouTube pueden reemplazar su grabación si devuelven una versión mejor.</string>
+    <string name="sources_order_footer">Si una fuente no tiene una canción o no responde, ReChord prueba la siguiente. Los complementos se prueban de arriba abajo.</string>
     <string name="sources_order_header">Fuentes, en orden de prioridad</string>
     <string name="sources_quality_capped">Esta conexión está configurada por debajo de calidad Alta, así que el audio se transcodifica para respetar ese límite. Las descargas no cambian.</string>
     <string name="jiosaavn_mismatch_warning">Puede elegir la versión equivocada de una canción. Actívalo bajo tu propio riesgo.</string>
@@ -785,7 +785,7 @@
     <string name="listen_together_join_question">¿Unirte a la fiesta de %1$s?</string>
     <string name="listen_together_join_question_unnamed">¿Unirte a esta fiesta?</string>
     <string name="listen_together_not_now">Ahora no</string>
-    <string name="listen_together_preview_footer">Las personas de la fiesta verán tu nombre y tu foto de perfil.</string>
+    <string name="listen_together_preview_footer">Las personas de la fiesta verán tu nombre.</string>
     <string name="listen_together_invite_title">Invita amigos a tu fiesta</string>
     <string name="listen_together_share_link">Compartir enlace</string>
     <string name="listen_together_scan_qr">Escanear código QR</string>
@@ -885,7 +885,7 @@
     <string name="play_resets_shuffle">Reproducir restablece el orden aleatorio</string>
     <string name="play_resets_shuffle_subtitle">Desactivado: Reproducir mantiene el orden aleatorio como lo dejaste. Activado: reproducir un álbum o una playlist desactiva el orden aleatorio para que suene en orden.</string>
     <string name="continue_next_album">Continuar con el siguiente álbum</string>
-    <string name="continue_next_album_subtitle">Al terminar un álbum, reproduce automáticamente el siguiente antes de Autoplay</string>
+    <string name="continue_next_album_subtitle">Al terminar un álbum, reproduce automáticamente el siguiente</string>
     <string name="loudness_target">Sonoridad objetivo</string>
     <string name="loudness_target_subtitle">Más bajo va mejor con auriculares; más alto, en el coche o el altavoz del teléfono</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1282,14 +1282,14 @@
     <string name="lossless_output_permission">Comprobar códec Bluetooth</string>
     <string name="lossless_output_permission_detail">Permite Dispositivos cercanos para que los auriculares LDAC o LHDC desbloqueen los complementos sin pérdida</string>
     <string name="cached_songs">Canciones en caché</string>
-    <string name="cached_songs_subtitle">Canciones de YouTube y JioSaavn en la caché de canciones</string>
-    <string name="cached_songs_empty">Aún no hay canciones en caché. Las canciones que reproduzcas desde YouTube o JioSaavn aparecerán aquí.</string>
+    <string name="cached_songs_subtitle">Canciones de complementos en la caché de canciones</string>
+    <string name="cached_songs_empty">Aún no hay canciones en caché. Las canciones que reproduzcas desde un complemento aparecerán aquí.</string>
     <string name="cached_song_partial">Parcial</string>
     <string name="remove_from_cache">Quitar de la caché</string>
     <string name="cached_song_remove">Quitar</string>
     <string name="removed_from_cache">Quitada de la caché de canciones</string>
     <string name="show_cache_folder">Mostrar carpeta de canciones en caché</string>
-    <string name="show_cache_folder_subtitle">Añade a la Biblioteca una carpeta con las canciones de YouTube y JioSaavn guardadas en la caché</string>
+    <string name="show_cache_folder_subtitle">Añade a la Biblioteca una carpeta con las canciones de complementos guardadas en la caché</string>
     <string name="song_cache_unlimited">Ilimitado</string>
     <string name="song_cache_unlimited_subtitle">Sin límite. El audio en caché puede crecer hasta llenar tu almacenamiento.</string>
     <string name="clear_song_cache_title">¿Borrar caché de canciones?</string>
@@ -1326,7 +1326,7 @@
     <string name="spotify_use_spdc_token">Usar token sp_dc</string>
     <string name="spotify_track_unavailable">No se encontró esa canción en YouTube Music</string>
     <string name="artist_signatures">Firmas de artistas</string>
-    <string name="artist_signatures_subtitle">Muestra una firma manuscrita cuando Apple Music no tiene logotipo de título</string>
+    <string name="artist_signatures_subtitle">Muestra una firma manuscrita del artista cuando tu API de firmas tiene una</string>
     <string name="artist_signatures_url">URL de la API de firmas</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Sin configurar — toca para establecer la URL de la API</string>
@@ -1346,7 +1346,7 @@
     <string name="replay_period_monthly">Mensual</string>
     <string name="replay_period_yearly">Anual</string>
     <string name="replay_period_lifetime">De siempre</string>
-    <string name="onboarding_title">Millones de canciones, en streaming en ReChord</string>
+    <string name="onboarding_title">Tu música, en ReChord</string>
     <string name="onboarding_name_prompt">¿Cómo quieres que te llamemos?</string>
     <string name="onboarding_name_hint">Tu nombre</string>
     <string name="onboarding_name_footer">Tus amigos lo ven cuando usas Escuchar juntos. Puedes cambiarlo más tarde en Ajustes.</string>
@@ -1543,7 +1543,7 @@
     <string name="automix_mini_art_transition">Transición de carátula en el minirreproductor</string>
     <string name="automix_mini_art_transition_subtitle">Muestra transiciones de carátula en el minirreproductor durante AutoMix en el diseño predeterminado.</string>
     <string name="show_best_part">Botón Mejor parte</string>
-    <string name="show_best_part_subtitle">Un botón sobre la carátula que salta a la parte más repetida de la canción</string>
+    <string name="show_best_part_subtitle">Un botón sobre la carátula que salta al estribillo, cuando la letra muestra dónde está</string>
     <string name="replay_year_open">Abrir tu Replay %1$s</string>
     <string name="replay_year_building">Preparando tu año…</string>
     <string name="replay_year_opener_start">Tu</string>
@@ -1874,7 +1874,7 @@
     <string name="discord_artwork_source_subtitle">Catálogo en línea para portadas locales</string>
     <string name="discord_artwork_source_dialog_message">Elige qué catálogo en línea busca portadas al reproducir archivos locales o de red.</string>
     <string name="discord_artwork_source_auto">Automático</string>
-    <string name="discord_artwork_source_auto_detail">Probar Apple Music, luego Deezer y luego YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Probar Apple Music y luego Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Buscar portadas en Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Buscar portadas en Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">Buscar portadas en YouTube Music</string>
@@ -1944,4 +1944,6 @@
     <string name="drive_over_cellular">Sincronizar con datos móviles</string>
     <string name="drive_over_cellular_subtitle">Si está desactivado, las sincronizaciones automáticas esperan al Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="onboarding_add_server">Añadir un servidor o complemento</string>
+    <string name="onboarding_skip">Omitir por ahora</string>
 </resources>

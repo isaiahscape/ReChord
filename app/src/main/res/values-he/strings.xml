@@ -316,7 +316,7 @@
     <string name="discord">דיסקורד</string>
     <string name="discord_account">חשבון דיסקורד</string>
     <string name="discord_button_variables">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר הנוכחי.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר. הכפתור הראשון פותח את השיר ב-YouTube Music והשני פותח פרויקט זה.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר. הכפתור פותח פרויקט זה.</string>
     <string name="discord_presence_footer">הכרטיס מתעדכן כאשר הרצועה, המיקום או מצב ההפעלה משתנים. הוא נמחק כאשר ההפעלה נפסקת.</string>
     <string name="discord_show_audio_quality">הצגת איכות השמע</string>
     <string name="discord_show_audio_quality_subtitle">מפרטי Hi-Res, Lossless ו-Dolby בכרטיס הנוכחות</string>
@@ -439,7 +439,7 @@
     <string name="sleep_timer_custom">מותאם אישית</string>
     <string name="start_sleep_timer">הפעל טיימר</string>
     <string name="sources_no_lossless">שום מקור מופעל אינו יכול לספק שמע ללא אובדן נתונים. הוסף מודול מותאם אישית כדי להפעיל קבצים זמינים ללא אובדן נתונים ללא המרה.</string>
-    <string name="sources_order_footer">אם למקור אין רצועה, ReChord מנסה את הבא. מקורות מעל YouTube יכולים להחליפו כשהם מוצאים גרסה טובה יותר.</string>
+    <string name="sources_order_footer">אם למקור אין רצועה, ReChord מנסה את הבא. תוספים נבדקים מלמעלה למטה.</string>
     <string name="sources_order_header">מקורות, נוסו בסדר זה</string>
     <string name="sources_quality_capped">חיבור זה מוגדר מתחת לאיכות גבוהה, ולכן השידורים מומרים כדי להתאים למגבלה. הורדות אינן מושפעות.</string>
     <string name="jiosaavn_mismatch_warning">עלול להתאים גרסה שגויה של שיר. ההפעלה על אחריותכם.</string>
@@ -760,7 +760,7 @@
     <string name="listen_together_join_question">להצטרף למסיבה של %1$s?</string>
     <string name="listen_together_join_question_unnamed">להצטרף למסיבה הזו?</string>
     <string name="listen_together_not_now">לא עכשיו</string>
-    <string name="listen_together_preview_footer">המשתתפים במסיבה יראו את השם ותמונת הפרופיל שלכם.</string>
+    <string name="listen_together_preview_footer">המשתתפים במסיבה יראו את השם שלכם.</string>
     <string name="listen_together_invite_title">הזמינו חברים למסיבה שלכם</string>
     <string name="listen_together_share_link">שיתוף קישור</string>
     <string name="listen_together_scan_qr">סריקת קוד QR</string>
@@ -921,7 +921,7 @@
     <string name="play_resets_shuffle">הפעלה מאפסת את הערבוב</string>
     <string name="play_resets_shuffle_subtitle">כבוי: הפעלה משאירה את הערבוב כפי שהשארת אותו. מופעל: הפעלת אלבום או רשימת השמעה מכבה את הערבוב כדי שינוגן לפי הסדר.</string>
     <string name="continue_next_album">המשך לאלבום הבא</string>
-    <string name="continue_next_album_subtitle">כשאלבום מסתיים, נגן אוטומטית את האלבום הבא לפני ההפעלה האוטומטית</string>
+    <string name="continue_next_album_subtitle">כשאלבום מסתיים, נגן אוטומטית את האלבום הבא</string>
     <string name="loudness_target">עוצמת יעד</string>
     <string name="loudness_target_subtitle">שקט יותר מתאים לאוזניות; חזק יותר לרכב או לרמקול הטלפון</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1315,14 +1315,14 @@
     <string name="lossless_output_permission">בדיקת קודק Bluetooth</string>
     <string name="lossless_output_permission_detail">אפשרו מכשירים בקרבת מקום כדי שאוזניות LDAC או LHDC יפתחו תוספים ללא אובדן</string>
     <string name="cached_songs">שירים במטמון</string>
-    <string name="cached_songs_subtitle">שירים מ-YouTube ומ-JioSaavn במטמון השירים</string>
-    <string name="cached_songs_empty">אין עדיין שירים במטמון. שירים שתנגן מ-YouTube או מ-JioSaavn יופיעו כאן.</string>
+    <string name="cached_songs_subtitle">שירים מתוספים במטמון השירים</string>
+    <string name="cached_songs_empty">אין עדיין שירים במטמון. שירים שתנגן מתוסף יופיעו כאן.</string>
     <string name="cached_song_partial">חלקי</string>
     <string name="remove_from_cache">הסרה מהמטמון</string>
     <string name="cached_song_remove">הסרה</string>
     <string name="removed_from_cache">הוסר ממטמון השירים</string>
     <string name="show_cache_folder">הצג תיקיית שירים במטמון</string>
-    <string name="show_cache_folder_subtitle">מוסיף לספרייה תיקייה עם שירי YouTube ו-JioSaavn שנשמרו במטמון</string>
+    <string name="show_cache_folder_subtitle">מוסיף לספרייה תיקייה עם שירים מתוספים שנשמרו במטמון השירים</string>
     <string name="song_cache_unlimited">ללא הגבלה</string>
     <string name="song_cache_unlimited_subtitle">אין מגבלה. האודיו במטמון יכול לגדול עד שהאחסון יתמלא.</string>
     <string name="clear_song_cache_title">לנקות את מטמון השירים?</string>
@@ -1359,7 +1359,7 @@
     <string name="spotify_use_spdc_token">שימוש באסימון sp_dc</string>
     <string name="spotify_track_unavailable">לא נמצא שיר כזה ב-YouTube Music</string>
     <string name="artist_signatures">חתימות של אמנים</string>
-    <string name="artist_signatures_subtitle">מציג חתימה בכתב יד כאשר ל-Apple Music אין לוגו כותרת</string>
+    <string name="artist_signatures_subtitle">מציג חתימה בכתב יד של האמן כאשר ל-API של החתימות יש חתימה כזו</string>
     <string name="artist_signatures_url">כתובת API של חתימות</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">לא מוגדר — הקש כדי להגדיר את כתובת ה-API</string>
@@ -1379,7 +1379,7 @@
     <string name="replay_period_monthly">חודשי</string>
     <string name="replay_period_yearly">שנתי</string>
     <string name="replay_period_lifetime">כל הזמן</string>
-    <string name="onboarding_title">מיליוני שירים, בסטרימינג ב-ReChord</string>
+    <string name="onboarding_title">המוזיקה שלכם, ב-ReChord</string>
     <string name="onboarding_name_prompt">איך לקרוא לך?</string>
     <string name="onboarding_name_hint">השם שלך</string>
     <string name="onboarding_name_footer">חברים רואים את זה כשמאזינים יחד. אפשר לשנות זאת מאוחר יותר בהגדרות.</string>
@@ -1576,7 +1576,7 @@
     <string name="automix_mini_art_transition">מעבר עטיפה במיני-נגן</string>
     <string name="automix_mini_art_transition_subtitle">מציג מעברי עטיפה במיני-נגן במהלך AutoMix בפריסת ברירת המחדל.</string>
     <string name="show_best_part">כפתור החלק הטוב ביותר</string>
-    <string name="show_best_part_subtitle">כפתור על העטיפה שמדלג לחלק המושמע ביותר בשיר</string>
+    <string name="show_best_part_subtitle">כפתור על העטיפה שמדלג לפזמון, כשהמילים מראות היכן הוא נמצא</string>
     <string name="replay_year_open">פתיחת Replay %1$s שלך</string>
     <string name="replay_year_building">בונה את השנה שלך…</string>
     <string name="replay_year_opener_start">שנת</string>
@@ -1907,7 +1907,7 @@
     <string name="discord_artwork_source_subtitle">קטלוג מקוון לעטיפות של קבצים מקומיים</string>
     <string name="discord_artwork_source_dialog_message">בחר איזה קטלוג מקוון יחפש עטיפות אלבום בעת ניגון קבצים מקומיים או מהרשת.</string>
     <string name="discord_artwork_source_auto">אוטומטי</string>
-    <string name="discord_artwork_source_auto_detail">נסה את Apple Music, לאחר מכן Deezer ולבסוף YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">נסה את Apple Music, לאחר מכן Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">חפש עטיפות ב-Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">חפש עטיפות ב-Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">חפש עטיפות ב-YouTube Music</string>
@@ -1977,4 +1977,6 @@
     <string name="drive_over_cellular">סנכרון בחבילת גלישה</string>
     <string name="drive_over_cellular_subtitle">כשכבוי, סנכרונים אוטומטיים ממתינים ל-Wi-Fi</string>
     <string name="radio">רדיו</string>
+    <string name="onboarding_add_server">הוספת שרת או תוסף</string>
+    <string name="onboarding_skip">דילוג לעת עתה</string>
 </resources>

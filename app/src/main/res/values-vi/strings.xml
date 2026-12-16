@@ -350,7 +350,7 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Tài khoản Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} và {album_name} sẽ được thay thế bằng bài hát hiện tại.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} và {album_name} sẽ được thay thế bằng bài hát. Nút đầu tiên mở bài hát trên YouTube Music và nút thứ hai mở dự án này.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} và {album_name} sẽ được thay thế bằng bài hát. Nút mở dự án này.</string>
     <string name="discord_presence_footer">Thẻ sẽ cập nhật khi bài hát, vị trí phát hoặc trạng thái phát thay đổi. Thẻ sẽ biến mất khi dừng phát.</string>
     <string name="discord_show_audio_quality">Hiển thị chất lượng âm thanh</string>
     <string name="discord_show_audio_quality_subtitle">Thông số Hi-Res, lossless và Dolby trên thẻ trạng thái</string>
@@ -505,7 +505,7 @@
     <string name="sleep_timer_custom">Tùy chỉnh</string>
     <string name="start_sleep_timer">Bắt đầu hẹn giờ</string>
     <string name="sources_no_lossless">Không có nguồn nào được bật có thể cung cấp âm thanh Lossless. Hãy thêm tiện ích mở rộng để phát các tệp Lossless mà không cần chuyển mã.</string>
-    <string name="sources_order_footer">Nếu một nguồn không có bản nhạc hoặc không thể kết nối, ReChord sẽ thử nguồn tiếp theo. Các nguồn nằm trên YouTube có thể thay thế bản ghi âm của YouTube khi tìm được phiên bản tốt hơn.</string>
+    <string name="sources_order_footer">Nếu một nguồn không có bản nhạc hoặc không thể kết nối, ReChord sẽ thử nguồn tiếp theo. Các tiện ích mở rộng được thử từ trên xuống dưới.</string>
     <string name="sources_order_header">Các nguồn nhạc, được thử theo thứ tự này</string>
     <string name="sources_quality_capped">Kết nối này được đặt dưới chất lượng Cao, vì vậy luồng phát sẽ được chuyển mã để phù hợp giới hạn đó. Việc tải xuống không bị ảnh hưởng.</string>
     <string name="sources_subtitle">Nguồn cung cấp âm thanh và thứ tự ưu tiên</string>
@@ -747,7 +747,7 @@
     <string name="play_resets_shuffle">Phát sẽ đặt lại trộn bài</string>
     <string name="play_resets_shuffle_subtitle">Tắt: Phát giữ chế độ trộn bài như bạn đã đặt. Bật: phát album hoặc danh sách phát sẽ tắt trộn bài để phát theo thứ tự.</string>
     <string name="continue_next_album">Tiếp tục sang album tiếp theo</string>
-    <string name="continue_next_album_subtitle">Khi hết album, tự động phát album tiếp theo trước khi Tự động phát chạy</string>
+    <string name="continue_next_album_subtitle">Khi hết album, tự động phát album tiếp theo</string>
     <string name="loudness_target">Âm lượng mục tiêu</string>
     <string name="loudness_target_subtitle">Nhỏ hơn hợp với tai nghe; lớn hơn hợp với ô tô hoặc loa điện thoại</string>
     <string name="loudness_target_value">%1$s LUFS</string>
@@ -1127,7 +1127,7 @@
     <string name="listen_together_landing_subtitle">Vì âm nhạc hay hơn khi nghe cùng nhau. Mời bạn bè cùng nghe và thêm bài hát theo thời gian thực, dù họ ở đâu.</string>
     <string name="listen_together_landing_title">Bắt đầu một bữa tiệc</string>
     <string name="listen_together_not_now">Để sau</string>
-    <string name="listen_together_preview_footer">Mọi người trong bữa tiệc sẽ thấy tên và ảnh đại diện của bạn.</string>
+    <string name="listen_together_preview_footer">Mọi người trong bữa tiệc sẽ thấy tên của bạn.</string>
     <string name="listen_together_scan_qr">Quét mã QR</string>
     <string name="listen_together_scan_qr_subtitle">Để bạn bè quét mã này và tham gia.</string>
     <string name="listen_together_share_link">Chia sẻ liên kết</string>
@@ -1223,14 +1223,14 @@
     <string name="lossless_output_permission">Kiểm tra codec Bluetooth</string>
     <string name="lossless_output_permission_detail">Cho phép Thiết bị lân cận để tai nghe LDAC hoặc LHDC mở khóa addon lossless</string>
     <string name="cached_songs">Bài hát đã lưu bộ nhớ đệm</string>
-    <string name="cached_songs_subtitle">Bài hát từ YouTube và JioSaavn trong bộ nhớ đệm</string>
-    <string name="cached_songs_empty">Chưa có bài hát nào trong bộ nhớ đệm. Bài hát bạn phát từ YouTube hoặc JioSaavn sẽ hiện ở đây.</string>
+    <string name="cached_songs_subtitle">Bài hát từ tiện ích mở rộng trong bộ nhớ đệm</string>
+    <string name="cached_songs_empty">Chưa có bài hát nào trong bộ nhớ đệm. Bài hát bạn phát từ tiện ích mở rộng sẽ hiện ở đây.</string>
     <string name="cached_song_partial">Một phần</string>
     <string name="remove_from_cache">Xóa khỏi bộ nhớ đệm</string>
     <string name="cached_song_remove">Xóa</string>
     <string name="removed_from_cache">Đã xóa khỏi bộ nhớ đệm bài hát</string>
     <string name="show_cache_folder">Hiện thư mục bài hát trong bộ nhớ đệm</string>
-    <string name="show_cache_folder_subtitle">Thêm vào Thư viện một thư mục chứa các bài hát YouTube và JioSaavn được lưu trong bộ nhớ đệm</string>
+    <string name="show_cache_folder_subtitle">Thêm vào Thư viện một thư mục chứa các bài hát từ tiện ích mở rộng được lưu trong bộ nhớ đệm</string>
     <string name="song_cache_unlimited">Không giới hạn</string>
     <string name="song_cache_unlimited_subtitle">Không giới hạn. Âm thanh trong bộ nhớ đệm có thể tăng cho đến khi đầy bộ nhớ.</string>
     <string name="clear_song_cache_title">Xóa bộ nhớ đệm bài hát?</string>
@@ -1267,7 +1267,7 @@
     <string name="spotify_use_spdc_token">Dùng token sp_dc</string>
     <string name="spotify_track_unavailable">Không tìm thấy bài hát đó trên YouTube Music</string>
     <string name="artist_signatures">Chữ ký nghệ sĩ</string>
-    <string name="artist_signatures_subtitle">Hiển thị chữ ký tay khi Apple Music không có logo tiêu đề</string>
+    <string name="artist_signatures_subtitle">Hiển thị chữ ký tay của nghệ sĩ khi API chữ ký của bạn có chữ ký đó</string>
     <string name="artist_signatures_url">URL API chữ ký</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Chưa được định cấu hình — nhấn để đặt URL API</string>
@@ -1287,7 +1287,7 @@
     <string name="replay_period_monthly">Tháng</string>
     <string name="replay_period_yearly">Năm</string>
     <string name="replay_period_lifetime">Mọi lúc</string>
-    <string name="onboarding_title">Hàng triệu bài hát, phát trực tuyến trên ReChord</string>
+    <string name="onboarding_title">Âm nhạc của bạn, trên ReChord</string>
     <string name="onboarding_name_prompt">Chúng tôi nên gọi bạn là gì?</string>
     <string name="onboarding_name_hint">Tên của bạn</string>
     <string name="onboarding_name_footer">Bạn bè sẽ thấy tên này khi bạn dùng Nghe cùng nhau. Bạn có thể đổi sau trong Cài đặt.</string>
@@ -1483,7 +1483,7 @@
     <string name="automix_mini_art_transition">Chuyển ảnh bìa trình phát thu gọn</string>
     <string name="automix_mini_art_transition_subtitle">Hiển thị chuyển ảnh bìa ở trình phát thu gọn khi dùng AutoMix trên bố cục Mặc định.</string>
     <string name="show_best_part">Nút Đoạn hay nhất</string>
-    <string name="show_best_part_subtitle">Nút trên ảnh bìa giúp nhảy đến đoạn được nghe lại nhiều nhất của bài hát</string>
+    <string name="show_best_part_subtitle">Nút trên ảnh bìa giúp nhảy đến điệp khúc khi lời bài hát cho biết vị trí của nó</string>
     <string name="replay_year_open">Mở Replay %1$s của bạn</string>
     <string name="replay_year_building">Đang tạo tổng kết năm của bạn…</string>
     <string name="replay_year_opener_start">Năm</string>
@@ -1809,7 +1809,7 @@
     <string name="discord_artwork_source_subtitle">Danh mục trực tuyến để tìm ảnh bìa bài hát nội bộ</string>
     <string name="discord_artwork_source_dialog_message">Chọn danh mục trực tuyến dùng để tìm ảnh bìa album khi phát tệp nội bộ hoặc tệp mạng.</string>
     <string name="discord_artwork_source_auto">Tự động</string>
-    <string name="discord_artwork_source_auto_detail">Thử Apple Music, rồi Deezer, rồi YouTube Music</string>
+    <string name="discord_artwork_source_auto_detail">Thử Apple Music, rồi Deezer</string>
     <string name="discord_artwork_source_apple_music_detail">Tìm ảnh bìa trên Apple Music</string>
     <string name="discord_artwork_source_deezer_detail">Tìm ảnh bìa trên Deezer</string>
     <string name="discord_artwork_source_youtube_music_detail">Tìm ảnh bìa trên YouTube Music</string>
@@ -1879,4 +1879,6 @@
     <string name="drive_over_cellular">Đồng bộ qua dữ liệu di động</string>
     <string name="drive_over_cellular_subtitle">Khi tắt, đồng bộ tự động sẽ chờ Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="onboarding_add_server">Thêm máy chủ hoặc tiện ích mở rộng</string>
+    <string name="onboarding_skip">Bỏ qua tạm thời</string>
 </resources>
