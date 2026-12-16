@@ -509,8 +509,7 @@ data class ShelfItem(
 
 /**
  * A "Mixed for you" card and its English title, which is what says what kind
- * of mix it is whatever language [item] is shown in — see
- * [com.music.bitchord.data.YtMusicRepository.mixedForYouKeyed].
+ * of mix it is whatever language [item] is shown in.
  */
 data class KeyedMix(val item: ShelfItem, val englishTitle: String)
 
@@ -579,20 +578,6 @@ fun List<HomeShelf>.withoutVideos(): List<HomeShelf> = mapNotNull { shelf ->
     if (shelf.layout == ShelfLayout.VIDEO) return@mapNotNull null
     val items = shelf.items.filterNot { it.isVideo }
     if (items.isEmpty()) null else shelf.copy(items = items)
-}
-
-/**
- * The layout a shelf of [items] gets, as the web player decides it: rows when
- * YouTube itself listed tracks as rows (or the shelf is Listen again, which the
- * web player shows that way), widescreen cards when most of it is videos.
- */
-fun shelfLayoutFor(title: String, items: List<ShelfItem>, fromList: Boolean): ShelfLayout {
-    if (items.isEmpty()) return ShelfLayout.CARDS
-    val first = items.first()
-    if (fromList && first.videoId != null) return ShelfLayout.LIST
-    if (title.trim().equals("Listen again", ignoreCase = true)) return ShelfLayout.LIST
-    if (items.count { it.isVideo } * 2 > items.size) return ShelfLayout.VIDEO
-    return ShelfLayout.CARDS
 }
 
 /**
@@ -680,7 +665,7 @@ data class DetailPage(
     val sections: List<HomeShelf> = emptyList(),
     /**
      * Tracks YouTube offers to round out a playlist but that were never
-     * added — see [com.music.bitchord.data.innertube.InnertubeParser.parsePlaylistShelf].
+     * added.
      * Shown as their own section with a button to actually add them, rather
      * than folded into [songs] where they'd read as the user's own picks.
      */
@@ -697,7 +682,7 @@ data class DetailPage(
      * ever shows for an album or an artist page.
      */
     val description: String? = null,
-    /** "1.2M subscribers" off an artist page's header — see [ArtistPage.subscriberCountText]. */
+    /** "1.2M subscribers" off an artist page's header. */
     val subscriberCountText: String? = null,
     /** "3.4M monthly listeners" off an artist page's header. */
     val monthlyListenerCount: String? = null,
@@ -735,30 +720,6 @@ data class LibraryState(
 data class SubscriptionState(
     val channelId: String,
     val subscribed: Boolean,
-)
-
-/** Parsed artist landing page. */
-data class ArtistPage(
-    val songs: List<Song>,
-    /** Playlist holding the artist's full song list, when the page links one. */
-    val moreSongsBrowseId: String?,
-    val sections: List<HomeShelf>,
-    /** The artist's own picture, off the page header. */
-    val thumbnailUrl: String? = null,
-    /** The single artist this page is for, as the header bills them. */
-    val name: String? = null,
-    /** The artist bio YouTube Music writes for the page, when it has one. */
-    val description: String? = null,
-    /** "1.2M subscribers" — the artist's YouTube channel, when subscribed counts are shown. */
-    val subscriberCountText: String? = null,
-    /** "3.4M monthly listeners", off the same header. */
-    val monthlyListenerCount: String? = null,
-    /** The header's subscribe button, when the page carries one. */
-    val subscription: SubscriptionState? = null,
-    /** The header's Mix button: the artist's radio, them and the artists around them. */
-    val radio: WatchTarget? = null,
-    /** The header's Shuffle button: the artist's own catalogue, shuffled. */
-    val shuffle: WatchTarget? = null,
 )
 
 /**

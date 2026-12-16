@@ -3,7 +3,6 @@ package com.music.bitchord.data.lyrics
 import java.lang.Character.UnicodeScript
 import java.util.Locale
 
-private val referenceSources = setOf(LyricsSource.YOUTUBE_MUSIC, LyricsSource.YOUTUBE_TRANSCRIPT)
 private val chineseCatalogues = setOf(LyricsSource.NETEASE, LyricsSource.QQ_MUSIC, LyricsSource.KUGOU)
 private val ignoredScripts = setOf(UnicodeScript.LATIN, UnicodeScript.COMMON, UnicodeScript.INHERITED, UnicodeScript.UNKNOWN)
 private val latinEvidence = mapOf(
@@ -57,11 +56,9 @@ internal fun chooseLyrics(
             },
         )
     }.filter { candidate -> candidate.result.lines.any { !it.isGap } }
-    val exact = candidates.filter { it.result.source in referenceSources }
     val catalogue = candidates.filterNot { it.fromChineseCatalogue }
     val metadataScript = lyricScript(listOfNotNull(title, artist, album).joinToString(" "))
     var reference = metadataScript?.takeUnless { it in ignoredScripts }
-        ?: exact.firstNotNullOfOrNull { it.native }
     if (reference == UnicodeScript.HAN && candidates.any { it.script == UnicodeScript.KATAKANA }) {
         reference = UnicodeScript.KATAKANA
     }

@@ -19,17 +19,14 @@ import java.util.concurrent.atomic.AtomicLong
  * connection pool and DNS. Callers talking to third-party source endpoints use
  * [transportClient], so a hostname match cannot attach the WebDAV credential.
  *
- * Sharing matters: googlevideo binds a stream URL to the connection context of
- * the `player` request that minted it. If Innertube and ExoPlayer used
- * separate HTTP stacks they could resolve to different addresses (v4 vs v6)
- * and the media fetch would come back 403. Sharing the transport keeps DNS,
- * address family and connection pooling identical for both.
+ * Sharing matters: listings, lookups and media fetches for one server resolve
+ * to the same address and reuse the same pooled connections.
  *
  * That sharing has a cost the defaults don't budget for. Every request the
- * app makes — [Innertube]'s player/browse calls, NewPipe's own signature and
- * `next`-endpoint fetches, [ChunkedDataSource][com.music.bitchord.playback.ChunkedDataSource]
+ * app makes — add-on and WebDAV calls, lyric lookups,
+ * [ChunkedDataSource][com.music.bitchord.playback.ChunkedDataSource]
  * and [AudioCache][com.music.bitchord.playback.AudioCache]'s multi-megabyte
- * chunk downloads, and every [StreamResolver] probe — funnels through this
+ * chunk downloads — funnels through this
  * transport, and OkHttp's stock [Dispatcher] allows only 5 requests in
  * flight to a single host at a time. A track streaming while its successor
  * pre-caches is two or three of those requests already; a resolve running
@@ -47,11 +44,8 @@ object Http {
     // this app's network callers actually account for the reported data
     // usage (issue #48): every request funnels through this one client, so
     // a network interceptor here sees every byte the app receives,
-    // regardless of which subsystem asked for it. Categorised by host —
-    // googlevideo.com is YouTube's own audio bytes (and StreamResolver's
-    // probes, distinguishable by their small actual read against a 2MB
-    // Range ask), a canvas provider's CDN is motion artwork, youtube.com /
-    // youtubei is API/extraction traffic. Grep logcat for "BCDataUsage"
+    // regardless of which subsystem asked for it. Categorised by host.
+    // Grep logcat for "BCDataUsage"
     // during a play session; each line is one response with its actual
     // transferred bytes and the running total for its host.
     //
@@ -154,7 +148,7 @@ object Http {
     /**
      * The shared client plus the WebDAV credential for requests aimed at the
      * configured server. WebDAV listings, its media fetches and WebDAV cover
-     * loads use this client; addon and module endpoints use [transportClient].
+     * loads use this client; addon endpoints use [transportClient].
      */
     val client: OkHttpClient = baseClient.newBuilder()
         .addInterceptor(webDavInterceptor)

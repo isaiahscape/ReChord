@@ -57,16 +57,6 @@ enum class LyricsSource(
         detail = "Contributed by listeners, so it has what nobody licensed",
         wordSynced = true,
     ),
-    YOUTUBE_TRANSCRIPT(
-        label = "YouTube Subtitles",
-        detail = "Timed subtitles from the exact playing video",
-        wordSynced = false,
-    ),
-    YOUTUBE_MUSIC(
-        label = "YouTube Music",
-        detail = "Timed lyrics from the playing video's Lyrics tab",
-        wordSynced = false,
-    ),
     MEGALOBIZ(
         label = "Megalobiz",
         detail = "Community-made, whole-line LRC",
@@ -98,11 +88,6 @@ enum class LyricsSource(
         detail = "Line timings from QQ Music",
         wordSynced = false,
     ),
-    YOUTUBE_AUTO_CAPTIONS(
-        label = "YouTube Auto Captions",
-        detail = "Speech recognition from the exact video as a last resort",
-        wordSynced = false,
-    ),
     GENIUS(
         label = "Genius",
         detail = "Plain text fallback, massive web catalogue",
@@ -114,7 +99,7 @@ enum class LyricsSource(
         /** Every source a listener can see and choose, in default priority. */
         internal val standard: List<LyricsSource> = listOf(
             LYRICS_PLUS, BETTER_LYRICS, LRC_RED, SIMP_MUSIC, LRCLIB, DEEZER,
-            YOUTUBE_TRANSCRIPT, YOUTUBE_MUSIC, NETEASE, QQ_MUSIC, KUGOU, YOUTUBE_AUTO_CAPTIONS,
+            NETEASE, QQ_MUSIC, KUGOU,
         )
         val offered: List<LyricsSource> = standard + entries.filterNot { it.hidden || it in standard }
 

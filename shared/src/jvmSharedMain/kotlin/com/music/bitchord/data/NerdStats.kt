@@ -263,13 +263,9 @@ object NerdStats {
     }
 
     /**
-     * YouTube video ids with a module lookup racing YouTube's own resolve
-     * for the stream to actually play — see
-     * [PlaybackService][com.music.bitchord.playback.PlaybackService]'s
-     * resolving data source. Both start together and whichever answers first
-     * plays; the module is the one still worth hearing about, because a
-     * YouTube win only means the search continues under the music — so this
-     * is what the UI shows "looking for a better copy" from. A track leaves
+     * Track ids with a search for a better copy still running while something
+     * lesser plays. This is what the UI shows "looking for a better copy"
+     * from. A track leaves
      * the set the moment its own lookup settles either way, never on a timer.
      */
     val racingLossless = MutableStateFlow<Set<String>>(emptySet())
@@ -300,7 +296,7 @@ object NerdStats {
      */
     private val picked = ConcurrentHashMap<String, Int>()
 
-    /** As [picked], for the richer format a non-YouTube source can state. */
+    /** As [picked], for the richer format a source can state. */
     private val declared = ConcurrentHashMap<String, StreamFormat>()
 
     /** Authoritative source name that supplied the stream, keyed by media/track id. */
@@ -350,7 +346,7 @@ object NerdStats {
      * decoder doesn't say, and how much that figure is worth.
      *
      * A declared format is the stream the player was handed, so when there is
-     * one the YouTube resolver's [picked] figure for the same id describes the
+     * one the earlier [picked] figure for the same id describes the
      * stream it replaced. That is how an upgrade to a FLAC that states no
      * bitrate used to read "160 kbps": the claim had none, and the lookup fell
      * through to the Opus it upgraded from. A declared lossless stream gets no

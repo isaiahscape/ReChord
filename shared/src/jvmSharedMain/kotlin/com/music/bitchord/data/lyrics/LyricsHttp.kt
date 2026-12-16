@@ -20,6 +20,12 @@ private const val LYRICS_TIMEOUT_SECONDS = 6L
 
 internal const val LYRICS_AGENT = "BitChord (https://github.com/bitchord)"
 
+/**
+ * The shape of a YouTube video id. Providers keyed on one answer only for
+ * tracks that still carry it, such as older downloads.
+ */
+internal val YOUTUBE_ID = Regex("""[A-Za-z0-9_-]{11}""")
+
 val lyricsJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
 private val client by lazy {

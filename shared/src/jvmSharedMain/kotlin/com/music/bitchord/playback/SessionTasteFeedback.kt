@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * Thread-safe taste & feedback tracker shared by `PlaybackService`,
- * `AutoplayRadio`, `TopPicks`, `MainViewModel`, and `PersistentTasteStore`.
+ * `AutoplayRadio`, `MainViewModel`, and `PersistentTasteStore`.
  *
  * - Positive signals (likes, completions, manual Play Next / Add to Queue)
  *   build artist affinity and clear prior cooldowns without hijacking the

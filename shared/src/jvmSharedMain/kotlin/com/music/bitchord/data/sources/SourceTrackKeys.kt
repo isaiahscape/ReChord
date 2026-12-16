@@ -9,7 +9,7 @@ object SourceTrackKeys {
     const val PREFIX = "src:"
     const val SEPARATOR = "::"
 
-    /** The `(configId, trackId)` inside a key, or null if this is an ordinary YouTube id. */
+    /** The `(configId, trackId)` inside a key, or null if this is any other kind of id. */
     fun parse(key: String): Pair<String, String>? {
         if (!key.startsWith(PREFIX)) return null
         val body = key.removePrefix(PREFIX)

@@ -55,14 +55,9 @@ class LyricsProvidersTest {
     }
 
     @Test
-    fun qqMusicDecodesLineTimesAndCaptionsKeepDuration() {
+    fun qqMusicDecodesLineTimes() {
         val encoded = java.util.Base64.getEncoder().encodeToString("[00:02.00]A line".toByteArray())
         assertEquals(2000L, DirectCatalogLyrics.qqLines(json("""{"lyric":"$encoded"}"""))?.last()?.timeMs)
-        val cues = YouTubeTranscriptLyrics.parseCaptionEvents(json(
-            """{"events":[{"tStartMs":100,"segs":[{"utf8":"♪"}]},{"tStartMs":200,"dDurationMs":530,"segs":[{"utf8":"First "},{"utf8":"line"}]}]}""",
-        ))
-        assertEquals("First line", cues?.single()?.text)
-        assertEquals(730L, cues?.single()?.sungUntilMs)
     }
 
     @Test
@@ -93,13 +88,25 @@ class LyricsProvidersTest {
         val singleWrongLocale = result(LyricsSource.LYRICS_PLUS, "中文歌词完整", true)
         assertEquals(latin, chooseLyrics("Latin Title", "Artist", null, listOf(singleWrongLocale, latin)))
 
-        val devanagari = result(LyricsSource.YOUTUBE_MUSIC, "तुम मेरी दुनिया हो", true)
+        val devanagari = result(LyricsSource.DEEZER, "तुम मेरी दुनिया हो", true)
         val originalRomanized = result(LyricsSource.BETTER_LYRICS, "mera dil tum hi ho")
         assertEquals(originalRomanized, chooseLyrics("Song", "Artist", null, listOf(devanagari, originalRomanized)))
 
         val catalog = result(LyricsSource.QQ_MUSIC, "我們一起唱歌")
         val other = result(LyricsSource.LRCLIB, "我們一起唱歌")
         assertEquals(catalog, chooseLyrics("我們一起唱歌", "Artist", null, listOf(other, catalog)))
+    }
+
+    @Test
+    fun retiredSourcesFallOutOfASavedOrder() {
+        val saved = "GENIUS,YOUTUBE_MUSIC,LRCLIB,YOUTUBE_TRANSCRIPT,YOUTUBE_AUTO_CAPTIONS,KUGOU".split(",")
+            .mapNotNull { name -> LyricsSource.entries.firstOrNull { it.name == name } }
+        val kept = listOf(LyricsSource.GENIUS, LyricsSource.LRCLIB, LyricsSource.KUGOU)
+        assertEquals(kept, saved)
+        val ordered = LyricsSource.ordered(saved)
+        assertEquals(kept, ordered.filter { it in kept })
+        assertEquals(LyricsSource.offered.toSet(), ordered.toSet())
+        assertEquals(14, LyricsSource.entries.size)
     }
 
     private fun result(source: LyricsSource, text: String, wordTimed: Boolean = false) =

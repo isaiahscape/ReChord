@@ -83,12 +83,10 @@ object LyricsRepository {
             if (manualSelection) {
                 return@coroutineScope sequence.singleOrNull()?.let { withContext(Dispatchers.IO) { attempt(it) } }
             }
-            val candidates = sequence.filter { it in LyricsSource.standard && it != LyricsSource.YOUTUBE_AUTO_CAPTIONS }
+            val candidates = sequence.filter { it in LyricsSource.standard }
                 .map { source -> async(Dispatchers.IO) { attempt(source) } }
                 .awaitAll().filterNotNull()
             chooseLyrics(title, artist, album, candidates)
-                ?: LyricsSource.YOUTUBE_AUTO_CAPTIONS.takeIf { it in sequence && YOUTUBE_ID.matches(videoId) }
-                    ?.let { withContext(Dispatchers.IO) { attempt(it) } }
                 ?: sequence.filterNot { it in LyricsSource.standard }
                     .firstNotNullOfOrNull { withContext(Dispatchers.IO) { attempt(it) } }
         } finally {
@@ -123,9 +121,6 @@ object LyricsRepository {
                     ?.lines
             LyricsSource.UNISON -> Unison.lyrics(title, artist, durationMs, album)
             LyricsSource.SIMP_MUSIC -> SimpMusicLyrics.lyrics(videoId, durationMs)
-            LyricsSource.YOUTUBE_TRANSCRIPT -> YouTubeTranscriptLyrics.lyrics(videoId)
-            LyricsSource.YOUTUBE_MUSIC -> YouTubeMusicLyrics.lyrics(videoId)
-            LyricsSource.YOUTUBE_AUTO_CAPTIONS -> YouTubeTranscriptLyrics.autoCaptions(videoId)
             LyricsSource.NETEASE -> DirectCatalogLyrics.netEase(title, artist, durationMs)
             LyricsSource.QQ_MUSIC -> DirectCatalogLyrics.qqMusic(title, artist, durationMs)
             LyricsSource.DEEZER -> DirectCatalogLyrics.deezer(title, artist, durationMs)
