@@ -105,7 +105,7 @@ import java.util.Locale
  * already, so there the cover and the name are left off and the rating is a row.
  */
 @Composable
-fun SongActionsMenu(
+internal fun SongActionsMenu(
     song: Song,
     likeStatus: LikeStatus,
     onPlayNext: () -> Unit,

@@ -59,6 +59,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.union
@@ -1761,7 +1762,7 @@ private fun BitChordApp(
     // See [topBarContentPadding].
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = if (player.song != null) 210.dp else 140.dp,
+        bottom = floatingBarsRoom(player.song != null),
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -5188,8 +5189,20 @@ private fun PlayerDialog(onDismissRequest: () -> Unit, content: @Composable () -
     }
 }
 
+/**
+ * What a list leaves free at its end for the floating bars: their own height,
+ * which large text adds to, the phone's navigation bar under them, and some air.
+ */
+@Composable
+private fun floatingBarsRoom(hasSong: Boolean): Dp {
+    val extraText = (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f)
+    val bars = if (hasSong) 160.dp + 58.dp * extraText else 76.dp + 14.dp * extraText
+    val below = com.music.bitchord.ui.components.floatingBarInsets.asPaddingValues().calculateBottomPadding()
+    return maxOf(bars + below + 20.dp, if (hasSong) 210.dp else 140.dp)
+}
+
 /** Off, the whole queue, this song: Now Playing's button and the song menu's. */
-private fun MediaController.cycleRepeat() {
+private fun Player.cycleRepeat() {
     val next = when (repeatMode) {
         Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
         Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE

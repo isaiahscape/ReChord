@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -272,7 +273,8 @@ private fun NavigationTab(
     )
     Column(
         modifier = modifier
-            .height(TAB_HEIGHT)
+            // Taller with large text rather than cutting the name off.
+            .heightIn(min = TAB_HEIGHT)
             .clip(RoundedCornerShape(24.dp))
             .selectable(
                 selected = selected,
@@ -399,11 +401,11 @@ private fun ExpressiveMiniPlayer(
                     )
                 }
             }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(2.dp))
             // Faded and inert rather than gone while the host holds the controls.
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(
                         enabled = !mini.locked,
@@ -438,14 +440,14 @@ private fun PlayButton(
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val resting by animateFloatAsState(
-        targetValue = if (mini.isPlaying) 15f else 22f,
+        targetValue = if (mini.isPlaying) 16f else 24f,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "playCorner",
     )
     val shape = pressShape(interaction, resting = resting.coerceAtLeast(0f).dp, pressed = 9.dp)
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(shape)
             .background(colors.pill)
             .clickable(

@@ -1,11 +1,13 @@
 package com.music.bitchord.ui.expressive
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,16 +26,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 
 /**
  * One of a few, as joined buttons: the chosen one fills with the accent and
- * rounds off into a pill, and whichever is under a finger squares up.
+ * rounds off into a pill, and whichever is under a finger squares up. One under
+ * the other where they would be too narrow for their names.
  */
 @Composable
 fun ExpressiveChoice(
@@ -42,59 +47,104 @@ fun ExpressiveChoice(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberHaptics()
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(GroupGap),
-    ) {
-        options.forEachIndexed { index, option ->
-            val selected = index == selectedIndex
-            val interaction = remember { MutableInteractionSource() }
-            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.Dp>()
-            val corners = rowCorners(index, options.size, outer = 24.dp, inner = 8.dp)
-            val start by animateDpAsState(if (selected) 24.dp else corners.topStart, spatial, label = "choiceStart")
-            val end by animateDpAsState(if (selected) 24.dp else corners.topEnd, spatial, label = "choiceEnd")
-            val fill by animateColorAsState(
-                targetValue = if (selected) scheme.primary else scheme.surfaceContainerHighest,
-                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                label = "choiceFill",
-            )
-            // An overshooting spring can pass zero, which is not a corner.
-            val safeStart = start.coerceAtLeast(0.dp)
-            val safeEnd = end.coerceAtLeast(0.dp)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .heightIn(min = 48.dp)
-                    .clip(pressShape(interaction, Corners(safeStart, safeEnd, safeEnd, safeStart), pressed = 6.dp))
-                    .background(fill)
-                    .selectable(
-                        selected = selected,
-                        interactionSource = interaction,
-                        indication = ripple(),
-                        role = Role.RadioButton,
-                        onClick = {
-                            if (!selected) haptics.play(Haptic.Select)
-                            onSelect(index)
-                        },
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val stacked = maxWidth / options.size < NARROWEST * LocalDensity.current.fontScale
+        if (stacked) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+                options.forEachIndexed { index, option ->
+                    Choice(
+                        option = option,
+                        selected = index == selectedIndex,
+                        corners = gridCorners(index, options.size, columns = 1, outer = CHOICE_OUTER),
+                        onSelect = { onSelect(index) },
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .height(IntrinsicSize.Min)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
-                Text(
-                    text = option,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                options.forEachIndexed { index, option ->
+                    Choice(
+                        option = option,
+                        selected = index == selectedIndex,
+                        corners = rowCorners(index, options.size, outer = CHOICE_OUTER),
+                        onSelect = { onSelect(index) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    )
+                }
             }
         }
+    }
+}
+
+private val CHOICE_OUTER = 24.dp
+private val NARROWEST = 88.dp
+
+@Composable
+private fun Choice(
+    option: String,
+    selected: Boolean,
+    corners: Corners,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberHaptics()
+    val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val round by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "choiceRound",
+    )
+    val fill by animateColorAsState(
+        targetValue = if (selected) scheme.primary else scheme.surfaceContainerHighest,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "choiceFill",
+    )
+    // An overshooting spring can pass zero, which is not a corner.
+    val shown = round.coerceIn(0f, 1f)
+    val shape = pressShape(
+        interaction = interaction,
+        resting = Corners(
+            topStart = lerp(corners.topStart, CHOICE_OUTER, shown),
+            topEnd = lerp(corners.topEnd, CHOICE_OUTER, shown),
+            bottomEnd = lerp(corners.bottomEnd, CHOICE_OUTER, shown),
+            bottomStart = lerp(corners.bottomStart, CHOICE_OUTER, shown),
+        ),
+        pressed = 6.dp,
+    )
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(fill)
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = ripple(),
+                role = Role.RadioButton,
+                onClick = {
+                    if (!selected) haptics.play(Haptic.Select)
+                    onSelect()
+                },
+            )
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = option,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

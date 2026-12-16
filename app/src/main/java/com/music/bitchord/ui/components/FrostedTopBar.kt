@@ -160,12 +160,12 @@ fun FrostedTopBar(
         animationSpec = tween(220),
         label = "topBarTitleAlpha",
     )
-    // Every bounded bar uses the same hairline, whether its pane is blurred or
-    // solid. A transparent artwork page has no pane edge for a line to mark.
+    // A hairline only where surfaces have edges at all, which outside the player
+    // they don't; nor has a transparent artwork page a pane edge for one to mark.
     val dividerColor by animateColorAsState(
         targetValue = MaterialTheme.colorScheme.outline.copy(
             alpha = when {
-                transparentBackdrop -> 0f
+                transparentBackdrop || !LocalThinEdges.current -> 0f
                 else -> 0.6f
             },
         ),
