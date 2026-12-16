@@ -1,26 +1,14 @@
 package com.music.bitchord.ui.components
 
 import androidx.compose.ui.layout.ContentScale
-import com.music.bitchord.ui.LocalPullToRefreshEnabled
 import com.music.bitchord.ui.AppUiHost
 import com.music.bitchord.ui.AppUi
 import com.music.bitchord.sharedui.resources.*
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
-import com.music.bitchord.ui.player.MESH_CYCLE_MILLIS
-import com.music.bitchord.ui.player.MeshGradientBackground
-import com.music.bitchord.ui.player.WelcomeMeshPalettes
-import com.music.bitchord.ui.player.cyclingMeshPalette
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -42,10 +30,6 @@ import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -54,7 +38,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
@@ -67,14 +50,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -95,25 +75,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
-import com.music.bitchord.ui.graphics.forCompactThumbnail
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.isMatchPending
-import com.music.bitchord.data.model.isMatchMissing
+import com.music.bitchord.data.model.isUnresolvedSpotify
 import androidx.compose.ui.draw.alpha
-import androidx.compose.material3.CircularProgressIndicator
 import com.music.bitchord.data.model.artworkAt
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.ui.composed
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.border
 
 /**
@@ -172,21 +143,10 @@ val SHELF_CARD_WIDTH = 150.dp
 /**
  * A track's thumbnail box at [height]: square for a song, 16:9 at the same
  * height for a music video — its picture's own shape, as YouTube Music lists
- * one, rather than a still cropped into a square — unless the listener asked
- * for square, see [VideoThumbnails].
+ * one, rather than a still cropped into a square.
  */
 fun Modifier.trackArtSize(height: Dp, isVideo: Boolean): Modifier =
-    if (isVideo && !VideoThumbnails.square) size(width = height * (16f / 9f), height = height) else size(height)
-
-/**
- * The "Square video thumbnails" setting, as every surface that sizes a music
- * video reads it. Compose state rather than a flow so a plain read anywhere in
- * composition follows it, [trackArtSize] and [VIDEO_CARD_WIDTH][com.music.bitchord.ui.screens.VIDEO_CARD_WIDTH]
- * included, without each caller collecting it.
- */
-object VideoThumbnails {
-    var square by mutableStateOf(false)
-}
+    if (isVideo) size(width = height * (16f / 9f), height = height) else size(height)
 
 /** Share of the row a page of tracks takes, so the next page peeks in past it. */
 private const val TRACK_COLUMN_FRACTION = 0.88f
@@ -262,6 +222,15 @@ fun libraryGrid(available: Dp): LibraryGridSpec {
     val cardWidth = (available - LIBRARY_GRID_SPACING * (columns - 1)) / columns
     return LibraryGridSpec(columns, cardWidth)
 }
+
+/**
+ * Whether this row names a track only the online catalogue of an earlier
+ * version could play: no file, no add-on behind it, and an id without the
+ * scheme every file and file server id starts with. A copy already on the
+ * device still plays — that is the caller's to check.
+ */
+fun Song.isFromRemovedCatalogue(): Boolean =
+    localUri == null && (isUnresolvedSpotify || !videoId.contains(':'))
 
 /**
  * One track row, used by search, library and detail pages.
@@ -514,10 +483,9 @@ private fun SongRowContent(
     // Plain color reads instead of per-row animateColorAsState keep fast list flings allocation-free on low-spec DAPs.
     val resolvedTitleColor = if (isCurrent && !searchPlayingStyle) activeTint else titleColor
     val activeBackground = if ((isCurrent && !searchPlayingStyle) || selected) activeTint.copy(alpha = 0.14f) else Color.Transparent
-    // A Spotify track still being matched to a YouTube Music song, or one that
-    // has no match: shown, but not something a tap or a menu can act on.
-    val matching = song.isMatchPending
-    val unavailable = song.isMatchMissing
+    // Kept from a catalogue the app no longer has, with no copy on this device:
+    // shown, so nothing vanishes from a playlist, but there is nothing to play.
+    val unavailable = song.isFromRemovedCatalogue() && song.videoId !in AppUi.host.downloadedIds()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -641,35 +609,26 @@ private fun SongRowContent(
                 modifier = Modifier.size(20.dp),
             )
         }
-        if (matching) {
-            Spacer(Modifier.width(8.dp))
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = subtitleColor,
-            )
-        } else {
-            if (!selected && showHiRes && song.localUri != null && song.sourceHiRes) {
-                Spacer(Modifier.width(6.dp))
-                HiResBadge(tint = titleColor.copy(alpha = 0.88f))
-            }
-            if (showDuration) song.durationText?.let {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = subtitleColor,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
+        if (!selected && showHiRes && song.localUri != null && song.sourceHiRes) {
+            Spacer(Modifier.width(6.dp))
+            HiResBadge(tint = titleColor.copy(alpha = 0.88f))
         }
-        if (trailing != null && !matching && !unavailable) {
+        if (showDuration) song.durationText?.let {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelMedium,
+                color = subtitleColor,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        if (trailing != null && !unavailable) {
             Spacer(Modifier.width(4.dp))
             trailing()
         }
         // Same sheet the long-press opens, for anyone who doesn't think to hold.
-        if (onMore != null && !matching && !unavailable) {
+        if (onMore != null) {
             RowMoreButton(onClick = onMore, tint = subtitleColor)
         }
     }
@@ -831,116 +790,6 @@ fun DownloadedBadge(videoId: String, tint: Color, modifier: Modifier = Modifier)
         tint = tint,
         modifier = modifier.size(16.dp),
     )
-}
-
-/**
- * Pull-to-refresh for the tab feeds, with the usual circular puck suppressed.
- *
- * The feeds sit under a frosted bar that already occupies the top 96dp, so a
- * puck drawn here would be blurred out by the glass it lands behind. The bar
- * draws its own puck instead, sliding out from under its bottom edge — which
- * is why [state] is hoisted: the bar lives beside this content, not inside it,
- * and has to follow the same drag.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PullToRefresh(
-    refreshing: Boolean,
-    onRefresh: () -> Unit,
-    state: PullToRefreshState,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    if (!LocalPullToRefreshEnabled.current) {
-        Box(modifier.fillMaxSize()) { content() }
-        return
-    }
-    PullToRefreshBox(
-        isRefreshing = refreshing,
-        onRefresh = onRefresh,
-        state = state,
-        modifier = modifier.fillMaxSize(),
-        indicator = {},
-    ) {
-        content()
-    }
-}
-
-/**
- * The prompt atop Home while signed out: a card in the welcome pages' living
- * mesh, so the one thing Home asks of a signed-out listener looks like an
- * invitation from the app rather than a settings row that wandered in.
- *
- * Drawn white-on-colour in either theme, like Replay and the welcome — the
- * mesh is the card, and white type is what sits on colour.
- */
-@Composable
-fun SignInBanner(
-    onSignIn: () -> Unit,
-    modifier: Modifier = Modifier,
-    /**
-     * Whether the mesh may move. Off, it finishes the fade it is in and rests:
-     * a blurred layer re-drawn every frame is not something to leave running
-     * under a scroll, or under the player where nobody sees it.
-     */
-    motion: Boolean = true,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(stiffness = 900f), label = "signInScale")
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(interactionSource = interaction, indication = null, onClick = onSignIn),
-    ) {
-        // A card is a few hundred dp the reader is looking straight at, which
-        // is the case the mesh lets keep moving — see its `continuous` note.
-        MeshGradientBackground(
-            palette = cyclingMeshPalette(WelcomeMeshPalettes, running = motion),
-            modifier = Modifier.matchParentSize(),
-            continuous = true,
-            paused = !motion,
-            driftMillis = 6_000,
-            blurRadius = 36.dp,
-            colorFadeMillis = MESH_CYCLE_MILLIS,
-        )
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
-            Text(
-                text = stringResource(Res.string.sign_in_youtube_music),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.W800,
-                color = Color.White,
-            )
-            Spacer(Modifier.height(16.dp))
-            Row(
-                Modifier
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(
-                    painter = painterResource(Res.drawable.ic_google_g),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(Res.string.sign_in_with_google),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.W700,
-                    color = Color.Black,
-                )
-            }
-        }
-    }
 }
 
 @Composable

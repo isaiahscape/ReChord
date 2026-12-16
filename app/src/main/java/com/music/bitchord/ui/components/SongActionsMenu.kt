@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.components
 
-import com.music.bitchord.ui.icons.BrokenHeart
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
@@ -71,6 +70,8 @@ import com.music.bitchord.download.DownloadState
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.SleepTimer
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.LocalPages
+import com.music.bitchord.ui.isUnavailable
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.theme.ArtworkPalette
 import kotlinx.coroutines.delay
@@ -80,18 +81,16 @@ import java.util.Locale
 /**
  * Long-press menu for a track, in the shape music apps normally use.
  *
- * The account actions lead — rating, playlists, library — because they are
- * what the menu is opened for; the queue and navigation rows below it were
- * always the fallback for "I meant to do something with this song".
+ * The rating and playlists lead, because they are what the menu is opened for;
+ * the queue and navigation rows below it were always the fallback for "I meant
+ * to do something with this song".
  *
- * Everything that writes to the account is hidden outright when [signedIn] is
- * false rather than shown and refused. A track playing from a local file or a
- * finished download (`song.localUri != null`) carries no YouTube identity to
- * rate, fetch again or share, so it gets the offline player's rows instead:
- * Like and Add to playlist against the device's own playlists (see
- * [com.music.bitchord.data.OfflinePlaylists]), signed in or not.
+ * Like and Add to playlist file a track under this device's own playlists (see
+ * [com.music.bitchord.data.OfflinePlaylists]), which hold files: a row that
+ * has none — an add-on's stream, or a song kept from an online catalogue the
+ * app no longer has — does not offer them.
  *
- * [showSleepTimer] and [onShare] are the player's extras: a sleep timer isn't a
+ * [showSleepTimer] is the player's extra: a sleep timer isn't a
  * property of some row in a list, so it only appears where it means something.
  *
  * [onDownload] is only the *start* of a download — cancelling one and deleting
@@ -106,12 +105,11 @@ import java.util.Locale
 @Composable
 fun SongActionsMenu(
     song: Song,
-    signedIn: Boolean,
     likeStatus: LikeStatus,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
-    onStartRadio: () -> Unit,
-    onDownload: () -> Unit,
+    /** Null hides the row: the track's source has nothing to download, or it is a file already. */
+    onDownload: (() -> Unit)?,
     /**
      * Copies this track to the WebDAV server. Null hides the row — the caller
      * passes one only for a readable device file while a server is
@@ -120,7 +118,6 @@ fun SongActionsMenu(
      */
     onUploadToWebDav: (() -> Unit)? = null,
     onToggleLike: () -> Unit,
-    onToggleDislike: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
@@ -132,11 +129,6 @@ fun SongActionsMenu(
      */
     onRemoveFromCache: (() -> Unit)? = null,
     /**
-     * Removes this track from the account's listening history. Null hides the
-     * row — the History screen passes one only when the menu is opened there.
-     */
-    onRemoveFromHistory: (() -> Unit)? = null,
-    /**
      * Hides a Local Music track from ReChord's library without deleting the audio file.
      * Null hides the row for online tracks and non-local contexts.
      */
@@ -146,39 +138,6 @@ fun SongActionsMenu(
     onOpenFolder: (() -> Unit)? = null,
     onDeleteFromDevice: (() -> Unit)? = null,
     showSleepTimer: Boolean = false,
-    /**
-     * Sends the playing track back to YouTube's own upload, and keeps it there.
-     * Offered for any player item that has one behind it — a substituted copy
-     * can be the wrong recording from the first second, not only after a
-     * visible upgrade. See
-     * [com.music.bitchord.playback.hasYouTubeOriginal].
-     */
-    onRollbackToOriginal: (() -> Unit)? = null,
-    /**
-     * The way back from a revert: available only for a player item the listener
-     * has pinned to YouTube's own upload, where nothing will go looking for a
-     * better copy again until they ask.
-     * See [com.music.bitchord.playback.OriginalVersion].
-     */
-    onUpgradeQuality: (() -> Unit)? = null,
-    /** Keeps the upgrade row visible but untappable while its lookup is running. */
-    upgradeQualityInProgress: Boolean = false,
-    /**
-     * Switches the playing track between its video and audio-only cuts. Null
-     * hides the row — offered for the playing track only. See
-     * [com.music.bitchord.playback.PlaybackService.smoothSwapCurrentTrackVersion].
-     */
-    onToggleAudioVersion: (() -> Unit)? = null,
-    /** Whether the audio/video toggle row is interactive (false keeps it visible but greyed out). */
-    toggleAudioVersionEnabled: Boolean = true,
-    /** Which cut is playing now, so the row can offer the other one. */
-    isAudioVersion: Boolean = false,
-    /**
-     * A switch already looked for the other cut and found none: the row says
-     * so, greyed out, rather than offering the same dead end again.
-     */
-    audioVersionMissing: Boolean = false,
-    onShare: (() -> Unit)? = null,
     /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
@@ -191,16 +150,7 @@ fun SongActionsMenu(
      * the player passes one only while Automix is on.
      */
     onAutomixOverview: (() -> Unit)? = null,
-    /**
-     * True while a lookup for this track's album/artist ids is still in
-     * flight, so it isn't yet known whether "Open album" and "Open artist"
-     * belong on this menu at all. Only the player ever opens a menu before
-     * it knows; everywhere else this is simply false, and the two rows behave
-     * as before — present when the id is there, absent when it never was.
-     */
-    resolvingLinks: Boolean = false,
     onNowPlayingLayout: (() -> Unit)? = null,
-    onVideoMode: (() -> Unit)? = null,
     /** Queue rows already belong to the queue, so hide its insertion actions. */
     fromQueue: Boolean = false,
     /** Enters multi-select mode in the queue with this row checked. */
@@ -215,10 +165,12 @@ fun SongActionsMenu(
     // guaranteed to read against the panel.
     val palette = neutralMenuPalette()
     val liked = likeStatus == LikeStatus.LIKE
-    val disliked = likeStatus == LikeStatus.DISLIKE
-    // A local file or a finished download has no YouTube identity behind it to
-    // rate, save, queue into a playlist, fetch again, or share a link for.
+    // A file on this device or a file server: what the device's playlists hold.
     val isOffline = song.localUri != null
+
+    val saved by Downloads.saved.collectAsStateWithLifecycle()
+    // Nothing to queue: an online song from an earlier version, with no copy here.
+    val queueable = !fromQueue && !isUnavailable(song, saved.keys)
 
     val rows: @Composable ColumnScope.() -> Unit = {
         // Groups are drawn as they turn out to have something in them, and the
@@ -226,8 +178,6 @@ fun SongActionsMenu(
         // group is empty doesn't end on a stray line.
         var drawnAny = false
         fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
-        val canRate = isOffline || signedIn
-        val shareAction = onShare?.takeIf { !isOffline }
 
         if (fromQueue && onSelectSongs != null) {
             if (startsGroup()) IosMenuSeparator()
@@ -239,101 +189,28 @@ fun SongActionsMenu(
             )
         }
 
-        if (onNowPlayingLayout != null || onVideoMode != null) {
+        onNowPlayingLayout?.let {
             if (startsGroup()) IosMenuSeparator()
-            onNowPlayingLayout?.let {
-                ActionRow(SfIcons.Appearance, stringResource(R.string.now_playing_layout), accent = palette.accent, onClick = it)
-            }
-            onVideoMode?.let {
-                ActionRow(SfIcons.Video, stringResource(R.string.video_mode), accent = palette.accent, onClick = it)
-            }
+            ActionRow(SfIcons.Appearance, stringResource(R.string.now_playing_layout), accent = palette.accent, onClick = it)
         }
 
-        // Leads with the actions it is opened for most, as tiles: the rating
-        // — kept up after a tap, so the new state shows in place — and Share.
-        if (canRate || shareAction != null) {
+        // Leads with the action it is opened for most, as a tile: the rating,
+        // kept up after a tap so the new state shows in place.
+        if (isOffline) {
             if (startsGroup()) IosMenuSeparator()
             IosMenuQuickActions {
-                if (canRate) {
-                    IosMenuQuickAction(
-                        icon = if (liked) SfIcons.StarFill else SfIcons.Star,
-                        label = stringResource(R.string.like),
-                        tint = if (liked) palette.accent else null,
-                        onClick = onToggleLike,
-                    )
-                }
-                // No dislike for a device file: there is no recommendation
-                // feed on the device for one to steer.
-                if (signedIn && !isOffline) {
-                    IosMenuQuickAction(
-                        icon = if (disliked) BrokenHeart.Fill else BrokenHeart.Outline,
-                        label = stringResource(R.string.dislike),
-                        tint = if (disliked) palette.accent else null,
-                        onClick = onToggleDislike,
-                    )
-                }
-                shareAction?.let {
-                    IosMenuQuickAction(icon = SfIcons.Share, label = stringResource(R.string.share), onClick = it)
-                }
-            }
-        }
-
-        // Leads the list whenever it's available: which recording is playing
-        // is the one question that has to be answered before any of the rows
-        // below mean anything — there is no point rating, queueing or
-        // downloading the wrong version of a song.
-        //
-        // The two are never both present — one is offered for a track playing
-        // a substituted copy, the other for a track held on YouTube's own —
-        // and between them they are the whole of the choice, which is why they
-        // sit in the same group.
-        if (onRollbackToOriginal != null || onUpgradeQuality != null || onToggleAudioVersion != null) {
-            if (startsGroup()) IosMenuSeparator()
-            (onRollbackToOriginal ?: onUpgradeQuality)?.let {
-                ActionRow(
-                    icon = if (onRollbackToOriginal != null) SfIcons.Revert else SfIcons.Upgrade,
-                    label = stringResource(
-                        if (onRollbackToOriginal != null) {
-                            R.string.revert_to_original
-                        } else {
-                            R.string.upgrade_quality
-                        },
-                    ),
-                    accent = palette.accent,
-                    enabled = onRollbackToOriginal != null || !upgradeQualityInProgress,
-                    onClick = it,
-                )
-            }
-            // Which recording, not which quality — a different question from
-            // the row above, so it sits right under it rather than merged
-            // into it.
-            onToggleAudioVersion?.let {
-                ActionRow(
-                    icon = if (isAudioVersion) SfIcons.Video else SfIcons.MusicNote,
-                    label = stringResource(
-                        when {
-                            audioVersionMissing && isAudioVersion -> R.string.no_video_version
-                            audioVersionMissing -> R.string.no_audio_version
-                            isAudioVersion -> R.string.convert_to_video
-                            else -> R.string.convert_to_audio
-                        },
-                    ),
-                    accent = palette.accent,
-                    enabled = toggleAudioVersionEnabled && !audioVersionMissing,
-                    onClick = it,
+                IosMenuQuickAction(
+                    icon = if (liked) SfIcons.StarFill else SfIcons.Star,
+                    label = stringResource(R.string.like),
+                    tint = if (liked) palette.accent else null,
+                    onClick = onToggleLike,
                 )
             }
         }
 
-        // The account's rows, or for a local file or download the offline
-        // player's own pair: a heart that files the track under this device's
-        // Liked playlist, and the device's playlists. [likeStatus] is that
-        // playlist's answer there, not YouTube's, and neither needs an account.
-        // Remove stands without an account too: a playlist imported onto
-        // this device is the user's to edit while signed out.
-        if (canRate || onRemoveFromPlaylist != null) {
+        if (isOffline || onRemoveFromPlaylist != null) {
             if (startsGroup()) IosMenuSeparator()
-            if (canRate) {
+            if (isOffline) {
                 ActionRow(
                     icon = SfIcons.AddToPlaylist,
                     label = stringResource(R.string.add_to_playlist),
@@ -353,15 +230,12 @@ fun SongActionsMenu(
 
         // Where the track goes next, and what is kept of it. The file rows
         // ride in this group rather than one of their own because for a
-        // device file they can all be absent, and a group may not be empty.
-        if (startsGroup()) IosMenuSeparator()
-        ActionRow(
-            icon = SfIcons.Radio,
-            label = stringResource(R.string.start_radio),
-            accent = palette.accent,
-            onClick = onStartRadio,
-        )
-        if (!fromQueue) {
+        // device file they can all be absent, and a group may not be empty —
+        // which it would be for a queue row with no file and no download.
+        if ((queueable || isOffline || onDownload != null || onRemoveFromCache != null) && startsGroup()) {
+            IosMenuSeparator()
+        }
+        if (queueable) {
             ActionRow(
                 icon = SfIcons.PlayNext,
                 label = stringResource(R.string.play_next),
@@ -385,14 +259,6 @@ fun SongActionsMenu(
             )
         }
         WebDavUploadRow(song, palette, isOffline, onUploadToWebDav)
-        onRemoveFromHistory?.let {
-            ActionRow(
-                icon = SfIcons.History,
-                label = stringResource(R.string.remove_from_history),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
         onEditTags?.let {
             ActionRow(
                 icon = SfIcons.Pencil,
@@ -434,32 +300,26 @@ fun SongActionsMenu(
                 com.music.bitchord.data.LocalGroups.albumPageId("local:all", album)
             }
         } else {
-            song.albumId
+            remember(song.albumName) { LocalPages.album(song.albumName, LocalLibraryIndex.songs.value) }
         }
         val resolvedArtistId = if (isLocalFile) {
             song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }?.let { artist ->
                 com.music.bitchord.data.LocalGroups.artistPageId("local:all", artist)
             }
         } else {
-            song.artistId
+            remember(song.artist) { LocalPages.artist(song.artist, LocalLibraryIndex.songs.value) }
         }
         // Names where each one leads under it, as a menu's "Go to" does.
-        when (val id = resolvedAlbumId) {
-            null -> if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Album, stringResource(R.string.open_album), palette)
-            }
-            else -> ActionRow(
+        resolvedAlbumId?.let { id ->
+            ActionRow(
                 SfIcons.Album,
                 stringResource(R.string.open_album),
                 accent = palette.accent,
                 description = song.albumName,
             ) { onOpenAlbum(id) }
         }
-        when (val id = resolvedArtistId) {
-            null -> if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Artist, stringResource(R.string.open_artist), palette)
-            }
-            else -> ActionRow(
+        resolvedArtistId?.let { id ->
+            ActionRow(
                 SfIcons.Artist,
                 stringResource(R.string.open_artist),
                 accent = palette.accent,
@@ -580,7 +440,7 @@ private fun neutralMenuPalette(): ArtworkPalette {
  * arrangement the sleep timer row already uses.
  */
 @Composable
-private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean, onDownload: () -> Unit) {
+private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean, onDownload: (() -> Unit)?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val active by Downloads.active.collectAsStateWithLifecycle()
@@ -627,12 +487,12 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
         is DownloadState.Failed -> ActionRow(
             icon = SfIcons.ErrorOutline,
             label = state.reason,
-            value = stringResource(R.string.retry),
+            value = stringResource(R.string.retry).takeIf { onDownload != null },
             // Not the artwork's colour: a failure has to stay legible as a
             // failure whatever the sleeve happens to be tinted.
             tint = MaterialTheme.colorScheme.error,
             accent = MaterialTheme.colorScheme.error,
-            onClick = onDownload,
+            onClick = onDownload ?: {},
         )
 
         null -> if (file != null) {
@@ -643,7 +503,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
                 tint = palette.accent,
                 accent = palette.accent,
             ) { scope.launch { Downloads.delete(context, song.videoId) } }
-        } else if (!isOffline) {
+        } else if (!isOffline && onDownload != null) {
             ActionRow(
                 icon = SfIcons.Download,
                 label = stringResource(R.string.download),
@@ -1031,23 +891,6 @@ internal fun ActionRow(
                 maxLines = 1,
             )
         }
-    }
-}
-
-/**
- * Stands in for [ActionRow] while whether it belongs on the menu at all is
- * still unknown — "Open album" or "Open artist" before the lookup for their
- * ids has come back. A spinner rather than the row simply being missing, so
- * it doesn't read as decided against until it actually is.
- */
-@Composable
-private fun LoadingActionRow(icon: ImageVector, label: String, palette: ArtworkPalette) {
-    IosMenuRow(label = label, icon = icon, onClick = null, enabled = false) {
-        CircularProgressIndicator(
-            color = palette.onBackgroundVariant,
-            strokeWidth = 2.dp,
-            modifier = Modifier.size(16.dp),
-        )
     }
 }
 

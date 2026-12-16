@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
-import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.spotify_logo
+import com.music.bitchord.data.OfflinePlaylist
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.spotify.LocalPlaylist
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.download.SavedCollection
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -37,12 +39,11 @@ import com.music.bitchord.ui.replay.ReplayStoryPage
  * libraries it can reach.
  */
 @Composable
-fun libraryLinks(localOnly: Boolean = false): List<LibraryLink> {
+fun libraryLinks(): List<LibraryLink> {
     val webdavConfigured by AppSettings.webdavUrl.collectAsStateWithLifecycle()
     val smbHost by AppSettings.smbHost.collectAsStateWithLifecycle()
     val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
-    val spotifyConnected by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
         item = ShelfItem(
             title = title,
@@ -60,12 +61,12 @@ fun libraryLinks(localOnly: Boolean = false): List<LibraryLink> {
             "local:downloads",
         ),
         // Opt-in from Settings → Storage: what the song cache is holding from
-        // YouTube and JioSaavn. See [com.music.bitchord.playback.AudioCache.cachedSongs].
+        // addons. See [com.music.bitchord.playback.AudioCache.cachedSongs].
         link(
             stringResource(R.string.cached_songs),
             stringResource(R.string.cached_songs_subtitle),
             CACHE_FOLDER_BROWSE_ID,
-        ).takeIf { showCacheFolder && !localOnly },
+        ).takeIf { showCacheFolder },
         // Only once set up in Sources; unconfigured, they'd just be dead ends.
         link(
             stringResource(R.string.webdav),
@@ -77,15 +78,37 @@ fun libraryLinks(localOnly: Boolean = false): List<LibraryLink> {
             stringResource(R.string.smb_subtitle),
             com.music.bitchord.data.smb.SmbConfig.BROWSE_ID,
         ).takeIf { smbHost.isNotBlank() && smbShare.isNotBlank() },
-        // Only while signed in to Spotify in Settings → Accounts; it opens that
-        // account's playlists rather than a browse page.
-        link(
-            stringResource(R.string.spotify),
-            stringResource(R.string.spotify_library_subtitle),
-            SPOTIFY_BROWSE_ID,
-        ).takeIf { !localOnly && spotifyConnected.isNotBlank() }?.copy(logo = Res.drawable.spotify_logo),
     )
 }
+
+/**
+ * This device's playlists as Library cards: the app's own with Liked first,
+ * then the ones imported by an earlier version.
+ */
+fun libraryPlaylistItems(
+    context: Context,
+    playlists: List<OfflinePlaylist>,
+    imported: List<LocalPlaylist>,
+): List<ShelfItem> =
+    playlists.map { playlist ->
+        ShelfItem(
+            title = playlist.title,
+            subtitle = context.resources.getQuantityString(
+                R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
+            ),
+            thumbnailUrl = playlist.customCoverUrl() ?: playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl },
+            videoId = null,
+            browseId = playlist.browseId,
+        )
+    } + imported.map { playlist ->
+        ShelfItem(
+            title = playlist.title,
+            subtitle = context.getString(R.string.local_playlist_subtitle, playlist.songs.size),
+            thumbnailUrl = playlist.songs.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }?.thumbnailUrl,
+            videoId = null,
+            browseId = playlist.browseId,
+        )
+    }
 
 /**
  * The phone's "On device" shelf: the playlists and albums downloaded whole —
@@ -127,16 +150,14 @@ fun deviceFolderIcon(browseId: String): ImageVector? = when (browseId) {
     else -> null
 }
 
-/** The Library row that opens the connected Spotify account; handled by the app, not a browse page. */
-const val SPOTIFY_BROWSE_ID = "app:spotify"
-
 /** The Cached songs folder's page id — one of the `local:` device folders. */
 const val CACHE_FOLDER_BROWSE_ID = "local:cache"
 
 /**
  * The phone's way in to Replay: its row of headline cards, placeholders for
  * them while the history is read, and nothing at all while there is not yet
- * enough listening to deal them — Settings still opens Replay either way.
+ * enough listening to deal them — Settings still opens Replay either way. The
+ * year story's button sits under them while there is a year to tell.
  */
 @Composable
 fun LibraryReplayEntry(
@@ -144,18 +165,31 @@ fun LibraryReplayEntry(
     loading: Boolean,
     holder: String,
     memberSince: String?,
+    year: ReplayYearBadge?,
     onOpenReplay: (ReplayStoryPage) -> Unit,
 ) {
-    if (loading) {
-        ReplayCardRowSkeleton()
-    } else if (cards.isNotEmpty()) {
-        ReplayCardRow(
-            cards = cards,
-            holder = holder,
-            memberSince = memberSince,
-            onCardClick = onOpenReplay,
-            modifier = Modifier.padding(vertical = 6.dp),
-            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-        )
+    Column {
+        if (loading) {
+            ReplayCardRowSkeleton()
+        } else if (cards.isNotEmpty()) {
+            ReplayCardRow(
+                cards = cards,
+                holder = holder,
+                memberSince = memberSince,
+                onCardClick = onOpenReplay,
+                modifier = Modifier.padding(vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+            )
+        }
+        if (year != null) {
+            ReplayYearButton(
+                badge = year,
+                height = REPLAY_YEAR_BUTTON_HEIGHT,
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 6.dp),
+            )
+        }
     }
 }
+
+/** Tall enough for a thumb, as it is a button of its own here. */
+private val REPLAY_YEAR_BUTTON_HEIGHT = 44.dp

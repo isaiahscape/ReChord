@@ -1,14 +1,10 @@
 package com.music.bitchord.ui.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,10 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -53,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,17 +55,11 @@ import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.R
-import com.music.bitchord.data.LikedOrderStore
-import com.music.bitchord.data.PlaylistSnapshotCache
-import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.model.artworkAt
-import com.music.bitchord.data.playlist.dedupeSongsByVideoId
 import com.music.bitchord.ui.theme.ArtworkPalette
-import kotlinx.coroutines.delay
 
 internal data class ReorderEntry(
     val key: String,
@@ -99,30 +86,26 @@ internal fun buildReorderEntries(songs: List<Song>): List<ReorderEntry> {
 }
 
 /**
- * Rearranges one of the account's playlists (or Liked Music): every entry has
- * a handle to drag it by, and nothing is committed until Save.
+ * Rearranges one of this device's playlists: every entry has a handle to drag
+ * it by, and nothing is committed until Save.
  *
- * Opens immediately from [PlaylistSnapshotCache] when cached while running a
- * lightweight background check for upstream YouTube Music changes. Incoming
- * updates refresh the list in place until the user starts dragging, after which
- * the working order is frozen so rows never jump out from under their finger.
+ * A change to the playlist underneath refreshes the list in place until the
+ * user starts dragging, after which the working order is frozen so rows never
+ * jump out from under their finger.
  */
 @Composable
 fun ReorderPlaylistPage(
     playlist: UserPlaylist,
-    entries: UiState<List<Song>>,
+    entries: List<Song>,
     saving: Boolean,
     palette: ArtworkPalette,
     onSave: (original: List<Song>, reordered: List<Song>) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    onResetOrder: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onClose)
-    val context = LocalContext.current
-    val initial = (entries as? UiState.Success)?.data.orEmpty()
-    val initialEntries = remember(initial) { buildReorderEntries(initial) }
+    val initialEntries = remember(entries) { buildReorderEntries(entries) }
     var baseline by remember(playlist.browseId) { mutableStateOf(initialEntries) }
     val order = remember(playlist.browseId) { mutableStateListOf<ReorderEntry>().apply { addAll(initialEntries) } }
     var isDragging by remember(playlist.browseId) { mutableStateOf(false) }
@@ -133,40 +116,6 @@ fun ReorderPlaylistPage(
             baseline = initialEntries
             order.clear()
             order.addAll(initialEntries)
-        }
-    }
-
-    LaunchedEffect(playlist.browseId) {
-        PlaylistSnapshotCache.updates.collect { update ->
-            if (update.browseId != playlist.browseId || !update.complete) return@collect
-            // Never disrupt an in-progress drag or discard the user's pending edits.
-            if (isDragging || order.map { it.key } != baseline.map { it.key }) {
-                return@collect
-            }
-            val freshSongs = if (playlist.browseId == YtMusicRepository.LIKED_MUSIC) {
-                dedupeSongsByVideoId(LikedOrderStore.apply(context, update.listener, update.songs))
-            } else {
-                if (update.songs.any { it.setVideoId.isNullOrBlank() }) return@collect
-                update.songs
-            }
-            val fresh = buildReorderEntries(freshSongs)
-            if (fresh != baseline) {
-                baseline = fresh
-                order.clear()
-                order.addAll(fresh)
-            }
-        }
-    }
-
-    val syncingIds by PlaylistSnapshotCache.syncingBrowseIds.collectAsState()
-    val isSyncing = playlist.browseId in syncingIds
-    var showSyncing by remember(playlist.browseId) { mutableStateOf(false) }
-    LaunchedEffect(isSyncing) {
-        if (isSyncing) {
-            delay(250)
-            showSyncing = true
-        } else {
-            showSyncing = false
         }
     }
 
@@ -197,54 +146,13 @@ fun ReorderPlaylistPage(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = playlist.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.onBackgroundVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    AnimatedVisibility(
-                        visible = showSyncing,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 8.dp),
-                        ) {
-                            CircularProgressIndicator(
-                                strokeWidth = 1.5.dp,
-                                color = palette.onBackgroundVariant,
-                                modifier = Modifier.size(11.dp),
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.playlist_updating),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.onBackgroundVariant,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                    }
-                }
-            }
-            if (onResetOrder != null) {
-                TextButton(
-                    onClick = onResetOrder,
-                    enabled = !saving,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.reset_order),
-                        color = palette.onBackgroundVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
+                Text(
+                    text = playlist.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onBackgroundVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             // The page's filled pill — white with dark text, as its Play is.
             Button(
@@ -274,35 +182,13 @@ fun ReorderPlaylistPage(
         }
         HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
 
-        when (entries) {
-            UiState.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(
-                    strokeWidth = 2.5.dp,
-                    color = palette.onBackground,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
-
-            is UiState.Error -> Text(
-                text = entries.message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.onBackgroundVariant,
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
-            )
-
-            is UiState.Success -> ReorderableSongList(
-                order = order,
-                enabled = !saving,
-                palette = palette,
-                contentPadding = contentPadding,
-                onDraggingChange = { isDragging = it },
-            )
-        }
+        ReorderableSongList(
+            order = order,
+            enabled = !saving,
+            palette = palette,
+            contentPadding = contentPadding,
+            onDraggingChange = { isDragging = it },
+        )
     }
 }
 

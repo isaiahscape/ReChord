@@ -857,15 +857,9 @@ internal object LocalMusicDialogRequests {
     val customizeHubCategories = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     fun openSongArtwork(song: com.music.bitchord.data.model.Song) {
-        val query = listOfNotNull(
-            song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) },
-            song.albumName?.takeIf { it.isNotBlank() } ?: song.title.takeIf { it.isNotBlank() },
-        ).joinToString(" ")
         artworkTarget.value = com.music.bitchord.ui.components.ArtworkEditRequest(
             songs = listOf(song),
             title = song.title,
-            subtitle = song.artist,
-            initialQuery = query,
             currentCoverUrl = song.thumbnailUrl,
             albumMode = false,
         )
@@ -873,23 +867,13 @@ internal object LocalMusicDialogRequests {
 
     fun openAlbumArtwork(
         title: String,
-        subtitle: String,
         songs: List<com.music.bitchord.data.model.Song>,
         currentCoverUrl: String?,
     ) {
         if (songs.isEmpty()) return
-        val artist = subtitle.takeIf { it.isNotBlank() }
-            ?: songs.firstNotNullOfOrNull { it.localAlbumArtist?.takeIf(String::isNotBlank) }
-            ?: songs.firstOrNull()?.artist.orEmpty()
-        val query = listOfNotNull(
-            artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) },
-            title.takeIf { it.isNotBlank() },
-        ).joinToString(" ")
         artworkTarget.value = com.music.bitchord.ui.components.ArtworkEditRequest(
             songs = songs,
             title = title,
-            subtitle = artist,
-            initialQuery = query,
             currentCoverUrl = currentCoverUrl ?: com.music.bitchord.data.LocalArtwork.albumCover(songs),
             albumMode = true,
         )

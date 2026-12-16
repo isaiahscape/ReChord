@@ -10,28 +10,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.music.bitchord.R
-import com.music.bitchord.data.SongInfo
-import com.music.bitchord.data.SongInfoRepository
-import com.music.bitchord.data.compactCount
 import com.music.bitchord.data.model.Song
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-
-// Body height adapts to the 5 standard rows (measured), so it fits any phone/font like before.
+import com.music.bitchord.data.sources.SourceRegistry
 
 /**
  * Drawn as the same UIAlertController-style card as [AlertScaffold] — centred
@@ -43,6 +32,9 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
  * underneath it. A
  * separate window can't sample the app's haze, so the card takes the plain
  * surface the other alerts fall back to under "reduce dynamic blur".
+ *
+ * A file gets the fuller [LocalSongInfoDialog]. This is for a row an add-on
+ * lists: what the row itself says, and which add-on it is from.
  */
 @Composable
 internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
@@ -50,13 +42,14 @@ internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
         LocalSongInfoDialog(song = song, onDismiss = onDismiss)
         return
     }
-    var retry by remember(song.videoId) { mutableIntStateOf(0) }
-    val info by produceState<SongInfo?>(null, song, retry) {
-        value = null
-        value = SongInfoRepository.load(song)
-    }
-    val creditsScroll = rememberScrollState()
     val onSurface = MaterialTheme.colorScheme.onSurface
+    val source = SourceRegistry.parseTrackKey(song.videoId)
+        ?.let { (configId, _) -> SourceRegistry.config(configId)?.displayName }
+    val rows = listOf(
+        R.string.song_info_album to song.albumName?.takeIf { it.isNotBlank() },
+        R.string.local_info_duration to song.durationText,
+        R.string.source to source,
+    )
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
@@ -64,7 +57,8 @@ internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .width(ALERT_WIDTH)
                 .clip(RoundedCornerShape(ALERT_CORNER))
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.surface)
+                .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 Modifier
@@ -100,91 +94,23 @@ internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
             }
 
             AlertRule()
-            val surface = MaterialTheme.colorScheme.surface
-            SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
-                val rowsHeight = subcompose("rows") { SongInfoStandardRows(info, song) }
-                    .first().measure(constraints).height
-                val body = subcompose("content") {
-                    Box(Modifier.fillMaxWidth().height(rowsHeight.toDp())) {
-                        Column(
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(creditsScroll)
-                                .drawWithContent {
-                                    drawContent()
-                                    if (creditsScroll.canScrollForward) {
-                                        drawRect(
-                                            Brush.verticalGradient(
-                                                0f to Color.Transparent,
-                                                1f to surface,
-                                                startY = size.height - 28.dp.toPx(),
-                                                endY = size.height,
-                                            )
-                                        )
-                                    }
-                                },
-                        ) {
-                            SongInfoStandardRows(info, song)
-                            info?.credits?.takeIf { it.isNotEmpty() }?.forEach { credit ->
-                                AlertRule(Modifier.padding(start = 16.dp))
-                                SongInfoCreditRow(role = credit.role, names = credit.text)
-                            }
-                            if (info?.failed == true) {
-                                Text(
-                                    text = stringResource(R.string.song_info_error),
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 15.sp),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-                        }
-                        if (creditsScroll.canScrollForward) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = onSurface.copy(alpha = 0.35f),
-                                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp).size(16.dp),
-                            )
-                        }
-                    }
-                }.first().measure(Constraints.fixed(constraints.maxWidth, rowsHeight))
-                layout(constraints.maxWidth, rowsHeight) { body.place(0, 0) }
+            rows.forEachIndexed { index, (label, value) ->
+                if (index > 0) AlertRule(Modifier.padding(start = 16.dp))
+                SongInfoRow(
+                    label = stringResource(label),
+                    value = value ?: stringResource(R.string.song_info_unavailable),
+                )
             }
 
             AlertRule()
-            if (info?.failed == true) {
-                AlertAction(label = stringResource(R.string.song_info_retry), emphasised = false, onClick = { retry++ })
-                AlertRule()
-            }
             AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
         }
     }
 }
 
+/** Label on the left, value on the right. */
 @Composable
-private fun SongInfoStandardRows(info: SongInfo?, song: Song) {
-    val unavailable = stringResource(R.string.song_info_unavailable)
-    val rows = listOf(
-        R.string.song_info_album to (info?.album ?: song.albumName),
-        R.string.song_info_release_date to (info?.releaseDate ?: info?.releaseYear),
-        R.string.song_info_views to info?.views?.let(::compactCount),
-        R.string.song_info_likes to info?.likes,
-        R.string.song_info_comments to info?.comments,
-    )
-    Column {
-        rows.forEachIndexed { index, (label, value) ->
-            if (index > 0) AlertRule(Modifier.padding(start = 16.dp))
-            SongInfoRow(
-                label = stringResource(label),
-                value = value ?: unavailable.takeIf { info != null },
-            )
-        }
-    }
-}
-
-/** Label on the left, value on the right; a small spinner stands in for the value while it loads. */
-@Composable
-private fun SongInfoRow(label: String, value: String?) {
+private fun SongInfoRow(label: String, value: String) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     Row(
         Modifier
@@ -199,43 +125,12 @@ private fun SongInfoRow(label: String, value: String?) {
             color = onSurface.copy(alpha = 0.6f),
         )
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            if (value == null) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    color = onSurface.copy(alpha = 0.5f),
-                    strokeWidth = 1.75.dp,
-                )
-            } else {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                    color = onSurface,
-                    textAlign = TextAlign.End,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SongInfoCreditRow(role: String, names: String) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
         Text(
-            text = role,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-            color = onSurface.copy(alpha = 0.6f),
-        )
-        Text(
-            text = names,
-            modifier = Modifier.padding(top = 2.dp),
+            text = value,
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
             color = onSurface,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
         )
     }
 }

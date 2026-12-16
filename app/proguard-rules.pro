@@ -26,21 +26,12 @@
     public static int println(...);
 }
 
-# ---- Script engines and extractors ------------------------------------------
-# Rhino compiles and runs YouTube's player JavaScript and binds Java classes into
-# it reflectively; NewPipe and InnerTubeX drive it and parse with nanojson/jsoup.
--keep class org.mozilla.javascript.** { *; }
--keep class org.mozilla.classfile.** { *; }
--keep class org.schabi.newpipe.** { *; }
--keep class com.grack.nanojson.** { *; }
+# ---- HTML parsing ---------------------------------------------------------------
+# A lyrics provider in :shared reads its pages with jsoup.
 -keep class org.jsoup.** { *; }
--keep class com.metrolist.** { *; }
--keep class com.dokar.quickjs.** { *; }
-# InnerTubeX 0.11+ solves YouTube ciphers with QuackJS (pure Kotlin, no consumer rules); kept whole like the other libraries that run YouTube's player script.
--keep class meow.nyx.quackjs.** { *; }
 
 # ---- Native and crypto --------------------------------------------------------
-# ONNX Runtime and QuickJS are called from JNI, which R8 cannot see. SMBJ picks
+# ONNX Runtime is called from JNI, which R8 cannot see. SMBJ picks
 # its authenticators and event bus handlers reflectively.
 -keep class ai.onnxruntime.** { *; }
 -keep class com.hierynomus.** { *; }
@@ -60,8 +51,6 @@
 }
 
 # ---- Serialization --------------------------------------------------------------
-# protobuf-lite reads its generated messages' fields reflectively.
--keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
 # Ktor resolves serializers and engine pieces by type at runtime.
 -keep class io.ktor.** { *; }
 # Our own @Serializable models, whole: kotlinx.serialization's bundled rules
@@ -69,22 +58,13 @@
 -keep @kotlinx.serialization.Serializable class com.music.bitchord.** { *; }
 -keep @kotlinx.serialization.Serializable class com.my.kizzy.** { *; }
 
-# ---- WebView bridges ------------------------------------------------------------
-# PoToken minting and the Spotify token page call back into these from JavaScript.
--keepclassmembers class * {
-    @android.webkit.JavascriptInterface <methods>;
-}
-
 # ---- JVM-only APIs ------------------------------------------------------------
-# Referenced by desktop-only paths in Rhino (JSR-223, java.beans, dynalink),
-# mbassy's EL filters, SMBJ's Kerberos and Ktor's IntelliJ debugger probe. None
+# Referenced by desktop-only paths in mbassy's EL filters, SMBJ's Kerberos and Ktor's IntelliJ debugger probe. None
 # of them exist on Android and none of those paths run here — the debug build,
 # which R8 never touches, has always lived without them.
 -dontwarn java.beans.**
 -dontwarn java.lang.management.**
 -dontwarn javax.el.**
--dontwarn javax.script.**
--dontwarn jdk.dynalink.**
 -dontwarn org.ietf.jgss.**
 
 # ---- "BitChord for Wear OS": the ADB client that installs the watch app ----

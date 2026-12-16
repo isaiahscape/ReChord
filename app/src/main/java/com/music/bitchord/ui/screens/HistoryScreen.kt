@@ -45,7 +45,7 @@ import com.music.bitchord.ui.components.songListSkeleton
 import com.music.bitchord.ui.components.topBarContentPadding
 
 /**
- * What the account has been listening to, most recent first.
+ * What was played on this device, most recent first.
  *
  * A plain list rather than a page with a header: no single cover stands for a
  * history, and borrowing one — the newest track's, say — would claim the page

@@ -25,10 +25,7 @@ sealed interface AppRoute {
     data object Replay : AppRoute
     data object History : AppRoute
     data object Discord : AppRoute
-    data object Spotify : AppRoute
     data object Downloads : AppRoute
-    data object Explore : AppRoute
-    data object Radio : AppRoute
 
     /** Settings → Backup and Restore → Google Drive backup. */
     data object DriveBackup : AppRoute
@@ -36,8 +33,12 @@ sealed interface AppRoute {
     /** Google Drive backup → which device this phone backs up or restores as. */
     data object DriveDevices : AppRoute
 
-    /** A Library shelf's "Show all" — its own cards laid out again as a grid. */
-    data class LibraryShowAll(val shelf: HomeShelf) : AppRoute
+    /**
+     * A Library shelf's "Show all" — its own cards laid out again as a grid.
+     * [playlists] marks the one shelf that can be added to from its grid, which
+     * is drawn from the playlists as they are now rather than as [shelf] was.
+     */
+    data class LibraryShowAll(val shelf: HomeShelf, val playlists: Boolean = false) : AppRoute
 
     /**
      * An artist page's "Show all" for one shelf. Not a page of its own: the
@@ -45,9 +46,6 @@ sealed interface AppRoute {
      * open — which is what lets an album opened from it come back to it.
      */
     data class ArtistShelf(val browseId: String, val shelf: HomeShelf) : AppRoute
-
-    /** Find Your Mood's Show all: every mood and activity, as a grid. */
-    data object Moods : AppRoute
 
     /** One category of Settings, opened from its row on the main Settings page. */
     data class SettingsSection(val category: SettingsCategory) : AppRoute

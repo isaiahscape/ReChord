@@ -53,14 +53,9 @@ data class BrowseTarget(
      */
     val songs: List<Song> = emptyList(),
     /**
-     * Set when this is one of the account's own playlists, which is the only
-     * case where renaming and deleting are things that can be done to it.
-     *
-     * Filled in where the menu is raised rather than by whatever built the
-     * target: only the playlist's own page states who made it, so for a card
-     * this has to be sent for and arrives after the menu is already up. Left
-     * null by every caller, and null is also the honest answer while the
-     * question is still out.
+     * Set when this is a playlist kept on this device that the user can rename
+     * and delete. Filled in where the menu is raised rather than by whatever
+     * built the target.
      */
     val playlist: UserPlaylist? = null,
     /**
@@ -71,9 +66,8 @@ data class BrowseTarget(
     val fromCard: Boolean = true,
     /**
      * The id this release is recorded under in [com.music.bitchord.download.Downloads.collections],
-     * when it was downloaded whole — set so [onDelete] in the caller can offer
-     * "Delete download" alongside (or instead of) deleting the account's own
-     * copy.
+     * when it was downloaded whole — set so the caller can offer
+     * "Delete download".
      *
      * Left for the caller to resolve rather than derived here: a card off the
      * Local Music screen has no browse id to derive it from at all (see
@@ -82,8 +76,6 @@ data class BrowseTarget(
      * questions about the download record, not about what this menu is.
      */
     val downloadId: String? = null,
-    /** Set when this menu was opened by long-pressing a Home Featured card. */
-    val featuredPick: com.music.bitchord.data.model.TopPick? = null,
 )
 
 /**
@@ -119,30 +111,20 @@ fun BrowseActionsMenu(
     onOpen: (() -> Unit)? = null,
     onDownloadAll: (() -> Unit)? = null,
     /**
-     * Shares the release's own YouTube Music link — the album/playlist
-     * counterpart to a track's own Share tile in [SongActionsMenu]. Null for
-     * anything with no such link to share: an artist card, or a page built
-     * from something other than a real browse id (a Local Music grouping).
-     */
-    onShare: (() -> Unit)? = null,
-    /**
-     * Set whenever [target] is a playlist, regardless of who owns it — pinning
-     * doesn't touch the account, only what sits at the top of this device's
-     * Library tab. Null everywhere else (albums, artists), where "pin" has
+     * Set for a playlist on the Library tab's shelf, where pinning moves it to
+     * the front. Null everywhere else (albums, artists), where "pin" has
      * nothing to mean.
      */
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
     onRename: ((String) -> Unit)? = null,
     /**
-     * Opens the reorder page for one of the account's own playlists — set
-     * under the same rule as [onRename], since YouTube refuses to rearrange a
-     * playlist the account only saved.
+     * Opens the reorder page for one of this device's playlists.
      */
     onReorder: (() -> Unit)? = null,
     /** Exports a local playlist as a standard UTF-8 `.m3u8` file via SAF Save picker. */
     onExportPlaylist: (() -> Unit)? = null,
-    /** Opens the online + device artwork picker to replace cover art for a whole local album. */
+    /** Opens the artwork picker to replace cover art for a whole local album. */
     onChangeAlbumArt: (() -> Unit)? = null,
     /** Launches the Photo Picker to set a manual custom cover for a local playlist. */
     onChangeCover: (() -> Unit)? = null,
@@ -153,10 +135,8 @@ fun BrowseActionsMenu(
     onDelete: (() -> Unit)? = null,
     /**
      * Removes the files this release was downloaded as, when it was downloaded
-     * whole — see [BrowseTarget.downloadId]. Independent of [onDelete]: that one
-     * deletes the playlist from the account, this one only ever touches what's
-     * on the device, so both can be offered together for an owned playlist that
-     * also happens to be downloaded.
+     * whole — see [BrowseTarget.downloadId]. Independent of [onDelete], which
+     * takes a playlist's record away and leaves the files.
      */
     onDeleteDownload: (() -> Unit)? = null,
     /**
@@ -166,8 +146,6 @@ fun BrowseActionsMenu(
      */
     onRenameInSheet: (() -> Unit)? = null,
     startRenaming: Boolean = false,
-    onOpenArtist: (() -> Unit)? = null,
-    onNotInterested: (() -> Unit)? = null,
 ) {
     var renaming by remember { mutableStateOf(startRenaming) }
     var confirmingDelete by remember { mutableStateOf(false) }
@@ -292,9 +270,6 @@ fun BrowseActionsMenu(
                     onClick = it,
                 )
             }
-            onShare?.let {
-                ActionRow(SfIcons.Share, stringResource(R.string.share), onClick = it)
-            }
             onTogglePin?.let {
                 ActionRow(
                     SfIcons.Pin,
@@ -354,12 +329,6 @@ fun BrowseActionsMenu(
                         confirmingDeleteDownload = true
                     }
                 }
-            }
-            onOpenArtist?.let {
-                ActionRow(SfIcons.Artist, stringResource(R.string.open_artist), onClick = it)
-            }
-            onNotInterested?.let {
-                ActionRow(SfIcons.Close, stringResource(R.string.not_interested), onClick = it)
             }
         }
     }

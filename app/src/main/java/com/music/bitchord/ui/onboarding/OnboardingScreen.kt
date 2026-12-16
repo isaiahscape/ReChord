@@ -21,6 +21,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -42,11 +44,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,12 +70,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.ic_google_g
 import com.music.bitchord.sharedui.resources.ic_logo
 import org.jetbrains.compose.resources.painterResource
 import com.music.bitchord.ui.icons.BitChordIcons
@@ -83,24 +86,29 @@ import com.music.bitchord.ui.player.WelcomeMeshPalettes
 import com.music.bitchord.ui.player.cyclingMeshPalette
 
 /**
- * The two welcome pages: a name for Listen Together, then the YouTube sign-in.
+ * The two welcome pages: a name for Listen Together, then where the music is.
  *
  * Shown once — to new installs and, because the flag it sets is new, to anyone
- * updating from a build without it. The second page is skipped for an account
- * that is already signed in; asking somebody to connect what is connected
- * reads as the app having forgotten them.
+ * updating from a build without it. The second page is skipped for a library
+ * that is already set up; asking somebody to find music that is found reads as
+ * the app having forgotten them.
  *
  * Always drawn dark, whatever the theme, for the same reason Replay is: the
  * mesh is colour, and white type is what sits on colour.
  */
 @Composable
 fun OnboardingScreen(
-    signedIn: Boolean,
+    /** Whether Local Music has already been told where to look. */
+    libraryReady: Boolean,
     initialName: String,
     /** Saves the party name. Called on Next, before the second page. */
     onNameChosen: (String) -> Unit,
-    /** Opens the Google sign-in. The caller finishes onboarding once it lands. */
-    onSignIn: () -> Unit,
+    /** Looks through every folder. The caller asks for storage first, and finishes once that is answered. */
+    onScanAllFolders: () -> Unit,
+    /** Finishes, and opens the folder picker. */
+    onPickFolders: () -> Unit,
+    /** Finishes, and opens the page addons and file servers are added on. */
+    onAddServer: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -108,16 +116,11 @@ fun OnboardingScreen(
     var name by rememberSaveable { mutableStateOf(initialName) }
     val focusManager = LocalFocusManager.current
 
-    BackHandler(enabled = page == PAGE_CONNECT) { page = PAGE_NAME }
-    // "Sign in with Google" goes through the app's own sign-in WebView, raised
-    // over this page; the account landing is what ends the welcome.
-    LaunchedEffect(signedIn, page) {
-        if (signedIn && page == PAGE_CONNECT) onFinish()
-    }
+    BackHandler(enabled = page == PAGE_LIBRARY) { page = PAGE_NAME }
 
     // The mesh never settles on one palette: each crossfade is as long as the
     // hold, so one runs straight into the next.
-    val palette = cyclingMeshPalette(if (page == PAGE_NAME) WelcomeMeshPalettes else ConnectPalettes)
+    val palette = cyclingMeshPalette(if (page == PAGE_NAME) WelcomeMeshPalettes else LibraryPalettes)
 
     Box(
         modifier
@@ -176,12 +179,14 @@ fun OnboardingScreen(
                             if (chosen.isEmpty()) return@next
                             focusManager.clearFocus()
                             onNameChosen(chosen)
-                            if (signedIn) onFinish() else page = PAGE_CONNECT
+                            if (libraryReady) onFinish() else page = PAGE_LIBRARY
                         },
                     )
-                    else -> ConnectPage(
+                    else -> LibraryPage(
                         onBack = { page = PAGE_NAME },
-                        onSignIn = onSignIn,
+                        onScanAllFolders = onScanAllFolders,
+                        onPickFolders = onPickFolders,
+                        onAddServer = onAddServer,
                         onSkip = onFinish,
                     )
                 }
@@ -260,45 +265,63 @@ private fun ColumnScope.NamePage(
 }
 
 @Composable
-private fun ColumnScope.ConnectPage(
+private fun ColumnScope.LibraryPage(
     onBack: () -> Unit,
-    onSignIn: () -> Unit,
+    onScanAllFolders: () -> Unit,
+    onPickFolders: () -> Unit,
+    onAddServer: () -> Unit,
     onSkip: () -> Unit,
 ) {
-    Spacer(Modifier.height(16.dp))
-    BackButton(onBack)
-    Spacer(Modifier.height(20.dp))
-    Title(stringResource(R.string.onboarding_connect_title))
-    Spacer(Modifier.height(14.dp))
-    Text(
-        text = stringResource(R.string.onboarding_connect_body),
-        style = MaterialTheme.typography.bodyLarge,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
-        color = Color.White.copy(alpha = 0.72f),
-    )
-
-    Spacer(Modifier.weight(1f))
-
-    PillButton(
-        label = stringResource(R.string.onboarding_sign_in_google),
-        onClick = onSignIn,
-        primary = true,
-        leading = {
-            Image(
-                painter = painterResource(Res.drawable.ic_google_g),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        },
-    )
-    Spacer(Modifier.height(12.dp))
-    PillButton(
-        label = stringResource(R.string.onboarding_skip_sign_in),
-        onClick = onSkip,
-        primary = false,
-    )
-    Spacer(Modifier.height(16.dp))
+    // Four buttons under a heading: on a short window the page has to scroll to
+    // reach the last of them, and on a tall one the buttons sit at its foot.
+    BoxWithConstraints(Modifier.weight(1f)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                Spacer(Modifier.height(16.dp))
+                BackButton(onBack)
+                Spacer(Modifier.height(20.dp))
+                Title(stringResource(R.string.local_setup_title))
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = stringResource(R.string.local_setup_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 17.sp,
+                    lineHeight = 23.sp,
+                    color = Color.White.copy(alpha = 0.72f),
+                )
+                Spacer(Modifier.height(24.dp))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PillButton(
+                    label = stringResource(R.string.local_search_all_folders),
+                    onClick = onScanAllFolders,
+                    primary = true,
+                )
+                PillButton(
+                    label = stringResource(R.string.local_search_specific_folders),
+                    onClick = onPickFolders,
+                    primary = false,
+                )
+                PillButton(
+                    label = stringResource(R.string.onboarding_add_server),
+                    onClick = onAddServer,
+                    primary = false,
+                )
+                PillButton(
+                    label = stringResource(R.string.onboarding_skip),
+                    onClick = onSkip,
+                    primary = false,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+        }
+    }
 }
 
 /** Replay's heading, scaled up: the one line each page exists to say. */
@@ -372,7 +395,6 @@ private fun PillButton(
     onClick: () -> Unit,
     primary: Boolean,
     enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -398,10 +420,6 @@ private fun PillButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(10.dp))
-        }
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
@@ -410,6 +428,8 @@ private fun PillButton(
             color = if (primary) Color.Black else Color.White,
             textAlign = TextAlign.Center,
             maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -436,13 +456,13 @@ private fun BackButton(onClick: () -> Unit) {
 }
 
 private const val PAGE_NAME = 0
-private const val PAGE_CONNECT = 1
+private const val PAGE_LIBRARY = 1
 
 /** Long enough for a full name; the party server keeps the first 80. */
 private const val NAME_LIMIT = 40
 
-/** The account page keeps leaning into YouTube's red while it moves. */
-private val ConnectPalettes = listOf(
+/** The library page leans warmer than the first while it moves. */
+private val LibraryPalettes = listOf(
     MeshPalette(listOf(Color(0xFFFF1E3C), Color(0xFFC2185B), Color(0xFFFF8F3D), Color(0xFF4A1C8C))),
     MeshPalette(listOf(Color(0xFFE53935), Color(0xFFFF6E40), Color(0xFFAD1457), Color(0xFF311B92))),
     MeshPalette(listOf(Color(0xFFFF3D00), Color(0xFFD81B60), Color(0xFF8E24AA), Color(0xFFB71C1C))),

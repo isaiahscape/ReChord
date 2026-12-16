@@ -3,7 +3,6 @@ package com.music.bitchord.ui.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,12 +35,8 @@ import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -75,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.R
-import com.music.bitchord.data.model.PlaylistPrivacy
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UserPlaylist
@@ -86,46 +80,38 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * Where a track goes: one of the account's playlists, or a new one.
+ * Where a track goes: one of this device's playlists, or a new one.
  *
  * Two panels in one sheet rather than a sheet that opens a dialog. Creating a
  * playlist here is nearly always in service of adding the track that opened
- * this — so the form comes back to the same place, and the create request
- * carries the track with it instead of leaving a new empty playlist behind
+ * this — so the form comes back to the same place, and the new playlist
+ * takes the track with it instead of leaving a new empty playlist behind
  * for the user to add to a second time. The sheet is full height from the
  * start, so swapping panels never moves the window.
  *
- * [song] is null when the flow started from the Library tab rather than from a
+ * [song] is null when the flow started from a "New playlist" tile rather than from a
  * track, which is the one case where the header has no track to draw and
  * "New playlist" is the whole point of the sheet.
- * [headerTitle] overrides the track title when the same preview represents an
- * album; the song's artwork and artist remain the preview data.
+ * [songs] is several tracks going to the same place, which the header counts.
  *
  * Playlists are ticked rather than picked: one track often belongs in more
  * than one list, and a sheet that closed on the first tap meant opening it
  * again for each. [onAdd] gets every ticked playlist at once.
- *
- * [offline] is the same sheet over the device's own playlists, for a track
- * that is a file on it: nothing is saved to the account, so the new-playlist
- * form says where it goes instead and has no visibility to pick.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistPickerSheet(
     playlists: List<UserPlaylist>,
-    loading: Boolean,
-    onAdd: (List<UserPlaylist>, onFinished: () -> Unit) -> Unit,
-    onCreate: (String, PlaylistPrivacy) -> Unit,
+    onAdd: (List<UserPlaylist>) -> Unit,
+    onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
     song: Song? = null,
     startCreating: Boolean = false,
-    offline: Boolean = false,
-    headerTitle: String? = null,
     songs: List<Song> = emptyList(),
 ) {
     var creating by remember { mutableStateOf(startCreating) }
-    // By id rather than by value: the list is re-fetched under an open sheet,
-    // and a refreshed row must stay ticked.
+    // By id rather than by value: the list can change under an open sheet, and
+    // a refreshed row must stay ticked.
     var selected by remember { mutableStateOf(emptySet<String>()) }
     // Find a playlist: narrows the list as it's typed. Ticks on playlists it
     // hides are kept, so a search can't quietly drop one already chosen.
@@ -138,10 +124,8 @@ fun PlaylistPickerSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    // Once only: keep the sheet visible with a progress indicator until the
-    // request has finished, and prevent duplicate submissions while it runs.
+    // Once only: a second tap while the sheet slides away adds nothing twice.
     var closing by remember { mutableStateOf(false) }
-    var submitting by remember { mutableStateOf(false) }
     val closeAfter: (() -> Unit) -> Unit = { action ->
         if (!closing) {
             closing = true
@@ -151,7 +135,7 @@ fun PlaylistPickerSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = { if (!submitting) onDismiss() },
+        onDismissRequest = onDismiss,
         sheetState = sheetState,
         // It reaches the top of the screen, where corners would only cut two
         // notches out of the status bar's background.
@@ -164,9 +148,7 @@ fun PlaylistPickerSheet(
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
     ) {
         BackHandler {
-            if (!submitting) {
-                if (creating && !startCreating) creating = false else closeAfter {}
-            }
+            if (creating && !startCreating) creating = false else closeAfter {}
         }
 
         Column(
@@ -181,28 +163,21 @@ fun PlaylistPickerSheet(
                     // the form, so that bar closes it instead.
                     onBack = if (startCreating) null else ({ creating = false }),
                     onClose = { closeAfter {} },
-                    onCreate = { name, privacy -> closeAfter { onCreate(name, privacy) } },
-                    offline = offline,
+                    onCreate = { name -> closeAfter { onCreate(name) } },
                 )
             } else {
                 SheetTopBar(
                     leadingIcon = SfIcons.Close,
                     leadingDescription = stringResource(R.string.close),
-                    onLeading = { if (!submitting) closeAfter {} },
+                    onLeading = { closeAfter {} },
                     confirmDescription = if (selected.isEmpty()) {
                         stringResource(R.string.add_to_playlist)
                     } else {
                         pluralStringResource(R.plurals.add_to_playlists_count, selected.size, selected.size)
                     },
-                    confirmEnabled = selected.isNotEmpty() && !submitting,
-                    confirming = submitting,
+                    confirmEnabled = selected.isNotEmpty(),
                     onConfirm = {
-                        if (!submitting) {
-                            submitting = true
-                            onAdd(playlists.filter { it.playlistId in selected }) {
-                                closeAfter {}
-                            }
-                        }
+                        closeAfter { onAdd(playlists.filter { it.playlistId in selected }) }
                     },
                 )
                 if (songs.isNotEmpty()) {
@@ -214,7 +189,7 @@ fun PlaylistPickerSheet(
                     )
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 } else if (song != null) {
-                    SheetTrackHeader(song, title = headerTitle)
+                    SheetTrackHeader(song)
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 }
                 SheetHeading(
@@ -229,21 +204,6 @@ fun PlaylistPickerSheet(
                 )
 
                 when {
-                    // Only while there is nothing to show: re-fetching under a
-                    // list that is already up would replace it with a spinner
-                    // for no gain.
-                    loading && playlists.isEmpty() -> Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
-
                     playlists.isEmpty() -> Text(
                         text = stringResource(R.string.no_playlists_yet),
                         style = MaterialTheme.typography.bodyMedium,
@@ -347,7 +307,6 @@ private fun SheetTopBar(
     confirmDescription: String,
     confirmEnabled: Boolean,
     onConfirm: () -> Unit,
-    confirming: Boolean = false,
     title: @Composable RowScope.() -> Unit = { Spacer(Modifier.weight(1f)) },
 ) {
     Row(
@@ -365,8 +324,7 @@ private fun SheetTopBar(
         }
         title()
         IconButton(onClick = onConfirm, enabled = confirmEnabled) {
-            if (confirming) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Icon(
+            Icon(
                 SfIcons.Check,
                 contentDescription = confirmDescription,
                 tint = if (confirmEnabled) MaterialTheme.colorScheme.primary
@@ -423,19 +381,14 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
     }
 }
 
-/**
- * Name and visibility, and nothing else. YouTube also takes a description,
- * which nobody fills in from a phone at the moment of saving a song.
- */
+/** A name, and nothing else. */
 @Composable
 private fun NewPlaylistForm(
     onBack: (() -> Unit)?,
     onClose: () -> Unit,
-    onCreate: (String, PlaylistPrivacy) -> Unit,
-    offline: Boolean,
+    onCreate: (String) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
-    var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 
@@ -446,7 +399,7 @@ private fun NewPlaylistForm(
     val submit: () -> Unit = {
         if (name.isNotBlank()) {
             focusManager.clearFocus()
-            onCreate(name, privacy)
+            onCreate(name)
         }
     }
 
@@ -469,9 +422,7 @@ private fun NewPlaylistForm(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = stringResource(
-                            if (offline) R.string.saved_on_this_device else R.string.saved_to_youtube_music_account,
-                        ),
+                        text = stringResource(R.string.saved_on_this_device),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -529,31 +480,11 @@ private fun NewPlaylistForm(
             }
         }
 
-        // A playlist on the device is seen by whoever holds the device.
-        if (!offline) {
-            SheetHeading(stringResource(R.string.who_can_see_it).uppercase(Locale.getDefault()))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PlaylistPrivacy.entries.forEach { option ->
-                    PrivacyPill(
-                        icon = option.icon,
-                        label = option.label,
-                        selected = option == privacy,
-                        onClick = { privacy = option },
-                    )
-                }
-            }
-        }
-
     }
 }
 
 /**
- * Renaming one of the account's playlists: what [BrowseActionsMenu]'s Rename
+ * Renaming a playlist: what [BrowseActionsMenu]'s Rename
  * hands on to, raised by the host as a sheet of its own — a text field and its
  * keyboard have no place on a floating menu. Same reason the create form lives
  * inside [PlaylistPickerSheet].
@@ -640,59 +571,5 @@ internal fun RenamePlaylistForm(
             Text(stringResource(R.string.save_name))
         }
         Spacer(Modifier.height(28.dp))
-    }
-}
-
-/**
- * The glyph that says what a visibility actually means — a padlock, a shared
- * link, a globe. Three words that all sound like degrees of the same thing
- * read much faster as three different shapes.
- */
-private val PlaylistPrivacy.icon: ImageVector
-    get() = when (this) {
-        PlaylistPrivacy.PRIVATE -> Icons.Rounded.Lock
-        PlaylistPrivacy.UNLISTED -> Icons.Rounded.Link
-        PlaylistPrivacy.PUBLIC -> Icons.Rounded.Public
-    }
-
-/** The search filters' pill, carrying an icon ahead of its label. */
-@Composable
-private fun PrivacyPill(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val content = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(
-                if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
-                },
-            )
-            .clickable(onClick = onClick)
-            .padding(start = 11.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = content,
-        )
     }
 }

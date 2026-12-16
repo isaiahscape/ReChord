@@ -51,9 +51,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * What Home needs to offer the Replay year story: which year, the artwork its
- * colour is taken from, and what opening it does. Null on Home means no button,
- * and the header is exactly what it was.
+ * What Library needs to offer the Replay year story: which year, the artwork
+ * its colour is taken from, and what opening it does.
  */
 @Immutable
 class ReplayYearBadge(
@@ -65,7 +64,7 @@ class ReplayYearBadge(
 )
 
 /**
- * `REPLAY'26 ▶`, beside the wordmark on Home.
+ * `REPLAY'26 ▶`, under the Replay cards on Library.
  *
  * ## The letters
  *
@@ -76,7 +75,7 @@ class ReplayYearBadge(
  *
  * Every five seconds the letters carry on through and out the other side, then
  * roll straight back in, and in between the pill sits still. Something that moves all the time
- * on a home screen stops being noticed; something that moves now and then is
+ * on a page stops being noticed; something that moves now and then is
  * what the eye goes back to.
  *
  * All of it runs off two timers read in each glyph's layer, so the rolling

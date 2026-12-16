@@ -20,6 +20,24 @@ internal object RetiredSettings {
         "canvas_over_cellular",
         "sync_downloaded_playlists",
         "download_liked_songs",
+        "app_mode",
+        "autoplay_mode",
+        "dont_repeat_suggestions",
+        "prefer_music_only",
+        "smart_version_alignment",
+        "square_video_thumbnails",
+        "seamless_quality_upgrade",
+        "upgrade_length_slack_seconds",
+        "loudness_normalization",
+        "loudness_off_on_speaker",
+        // The online home page.
+        "hide_recents",
+        "hide_home_videos",
+        "hide_top_picks",
+        "hide_home_moods",
+        "home_section_overrides",
+        "home_shelf_catalog",
+        "home_shelf_category_catalog",
     )
 
     fun removeFrom(prefs: SharedPreferences) {

@@ -120,10 +120,6 @@ private fun localizedArtworkSourceCopy(): Map<DiscordArtworkSource, Pair<String,
         stringResource(R.string.discord_artwork_source_deezer) to
             stringResource(R.string.discord_artwork_source_deezer_detail)
         ),
-    DiscordArtworkSource.YOUTUBE_MUSIC to (
-        stringResource(R.string.discord_artwork_source_youtube_music) to
-            stringResource(R.string.discord_artwork_source_youtube_music_detail)
-        ),
     DiscordArtworkSource.OFF to (
         stringResource(R.string.off) to
             stringResource(R.string.discord_artwork_source_off_detail)
@@ -135,7 +131,6 @@ private fun DiscordArtworkSource.localizedLabel(): String = when (this) {
     DiscordArtworkSource.AUTO -> stringResource(R.string.discord_artwork_source_auto)
     DiscordArtworkSource.APPLE_MUSIC -> stringResource(R.string.discord_artwork_source_apple_music)
     DiscordArtworkSource.DEEZER -> stringResource(R.string.discord_artwork_source_deezer)
-    DiscordArtworkSource.YOUTUBE_MUSIC -> stringResource(R.string.discord_artwork_source_youtube_music)
     DiscordArtworkSource.OFF -> stringResource(R.string.off)
 }
 

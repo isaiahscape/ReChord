@@ -12,32 +12,29 @@ import com.music.bitchord.R
 import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UserPlaylist
-import com.music.bitchord.ui.MainViewModel
 
 /**
- * One picker transaction over a frozen queue selection. Submission removes the
- * sheet, not this host: only an acknowledged result calls [onComplete]. The
- * base sheet's asynchronous hide callback must never turn submission into a
- * cancellation while account writes are still in flight.
+ * One picker transaction over a frozen queue selection: [onComplete] once the
+ * songs are filed, [onDismiss] when the sheet is closed without picking.
+ *
+ * A playlist on this device holds files, so a selected row that has none — an
+ * add-on's stream — is left out and counted in the notice.
  */
 @Composable
 fun QueuePlaylistPicker(
     songs: List<Song>,
-    viewModel: MainViewModel,
     onNotice: (String) -> Unit,
     onComplete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
     val selected = remember { songs.toList() }
-    val device = remember { selected.isNotEmpty() && selected.all(::usesDevicePlaylist) }
-    val compatible = remember { if (device) selected else selected.filterNot(::usesDevicePlaylist) }
+    val compatible = remember { selected.filter { it.localUri != null } }
     val incompatible = selected.size - compatible.size
-    var submitted by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
 
     val cancel: () -> Unit = {
-        if (!submitted && !finished) {
+        if (!finished) {
             finished = true
             onDismiss()
         }
@@ -55,77 +52,52 @@ fun QueuePlaylistPicker(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (selected.isEmpty()) cancel() else if (!device) viewModel.loadPlaylists()
-    }
+    LaunchedEffect(Unit) { if (selected.isEmpty()) cancel() }
     // Keep the transaction composed even though the picker is no longer drawn.
     if (finished || selected.isEmpty()) return
 
-    val choices = if (device) {
-        val playlists by OfflinePlaylists.playlists.collectAsState()
-        remember(playlists, context) {
-            playlists.map { playlist ->
-                UserPlaylist(
-                    playlistId = playlist.id,
-                    title = playlist.title,
-                    subtitle = context.resources.getQuantityString(
-                        R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
-                    ),
-                    thumbnailUrl = playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl }
-                        .takeUnless { playlist.isLiked },
-                )
-            }
-        }
-    } else {
-        viewModel.playlists.collectAsState().value
-    }
-    val loading = if (device) false else viewModel.playlistsLoading.collectAsState().value
-
     PlaylistPickerSheet(
-        playlists = choices,
-        loading = loading,
+        playlists = devicePlaylistChoices(),
         songs = selected,
-        offline = device,
         onDismiss = cancel,
-        onAdd = { picked, finish ->
-            if (!submitted && !finished) {
-                submitted = true
-                when {
-                    compatible.isEmpty() -> { complete(0, 0, 0); finish() }
-                    device -> {
-                        val counts = addToDevicePlaylists(picked, compatible)
-                        complete(counts.first, counts.second, counts.third)
-                        finish()
-                    }
-                    else -> viewModel.addSongsToPlaylists(picked, compatible) { added, already, failed ->
-                        complete(added, already, failed)
-                        finish()
-                    }
-                }
+        onAdd = { picked ->
+            if (!finished) {
+                val (added, alreadyThere, failed) = addToDevicePlaylists(picked, compatible)
+                complete(added, alreadyThere, failed)
             }
         },
-        onCreate = { title, privacy ->
-            if (!submitted && !finished) {
-                submitted = true
-                when {
-                    compatible.isEmpty() -> complete(0, 0, 0)
-                    device -> {
-                        // A new playlist holds each file once; a repeated queue row is already there.
-                        val created = runCatching { OfflinePlaylists.create(title, compatible) }.isSuccess
-                        val distinct = compatible.distinctBy { it.localUri }.size
-                        if (created) complete(distinct, compatible.size - distinct, 0)
-                        else complete(0, 0, compatible.size)
-                    }
-                    else -> viewModel.createPlaylist(title, privacy, compatible, complete)
-                }
+        onCreate = { title ->
+            if (!finished) {
+                // A new playlist holds each file once; a repeated queue row is already there.
+                val created = compatible.isNotEmpty() &&
+                    runCatching { OfflinePlaylists.create(title, compatible) }.isSuccess
+                val distinct = compatible.distinctBy { it.localUri }.size
+                if (created) complete(distinct, compatible.size - distinct, 0)
+                else complete(0, 0, compatible.size)
             }
         },
     )
 }
 
-/** Match MainActivity's existing single-song dispatcher, not generic locality. */
-private fun usesDevicePlaylist(song: Song): Boolean = song.localUri != null &&
-    (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
+/** This device's playlists as the picker lists them, Liked first. */
+@Composable
+internal fun devicePlaylistChoices(): List<UserPlaylist> {
+    val context = LocalContext.current
+    val playlists by OfflinePlaylists.playlists.collectAsState()
+    return remember(playlists, context) {
+        playlists.map { playlist ->
+            UserPlaylist(
+                playlistId = playlist.id,
+                title = playlist.title,
+                subtitle = context.resources.getQuantityString(
+                    R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
+                ),
+                thumbnailUrl = playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl }
+                    .takeUnless { playlist.isLiked },
+            )
+        }
+    }
+}
 
 /**
  * Adds [songs] to the device playlists picked, counting songs rather than

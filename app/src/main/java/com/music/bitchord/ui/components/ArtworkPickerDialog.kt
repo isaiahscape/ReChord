@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,37 +27,26 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -69,22 +56,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
-import com.music.bitchord.data.ArtworkCandidate
 import com.music.bitchord.data.ArtworkSearchRepository
-import com.music.bitchord.data.ArtworkSource
 import com.music.bitchord.data.LocalFileOps
 import com.music.bitchord.data.LocalTagWriter
 import com.music.bitchord.data.NormalizedJpeg
@@ -96,21 +78,11 @@ import kotlinx.coroutines.launch
 data class ArtworkEditRequest(
     val songs: List<Song>,
     val title: String,
-    val subtitle: String,
-    val initialQuery: String,
     val currentCoverUrl: String?,
     val albumMode: Boolean,
 )
 
-private sealed class SelectedCoverPreview {
-    data class Remote(val candidate: ArtworkCandidate) : SelectedCoverPreview()
-    data class LocalUri(val uri: Uri) : SelectedCoverPreview()
-}
-
-/**
- * Multi-source online album art picker (iTunes, Deezer, YouTube Music) + manual Photo Picker
- * upload for a single local song or a whole local album.
- */
+/** Picks an image on this device as the cover of one local song or a whole local album. */
 @Composable
 internal fun ArtworkPickerDialog(
     request: ArtworkEditRequest,
@@ -120,44 +92,17 @@ internal fun ArtworkPickerDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
-    val keyboard = LocalSoftwareKeyboardController.current
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
 
-    var query by remember(request) { mutableStateOf(request.initialQuery) }
-    var selectedSource by remember(request) { mutableStateOf<ArtworkSource?>(null) }
-    var results by remember(request) { mutableStateOf<List<ArtworkCandidate>>(emptyList()) }
-    var searching by remember(request) { mutableStateOf(false) }
-    var hasSearched by remember(request) { mutableStateOf(false) }
-
-    var preview by remember(request) { mutableStateOf<SelectedCoverPreview?>(null) }
+    var preview by remember(request) { mutableStateOf<Uri?>(null) }
     var saving by remember { mutableStateOf(false) }
     var progressDone by remember { mutableIntStateOf(0) }
     var progressTotal by remember { mutableIntStateOf(request.songs.size) }
     var pendingJpeg by remember { mutableStateOf<NormalizedJpeg?>(null) }
-    var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val hasCustomOverride = remember(request.songs) {
         request.songs.any { LocalTagWriter.hasCustomArtworkOverride(it) }
-    }
-
-    fun runSearch(term: String) {
-        val trimmed = term.trim()
-        if (trimmed.isEmpty()) return
-        keyboard?.hide()
-        searchJob?.cancel()
-        searching = true
-        searchJob = scope.launch {
-            results = ArtworkSearchRepository.search(trimmed, albumMode = request.albumMode)
-            searching = false
-            hasSearched = true
-        }
-    }
-
-    LaunchedEffect(request) {
-        if (request.initialQuery.isNotBlank()) {
-            runSearch(request.initialQuery)
-        }
     }
 
     fun executeBatchSave(
@@ -246,7 +191,7 @@ internal fun ArtworkPickerDialog(
         ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri != null) {
-            preview = SelectedCoverPreview.LocalUri(uri)
+            preview = uri
         }
     }
 
@@ -254,7 +199,7 @@ internal fun ArtworkPickerDialog(
         ActivityResultContracts.GetContent(),
     ) { uri ->
         if (uri != null) {
-            preview = SelectedCoverPreview.LocalUri(uri)
+            preview = uri
         }
     }
 
@@ -266,10 +211,6 @@ internal fun ArtworkPickerDialog(
         }.onFailure {
             runCatching { fallbackContentLauncher.launch("image/*") }
         }
-    }
-
-    val filteredResults = remember(results, selectedSource) {
-        if (selectedSource == null) results else results.filter { it.source == selectedSource }
     }
 
     Dialog(
@@ -372,10 +313,6 @@ internal fun ArtworkPickerDialog(
                                 .verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val model: Any = when (activePreview) {
-                                is SelectedCoverPreview.Remote -> activePreview.candidate.fullUrl
-                                is SelectedCoverPreview.LocalUri -> activePreview.uri
-                            }
                             Box(
                                 modifier = Modifier
                                     .size(if (isLandscape) 156.dp else 220.dp)
@@ -384,31 +321,13 @@ internal fun ArtworkPickerDialog(
                                     .border(1.dp, scheme.outline, RoundedCornerShape(16.dp)),
                             ) {
                                 AsyncImage(
-                                    model = model,
+                                    model = activePreview,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
                             Spacer(Modifier.height(10.dp))
-                            if (activePreview is SelectedCoverPreview.Remote) {
-                                Text(
-                                    text = activePreview.candidate.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (activePreview.candidate.subtitle.isNotBlank()) {
-                                    Text(
-                                        text = "${activePreview.candidate.subtitle} · ${sourceLabel(activePreview.candidate.source)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = scheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
                             if (saving) {
                                 Spacer(Modifier.height(14.dp))
                                 if (progressTotal > 1) {
@@ -450,12 +369,7 @@ internal fun ArtworkPickerDialog(
                                 onClick = {
                                     saving = true
                                     scope.launch {
-                                        val normalized = when (activePreview) {
-                                            is SelectedCoverPreview.Remote ->
-                                                ArtworkSearchRepository.fetchAndNormalizeJpeg(activePreview.candidate.fullUrl)
-                                            is SelectedCoverPreview.LocalUri ->
-                                                ArtworkSearchRepository.decodeAndNormalizeJpeg(context, activePreview.uri)
-                                        }
+                                        val normalized = ArtworkSearchRepository.decodeAndNormalizeJpeg(context, activePreview)
                                         if (normalized == null) {
                                             saving = false
                                             Toast.makeText(context, R.string.artwork_update_failed, Toast.LENGTH_SHORT).show()
@@ -479,82 +393,6 @@ internal fun ArtworkPickerDialog(
                             }
                         }
                     } else {
-                        // Search bar
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = {
-                                Text(
-                                    stringResource(R.string.search_artwork_hint),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
-                            singleLine = true,
-                            enabled = !saving,
-                            trailingIcon = {
-                                IconButton(onClick = { runSearch(query) }, enabled = !searching && query.isNotBlank()) {
-                                    Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
-                                }
-                            },
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { runSearch(query) }),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = scheme.primary,
-                                unfocusedBorderColor = if (useGlass) GLASS_EDGE_COLOR else scheme.outline,
-                                focusedTextColor = scheme.onSurface,
-                                unfocusedTextColor = scheme.onSurface,
-                                cursorColor = scheme.primary,
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-
-                        Spacer(Modifier.height(10.dp))
-
-                        // Source filter pills (ReChord monochrome / Liquid Glass style)
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(end = 4.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            item("all") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_all),
-                                    selected = selectedSource == null,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = null },
-                                )
-                            }
-                            item("itunes") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_itunes),
-                                    selected = selectedSource == ArtworkSource.ITUNES,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.ITUNES },
-                                )
-                            }
-                            item("deezer") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_deezer),
-                                    selected = selectedSource == ArtworkSource.DEEZER,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.DEEZER },
-                                )
-                            }
-                            item("ytm") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_ytm),
-                                    selected = selectedSource == ArtworkSource.YOUTUBE_MUSIC,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.YOUTUBE_MUSIC },
-                                )
-                            }
-                        }
-
-                        Spacer(Modifier.height(10.dp))
-
-                        // Manual device upload + optional Reset cover row
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -603,180 +441,17 @@ internal fun ArtworkPickerDialog(
                             }
                         }
 
-                        Spacer(Modifier.height(10.dp))
-
                         if (saving) {
+                            Spacer(Modifier.height(10.dp))
                             LinearProgressIndicator(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = scheme.primary,
                                 trackColor = scheme.onSurface.copy(alpha = 0.14f),
                             )
-                            Spacer(Modifier.height(8.dp))
-                        }
-
-                        // Online results grid
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .heightIn(min = 120.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            when {
-                                searching -> {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(28.dp),
-                                        strokeWidth = 2.5.dp,
-                                        color = scheme.primary,
-                                    )
-                                }
-                                filteredResults.isEmpty() -> {
-                                    Text(
-                                        text = if (hasSearched) stringResource(R.string.artwork_no_results) else "",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = scheme.onSurfaceVariant,
-                                    )
-                                }
-                                else -> {
-                                    LazyVerticalGrid(
-                                        columns = GridCells.Adaptive(minSize = 104.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier.fillMaxSize(),
-                                    ) {
-                                        items(filteredResults, key = { it.id }) { candidate ->
-                                            ArtworkCandidateTile(
-                                                candidate = candidate,
-                                                onClick = { preview = SelectedCoverPreview.Remote(candidate) },
-                                            )
-                                        }
-                                    }
-                                }
-                            }
                         }
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ArtworkSourcePill(
-    label: String,
-    selected: Boolean,
-    useGlass: Boolean,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val bg = when {
-        selected -> scheme.primary
-        useGlass -> glassIndicatorColor()
-        else -> scheme.onSurface.copy(alpha = 0.08f)
-    }
-    val fg = if (selected) scheme.onPrimary else scheme.onSurfaceVariant
-    val borderColor = when {
-        selected -> scheme.primary
-        useGlass -> GLASS_EDGE_COLOR
-        else -> scheme.outline
-    }
-    Box(
-        modifier = Modifier
-            .heightIn(min = 36.dp)
-            .clip(CircleShape)
-            .background(bg)
-            .then(if (!selected && useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier)
-            .border(if (useGlass && !selected) GLASS_EDGE_WIDTH else 1.dp, borderColor, CircleShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = fg,
-            maxLines = 1,
-            softWrap = false,
-        )
-    }
-}
-
-@Composable
-private fun ArtworkCandidateTile(
-    candidate: ArtworkCandidate,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(scheme.surfaceVariant),
-        ) {
-            AsyncImage(
-                model = candidate.previewUrl,
-                contentDescription = candidate.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            val badge = buildString {
-                append(sourceBadge(candidate.source))
-                if (candidate.width != null && candidate.width > 0) {
-                    append(" · ")
-                    append(candidate.width)
-                }
-            }
-            Text(
-                text = badge,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(5.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .padding(horizontal = 5.dp, vertical = 2.dp),
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = candidate.title,
-            style = MaterialTheme.typography.labelMedium,
-            color = scheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (candidate.subtitle.isNotBlank()) {
-            Text(
-                text = candidate.subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun sourceLabel(source: ArtworkSource): String = when (source) {
-    ArtworkSource.ITUNES -> stringResource(R.string.artwork_source_itunes)
-    ArtworkSource.DEEZER -> stringResource(R.string.artwork_source_deezer)
-    ArtworkSource.YOUTUBE_MUSIC -> stringResource(R.string.artwork_source_ytm)
-}
-
-private fun sourceBadge(source: ArtworkSource): String = when (source) {
-    ArtworkSource.ITUNES -> "iTunes"
-    ArtworkSource.DEEZER -> "Deezer"
-    ArtworkSource.YOUTUBE_MUSIC -> "YTM"
 }
