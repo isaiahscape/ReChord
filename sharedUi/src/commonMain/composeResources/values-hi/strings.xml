@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">वीडियो गानों पर Automix समर्थित नहीं है</string>
     <string name="automix_stopped_in_party">Automix: साथ में सुनें के दौरान बंद</string>
     <string name="autoplay">ऑटोप्ले</string>
-    <string name="autoplay_queue_description">मिलता-जुलता संगीत, आगे चलाने के लिए चुना गया</string>
     <string name="bit_depth">%1$d-बिट</string>
     <string name="cancel">रद्द करें</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,9 @@
     <string name="queue_download">डाउनलोड करें</string>
     <string name="queue_selection_remove">हटाएं</string>
     <string name="queue_add_all_to_playlist">सभी को प्लेलिस्ट में जोड़ें</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">%1$d ट्रैक</item>
+        <item quantity="other">%1$d ट्रैक</item>
+    </plurals>
+    <string name="player_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
 </resources>

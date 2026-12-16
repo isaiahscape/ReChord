@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix não é compatível com faixas em formato de vídeo</string>
     <string name="automix_stopped_in_party">Automix: parado no Ouvir junto</string>
     <string name="autoplay">Reprodução Automática</string>
-    <string name="autoplay_queue_description">Música semelhante, selecionada para tocar a seguir</string>
     <string name="bit_depth">%1$d-bit</string>
     <string name="cancel">Cancelar</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,9 @@
     <string name="queue_download">Baixar</string>
     <string name="queue_selection_remove">Remover</string>
     <string name="queue_add_all_to_playlist">Adicionar todas à playlist</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">%1$d faixa</item>
+        <item quantity="other">%1$d faixas</item>
+    </plurals>
+    <string name="player_add_to_playlist">Adicionar à playlist</string>
 </resources>

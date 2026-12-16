@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix video şarkılarında desteklenmiyor</string>
     <string name="automix_stopped_in_party">Automix: Birlikte dinle sırasında durduruldu</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">Sonra çalmak üzere seçilen benzer müzikler</string>
     <string name="bit_depth">%1$d bit</string>
     <string name="cancel">İptal</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,9 @@
     <string name="queue_download">İndir</string>
     <string name="queue_selection_remove">Kaldır</string>
     <string name="queue_add_all_to_playlist">Tümünü çalma listesine ekle</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">%1$d parça</item>
+        <item quantity="other">%1$d parça</item>
+    </plurals>
+    <string name="player_add_to_playlist">Çalma listesine ekle</string>
 </resources>

@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix tidak didukung pada lagu video</string>
     <string name="automix_stopped_in_party">Automix: dihentikan saat Dengar bersama</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">Musik serupa, dipilih untuk diputar berikutnya</string>
     <string name="bit_depth">%1$d-bit</string>
     <string name="cancel">Batal</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,8 @@
     <string name="queue_download">Unduh</string>
     <string name="queue_selection_remove">Hapus</string>
     <string name="queue_add_all_to_playlist">Tambahkan semua ke playlist</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <string name="player_add_to_playlist">Tambahkan ke playlist</string>
 </resources>

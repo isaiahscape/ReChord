@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix không được hỗ trợ trên các bài hát dạng video</string>
     <string name="automix_stopped_in_party">Automix: đã dừng trong Listen together</string>
     <string name="autoplay">Tự động phát (AutoPlay)</string>
-    <string name="autoplay_queue_description">Nhạc tương tự, được chọn để phát tiếp theo</string>
     <string name="bit_depth">%1$d-bit</string>
     <string name="cancel">Hủy</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,8 @@
     <string name="queue_download">Tải xuống</string>
     <string name="queue_selection_remove">Xóa</string>
     <string name="queue_add_all_to_playlist">Thêm tất cả vào danh sách phát</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d bản nhạc</item>
+    </plurals>
+    <string name="player_add_to_playlist">Thêm vào danh sách phát</string>
 </resources>

@@ -1951,6 +1951,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         PlayerActionRow(
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
+            upNext = remember(queue, queueIndex) { upNextOf(queue, queueIndex) },
             shuffleEnabled = shuffleEnabled,
             repeatMode = repeatMode,
             onToggleLyrics = toggleLyrics,
@@ -1958,6 +1959,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onToggleShuffle = onToggleShuffle,
             onCycleRepeat = onCycleRepeat,
             onOpenOutput = openAudioOutput,
+            onAddToPlaylist = { onQueueAddAllToPlaylist(listOf(song)) },
             compactToFit = compactToFit,
         )
         if (!(sideways && !largeWindow)) {

@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">影片類歌曲不支援 Automix</string>
     <string name="automix_stopped_in_party">Automix：一起聽期間已停止</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">相似音樂，已選定接下來播放</string>
     <string name="bit_depth">%1$d 位</string>
     <string name="cancel">取消</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,8 @@
     <string name="queue_download">下載</string>
     <string name="queue_selection_remove">移除</string>
     <string name="queue_add_all_to_playlist">全部新增到播放列表</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d 首曲目</item>
+    </plurals>
+    <string name="player_add_to_playlist">新增到播放列表</string>
 </resources>

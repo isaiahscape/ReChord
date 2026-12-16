@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix ไม่รองรับเพลงแบบวิดีโอ</string>
     <string name="automix_stopped_in_party">Automix: หยุดทำงานขณะฟังด้วยกัน</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">เพลงที่คล้ายกัน เลือกไว้ให้เล่นต่อไป</string>
     <string name="bit_depth">%1$d บิต</string>
     <string name="cancel">ยกเลิก</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,8 @@
     <string name="queue_download">ดาวน์โหลด</string>
     <string name="queue_selection_remove">นำออก</string>
     <string name="queue_add_all_to_playlist">เพิ่มทั้งหมดลงเพลย์ลิสต์</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d แทร็ก</item>
+    </plurals>
+    <string name="player_add_to_playlist">เพิ่มลงเพลย์ลิสต์</string>
 </resources>

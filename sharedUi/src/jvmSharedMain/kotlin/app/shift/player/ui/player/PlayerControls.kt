@@ -657,16 +657,19 @@ internal fun VolumeRow(
 }
 
 /**
- * Lyrics, the capsule, and the queue — the row both layouts end on.
+ * The row every layout ends on: what plays next, adding the playing song to a
+ * playlist, the lyrics, and where the sound goes. It lies on the player with
+ * nothing behind it.
  *
- * The capsule swaps: output normally, the two playback modes while
- * the queue is up, since that is when they are what you are about to reach for.
- * It stays centred between the two glyphs either way.
+ * With the queue up, the next song is already in view: its place goes to the
+ * two playback modes, and the output's to the glyph that puts the queue away.
+ * The lyrics glyph holds still between the two.
  */
 @Composable
 internal fun PlayerActionRow(
     lyricsOpen: Boolean,
     queueOpen: Boolean,
+    upNext: UpNext,
     shuffleEnabled: Boolean,
     repeatMode: Int,
     onToggleLyrics: () -> Unit,
@@ -674,54 +677,70 @@ internal fun PlayerActionRow(
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onOpenOutput: () -> Unit,
-    showModesInActionRow: Boolean = true,
+    onAddToPlaylist: () -> Unit,
     compactToFit: Boolean = false,
 ) {
-    // Just the output glyph in the middle.
-    val showModes = queueOpen && showModesInActionRow
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val segmentWidth = if (compactToFit) {
-            ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 1.dp) / 2)
-                .coerceIn(BOTTOM_ACTION_SIZE, PILL_SEGMENT_WIDTH)
-        } else {
-            PILL_SEGMENT_WIDTH
-        }
-        // Sized for the wider of the two capsules — the two-up one — whether
-        // that or the output one is up, so the lyrics and queue glyphs
-        // hold still as they swap.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.align(Alignment.CenterStart)) {
-                BottomGlyph(
-                    icon = ShiftIcons.LyricsQuote,
-                    contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
-                    // Lyrics and the queue are two things to show in one place, so
-                    // opening either closes the other; lit to say which is up.
-                    onClick = onToggleLyrics,
-                    highlighted = lyricsOpen,
-                )
-            }
+        val room = maxWidth - BOTTOM_ACTION_SIZE * 2
+        val segmentWidth = ((room - 9.dp) / 2).coerceIn(32.dp, PILL_SEGMENT_WIDTH)
+        val showAdd = room >= BOTTOM_ACTION_SIZE * 2
+        val coverOnly = compactToFit || maxWidth < UP_NEXT_TEXT_MIN_WIDTH
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AnimatedContent(
-                targetState = showModes,
+                targetState = queueOpen,
                 transitionSpec = {
                     (fadeIn(tween(180, delayMillis = 140)) togetherWith fadeOut(tween(140)))
-                        // Unclipped: the capsule's own rounded ends are what
-                        // the eye follows through the width change, and the
-                        // default clip cuts them square while it happens.
                         .using(SizeTransform(clip = false) { _, _ -> tween(220) })
                 },
-                label = "playerBottomPill",
-            ) { showQueueModes ->
-                if (showQueueModes) {
-                    // Spaced the same as the output capsule, so the two
-                    // read as one control growing a segment.
-                    PlayerQueueModes(
-                        shuffleEnabled, repeatMode,
-                        onToggleShuffle, onCycleRepeat,
-                        segmentWidth = segmentWidth,
+                contentAlignment = Alignment.CenterStart,
+                label = "playerBottomStart",
+                modifier = Modifier.weight(1f),
+            ) { modes ->
+                if (modes) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        PlayerQueueModes(
+                            shuffleEnabled, repeatMode,
+                            onToggleShuffle, onCycleRepeat,
+                            segmentWidth = segmentWidth,
+                        )
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        UpNextSlot(
+                            upNext = upNext,
+                            coverOnly = coverOnly,
+                            onClick = onToggleQueue,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (showAdd) {
+                            BottomGlyph(
+                                icon = ShiftIcons.Plus,
+                                contentDescription = stringResource(Res.string.player_add_to_playlist),
+                                onClick = onAddToPlaylist,
+                            )
+                        }
+                    }
+                }
+            }
+            BottomGlyph(
+                icon = ShiftIcons.LyricsQuote,
+                contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
+                // Lyrics and the queue are two things to show in one place, so
+                // opening either closes the other; lit to say which is up.
+                onClick = onToggleLyrics,
+                highlighted = lyricsOpen,
+            )
+            Crossfade(
+                targetState = queueOpen,
+                animationSpec = tween(180),
+                label = "playerBottomEnd",
+            ) { open ->
+                if (open) {
+                    BottomGlyph(
+                        icon = ShiftIcons.Queue,
+                        contentDescription = stringResource(Res.string.up_next),
+                        onClick = onToggleQueue,
+                        highlighted = true,
                     )
                 } else {
                     val output = rememberOutputGlyph()
@@ -733,18 +752,12 @@ internal fun PlayerActionRow(
                     )
                 }
             }
-            Box(Modifier.align(Alignment.CenterEnd)) {
-                BottomGlyph(
-                    icon = ShiftIcons.Queue,
-                    contentDescription = stringResource(Res.string.up_next),
-                    onClick = onToggleQueue,
-                    highlighted = queueOpen,
-                    haptic = if (queueOpen) Haptic.Tap else Haptic.Expand,
-                )
-            }
         }
     }
 }
+
+/** Narrower than this, the next song is its cover alone. */
+private val UP_NEXT_TEXT_MIN_WIDTH = 260.dp
 
 @Composable
 internal fun PlayerQueueModes(
@@ -1062,10 +1075,6 @@ private val PILL_OUTPUT_BUDS_SIZE = 29.dp
 
 /** What a segment's glyph is drawn at when it has no optical quirk to correct. */
 private val PILL_ICON_SIZE = 24.dp
-
-/** How wide a capsule of [segments] comes out, dividers included. */
-private fun pillWidth(segments: Int, segmentWidth: Dp = PILL_SEGMENT_WIDTH): Dp =
-    segmentWidth * segments + 1.dp * (segments - 1)
 
 /**
  * A row of controls joined into one capsule.

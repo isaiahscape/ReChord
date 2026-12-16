@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">動画の曲では Automix はサポートされていません</string>
     <string name="automix_stopped_in_party">Automix: 一緒に聴く中は停止</string>
     <string name="autoplay">AutoPlay</string>
-    <string name="autoplay_queue_description">次に再生される、似た曲</string>
     <string name="bit_depth">%1$dビット</string>
     <string name="cancel">キャンセル</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,8 @@
     <string name="queue_download">ダウンロード</string>
     <string name="queue_selection_remove">削除</string>
     <string name="queue_add_all_to_playlist">すべてプレイリストに追加</string>
+    <plurals name="queue_track_count">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <string name="player_add_to_playlist">プレイリストに追加</string>
 </resources>

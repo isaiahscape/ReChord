@@ -10,7 +10,6 @@
     <string name="automix_not_supported_video">Automix אינו נתמך בקטעי וידאו</string>
     <string name="automix_stopped_in_party">Automix: הופסק בהאזנה ביחד</string>
     <string name="autoplay">הפעלה אוטומטית</string>
-    <string name="autoplay_queue_description">מוזיקה דומה, נבחרה להתנגן בהמשך</string>
     <string name="bit_depth">%1$d-ביט</string>
     <string name="cancel">ביטול</string>
     <string name="cast">Cast</string>
@@ -198,4 +197,9 @@
     <string name="queue_download">הורדה</string>
     <string name="queue_selection_remove">הסר</string>
     <string name="queue_add_all_to_playlist">הוספת הכול לפלייליסט</string>
+    <plurals name="queue_track_count">
+        <item quantity="one">רצועה %1$d</item>
+        <item quantity="other">%1$d רצועות</item>
+    </plurals>
+    <string name="player_add_to_playlist">הוספה לפלייליסט</string>
 </resources>
