@@ -11,8 +11,7 @@
   </p>
 </div>
 
-> [!IMPORTANT]
-> **Built on [BitChord](https://github.com/kushagrasinghx/BitChord) and [ReChord](https://github.com/dabestakoh/ReChord).** Shift is a free, open-source modified version of **ReChord** by [@dabestakoh](https://github.com/dabestakoh), which added audiophile audio, local Hi-Res tools, Now Playing skins and DAP/car layouts to **BitChord** by [**Kushagra Singh (`@kushagrasinghx`)**](https://github.com/kushagrasinghx) and [contributors](MAINTAINERS.md). BitChord is the foundation of everything here; the core architecture and original credit belong to its creator and contributors. Changed in 2026 by [@isaiahscape](https://github.com/isaiahscape).
+Drop the needle, shift the mood.
 
 ## Screenshots
 
