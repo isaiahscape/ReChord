@@ -3,6 +3,7 @@ package com.music.bitchord.data.spotify
 import android.content.Context
 import android.content.SharedPreferences
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.stats.mergeImported
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
@@ -158,6 +159,15 @@ object LocalPlaylistStore {
     fun getPlaylist(id: String): LocalPlaylist? {
         val cleanId = id.removePrefix("local:playlist:").removePrefix("VL")
         return _playlists.value.firstOrNull { it.id == cleanId || it.id == id || it.browseId == id }
+    }
+
+    /** Takes in the playlists of a backup. See [mergeImported]. */
+    @Synchronized
+    fun restore(incoming: List<LocalPlaylist>) {
+        if (incoming.isEmpty()) return
+        val updated = mergeImported(_playlists.value, incoming)
+        _playlists.value = updated
+        persist(updated)
     }
 
     private fun persist(list: List<LocalPlaylist>) {

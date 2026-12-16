@@ -3,6 +3,7 @@ package com.music.bitchord.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.stats.mergeOffline
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -263,6 +264,11 @@ object OfflinePlaylists {
             }
         }
         return changed
+    }
+
+    /** Takes in the playlists of a backup. See [mergeOffline]. */
+    fun restore(incoming: List<OfflinePlaylist>) {
+        if (incoming.isNotEmpty()) mutate { mergeOffline(it, incoming) }
     }
 
     fun isSourceDismissed(sourceKey: String): Boolean = synchronized(lock) { sourceKey in dismissedSources }

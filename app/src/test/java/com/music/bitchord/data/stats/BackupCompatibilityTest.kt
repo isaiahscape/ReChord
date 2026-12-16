@@ -1,5 +1,9 @@
 package com.music.bitchord.data.stats
 
+import com.music.bitchord.data.OfflinePlaylist
+import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.spotify.LocalPlaylist
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -73,6 +77,81 @@ class BackupCompatibilityTest {
         val fork = Backup.decodeBackup(forkJson)
         assertEquals("auris", fork.app)
         assertEquals(4, fork.settings["crossfade_seconds"]?.decoded())
+    }
+
+    private fun song(uri: String, title: String = uri, cover: String? = null) =
+        Song(videoId = uri, title = title, artist = "Artist", thumbnailUrl = cover, localUri = uri, trackNumber = 3)
+
+    @Test
+    fun `playlists survive the file`() {
+        val own = OfflinePlaylist(
+            id = "p1",
+            title = "Road",
+            songs = listOf(song("content://media/external/audio/media/7", "Seven")),
+            sourceKey = "/Music/road.m3u",
+            sourceModifiedMs = 42L,
+            userModified = true,
+            customCoverPath = "/data/user/0/x/files/custom_art/p1.jpg",
+        )
+        val imported = LocalPlaylist(
+            id = "sp_local_1",
+            title = "Imported",
+            songs = listOf(Song(videoId = "abc", title = "A", artist = "B", thumbnailUrl = "https://example.com/a.jpg", isVideo = true)),
+        )
+        val decoded = Backup.decodeBackup(
+            Backup.encodeBackup(
+                Backup.BackupFile(
+                    playlists = listOf(BackupPlaylist.of(own)),
+                    importedPlaylists = listOf(BackupPlaylist.of(imported)),
+                ),
+            ),
+        )
+        assertEquals(listOf(own.copy(customCoverPath = null)), decoded.playlists.map { it.toOffline() })
+        assertEquals(listOf(imported), decoded.importedPlaylists.map { it.toImported() })
+    }
+
+    @Test
+    fun `a cover inside the old app is not carried over`() {
+        assertEquals(null, BackupSong.of(song("a", cover = "file:///data/user/0/x/files/a.jpg")).thumbnailUrl)
+        assertEquals("content://art/1", BackupSong.of(song("a", cover = "content://art/1")).thumbnailUrl)
+    }
+
+    @Test
+    fun `restoring joins likes and keeps what only this device has`() {
+        fun liked(vararg uris: String) = OfflinePlaylist(OfflinePlaylists.LIKED_ID, "Liked", uris.map { song(it) })
+        val here = listOf(
+            liked("a", "b"),
+            OfflinePlaylist("mine", "Mine", listOf(song("x"))),
+            OfflinePlaylist("both", "Here", listOf(song("x")), customCoverPath = "/cover.jpg"),
+            OfflinePlaylist("scan2", "Scanned", listOf(song("x")), sourceKey = "/Music/a.m3u"),
+        )
+        val file = listOf(
+            liked("b", "c"),
+            OfflinePlaylist("both", "File", listOf(song("y"))),
+            OfflinePlaylist("scan1", "Edited", listOf(song("y")), sourceKey = "/Music/a.m3u", userModified = true),
+            OfflinePlaylist("new", "New", listOf(song("z"))),
+        )
+        val merged = mergeOffline(here, file)
+
+        assertEquals(listOf("liked", "mine", "both", "scan1", "new"), merged.map { it.id })
+        assertEquals(listOf("a", "b", "c"), merged[0].songs.map { it.localUri })
+        assertEquals("File", merged[2].title)
+        assertEquals("/cover.jpg", merged[2].customCoverPath)
+        assertEquals("Edited", merged[3].title)
+        assertEquals(here, mergeOffline(here, emptyList()))
+    }
+
+    @Test
+    fun `restoring imported playlists replaces by id and adds the rest`() {
+        val here = listOf(LocalPlaylist("1", "Here", emptyList()), LocalPlaylist("2", "Only here", emptyList()))
+        val file = listOf(LocalPlaylist("1", "File", emptyList()), LocalPlaylist("3", "Only file", emptyList()))
+        assertEquals(listOf("File", "Only here", "Only file"), mergeImported(here, file).map { it.title })
+    }
+
+    @Test
+    fun `a file whose playlists are broken is refused whole`() {
+        val broken = """{"app": "rechord", "version": 1, "settings": {}, "playlists": [{"title": "no id"}]}"""
+        assertTrue(runCatching { Backup.decodeBackup(broken) }.isFailure)
     }
 
     @Test

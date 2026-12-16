@@ -3,8 +3,10 @@ package com.music.bitchord.data.stats
 import android.content.Context
 import android.net.Uri
 import com.music.bitchord.BuildConfig
+import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.SearchHistory
+import com.music.bitchord.data.spotify.LocalPlaylistStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -26,8 +28,8 @@ import java.time.format.DateTimeFormatter
  *
  * ## What is in it
  *
- * Every preference except credentials (see [AppSettings.exportPrefs]), and every
- * month of listening. Not the audio cache, the downloads or the artwork: those
+ * Every preference except credentials (see [AppSettings.exportPrefs]), every
+ * month of listening, and the playlists kept on the device with the likes. Not the audio cache, the downloads or the artwork: those
  * are megabytes that re-fetch themselves, and a backup that is mostly cache is
  * one nobody keeps.
  *
@@ -79,6 +81,8 @@ object Backup {
                 }.toMap(),
                 listening = buckets,
                 localViewPrefs = localView,
+                playlists = OfflinePlaylists.playlists.value.map(BackupPlaylist::of),
+                importedPlaylists = LocalPlaylistStore.playlists.value.map(BackupPlaylist::of),
             )
             val text = encodeBackup(file)
             context.contentResolver.openOutputStream(target, "wt")
@@ -102,7 +106,9 @@ object Backup {
             rawApp.equals("bitchord", ignoreCase = true)
         val hasPayload = file.settings.isNotEmpty() ||
             file.listening.isNotEmpty() ||
-            file.localViewPrefs.isNotEmpty()
+            file.localViewPrefs.isNotEmpty() ||
+            file.playlists.isNotEmpty() ||
+            file.importedPlaylists.isNotEmpty()
         require(knownApp || hasPayload) {
             "That backup is from another app"
         }
@@ -151,6 +157,8 @@ object Backup {
                     }
                 }.apply()
             }
+            OfflinePlaylists.restore(file.playlists.map { it.toOffline() })
+            LocalPlaylistStore.restore(file.importedPlaylists.map { it.toImported() })
             // Shares AppSettings' preference file, so it has already been
             // overwritten by the line above — it just doesn't know yet.
             SearchHistory.reload()
@@ -192,6 +200,10 @@ object Backup {
         val listening: List<StoredBucket> = emptyList(),
         /** Optional Local Music view/scroll preferences; ignored by BitChord and older builds. */
         val localViewPrefs: Map<String, PrefValue> = emptyMap(),
+        /** The user's own playlists, likes included. Older files have none. */
+        val playlists: List<BackupPlaylist> = emptyList(),
+        /** Playlists brought in from elsewhere. */
+        val importedPlaylists: List<BackupPlaylist> = emptyList(),
     )
 
     /** One preference, with the type it has to be restored as. */
