@@ -457,7 +457,7 @@ private fun DiscordAccountCard(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.outline),
+                        .background(MaterialTheme.colorScheme.outlineVariant),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -601,7 +601,7 @@ private fun RichPresencePreview(
                     Modifier
                         .size(84.dp)
                         .clip(artShape)
-                        .background(MaterialTheme.colorScheme.outline),
+                        .background(MaterialTheme.colorScheme.outlineVariant),
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -662,7 +662,7 @@ private fun PresenceButton(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.9f))
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.9f))
             .clickable(onClick = onClick)
             .padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
@@ -697,7 +697,7 @@ private fun ProgressLine(positionMs: Long, durationMs: Long) {
                 .fillMaxWidth()
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(MaterialTheme.colorScheme.outline),
+                .background(MaterialTheme.colorScheme.outlineVariant),
         ) {
             Box(
                 Modifier

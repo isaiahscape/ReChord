@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.ui.icons.SfIcons
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -39,7 +40,6 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -1028,7 +1028,7 @@ internal fun BulkSourceImportDialog(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                SoftTextField(
                     value = urls,
                     onValueChange = {
                         urls = it

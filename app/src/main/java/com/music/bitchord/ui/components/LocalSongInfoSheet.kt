@@ -6,9 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -36,7 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -137,7 +135,6 @@ internal fun LocalSongInfoDialog(
                 shape = RoundedCornerShape(24.dp),
                 color = scheme.surface,
                 contentColor = scheme.onSurface,
-                border = BorderStroke(1.dp, scheme.outline),
                 tonalElevation = 0.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -181,7 +178,7 @@ internal fun LocalSongInfoDialog(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = scheme.outline.copy(alpha = 0.6f))
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
                     Spacer(Modifier.height(8.dp))
 
                     // Scrollable detail sections
@@ -282,11 +279,10 @@ internal fun LocalSongInfoDialog(
                                 modifier = Modifier.size(20.dp),
                             )
                         }
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { editingTags = true },
                             shape = CircleShape,
-                            border = BorderStroke(1.dp, scheme.outline),
-                            colors = ButtonDefaults.outlinedButtonColors(
+                            colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = scheme.onSurface.copy(alpha = 0.06f),
                                 contentColor = scheme.onSurface,
                             ),
@@ -319,7 +315,7 @@ private fun InfoSectionCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(scheme.onSurface.copy(alpha = 0.06f))
-            .border(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+            .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

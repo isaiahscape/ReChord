@@ -4,9 +4,8 @@ import android.content.Intent
 import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.music.bitchord.ui.components.thinEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +50,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -191,7 +190,6 @@ internal fun LocalFolderPickerDialog(
                 shape = dialogShape,
                 color = scheme.surface,
                 contentColor = scheme.onSurface,
-                border = BorderStroke(1.dp, scheme.outline),
                 tonalElevation = 0.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -376,7 +374,7 @@ internal fun LocalFolderPickerDialog(
                                 Spacer(Modifier.height(8.dp))
                                 selectedPane(Modifier.fillMaxWidth())
                                 Spacer(Modifier.height(10.dp))
-                                HorizontalDivider(color = scheme.outline.copy(alpha = 0.6f))
+                                HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
                                 Spacer(Modifier.height(10.dp))
                                 browser(Modifier.fillMaxWidth())
                             }
@@ -445,14 +443,14 @@ private fun ModeChip(
     val scheme = MaterialTheme.colorScheme
     val bg = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.07f)
     val fg = if (selected) scheme.onPrimary else scheme.onSurfaceVariant
-    val borderColor = if (selected) scheme.primary else scheme.outline
+    val borderColor = if (selected) scheme.primary else scheme.outlineVariant
     Row(
         modifier = modifier
             .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(bg)
             .then(if (!selected) Modifier.liquidGlassRim(CircleShape) else Modifier)
-            .border(1.dp, borderColor, CircleShape)
+            .thinEdge(1.dp, borderColor, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -498,7 +496,7 @@ private fun SelectedFoldersPane(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(scheme.onSurface.copy(alpha = 0.06f))
-                    .border(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                    .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                     .padding(14.dp),
             ) {
                 Text(
@@ -522,7 +520,7 @@ private fun SelectedFoldersPane(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(scheme.onSurface.copy(alpha = 0.07f))
-                            .border(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                             .heightIn(min = 44.dp)
                             .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -570,7 +568,7 @@ private fun SelectedFoldersPane(
                                 checkedBorderColor = scheme.primary,
                                 uncheckedThumbColor = scheme.onSurfaceVariant,
                                 uncheckedTrackColor = scheme.onSurface.copy(alpha = 0.14f),
-                                uncheckedBorderColor = scheme.outline,
+                                uncheckedBorderColor = scheme.outlineVariant,
                             ),
                         )
                         IconButton(onClick = { onRemove(folder) }, modifier = Modifier.size(40.dp)) {
@@ -609,7 +607,7 @@ private fun ExcludeFoldersHeader(count: Int, expanded: Boolean, onToggle: () -> 
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(scheme.onSurface.copy(alpha = 0.07f))
-            .border(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+            .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
             .clickable(onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -650,14 +648,13 @@ private fun FolderBrowserPane(
     val scheme = MaterialTheme.colorScheme
     Column(modifier = modifier) {
         if (safAvailable) {
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = onLaunchSaf,
                 shape = CircleShape,
-                colors = ButtonDefaults.outlinedButtonColors(
+                colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = scheme.onSurface.copy(alpha = 0.06f),
                     contentColor = scheme.onSurface,
                 ),
-                border = BorderStroke(1.dp, scheme.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
@@ -692,13 +689,13 @@ private fun FolderBrowserPane(
                     val selected = idx == currentVolumeIndex
                     val bg = if (selected) scheme.primary else scheme.onSurface.copy(alpha = 0.06f)
                     val fg = if (selected) scheme.onPrimary else scheme.onSurfaceVariant
-                    val border = if (selected) scheme.primary else scheme.outline
+                    val border = if (selected) scheme.primary else scheme.outlineVariant
                     Row(
                         modifier = Modifier
                             .heightIn(min = 38.dp)
                             .clip(CircleShape)
                             .background(bg)
-                            .border(1.dp, border, CircleShape)
+                            .thinEdge(1.dp, border, CircleShape)
                             .clickable { onSelectVolume(idx) }
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -732,7 +729,7 @@ private fun FolderBrowserPane(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(scheme.onSurface.copy(alpha = 0.07f))
-                    .border(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                    .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

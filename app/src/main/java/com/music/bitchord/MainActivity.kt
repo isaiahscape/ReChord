@@ -87,6 +87,8 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Upgrade
 import com.music.bitchord.data.listentogether.ServerConnectionState
+import com.music.bitchord.ui.expressive.ExpressiveBars
+import com.music.bitchord.ui.expressive.MiniPlayerControls
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -253,8 +255,6 @@ import com.music.bitchord.ui.components.TopFadeBlur
 import com.music.bitchord.ui.components.FloatingBarsTapGuard
 import com.music.bitchord.ui.components.BottomTab
 import com.music.bitchord.ui.components.FLOATING_BAR_MAX_WIDTH
-import com.music.bitchord.ui.components.FloatingBottomBar
-import com.music.bitchord.ui.components.GlassNavBar
 import com.music.bitchord.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
 import com.music.bitchord.ui.components.FrostedTopBar
 import com.music.bitchord.ui.components.GlassMotion
@@ -270,7 +270,6 @@ import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.ui.components.ChoiceAlert
 import com.music.bitchord.ui.components.ListenBrainzTokenAlert
-import com.music.bitchord.ui.components.MiniPlayer
 import com.music.bitchord.ui.components.QueueActionNotice
 import com.music.bitchord.ui.components.QueueActionNoticeHost
 import com.music.bitchord.ui.components.TopBarSettingsButton
@@ -420,9 +419,9 @@ class MainActivity : AppCompatActivity() {
             val darkTheme = when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
-                ThemeMode.DARK, ThemeMode.AMOLED -> true
+                ThemeMode.DARK -> true
             }
-            BitChordTheme(darkTheme = darkTheme, amoled = theme == ThemeMode.AMOLED, font = appFont) {
+            BitChordTheme(darkTheme = darkTheme, font = appFont) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -2733,7 +2732,6 @@ private fun BitChordApp(
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
                     artworkPageChrome = true,
-                    backButtonHazeState = hazeState,
                     trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
                     // Search has no large in-list header to hand the title back to —
                     // the field takes that space — so its bar title is always up.
@@ -3050,141 +3048,50 @@ private fun BitChordApp(
                 } else {
                     null
                 }
-                if (glassActive && !landscapeChrome(windowWidth, windowHeight)) Column(
+                val sideBySideChrome = landscapeChrome(windowWidth, windowHeight) && player.song != null
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(com.music.bitchord.ui.components.horizontalSafeInsets)
-                        .widthIn(max = FLOATING_BAR_MAX_WIDTH)
+                        // Capped and centred rather than run to the page's edges
+                        // — see [FLOATING_BAR_MAX_WIDTH]. On wide, short landscape
+                        // screens (e.g. car head-units), widen the cap so tabs and
+                        // mini-player sit side-by-side in one compact row.
+                        .widthIn(max = chromeMaxWidth(sideBySideChrome, windowWidth))
                         .fillMaxWidth()
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Isolated {
                         QueueActionNoticeHost(queueNotice)
-                        // Liquid glass replaces the two stacked bars with the single
-                        // component they are stacked to imitate: the now playing
-                        // controls dock into the tab bar rather than riding above it,
-                        // and the pair folds together on scroll. See [GlassNavBar].
-                        GlassNavBar(
+                        ExpressiveBars(
                             tabs = tabs,
                             selectedIndex = selectedBarIndex,
                             onTabSelected = onTabSelected,
-                            scrollConnection = navBarScroll,
-                            song = player.song,
-                            isPlaying = player.isPlaying,
-                            isLoading = playPauseBusy,
-                            animationsActive = !showNowPlaying,
-                            onPlayPause = {
-                                togglePlayPause()
-                            },
-                            onNext = { controller?.seekToNextMediaItem() },
-                            onPrevious = { controller?.seekToPrevious() },
-                            onExpand = if (reducePlayerMotion) {
-                                { showNowPlaying = true }
-                            } else {
-                                playerSheetMotion::open
-                            },
-                            controlsLocked = controlsLocked,
-                            onBlockedControl = showHostOnlyNotice,
-                            dock = activeDock,
-                            pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                            modifier = Modifier.fillMaxWidth(),
                             onActiveTabTap = onActiveTabTap,
-                            autoMixArtwork = miniArtwork,
+                            mini = MiniPlayerControls(
+                                song = player.song,
+                                isPlaying = player.isPlaying,
+                                isLoading = playPauseBusy,
+                                position = player.position,
+                                durationMs = player.durationMs,
+                                onPlayPause = { togglePlayPause() },
+                                onNext = { controller?.seekToNextMediaItem() },
+                                onPrevious = { controller?.seekToPrevious() },
+                                onExpand = if (reducePlayerMotion) {
+                                    { showNowPlaying = true }
+                                } else {
+                                    playerSheetMotion::open
+                                },
+                                locked = controlsLocked,
+                                onBlocked = showHostOnlyNotice,
+                                dock = activeDock,
+                                pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                                active = !showNowPlaying,
+                                autoMixArtwork = miniArtwork,
+                            ),
+                            sideBySide = sideBySideChrome,
                         )
-                    }
-                } else {
-                    val sideBySideChrome = landscapeChrome(windowWidth, windowHeight) && player.song != null
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(com.music.bitchord.ui.components.horizontalSafeInsets)
-                            // Capped and centred rather than run to the page's edges
-                            // — see [FLOATING_BAR_MAX_WIDTH]. On wide, short landscape
-                            // screens (e.g. car head-units), widen the cap so tabs and
-                            // mini-player sit side-by-side in one compact row.
-                            .widthIn(max = chromeMaxWidth(sideBySideChrome, windowWidth))
-                            .fillMaxWidth()
-                            .onSizeChanged { floatingBarsHeight.intValue = it.height },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Isolated {
-                            QueueActionNoticeHost(queueNotice)
-                            if (sideBySideChrome) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.Bottom,
-                                ) {
-                                    FloatingBottomBar(
-                                        tabs = tabs,
-                                        selectedIndex = selectedBarIndex,
-                                        hazeState = hazeState,
-                                        onTabSelected = onTabSelected,
-                                        onActiveTabTap = onActiveTabTap,
-                                        modifier = Modifier.weight(if (tabs.size >= 5) 1.18f else 1.08f),
-                                    )
-                                    player.song?.let { song ->
-                                        MiniPlayer(
-                                            song = song,
-                                            isPlaying = player.isPlaying,
-                                            isLoading = playPauseBusy,
-                                            animationsActive = !showNowPlaying,
-                                            hazeState = hazeState,
-                                            onPlayPause = { togglePlayPause() },
-                                            onNext = { controller?.seekToNextMediaItem() },
-                                            onPrevious = { controller?.seekToPrevious() },
-                                            onExpand = if (reducePlayerMotion) {
-                                                { showNowPlaying = true }
-                                            } else {
-                                                playerSheetMotion::open
-                                            },
-                                            controlsLocked = controlsLocked,
-                                            onBlockedControl = showHostOnlyNotice,
-                                            dock = activeDock,
-                                            pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                                            modifier = Modifier
-                                                .weight(if (tabs.size >= 5) 0.82f else 0.92f)
-                                                .windowInsetsPadding(com.music.bitchord.ui.components.floatingBarInsets)
-                                                .padding(bottom = com.music.bitchord.ui.components.NAV_BAR_LIFT),
-                                            autoMixArtwork = miniArtwork,
-                                        )
-                                    }
-                                }
-                            } else {
-                                player.song?.let { song ->
-                                    MiniPlayer(
-                                        song = song,
-                                        isPlaying = player.isPlaying,
-                                        isLoading = playPauseBusy,
-                                        animationsActive = !showNowPlaying,
-                                        hazeState = hazeState,
-                                        onPlayPause = {
-                                            togglePlayPause()
-                                        },
-                                        onNext = { controller?.seekToNextMediaItem() },
-                                        onPrevious = { controller?.seekToPrevious() },
-                                        onExpand = if (reducePlayerMotion) {
-                                            { showNowPlaying = true }
-                                        } else {
-                                            playerSheetMotion::open
-                                        },
-                                        controlsLocked = controlsLocked,
-                                        onBlockedControl = showHostOnlyNotice,
-                                        dock = activeDock,
-                                        pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        autoMixArtwork = miniArtwork,
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                }
-                                FloatingBottomBar(
-                                    tabs = tabs,
-                                    selectedIndex = selectedBarIndex,
-                                    hazeState = hazeState,
-                                    onTabSelected = onTabSelected,
-                                    onActiveTabTap = onActiveTabTap,
-                                )
-                            }
-                        }
                     }
                 }
             }

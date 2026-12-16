@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -36,7 +37,13 @@ fun HiResBadge(
 ) {
     Row(
         modifier = modifier
-            .border(1.dp, tint.copy(alpha = 0.72f), CircleShape)
+            .then(
+                if (LocalThinEdges.current) {
+                    Modifier.border(1.dp, tint.copy(alpha = 0.72f), CircleShape)
+                } else {
+                    Modifier.background(tint.copy(alpha = 0.14f), CircleShape)
+                },
+            )
             .padding(horizontal = 5.dp, vertical = 1.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),

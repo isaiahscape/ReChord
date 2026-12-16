@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
@@ -26,7 +27,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.data.settings.AppBackground
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.components.LocalThinEdges
 
 // Apple Music's signature red. No longer the primary accent, but kept for the
 // spots (Replay's rank badge) that want that specific red regardless of theme.
@@ -190,15 +195,21 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
     labelSmall = labelSmall.copy(fontFamily = family),
 )
 
+/**
+ * The app's root theme: [ExpressiveTheme], with what [PlayerTheme] needs laid by
+ * for Now Playing to pick up.
+ */
 @Composable
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
-    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val background by AppSettings.appBackground.collectAsStateWithLifecycle()
+    // What the AMOLED theme was: Dark on black.
+    val amoled = darkTheme && background == AppBackground.BLACK_AND_WHITE
     CompositionLocalProvider(LocalPlayerLook provides PlayerLook(darkTheme, amoled, font)) {
-        PlayerTheme(content)
+        ExpressiveTheme(darkTheme, content)
     }
 }
 
@@ -227,9 +238,11 @@ fun PlayerTheme(content: @Composable () -> Unit) {
             AppFont.LEGACY -> LegacyTypography
         },
     ) {
-        CompositionLocalProvider(LocalContentColor provides scheme.onBackground) {
-            content()
-        }
+        CompositionLocalProvider(
+            LocalContentColor provides scheme.onBackground,
+            LocalThinEdges provides true,
+            content = content,
+        )
     }
 }
 

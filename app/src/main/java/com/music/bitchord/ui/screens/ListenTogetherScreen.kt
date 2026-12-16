@@ -783,9 +783,9 @@ private fun CodeCell(
     // first, or the lit one is not "the cell you are on", it is the only cell.
     val ring by animateColorAsState(
         targetValue = when {
-            !enabled -> MaterialTheme.colorScheme.outline
+            !enabled -> MaterialTheme.colorScheme.outlineVariant
             active -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.outline
+            else -> MaterialTheme.colorScheme.outlineVariant
         },
         label = "party code cell ring",
     )

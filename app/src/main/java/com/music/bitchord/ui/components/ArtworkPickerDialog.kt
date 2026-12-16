@@ -7,9 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -235,12 +233,8 @@ internal fun ArtworkPickerDialog(
                     .heightIn(max = dialogMaxHeight)
                     .then(if (useGlass) Modifier.liquidGlassRim(dialogShape) else Modifier),
                 shape = dialogShape,
-                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surface,
+                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
-                border = BorderStroke(
-                    if (useGlass) GLASS_EDGE_WIDTH else 1.dp,
-                    if (useGlass) GLASS_EDGE_COLOR else scheme.outline,
-                ),
                 tonalElevation = 0.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -318,7 +312,7 @@ internal fun ArtworkPickerDialog(
                                     .size(if (isLandscape) 156.dp else 220.dp)
                                     .clip(RoundedCornerShape(16.dp))
                                     .background(scheme.surfaceVariant)
-                                    .border(1.dp, scheme.outline, RoundedCornerShape(16.dp)),
+                                    .thinEdge(1.dp, scheme.outlineVariant, RoundedCornerShape(16.dp)),
                             ) {
                                 AsyncImage(
                                     model = activePreview,
@@ -399,14 +393,14 @@ internal fun ArtworkPickerDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val pillBg = if (useGlass) glassIndicatorColor() else scheme.onSurface.copy(alpha = 0.09f)
-                            val pillBorder = if (useGlass) GLASS_EDGE_COLOR else scheme.outline
+                            val pillBorder = if (useGlass) GLASS_EDGE_COLOR else scheme.outlineVariant
                             Row(
                                 modifier = Modifier
                                     .heightIn(min = 40.dp)
                                     .clip(CircleShape)
                                     .background(pillBg)
                                     .then(if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier)
-                                    .border(if (useGlass) GLASS_EDGE_WIDTH else 1.dp, pillBorder, CircleShape)
+                                    .thinEdge(if (useGlass) GLASS_EDGE_WIDTH else 1.dp, pillBorder, CircleShape)
                                     .clickable(enabled = !saving, onClick = ::launchPhotoPicker)
                                     .padding(horizontal = 14.dp, vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,

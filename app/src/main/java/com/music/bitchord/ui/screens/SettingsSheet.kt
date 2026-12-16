@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.expressive.ExpressiveChoice
+import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
@@ -57,6 +59,9 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOff
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -102,7 +107,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
@@ -112,6 +116,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -178,6 +183,8 @@ import com.music.bitchord.R
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.data.settings.AppAccent
+import com.music.bitchord.data.settings.AppBackground
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.LyricsStyle
 import com.music.bitchord.data.settings.NowPlayingLayout
@@ -1076,13 +1083,14 @@ fun SettingsScreen(
                 val themeTitle = stringResource(R.string.theme)
                 row(themeTitle, "dark mode", "light mode") {
                     SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
-                    SegmentedControl(
+                    ExpressiveChoice(
                         options = ThemeMode.entries.map { it.localizedLabel() },
                         selectedIndex = ThemeMode.entries.indexOf(theme),
                         onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
                         modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
                 }
+                colourRows()
                 val keepScreenOnTitle = stringResource(R.string.keep_screen_on)
                 row(keepScreenOnTitle, "awake", "sleep", "timeout", "display", "now playing", "screen") {
                     KeepScreenOnSettingsRow(keepScreenOnTitle)
@@ -1092,7 +1100,8 @@ fun SettingsScreen(
                     SettingsRow(
                         icon = SfIcons.Font,
                         title = fontTitle,
-                        subtitle = appFont.description(),
+                        // The rest of the app has a typeface of its own.
+                        subtitle = stringResource(R.string.used_in_now_playing),
                         value = appFont.localizedLabel(),
                         onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                     )
@@ -2252,7 +2261,7 @@ fun SettingsScreen(
             onDismissRequest = { showListenBrainzTokenDialog = false },
             title = { Text(stringResource(R.string.listenbrainz_token)) },
             text = {
-                OutlinedTextField(
+                SoftTextField(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
                     label = { Text(stringResource(R.string.api_token)) },
@@ -2622,6 +2631,89 @@ private fun ReplayGainSettingsControls(bitPerfectReady: Boolean) {
     }
 }
 
+/**
+ * The app's own colours. Out here rather than written in place, so they add
+ * nothing to the screen's body; not restartable, because it only collects rows
+ * and has to run again whenever the group does.
+ */
+@NonRestartableComposable
+@Composable
+private fun SettingsGroupScope.colourRows() {
+    val background = stringResource(R.string.app_background)
+    row(background, "colourful", "colorful", "black", "white", "amoled", "oled", "surface") {
+        BackgroundSettingsRow(background)
+    }
+    val accent = stringResource(R.string.accent_colour)
+    row(accent, "colour", "color", "wallpaper", "material you", "dynamic", "black", "white") {
+        AccentSettingsRow(accent)
+    }
+    val matchArt = stringResource(R.string.match_album_art)
+    row(matchArt, "cover", "bottom bar", "navigation", "mini player", "menu", "colour", "color") {
+        MatchAlbumArtSettingsRow(matchArt)
+    }
+}
+
+@Composable
+private fun BackgroundSettingsRow(title: String) {
+    val background by AppSettings.appBackground.collectAsStateWithLifecycle()
+    SettingsRow(
+        icon = Icons.Rounded.Wallpaper,
+        title = title,
+        subtitle = stringResource(R.string.app_background_subtitle),
+    )
+    ExpressiveChoice(
+        options = AppBackground.entries.map { option ->
+            stringResource(
+                when (option) {
+                    AppBackground.COLOURFUL -> R.string.app_background_colourful
+                    AppBackground.BLACK_AND_WHITE -> R.string.black_and_white
+                },
+            )
+        },
+        selectedIndex = background.ordinal,
+        onSelect = { AppSettings.setAppBackground(AppBackground.entries[it]) },
+        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+    )
+}
+
+@Composable
+private fun AccentSettingsRow(title: String) {
+    val accent by AppSettings.appAccent.collectAsStateWithLifecycle()
+    val options = AppAccent.entries.filter { it != AppAccent.WALLPAPER || AppSettings.hasWallpaperColours }
+    SettingsRow(icon = Icons.Rounded.Palette, title = title)
+    ExpressiveChoice(
+        options = options.map { option ->
+            when (option) {
+                AppAccent.WALLPAPER -> stringResource(R.string.accent_wallpaper)
+                AppAccent.RECHORD -> "ReChord"
+                AppAccent.BLACK_AND_WHITE -> stringResource(R.string.black_and_white)
+            }
+        },
+        selectedIndex = options.indexOf(accent),
+        onSelect = { AppSettings.setAppAccent(options[it]) },
+        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+    )
+}
+
+@Composable
+private fun MatchAlbumArtSettingsRow(title: String) {
+    val match by AppSettings.matchAlbumArt.collectAsStateWithLifecycle()
+    val accent by AppSettings.appAccent.collectAsStateWithLifecycle()
+    SettingsRow(
+        icon = Icons.Rounded.ColorLens,
+        title = title,
+        subtitle = stringResource(
+            if (accent == AppAccent.BLACK_AND_WHITE) {
+                R.string.match_album_art_neutral
+            } else {
+                R.string.match_album_art_subtitle
+            },
+        ),
+        trailing = { IosSwitch(checked = match, onCheckedChange = AppSettings::setMatchAlbumArt) },
+        onClick = { AppSettings.setMatchAlbumArt(!match) },
+    )
+}
+
 @Composable
 private fun KeepScreenOnSettingsRow(title: String) {
     val mode by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
@@ -2648,14 +2740,11 @@ private fun KeepScreenOnMode.localizedLabel(): String = stringResource(
 )
 
 @Composable
-private fun ThemeMode.localizedLabel(): String = if (this == ThemeMode.AMOLED) {
-    "AMOLED"
-} else stringResource(
+private fun ThemeMode.localizedLabel(): String = stringResource(
     when (this) {
         ThemeMode.SYSTEM -> R.string.system
         ThemeMode.LIGHT -> R.string.light
         ThemeMode.DARK -> R.string.dark
-        ThemeMode.AMOLED -> error("Handled above")
     },
 )
 
@@ -3043,7 +3132,7 @@ internal fun RowDivider(startInset: Dp = TEXT_INSET) {
     HorizontalDivider(
         modifier = Modifier.padding(start = startInset),
         thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.outlineVariant,
     )
 }
 
@@ -3268,7 +3357,7 @@ internal fun SliderRow(
     val colors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.primary,
         activeTrackColor = MaterialTheme.colorScheme.primary,
-        inactiveTrackColor = MaterialTheme.colorScheme.outline,
+        inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
     )
     Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3935,7 +4024,7 @@ internal fun <T> ChoiceGroup(
                 HorizontalDivider(
                     modifier = Modifier.padding(start = ROW_INSET),
                     thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
             }
             val available = enabled(option)

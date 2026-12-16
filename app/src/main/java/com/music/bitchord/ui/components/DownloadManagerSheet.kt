@@ -280,7 +280,7 @@ fun DownloadManagerPage(
                     Spacer(Modifier.height(8.dp))
                 }
 
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
 

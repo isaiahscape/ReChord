@@ -1,7 +1,6 @@
 package com.music.bitchord.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
@@ -75,12 +73,12 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.playingRowMatcher
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.ui.components.GLASS_EDGE_WIDTH
-import com.music.bitchord.ui.components.LocalLiquidGlassEnabled
+import com.music.bitchord.ui.expressive.ExpressiveTile
+import com.music.bitchord.ui.expressive.GroupGap
+import com.music.bitchord.ui.expressive.TileTone
+import com.music.bitchord.ui.expressive.gridCorners
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.SongRow
-import com.music.bitchord.ui.components.isGlassSupported
-import com.music.bitchord.ui.components.liquidGlassRim
 import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.components.thumbnailBorder
 import androidx.compose.runtime.getValue
@@ -404,20 +402,28 @@ internal fun LazyListScope.localMusicHubItems(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(if (tightPadding) 8.dp else 10.dp),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            rows.forEach { row ->
+            rows.forEachIndexed { rowIndex, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (tightPadding) 8.dp else 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(GroupGap),
                 ) {
-                    row.forEach { tile ->
+                    row.forEachIndexed { column, tile ->
+                        val index = rowIndex * cols + column
                         val title = tile.tab.label()
-                        WalkmanHubTile(
+                        ExpressiveTile(
                             icon = tile.icon,
                             title = title,
                             subtitle = tile.subtitle(),
-                            palette = palette,
+                            corners = gridCorners(index, tiles.size, cols),
+                            // The first leads; the rest take turns, so the page is a set and not a wall.
+                            tone = when {
+                                index == 0 -> TileTone.PRIMARY
+                                index % 3 == 1 -> TileTone.SECONDARY
+                                index % 3 == 2 -> TileTone.TERTIARY
+                                else -> TileTone.PLAIN
+                            },
                             compact = tightPadding,
                             onClick = { onOpenCategory(tile.tab, title) },
                             modifier = Modifier.weight(1f),
@@ -429,75 +435,6 @@ internal fun LazyListScope.localMusicHubItems(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun WalkmanHubTile(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    palette: ArtworkPalette,
-    compact: Boolean = false,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shape = RoundedCornerShape(16.dp)
-    val badgeShape = RoundedCornerShape(10.dp)
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
-    val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val iconAccent = MaterialTheme.colorScheme.primary
-    val surfaceColor = if (useGlass) {
-        palette.onBackground.copy(alpha = if (isLight) 0.045f else 0.05f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val borderColor = if (useGlass) {
-        palette.onBackground.copy(alpha = if (isLight) 0.10f else 0.08f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-    }
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(surfaceColor, shape)
-            .then(if (useGlass) Modifier.liquidGlassRim(shape) else Modifier)
-            .border(if (useGlass) 0.5.dp else 0.75.dp, borderColor, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 10.dp else 14.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(badgeShape)
-                .background(iconAccent.copy(alpha = if (isLight) 0.12f else 0.15f), badgeShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconAccent,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = palette.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.onBackgroundVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

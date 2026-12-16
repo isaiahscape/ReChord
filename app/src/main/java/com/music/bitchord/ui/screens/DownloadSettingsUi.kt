@@ -18,7 +18,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,8 +37,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +58,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalStorageVolumes
 import com.music.bitchord.data.settings.AppSettings
@@ -262,13 +261,12 @@ internal fun DownloadTemplateEditorPage(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedTextField(
+        SoftTextField(
             value = draft,
             onValueChange = { draft = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.download_template_input_label)) },
             isError = !validation.isValid,
-            singleLine = false,
             maxLines = 3,
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
         )
@@ -320,6 +318,7 @@ internal fun DownloadTemplateEditorPage(
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                         )
                     },
+                    border = null,
                 )
             }
         }
@@ -330,7 +329,6 @@ internal fun DownloadTemplateEditorPage(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(
                     modifier = Modifier.padding(12.dp),
@@ -374,14 +372,10 @@ internal fun DownloadTemplateEditorPage(
                         .clickable { draft = TextFieldValue(text = preset, selection = TextRange(preset.length)) },
                     shape = RoundedCornerShape(10.dp),
                     color = if (active) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow
                     },
-                    border = BorderStroke(
-                        width = if (active) 1.dp else 0.5.dp,
-                        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                    ),
                 ) {
                     Text(
                         text = preset,
@@ -399,7 +393,7 @@ internal fun DownloadTemplateEditorPage(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = {
                     draft = TextFieldValue(text = defaultTemplate, selection = TextRange(defaultTemplate.length))
                 },

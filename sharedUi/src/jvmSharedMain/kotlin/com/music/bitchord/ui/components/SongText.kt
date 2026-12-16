@@ -1,7 +1,6 @@
 package com.music.bitchord.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -40,7 +39,7 @@ import com.music.bitchord.ui.graphics.fadingEdges
 
 @Composable
 fun Modifier.thumbnailBorder(shape: Shape): Modifier =
-    this.border(
+    thinEdge(
         width = 1.dp,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
         shape = shape,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -137,6 +136,7 @@ import com.music.bitchord.ui.components.liquidGlassRim
 import com.music.bitchord.ui.components.longPressMenuClickable
 import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.components.rememberRemoteArtworkUrl
+import com.music.bitchord.ui.components.thinEdge
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.theme.ArtworkPalette
@@ -654,7 +654,8 @@ internal fun LazyListScope.localFolderItems(
         val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
         val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
         val glassRim = if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier
-        val restingGlassModifier = remember(useGlass, isLight, glassRim) {
+        val glassEdge = Modifier.thinEdge(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, CircleShape)
+        val restingGlassModifier = remember(useGlass, isLight, glassRim, glassEdge) {
             if (useGlass) {
                 val trackBg = if (isLight) {
                     Color(0xFF767680).copy(alpha = 0.14f)
@@ -665,7 +666,7 @@ internal fun LazyListScope.localFolderItems(
                     .clip(CircleShape)
                     .background(trackBg, CircleShape)
                     .then(glassRim)
-                    .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, CircleShape)
+                    .then(glassEdge)
             } else {
                 Modifier
             }
@@ -967,7 +968,6 @@ internal fun LocalMusicSetupView(
                     .liquidGlassRim(CircleShape),
                 shape = CircleShape,
                 color = palette.onBackground.copy(alpha = 0.09f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, palette.onBackground.copy(alpha = 0.14f)),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1031,16 +1031,12 @@ internal fun LocalMusicSetupView(
 
             if (onSearchSpecific != null) {
                 Spacer(Modifier.height(10.dp))
-                androidx.compose.material3.OutlinedButton(
+                androidx.compose.material3.FilledTonalButton(
                     onClick = onSearchSpecific,
                     shape = CircleShape,
-                    colors = ButtonDefaults.outlinedButtonColors(
+                    colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = palette.onBackground.copy(alpha = 0.10f),
                         contentColor = palette.onBackground,
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        palette.onBackground.copy(alpha = 0.16f),
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1089,7 +1085,6 @@ internal fun LocalScanProgressBanner(
         shape = cardShape,
         color = palette.onBackground.copy(alpha = 0.08f),
         contentColor = palette.onBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, palette.onBackground.copy(alpha = 0.14f)),
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(
@@ -1306,7 +1301,7 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
                 .clip(shape)
                 .background(palette.accent.copy(alpha = 0.16f), shape)
                 .liquidGlassRim(shape)
-                .border(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1342,7 +1337,7 @@ private fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
                 .clip(shape)
                 .background(palette.accent.copy(alpha = 0.16f), shape)
                 .liquidGlassRim(shape)
-                .border(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -2068,7 +2063,7 @@ internal fun LocalFolderSelectionBar(
                 if (reduceDynamicBlur) {
                     Modifier
                         .background(scheme.surface, shape)
-                        .border(1.dp, scheme.outline, shape)
+                        .thinEdge(1.dp, scheme.outlineVariant, shape)
                 } else {
                     Modifier.lightweightLiquidGlass(shape, fallbackColor = scheme.surface)
                 },

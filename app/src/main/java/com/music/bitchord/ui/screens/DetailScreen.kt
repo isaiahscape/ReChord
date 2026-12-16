@@ -22,7 +22,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.drawBehind
@@ -147,7 +146,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.border
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -194,6 +192,11 @@ import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.model.playingRowMatcher
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.ui.semantics.Role
+import com.music.bitchord.data.settings.AppBackground
+import com.music.bitchord.ui.expressive.pressShape
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.DownloadedBadge
 import com.music.bitchord.ui.components.ExplicitSongTitle
@@ -214,6 +217,7 @@ import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import com.music.bitchord.ui.components.glassIndicatorColor
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.components.liquidGlass
+import com.music.bitchord.ui.components.thinEdge
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.components.detailSkeleton
 import com.music.bitchord.ui.components.topBarContentPadding
@@ -2048,6 +2052,7 @@ private fun ReleaseHeader(
                                 label = stringResource(R.string.play),
                                 onClick = onPlay,
                                 filled = true,
+                                palette = palette,
                                 size = buttonSize,
                                 modifier = Modifier.weight(1f),
                             )
@@ -2056,6 +2061,7 @@ private fun ReleaseHeader(
                                 label = stringResource(R.string.shuffle),
                                 onClick = onShuffle,
                                 filled = false,
+                                palette = palette,
                                 size = buttonSize,
                                 modifier = Modifier.weight(1f),
                             )
@@ -2196,7 +2202,7 @@ private fun ReleaseHeader(
         Spacer(Modifier.height(if (showSleeve) 20.dp else if (compactLandscape) 4.dp else 8.dp))
         Text(
             text = page.title,
-            style = if (compactLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+            style = if (compactLandscape) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.headlineMediumEmphasized,
             color = palette.onBackground,
             textAlign = TextAlign.Center,
             maxLines = if (compactLandscape) 1 else 2,
@@ -2260,6 +2266,7 @@ private fun ReleaseHeader(
                         label = stringResource(R.string.play),
                         onClick = onPlay,
                         filled = true,
+                        palette = palette,
                         size = actionButtonSize,
                         modifier = Modifier.weight(1f),
                     )
@@ -2268,6 +2275,7 @@ private fun ReleaseHeader(
                         label = stringResource(R.string.shuffle),
                         onClick = onShuffle,
                         filled = false,
+                        palette = palette,
                         size = actionButtonSize,
                         modifier = Modifier.weight(1f),
                     )
@@ -2338,7 +2346,7 @@ private fun DetailSearchField(
             .height(SEARCH_FIELD_HEIGHT)
             .clip(PILL_SHAPE)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
-            .border(0.5.dp, Color.White.copy(alpha = 0.10f), PILL_SHAPE)
+            .thinEdge(0.5.dp, Color.White.copy(alpha = 0.10f), PILL_SHAPE)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2592,10 +2600,13 @@ private fun rememberDetailPalette(
 ): DetailPaletteState {
     val meshEnabled by AppSettings.detailMeshBackground.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useMesh = canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
+    // A black and white background is one everywhere: no page is washed in its cover.
+    val background by AppSettings.appBackground.collectAsStateWithLifecycle()
+    val tinted = background == AppBackground.COLOURFUL
+    val useMesh = tinted && canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
     val darkScheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = rememberArtworkPalette(
-        imageUrl = imageUrl,
+        imageUrl = imageUrl.takeIf { tinted },
         dark = darkScheme || useMesh,
     )
     return DetailPaletteState(palette = palette, useMesh = useMesh)
@@ -2815,10 +2826,9 @@ private fun ActionRow(
 }
 
 /**
- * A labelled pill in the release page's action row. [filled] is Play: white
- * with black content, so the primary action survives every palette, filling
- * whatever width the row leaves it. Otherwise it wears the light veil and glass
- * rim of the circles beside it — Shuffle, on a page with no Add to sit opposite.
+ * A labelled pill in the release page's action row, squaring up under a finger.
+ * [filled] is Play, in the page's accent; otherwise it is Shuffle, on the
+ * page's raised fill.
  */
 @Composable
 private fun ActionPill(
@@ -2826,6 +2836,7 @@ private fun ActionPill(
     label: String,
     onClick: () -> Unit,
     filled: Boolean,
+    palette: ArtworkPalette,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
     horizontalPadding: Dp = 24.dp,
@@ -2833,22 +2844,21 @@ private fun ActionPill(
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
     val haptics = rememberHaptics()
-    val content = if (filled) Color.Black else androidx.compose.material3.LocalContentColor.current
+    val interaction = remember { MutableInteractionSource() }
+    val fill = if (filled) palette.accent else palette.elevated
+    val content = when {
+        !filled -> palette.onBackground
+        // The theme's own pair where the page has no cover to take colours from.
+        fill == MaterialTheme.colorScheme.primary -> MaterialTheme.colorScheme.onPrimary
+        fill.luminance() > 0.4f -> Color.Black
+        else -> Color.White
+    }
     Row(
         modifier = modifier
             .height(size)
-            .clip(CircleShape)
-            .then(
-                if (filled) {
-                    Modifier.background(Color.White)
-                } else {
-                    Modifier
-                        .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
-                        .liquidGlassRim(CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
-                },
-            )
-            .clickable {
+            .clip(pressShape(interaction, resting = size / 2, pressed = 14.dp))
+            .background(fill)
+            .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button) {
                 haptics.play(Haptic.Resume)
                 onClick()
             }
@@ -2946,7 +2956,7 @@ private fun CircleIconButton(
             // The glass rim the floating bars wear, with Liquid Glass on. Rim
             // only: over the page's flat tint a blurred fill would look the same.
             .liquidGlassRim(CircleShape)
-            .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
+            .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
             .clickable {
                 haptics.play(haptic)
                 onClick()
@@ -3361,7 +3371,7 @@ private fun TopReleaseCard(
             // slightly white against the page, and a dark panel reads as a hole.
             .clip(shape)
             .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), shape)
-            .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), shape)
+            .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), shape)
             .clip(shape)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .padding(TOP_RELEASE_INSET),
@@ -3373,7 +3383,7 @@ private fun TopReleaseCard(
             modifier = Modifier
                 .size(96.dp)
                 .clip(coverShape)
-                .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_COVER_EDGE_ALPHA), coverShape)
+                .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_COVER_EDGE_ALPHA), coverShape)
                 .background(palette.elevated),
         )
         Spacer(Modifier.width(12.dp))
@@ -3421,7 +3431,7 @@ private const val TOP_RELEASE_SECONDARY_ALPHA = 0.55f
 private val TOP_RELEASE_TITLE_LINE_HEIGHT = 22.sp
 
 /** The white veil under Apple-style containers and their buttons. */
-private const val LIGHT_FILL_ALPHA = 0.07f
+private const val LIGHT_FILL_ALPHA = 0.12f
 
 /** Brighter than the default 0.15 hairlines, as on Apple Music's own card. */
 private const val TOP_RELEASE_EDGE_ALPHA = 0.10f

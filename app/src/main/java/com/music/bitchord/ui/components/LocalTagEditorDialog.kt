@@ -6,9 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,8 +39,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.R
 import com.music.bitchord.data.FastAudioTagReader
 import com.music.bitchord.data.LocalAudioMetadata
@@ -188,16 +185,6 @@ internal fun LocalTagEditorDialog(
         )
     }
 
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = scheme.primary,
-        unfocusedBorderColor = scheme.outline,
-        focusedLabelColor = scheme.onSurface,
-        unfocusedLabelColor = scheme.onSurfaceVariant,
-        focusedTextColor = scheme.onSurface,
-        unfocusedTextColor = scheme.onSurface,
-        cursorColor = scheme.primary,
-    )
-
     Dialog(
         onDismissRequest = { if (!saving) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -221,13 +208,8 @@ internal fun LocalTagEditorDialog(
                     .heightIn(max = dialogMaxHeight)
                     .then(if (useGlass) Modifier.liquidGlassRim(dialogShape) else Modifier),
                 shape = dialogShape,
-                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surface,
+                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
-                border = if (useGlass) {
-                    BorderStroke(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR)
-                } else {
-                    BorderStroke(1.dp, scheme.outline)
-                },
                 tonalElevation = 0.dp,
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -253,7 +235,7 @@ internal fun LocalTagEditorDialog(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(scheme.onSurface.copy(alpha = 0.08f))
-                                        .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                                        .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
                                         .padding(horizontal = 8.dp, vertical = 2.dp),
                                 )
                             }
@@ -264,7 +246,7 @@ internal fun LocalTagEditorDialog(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = scheme.outline.copy(alpha = 0.6f))
+                    HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.6f))
                     Spacer(Modifier.height(8.dp))
 
                     Column(
@@ -336,7 +318,7 @@ internal fun LocalTagEditorDialog(
                                             if (useGlass) {
                                                 Modifier.liquidGlassRim(artworkPillShape)
                                             } else {
-                                                Modifier.border(1.dp, scheme.outline.copy(alpha = 0.55f), artworkPillShape)
+                                                Modifier.thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), artworkPillShape)
                                             }
                                         )
                                         .clickable(enabled = !saving, onClick = onChangeArtwork)
@@ -359,20 +341,18 @@ internal fun LocalTagEditorDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = title,
                                     onValueChange = { title = it },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_title)) },
                                     singleLine = true,
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1f),
                                 )
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = artist,
                                     onValueChange = { artist = it },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_artist)) },
                                     singleLine = true,
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -380,54 +360,48 @@ internal fun LocalTagEditorDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = album,
                                     onValueChange = { album = it },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_album)) },
                                     singleLine = true,
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1f),
                                 )
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = albumArtist,
                                     onValueChange = { albumArtist = it },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_album_artist)) },
                                     singleLine = true,
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
                         } else {
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = title,
                                 onValueChange = { title = it },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_title)) },
                                 singleLine = true,
-                                colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = artist,
                                 onValueChange = { artist = it },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_artist)) },
                                 singleLine = true,
-                                colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = album,
                                 onValueChange = { album = it },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_album)) },
                                 singleLine = true,
-                                colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = albumArtist,
                                 onValueChange = { albumArtist = it },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_album_artist)) },
                                 singleLine = true,
-                                colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
@@ -435,22 +409,20 @@ internal fun LocalTagEditorDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = trackText,
                                 onValueChange = { trackText = it.filter(Char::isDigit).take(4) },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_track)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                colors = fieldColors,
                                 modifier = Modifier.weight(1f),
                             )
-                            OutlinedTextField(
+                            SoftTextField(
                                 value = discText,
                                 onValueChange = { discText = it.filter(Char::isDigit).take(3) },
                                 label = { Text(stringResource(R.string.local_edit_tags_field_disc)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                colors = fieldColors,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -459,21 +431,19 @@ internal fun LocalTagEditorDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = genre,
                                     onValueChange = { genre = it },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_genre)) },
                                     singleLine = true,
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1.4f),
                                 )
-                                OutlinedTextField(
+                                SoftTextField(
                                     value = year,
                                     onValueChange = { year = it.filter(Char::isDigit).take(4) },
                                     label = { Text(stringResource(R.string.local_edit_tags_field_year)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    colors = fieldColors,
                                     modifier = Modifier.weight(1f),
                                 )
                             }

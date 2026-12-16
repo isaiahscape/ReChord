@@ -140,8 +140,41 @@ enum class DownloadQuality(
 }
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("System"), LIGHT("Light"), DARK("Dark"), AMOLED("AMOLED")
+    SYSTEM("System"), LIGHT("Light"), DARK("Dark")
 }
+
+/** What the app stands on outside Now Playing: tinted surfaces, or pure black and white. */
+enum class AppBackground { COLOURFUL, BLACK_AND_WHITE }
+
+/** Where the app's accent colour comes from. [WALLPAPER] needs Android 12. */
+enum class AppAccent { WALLPAPER, RECHORD, BLACK_AND_WHITE }
+
+/**
+ * The saved theme and background as they read today. AMOLED used to be a theme
+ * of its own; it is Dark on a black and white background now, and a background
+ * picked since is left alone. Null when there is nothing to rewrite.
+ */
+internal fun migratedAmoledTheme(theme: String?, background: String?): Pair<ThemeMode, AppBackground>? =
+    if (theme != "AMOLED") {
+        null
+    } else {
+        ThemeMode.DARK to (AppBackground.entries.firstOrNull { it.name == background } ?: AppBackground.BLACK_AND_WHITE)
+    }
+
+/** The accent saved as [stored], or the phone's default: its wallpaper where it can offer one. */
+internal fun accentOrDefault(stored: String?, hasWallpaperColours: Boolean): AppAccent {
+    val saved = AppAccent.entries.firstOrNull { it.name == stored }
+    return when {
+        saved == null -> if (hasWallpaperColours) AppAccent.WALLPAPER else AppAccent.RECHORD
+        // Restored from a newer phone onto one that has no wallpaper colours.
+        saved == AppAccent.WALLPAPER && !hasWallpaperColours -> AppAccent.RECHORD
+        else -> saved
+    }
+}
+
+/** The skin saved as [stored], or Vinyl for whoever never picked one. */
+internal fun layoutOrDefault(stored: String?): NowPlayingLayout =
+    NowPlayingLayout.entries.firstOrNull { it.name == stored } ?: NowPlayingLayout.VINYL
 
 /** Whether ReChord holds the screen awake beyond Android's normal display timeout. */
 enum class KeepScreenOnMode {
@@ -552,6 +585,14 @@ object AppSettings {
 
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
+    val appBackground = MutableStateFlow(AppBackground.COLOURFUL)
+    val appAccent = MutableStateFlow(accentOrDefault(null, hasWallpaperColours))
+
+    /** Colours the floating bar, the mini player and the song menu from the cover. */
+    val matchAlbumArt = MutableStateFlow(true)
+
+    /** Whether Android offers colours taken from the wallpaper. */
+    val hasWallpaperColours: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
     /** Keep playing similar music once the queue runs out. */
@@ -728,7 +769,7 @@ object AppSettings {
      * its cost (blobs that drift are a full-screen blur redrawn while they move,
      * where a mesh is drawn once per track and then composited).
      */
-    val nowPlayingLayout = MutableStateFlow(NowPlayingLayout.DEFAULT)
+    val nowPlayingLayout = MutableStateFlow(NowPlayingLayout.VINYL)
     val lyricsStyle = MutableStateFlow(LyricsStyle.MOTION)
     val vinylAppearance = MutableStateFlow(VinylAppearance())
     private const val VINYL_COLOR_MODE = "vinyl_color_mode"
@@ -1215,9 +1256,20 @@ object AppSettings {
         equalizerCustomPresets.value = readCustomEqualizerPresets()
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
         playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
+        migratedAmoledTheme(prefs.getString(KEY_THEME, null), prefs.getString(KEY_BACKGROUND, null))
+            ?.let { (theme, background) ->
+                prefs.edit()
+                    .putString(KEY_THEME, theme.name)
+                    .putString(KEY_BACKGROUND, background.name)
+                    .apply()
+            }
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
+        val savedBackground = prefs.getString(KEY_BACKGROUND, null)
+        appBackground.value = AppBackground.entries.firstOrNull { it.name == savedBackground } ?: AppBackground.COLOURFUL
+        appAccent.value = accentOrDefault(prefs.getString(KEY_ACCENT, null), hasWallpaperColours)
+        matchAlbumArt.value = prefs.getBoolean(KEY_MATCH_ALBUM_ART, true)
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
@@ -1273,9 +1325,7 @@ object AppSettings {
         detailMeshBackground.value = prefs.getBoolean(KEY_DETAIL_MESH_BACKGROUND, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         // The old legacy mesh switch answers until a theme has been picked.
-        val savedLayout = prefs.getString(KEY_NOW_PLAYING_LAYOUT, null)
-        nowPlayingLayout.value = NowPlayingLayout.entries.firstOrNull { it.name == savedLayout }
-            ?: NowPlayingLayout.DEFAULT
+        nowPlayingLayout.value = layoutOrDefault(prefs.getString(KEY_NOW_PLAYING_LAYOUT, null))
         val defaultVinyl = VinylAppearance()
         val vinylColor = prefs.getString(VINYL_COLOR_MODE, null)
         val vinylFinish = prefs.getString(VINYL_FINISH, null)
@@ -1792,6 +1842,21 @@ object AppSettings {
     fun setThemeMode(value: ThemeMode) {
         themeMode.value = value
         prefs.edit().putString(KEY_THEME, value.name).apply()
+    }
+
+    fun setAppBackground(value: AppBackground) {
+        appBackground.value = value
+        prefs.edit().putString(KEY_BACKGROUND, value.name).apply()
+    }
+
+    fun setAppAccent(value: AppAccent) {
+        appAccent.value = value
+        prefs.edit().putString(KEY_ACCENT, value.name).apply()
+    }
+
+    fun setMatchAlbumArt(value: Boolean) {
+        matchAlbumArt.value = value
+        prefs.edit().putBoolean(KEY_MATCH_ALBUM_ART, value).apply()
     }
 
     fun setAppFont(value: AppFont) {
@@ -3070,6 +3135,9 @@ object AppSettings {
     private const val KEY_EQ_CUSTOM_PRESETS = "equalizer_custom_presets"
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
+    private const val KEY_BACKGROUND = "app_background"
+    private const val KEY_ACCENT = "app_accent"
+    private const val KEY_MATCH_ALBUM_ART = "match_album_art"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"

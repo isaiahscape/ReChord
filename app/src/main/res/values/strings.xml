@@ -37,6 +37,8 @@
     <string name="new_playlist">New playlist</string>
     <string name="retry">Retry</string>
     <string name="shuffle">Shuffle</string>
+    <string name="repeat">Repeat</string>
+    <string name="continue_next_album_short">Next album</string>
     <string name="more">More</string>
     <string name="lyrics_offset">Lyrics offset</string>
     <string name="automix_overview">Automix overview</string>
@@ -344,6 +346,16 @@
     <string name="app_icon_pixel_neon_cyan" translatable="false">Pixel Neon Cyan</string>
     <string name="app_icon_pixel_neon_violet" translatable="false">Pixel Neon Violet</string>
     <string name="theme">Theme</string>
+    <string name="app_background">Background</string>
+    <string name="app_background_subtitle">Everywhere outside Now Playing</string>
+    <string name="app_background_colourful">Colorful</string>
+    <string name="black_and_white">Black and white</string>
+    <string name="accent_colour">Accent color</string>
+    <string name="accent_wallpaper">Wallpaper</string>
+    <string name="match_album_art">Match album art</string>
+    <string name="match_album_art_subtitle">Colors the bottom bar, mini player and song menu from the cover</string>
+    <string name="match_album_art_neutral">Has no effect while the accent color is black and white</string>
+    <string name="used_in_now_playing">Used in Now Playing</string>
     <string name="font">Font</string>
     <string name="font_default">Default</string>
     <string name="font_legacy">Legacy</string>

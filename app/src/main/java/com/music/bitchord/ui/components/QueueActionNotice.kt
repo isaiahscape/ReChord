@@ -63,9 +63,9 @@ fun QueueActionNoticeHost(
     ) { current ->
         if (current != null) {
             Surface(
-                color = if (hazeState != null) Color.Transparent else Color(0xFF282828),
-                contentColor = Color.White,
-                shape = RoundedCornerShape(if (hazeState != null) 16.dp else 5.dp),
+                color = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.inverseSurface,
+                contentColor = if (hazeState != null) Color.White else MaterialTheme.colorScheme.inverseOnSurface,
+                shape = RoundedCornerShape(if (hazeState != null) 16.dp else 24.dp),
                 shadowElevation = if (hazeState != null) 0.dp else 4.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -84,12 +84,12 @@ fun QueueActionNoticeHost(
                     Text(
                         text = current.message,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = if (hazeState != null) 0.75f else 1f),
+                        color = if (hazeState != null) Color.White.copy(alpha = 0.75f) else MaterialTheme.colorScheme.inverseOnSurface,
                         modifier = Modifier.weight(1f).padding(vertical = 16.dp),
                     )
                     if (actionLabel != null && onAction != null) {
                         TextButton(onClick = onAction) {
-                            Text(actionLabel, color = Color.White)
+                            Text(actionLabel, color = if (hazeState != null) Color.White else MaterialTheme.colorScheme.inversePrimary)
                         }
                     }
                 }

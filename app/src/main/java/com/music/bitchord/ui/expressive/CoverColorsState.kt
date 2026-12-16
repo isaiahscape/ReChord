@@ -1,0 +1,72 @@
+package com.music.bitchord.ui.expressive
+
+import androidx.compose.animation.core.animate
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.settings.AppAccent
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.components.rememberRemoteArtworkUrl
+import com.music.bitchord.ui.theme.CoverColors
+import com.music.bitchord.ui.theme.coverColors
+import com.music.bitchord.ui.theme.rememberArtworkPlayerAnalysis
+import com.music.bitchord.ui.theme.towards
+
+/**
+ * The colours of [song]'s cover for the floating bar, the mini player and the
+ * song menu, read from the analysis Now Playing already made of it.
+ *
+ * All of them fade together when the song changes. While the next cover is
+ * still being read the last colours stay, so the bar never flashes its resting
+ * look in between. With no song, no cover, "Match album art" off or a black and
+ * white accent they are the app's own.
+ *
+ * A state rather than a value, for the few small pieces drawn in it to read:
+ * nothing above them recomposes while it fades.
+ */
+@Composable
+internal fun rememberCoverColors(song: Song?): State<CoverColors> {
+    val scheme = MaterialTheme.colorScheme
+    val match by AppSettings.matchAlbumArt.collectAsStateWithLifecycle()
+    val accent by AppSettings.appAccent.collectAsStateWithLifecycle()
+    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val dark = scheme.background.luminance() < 0.5f
+    val fromCover = match && accent != AppAccent.BLACK_AND_WHITE && song != null
+    val cover = rememberArtworkPlayerAnalysis(if (fromCover) rememberRemoteArtworkUrl(song) else null)
+
+    val resting = remember(scheme) { coverColors(scheme) }
+    val read = remember(cover.accent, dark) { cover.accent?.let { coverColors(it, dark) } }
+    // The theme they were made for goes with them: held over a switch between
+    // Light and Dark, the last song's colours would be the wrong way round.
+    var held by remember { mutableStateOf<Pair<CoverColors, Boolean>?>(null) }
+    val target = when {
+        !fromCover || cover.unavailable -> resting
+        read != null -> read
+        else -> held?.takeIf { it.second == dark }?.first ?: resting
+    }
+
+    val shown = remember { mutableStateOf(target) }
+    LaunchedEffect(target, dark, reduceAnimation) {
+        held = target to dark
+        val from = shown.value
+        if (from == target) return@LaunchedEffect
+        if (reduceAnimation) {
+            shown.value = target
+        } else {
+            animate(0f, 1f, animationSpec = ColorFade) { fraction, _ ->
+                shown.value = from.towards(target, fraction)
+            }
+        }
+    }
+    return shown
+}
+
+private val ColorFade = androidx.compose.animation.core.tween<Float>(durationMillis = 420)

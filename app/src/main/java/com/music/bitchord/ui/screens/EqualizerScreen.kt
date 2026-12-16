@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,7 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import com.music.bitchord.ui.components.IosSwitch
@@ -700,7 +700,7 @@ private fun BandFader(
     onChange: (Float) -> Unit,
 ) {
     val haptics = rememberHaptics()
-    val trackColor = MaterialTheme.colorScheme.outline
+    val trackColor = MaterialTheme.colorScheme.outlineVariant
     val fillColor = accentColor
     val knobColor = MaterialTheme.colorScheme.background
     val latest by rememberUpdatedState(value)
@@ -858,7 +858,7 @@ private fun BalanceControl(
     onChange: (Float) -> Unit,
 ) {
     val haptics = rememberHaptics()
-    val trackColor = MaterialTheme.colorScheme.outline
+    val trackColor = MaterialTheme.colorScheme.outlineVariant
     val fillColor = MaterialTheme.colorScheme.primary
     val knobColor = MaterialTheme.colorScheme.background
     // See [TonePad]: the gesture block outlives the composition that made it.
@@ -1111,7 +1111,7 @@ private fun SaveEqualizerPresetDialog(
         title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                SoftTextField(
                     value = text,
                     onValueChange = { text = it },
                     label = { Text(stringResource(R.string.equalizer_preset_name_hint)) },
