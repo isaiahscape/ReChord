@@ -1,15 +1,22 @@
 package com.music.bitchord.ui.theme
 
 import android.app.Activity
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -190,10 +197,32 @@ fun BitChordTheme(
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val scheme = if (amoled) AmoledColors else if (darkTheme) DarkColors else LightColors
+    CompositionLocalProvider(LocalPlayerLook provides PlayerLook(darkTheme, amoled, font)) {
+        PlayerTheme(content)
+    }
+}
+
+/** What [PlayerTheme] needs from the settings, read once at the root. */
+@Immutable
+private data class PlayerLook(val darkTheme: Boolean, val amoled: Boolean, val font: AppFont)
+
+private val LocalPlayerLook = staticCompositionLocalOf { PlayerLook(true, false, AppFont.DEFAULT) }
+
+/**
+ * The look Now Playing has, whatever the app around it is drawn in: this colour
+ * scheme, this type scale, Material's baseline shapes and 1.3's timings. Goes
+ * around the player and everything opened from it; nested inside itself it
+ * changes nothing. [PlayerComposeBehaviour] holds what a theme cannot.
+ */
+@Composable
+fun PlayerTheme(content: @Composable () -> Unit) {
+    val look = LocalPlayerLook.current
+    val scheme = if (look.amoled) AmoledColors else if (look.darkTheme) DarkColors else LightColors
     MaterialTheme(
         colorScheme = scheme,
-        typography = when (font) {
+        motionScheme = PlayerMotionScheme,
+        shapes = PlayerShapes,
+        typography = when (look.font) {
             AppFont.DEFAULT -> BitChordTypography
             AppFont.LEGACY -> LegacyTypography
         },
@@ -202,6 +231,36 @@ fun BitChordTheme(
             content()
         }
     }
+}
+
+private val PlayerShapes = Shapes()
+
+/**
+ * Material 1.3's fixed timings in place of the springs later versions settle
+ * on: 300 ms for what moves, 100 ms for what only fades or ticks. A sheet
+ * leaves on the fast effects one, so that is a move here.
+ */
+private object PlayerMotionScheme : MotionScheme {
+    private val move = tween<Any>(durationMillis = 300, easing = FastOutSlowInEasing)
+    private val tick = tween<Any>(durationMillis = 100)
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> defaultSpatialSpec() = move as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> fastSpatialSpec() = tick as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> slowSpatialSpec() = move as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> defaultEffectsSpec() = tick as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> fastEffectsSpec() = move as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> slowEffectsSpec() = tick as FiniteAnimationSpec<T>
 }
 
 /**

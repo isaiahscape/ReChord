@@ -94,7 +94,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -302,6 +301,10 @@ import com.music.bitchord.ui.player.QueueBulkAction
 import kotlinx.coroutines.CompletableDeferred
 import com.music.bitchord.ui.player.MixViewRequest
 import com.music.bitchord.ui.player.PlayerSheetMotion
+import com.music.bitchord.ui.player.sheet.PlayerSheet
+import com.music.bitchord.ui.player.sheet.PlayerSheetState
+import com.music.bitchord.ui.player.sheet.PlayerSheetValue
+import com.music.bitchord.ui.player.sheet.playerSheetScrimColor
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.window.Dialog
@@ -314,9 +317,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
@@ -351,6 +351,7 @@ import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.theme.BitChordTheme
+import com.music.bitchord.ui.theme.PlayerTheme
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.ui.theme.SystemBarIcons
 import com.music.bitchord.ui.utils.guardSheetFromContentTouches
@@ -3423,10 +3424,10 @@ private fun BitChordApp(
             // carried out there, on a curve slow enough to watch the artwork
             // fly home on, rather than on the sheet's own.
             val sheetDensity = LocalDensity.current
-            val confirmSheetValue: (SheetValue) -> Boolean = { value ->
+            val confirmSheetValue: (PlayerSheetValue) -> Boolean = { value ->
                 // Read when asked, not when the sheet was made: the setting
                 // can change while the player is up.
-                if (value == SheetValue.Hidden && !reducePlayerMotion) {
+                if (value == PlayerSheetValue.Hidden && !reducePlayerMotion) {
                     playerSheetMotion.close()
                     false
                 } else {
@@ -3434,19 +3435,13 @@ private fun BitChordApp(
                 }
             }
             val nowPlayingSheetState = rememberSaveable(
-                saver = SheetState.Saver(
-                    skipPartiallyExpanded = true,
-                    confirmValueChange = confirmSheetValue,
-                    density = sheetDensity,
-                    skipHiddenState = false,
-                ),
+                saver = PlayerSheetState.saver(sheetDensity, confirmSheetValue),
             ) {
-                SheetState(
-                    skipPartiallyExpanded = true,
+                PlayerSheetState(
                     density = sheetDensity,
                     // Already open when the app is the one raising it: its
                     // content is held down, and slid up, by the motion.
-                    initialValue = if (playerSheetMotion.holding) SheetValue.Expanded else SheetValue.Hidden,
+                    initialValue = if (playerSheetMotion.holding) PlayerSheetValue.Expanded else PlayerSheetValue.Hidden,
                     confirmValueChange = confirmSheetValue,
                 )
             }
@@ -3459,10 +3454,7 @@ private fun BitChordApp(
                 }
             }
             if (showPlayerLayouts) {
-                Dialog(
-                    onDismissRequest = { showPlayerLayouts = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
+                PlayerDialog(onDismissRequest = { showPlayerLayouts = false }) {
                     val dialogMaxWidth = if (windowWidth > windowHeight) 740.dp else 460.dp
                     val dialogMaxHeight = (windowHeight - 24.dp).coerceAtLeast(240.dp)
                     Surface(
@@ -3486,38 +3478,27 @@ private fun BitChordApp(
                     }
                 }
             }
-            ModalBottomSheet(
+            PlayerSheet(
                 onDismissRequest = { showNowPlaying = false },
-                sheetState = nowPlayingSheetState,
-                // None of M3's: it follows the sheet's own animation, which is
+                state = nowPlayingSheetState,
+                // None of the sheet's: it follows the sheet's own animation, which is
                 // no longer what moves the player. The player draws its own,
                 // off where the player actually is — see the content below.
-                scrimColor = if (reducePlayerMotion) BottomSheetDefaults.ScrimColor else Color.Transparent,
+                scrimColor = if (reducePlayerMotion) playerSheetScrimColor else Color.Transparent,
                 // The player fills the screen and paints its own background to
                 // the very top, so the sheet's default 28.dp top corners would
                 // only cut two notches out of the artwork behind the status bar.
                 // Square, and not clipped along its top — see [PlayerSheetShape].
                 shape = PlayerSheetShape,
                 containerColor = Color.Transparent,
-                dragHandle = null,
-                contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-                // M3 caps a bottom sheet at [BottomSheetDefaults.SheetMaxWidth]
-                // (640.dp) and centres it once the window is wider than that —
-                // built for a sheet that's meant to look like a sheet next to
-                // visible content either side. This one is the whole player;
-                // capped at 640dp on a tablet it renders as a narrow card with
-                // the page it's supposed to be covering visible down both
-                // sides. Unspecified opts out of the cap entirely, so the
-                // sheet always spans the full window this app draws it for.
-                sheetMaxWidth = Dp.Unspecified,
                 // Back is the app's to carry out, like every other close — see
-                // the handler below. Left to M3, a back press is the one close
+                // the handler below. Left to the sheet, a back press is the one close
                 // that never asks `confirmValueChange`: the sheet hides itself
                 // straight away on its own curve, then the window leaves on its
                 // exit animation with the artwork still drawn in it.
-                properties = ModalBottomSheetProperties(shouldDismissOnBackPress = reducePlayerMotion),
+                dismissOnBack = reducePlayerMotion,
             ) {
-                // With M3's own back off, the dialog's dispatcher ends here.
+                // With the sheet's own back off, the dialog's dispatcher ends here.
                 // Composed ahead of the player, so the player's own handlers —
                 // the lyrics and the queue putting themselves away first — are
                 // newer and are asked before this one.
@@ -3531,7 +3512,7 @@ private fun BitChordApp(
                 DacVolumeKeys()
                 DisposableEffect(sheetWindow, reducePlayerMotion) {
                     if (!reducePlayerMotion) playerSheetMotion.attachWindow(sheetWindow)
-                    // ModalBottomSheet owns a separate dialog Window: the
+                    // PlayerSheet owns a separate dialog Window: the
                     // Activity's enableEdgeToEdge() does not configure it.
                     // Let the player's existing full-bleed artwork mesh paint
                     // directly behind the navigation gesture indicator.
@@ -3597,7 +3578,7 @@ private fun BitChordApp(
                                 )
                             }
                         }
-                        .guardSheetFromContentTouches(nowPlayingSheetState)
+                        .guardSheetFromContentTouches(nowPlayingSheetState, nowPlayingSheetState::requireOffset)
                         // The sheet fills the window, so its height is the
                         // whole of its travel: hidden sits that far down.
                         .onSizeChanged {
@@ -5355,6 +5336,17 @@ private const val PLAYER_SCRIM_ALPHA = 0.32f
  */
 @Composable
 private fun Isolated(content: @Composable () -> Unit) = content()
+
+/** A dialog opened from Now Playing, in the player's own look. */
+@Composable
+private fun PlayerDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        PlayerTheme(content)
+    }
+}
 
 /** Longer than the ⋯ menu's exit, so its panel keeps its frost on the way out. */
 private const val SNAPSHOT_RELEASE_DELAY_MS = 400L

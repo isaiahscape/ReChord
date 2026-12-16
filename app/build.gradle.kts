@@ -48,8 +48,10 @@ val betaSuffix = rootProject.extra["bitchordBetaSuffix"] as String
 
 android {
     namespace = "com.music.bitchord"
-    // Compiled against 37; targetSdk (runtime behaviour) stays 36.
-    compileSdk = 37
+    // Compiled against 37.1, which Compose 1.13 requires; targetSdk (runtime behaviour) stays 36.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    // The NDK the native audio code has always been built with, not AGP's newer default.
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.music.rechord"
@@ -228,6 +230,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     testOptions {
         unitTests {
@@ -253,15 +256,12 @@ dependencies {
     implementation(project(":sharedUi"))
 
     // ---- Compose (Material 3) ----
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    // Compose 1.13.1 and material3 1.5.0. Move it together with `cmp` in
+    // sharedUi/build.gradle.kts, and check the pins in PlayerComposeBehaviour:
+    // Now Playing is held to how it looked and moved on Compose 1.10.
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
-    // Pinned above the BOM's 1.7.6: [IosOverscroll] uses OverscrollFactory,
-    // which that version doesn't have. Newer foundation alongside the BOM's
-    // older ui/material3 is a combination Compose supports deliberately —
-    // foundation depends on ui, not the reverse — and this exact pairing was
-    // already in effect (foundation was reaching 1.10.0 transitively through
-    // the liquid-glass library before that dependency was removed).
-    implementation("androidx.compose.foundation:foundation:1.10.0")
+    implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")

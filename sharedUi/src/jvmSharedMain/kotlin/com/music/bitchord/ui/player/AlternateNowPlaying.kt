@@ -83,7 +83,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -686,7 +685,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                             val pw = LocalPlaybackPillWidth.current
                             val ph = (pw * 0.92f).coerceIn(38.dp, 48.dp)
                             Box(Modifier.size(pw, ph), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(Modifier.size(21.dp), color = LocalPlayerAccent.current, strokeWidth = 2.dp)
+                                PlayerSpinner(Modifier.size(21.dp), color = LocalPlayerAccent.current, strokeWidth = 2.dp)
                             }
                         } else {
                             PlaybackPill(

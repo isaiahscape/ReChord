@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.audio.bitperfect.DacVolume
+import com.music.bitchord.ui.theme.PlayerTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -173,7 +174,7 @@ private val EDGE_GAP = 10.dp
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun DacVolumeHud(hazeState: HazeState) {
-    DacVolumeHudOverlay(hazeState = hazeState, usePopup = false)
+    PlayerTheme { DacVolumeHudOverlay(hazeState = hazeState, usePopup = false) }
 }
 
 @OptIn(ExperimentalHazeMaterialsApi::class)

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -198,7 +197,7 @@ internal fun AndroidLyricsShareSheet(
                         .background(Color.White.copy(alpha = 0.06f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(
+                    PlayerSpinner(
                         modifier = Modifier.size(26.dp),
                         strokeWidth = 2.5.dp,
                         color = Color.White.copy(alpha = 0.75f),
@@ -353,7 +352,7 @@ private fun ExportSpinner() {
             .background(Color.Black.copy(alpha = 0.35f)),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
+        PlayerSpinner(
             modifier = Modifier.size(26.dp),
             strokeWidth = 2.5.dp,
             color = Color.White.copy(alpha = 0.85f),

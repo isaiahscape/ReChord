@@ -17,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.CircularProgressIndicator
+import com.music.bitchord.ui.player.PlayerSpinner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -164,7 +164,7 @@ private fun CastDeviceRow(
             }
         }
         when {
-            connecting -> CircularProgressIndicator(
+            connecting -> PlayerSpinner(
                 modifier = Modifier.size(16.dp),
                 color = Color.White.copy(alpha = 0.8f),
                 strokeWidth = 1.75.dp,
@@ -188,7 +188,7 @@ private fun SearchingRow() {
             .padding(horizontal = 24.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CircularProgressIndicator(
+        PlayerSpinner(
             modifier = Modifier.size(20.dp),
             color = Color.White.copy(alpha = 0.7f),
             strokeWidth = 2.dp,

@@ -6,8 +6,6 @@ import android.content.ComponentCallbacks2
 import java.util.concurrent.FutureTask
 import java.util.concurrent.ExecutionException
 import androidx.annotation.OptIn
-import androidx.compose.ui.ComposeUiFlags
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -28,6 +26,7 @@ import com.music.bitchord.data.lyrics.LyricsTranslation
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.ui.player.AndroidPlayerHost
 import com.music.bitchord.ui.player.PlayerPlatform
+import com.music.bitchord.ui.theme.PlayerComposeBehaviour
 import com.music.bitchord.data.smb.SmbCoverFetcher
 import com.music.bitchord.data.webdav.WebDavCoilAuth
 import com.music.bitchord.playback.AudioCache
@@ -59,7 +58,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         get() = Configuration.Builder().build()
 
     @OptIn(UnstableApi::class)
-    @kotlin.OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate() {
         super.onCreate()
         com.music.bitchord.data.AppDiagnostics.install(this)
@@ -99,13 +97,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             java.util.logging.LogManager.getLogManager().reset()
             java.util.logging.Logger.getLogger("").level = java.util.logging.Level.OFF
         }
-        // Compose re-votes the window's frame rate from dispatchDraw on every
-        // frame (API 35+), and Samsung's View logs each vote together with a
-        // stack walk of its caller: measured on an S22, 8,000 lines in two
-        // minutes, two stack traces built on the main thread per frame. The app
-        // asks for its refresh rate itself (MainActivity.applyPerformanceMode),
-        // so those votes buy nothing — and they kept resetting that request.
-        ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
+        PlayerComposeBehaviour.pin()
         migrateScriptOnlyAppLocale()
         LyricsTranslation.cacheDir = cacheDir
         authStore = try {

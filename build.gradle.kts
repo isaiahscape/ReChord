@@ -5,8 +5,9 @@ buildscript {
     }
     dependencies {
         /*
-         * Overrides the D8/R8 that AGP 8.10.1 bundles (8.10.9). Gradle's conflict
-         * resolution picks the higher version, so this is the whole mechanism.
+         * A floor under the D8/R8 that AGP bundles. Gradle's conflict resolution
+         * picks the higher version, and AGP 9.3 brings its own 9.3, so today this
+         * line changes nothing; it keeps the fix below if AGP is ever moved back.
          *
          * 8.10.x miscompiles `NowPlayingScreen`, which is large enough — 36
          * parameters, ~5,500 dex instructions, registers past v287 — to hit a
@@ -27,7 +28,7 @@ buildscript {
          *
          * Only debug dexing is affected — release-mode allocation keeps the
          * palette in place, which is why prod builds were fine and only dev
-         * crashed. Removable once AGP itself bundles something past 8.11.32.
+         * crashed.
          */
         classpath("com.android.tools:r8:8.13.23")
     }
@@ -66,12 +67,12 @@ extra["bitchordVersionName"] = "1.21.3"
 extra["bitchordBetaSuffix"] = ""
 
 plugins {
-    id("com.android.application") version "8.10.1" apply false
-    id("com.android.library") version "8.10.1" apply false
+    id("com.android.application") version "9.3.3" apply false
+    id("com.android.library") version "9.3.3" apply false
     id("org.jetbrains.kotlin.android") version "2.3.20" apply false
     id("org.jetbrains.kotlin.multiplatform") version "2.3.20" apply false
     id("org.jetbrains.kotlin.jvm") version "2.3.20" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.3.20" apply false
     id("org.jetbrains.kotlin.plugin.serialization") version "2.3.20" apply false
-    id("org.jetbrains.compose") version "1.10.3" apply false
+    id("org.jetbrains.compose") version "1.13.0" apply false
 }

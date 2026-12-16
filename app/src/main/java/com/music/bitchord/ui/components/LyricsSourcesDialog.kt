@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.player.edgeScrollSpeed
+import com.music.bitchord.ui.theme.PlayerTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -76,12 +77,21 @@ import dev.chrisbanes.haze.materials.HazeMaterials
  * whether the row is ticked — priority and participation are different
  * questions, and this is the one dialog for both.
  */
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun LyricsSourcesDialog(
     hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+) = PlayerTheme {
+    LyricsSourcesDialogContent(hazeState, onDismiss, modifier)
+}
+
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+private fun LyricsSourcesDialogContent(
+    hazeState: HazeState,
+    onDismiss: () -> Unit,
+    modifier: Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val selected by AppSettings.lyricsSources.collectAsStateWithLifecycle()

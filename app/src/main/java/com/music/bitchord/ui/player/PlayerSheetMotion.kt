@@ -5,8 +5,6 @@ import android.view.WindowManager
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -15,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.WindowInfo
 import com.music.bitchord.ui.components.MiniPlayerPull
+import com.music.bitchord.ui.player.sheet.PlayerSheetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -64,7 +63,6 @@ private const val WINDOW_ENTER_MS = 600L
  * [close] — which the sheet itself is routed through too, for a drag released
  * low, a back press or a tap on the scrim (see the sheet's `confirmValueChange`).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Stable
 class PlayerSheetMotion(
     private val scope: CoroutineScope,
@@ -80,7 +78,7 @@ class PlayerSheetMotion(
     val holding: Boolean get() = !held.isNaN()
 
     /** The sheet, while it is up. Set by the host. */
-    var sheet: SheetState? = null
+    var sheet: PlayerSheetState? = null
 
     /** The sheet's window, while it is up — see [attachWindow]. */
     private var window: Window? = null

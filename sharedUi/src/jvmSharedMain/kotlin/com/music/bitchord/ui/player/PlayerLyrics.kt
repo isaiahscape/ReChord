@@ -57,7 +57,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -1702,7 +1701,7 @@ internal fun TranslationToggleButton(
         contentAlignment = Alignment.Center,
     ) {
         if (state is LyricsTranslationUiState.Loading) {
-            CircularProgressIndicator(
+            PlayerSpinner(
                 modifier = Modifier.size(16.dp),
                 color = tint,
                 strokeWidth = 1.7.dp,
@@ -1756,7 +1755,7 @@ internal fun RomanizationToggleButton(
         contentAlignment = Alignment.Center,
     ) {
         if (state is LyricsTranslationUiState.Loading) {
-            CircularProgressIndicator(
+            PlayerSpinner(
                 modifier = Modifier.size(16.dp),
                 color = tint,
                 strokeWidth = 1.7.dp,

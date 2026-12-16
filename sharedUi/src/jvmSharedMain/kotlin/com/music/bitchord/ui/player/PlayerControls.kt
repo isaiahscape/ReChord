@@ -64,7 +64,6 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Watch
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -582,7 +581,7 @@ internal fun TransportRow(
         )
         if (isLoading) {
             Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
+                PlayerSpinner(
                     color = LocalPlayerAccent.current,
                     strokeWidth = 3.dp,
                     modifier = Modifier.size(if (compact) 30.dp else 38.dp),
@@ -1213,7 +1212,7 @@ private fun PillSegment(
             label = "pillSegmentLoading",
         ) { isLoading ->
             if (isLoading) {
-                CircularProgressIndicator(
+                PlayerSpinner(
                     modifier = Modifier.size(17.dp),
                     color = Color.White,
                     strokeWidth = 2.dp,

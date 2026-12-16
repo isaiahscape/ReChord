@@ -48,6 +48,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.lyrics.TRANSLATION_LANGUAGES
 import com.music.bitchord.data.lyrics.translationLanguageName
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.theme.PlayerTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
@@ -70,12 +71,21 @@ private val LIST_MAX_HEIGHT = 340.dp
  * "follow the app", which is a different answer from naming today's app
  * language and having it stick when the app changes.
  */
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun TranslationLanguageDialog(
     hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+) = PlayerTheme {
+    TranslationLanguageDialogContent(hazeState, onDismiss, modifier)
+}
+
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+private fun TranslationLanguageDialogContent(
+    hazeState: HazeState,
+    onDismiss: () -> Unit,
+    modifier: Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val selected by AppSettings.translationLanguage.collectAsStateWithLifecycle()
