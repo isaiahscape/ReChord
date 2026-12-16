@@ -578,6 +578,12 @@
     <string name="version_cut_aligned">selaras</string>
     <string name="automix_enabled_subtitle">Mengatur waktu dan memadukan setiap transisi dari trek itu sendiri. Nonaktifkan jika ponsel menjadi panas atau pemutaran tersendat.</string>
     <string name="automix_disabled_subtitle">Mengatur waktu dan memadukan transisi secara otomatis, tanpa penggeser. Performa dapat bervariasi pada perangkat yang lebih lambat.</string>
+    <string name="automix_addon_needed">Mengunduh addon %1$d MB saat pertama kali Anda mengaktifkannya.</string>
+    <string name="automix_addon_downloading">Mengunduh addon · %1$d%%</string>
+    <string name="automix_addon_failed">Addon tidak dapat diunduh. Periksa koneksi Anda, lalu aktifkan Automix untuk mencoba lagi.</string>
+    <string name="automix_addon_no_space">Ruang kosong tidak cukup. Addon membutuhkan sekitar %1$d MB.</string>
+    <string name="automix_addon_remove">Hapus addon Automix</string>
+    <string name="automix_addon_remove_subtitle">Membebaskan %1$d MB. Mengaktifkan Automix lagi akan mengunduhnya kembali.</string>
     <string name="advanced_automix">Automix Lanjutan</string>
     <string name="advanced_automix_subtitle">Mencampur seperti DJ: menjaga ketukan tetap selaras, melakukan setiap perpindahan tepat di ketukan, dan memotong antar lagu yang tidak cocok. Tanpa pemrosesan tambahan.</string>
     <string name="no_lyrics_sources_enabled">Tidak ada. Lirik tidak akan diambil.</string>

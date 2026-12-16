@@ -113,6 +113,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDevRelease -PbitchordArm64Only=true -Pbitchord.bundleWear=false \
             -Pbitchord.buildNumber="${GITHUB_RUN_NUMBER}" \
+            -Pbitchord.automixUrl="https://github.com/$GITHUB_REPOSITORY/releases/download/automix-1" \
             --build-cache --parallel --max-workers=4 --stacktrace
 
       - name: Verify Preview signature, package and version

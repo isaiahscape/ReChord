@@ -550,6 +550,12 @@
     <string name="version_cut_aligned">מיושר</string>
     <string name="automix_enabled_subtitle">מתזמן ומשלב כל מעבר מהרצועות עצמן. כבה זאת אם הטלפון מתחמם או ההפעלה מגמגמת.</string>
     <string name="automix_disabled_subtitle">מתזמן ומשלב מעברים באופן אוטומטי, ללא מחוון. הביצועים עשויים להשתנות במכשירים איטיים.</string>
+    <string name="automix_addon_needed">מוריד תוסף בגודל %1$d MB בפעם הראשונה שמפעילים אותו.</string>
+    <string name="automix_addon_downloading">מוריד את התוסף · %1$d%%</string>
+    <string name="automix_addon_failed">לא ניתן היה להוריד את התוסף. בדוק את החיבור, ואז הפעל את Automix כדי לנסות שוב.</string>
+    <string name="automix_addon_no_space">אין מספיק מקום פנוי. התוסף דורש כ-%1$d MB.</string>
+    <string name="automix_addon_remove">הסר את התוסף של Automix</string>
+    <string name="automix_addon_remove_subtitle">משחרר %1$d MB. הפעלה מחדש של Automix תוריד אותו שוב.</string>
     <string name="advanced_automix">Automix מתקדם</string>
     <string name="advanced_automix_subtitle">מערבב כמו די-ג׳יי: שומר על הקצב מסונכרן, מבצע כל מעבר על הפעמה וחותך בין שירים שלא מתמזגים. ללא עיבוד נוסף.</string>
     <string name="no_lyrics_sources_enabled">אין. מילים לא יורדו.</string>

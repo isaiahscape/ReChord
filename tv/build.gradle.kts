@@ -91,6 +91,9 @@ android {
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"ReChordTV-\"")
+        // The TV app carries Automix itself; on the phone it is an add-on.
+        buildConfigField("String", "AUTOMIX_URL", "\"\"")
+        buildConfigField("boolean", "AUTOMIX_BUNDLED", "true")
         // Set by the Preview CI to the run number so a tester can tell builds
         // apart; empty for every other build. Not part of versionName.
         buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("bitchord.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
@@ -120,6 +123,8 @@ android {
             java.srcDir("../app/src/main/java")
             res.srcDir("../app/src/main/res")
             assets.srcDir("../app/src/main/assets")
+            // The Automix models, which the phone app has as an add-on.
+            assets.srcDir("../native/automix")
             jniLibs.srcDir("../app/src/main/jniLibs")
         }
         getByName("debug") { java.srcDir("../app/src/debug/java") }

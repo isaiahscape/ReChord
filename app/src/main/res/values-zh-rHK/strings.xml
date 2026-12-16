@@ -578,6 +578,12 @@
     <string name="version_cut_aligned">已對齊</string>
     <string name="automix_enabled_subtitle">根據曲目本身自動把控每次過渡的時機與混合效果。如果手機發熱或播放卡頓，請將其關閉。</string>
     <string name="automix_disabled_subtitle">自動把控過渡的時機與混合效果，無需手動調節。在效能較弱的裝置上效果可能有所不同。</string>
+    <string name="automix_addon_needed">第一次開啟時會下載 %1$d MB 的外掛。</string>
+    <string name="automix_addon_downloading">正在下載外掛 · %1$d%%</string>
+    <string name="automix_addon_failed">無法下載外掛。請檢查網路連線，然後開啟 Automix 以重試。</string>
+    <string name="automix_addon_no_space">可用空間不足。外掛需要約 %1$d MB。</string>
+    <string name="automix_addon_remove">移除 Automix 外掛</string>
+    <string name="automix_addon_remove_subtitle">釋放 %1$d MB 空間。重新開啟 Automix 時會再次下載外掛。</string>
     <string name="advanced_automix">高階自動混音</string>
     <string name="advanced_automix_subtitle">像 DJ 一樣混音：保持節拍同步，每次切換都踩在拍子上，並在不搭的歌曲之間直接切換。無需額外處理。</string>
     <string name="no_lyrics_sources_enabled">無。將不會獲取歌詞。</string>

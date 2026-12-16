@@ -634,6 +634,12 @@
     <string name="version_cut_aligned">выровнено</string>
     <string name="automix_enabled_subtitle">Рассчитывает время и смешивает каждый переход на основе самих треков. Отключите, если телефон нагревается или воспроизведение прерывается.</string>
     <string name="automix_disabled_subtitle">Автоматически рассчитывает время и смешивает переходы без ползунка. Производительность может отличаться на медленных устройствах.</string>
+    <string name="automix_addon_needed">При первом включении скачивает плагин размером %1$d МБ.</string>
+    <string name="automix_addon_downloading">Скачивание плагина · %1$d%%</string>
+    <string name="automix_addon_failed">Не удалось скачать плагин. Проверьте подключение и включите Automix, чтобы попробовать снова.</string>
+    <string name="automix_addon_no_space">Недостаточно свободного места. Плагину нужно около %1$d МБ.</string>
+    <string name="automix_addon_remove">Удалить плагин Automix</string>
+    <string name="automix_addon_remove_subtitle">Освобождает %1$d МБ. При повторном включении Automix плагин скачается снова.</string>
     <string name="advanced_automix">Расширенный автомикс</string>
     <string name="advanced_automix_subtitle">Сводит как диджей: держит биты синхронно, делает каждый переход в долю и режет между треками, которые не сочетаются. Без дополнительной обработки.</string>
     <string name="no_lyrics_sources_enabled">Ничего. Текст песен не будет загружаться.</string>

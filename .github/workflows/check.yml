@@ -115,6 +115,18 @@ jobs:
           ./gradlew :app:testDevDebugUnitTest --tests "com.music.bitchord.DexRegisterBudgetTest" \
             --build-cache --max-workers=3
 
+      - name: Build the Automix add-on and check it
+        run: |
+          ./gradlew :app:automixPacks --build-cache --max-workers=3
+          python3 .github/scripts/check-automix-packs.py app/build/outputs/automix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: automix-packs
+          path: app/build/outputs/automix/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Fail if the test skipped itself
         run: |
           report=app/build/test-results/testDevDebugUnitTest/TEST-com.music.bitchord.DexRegisterBudgetTest.xml

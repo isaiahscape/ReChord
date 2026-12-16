@@ -624,6 +624,12 @@
     <string name="version_cut_aligned">đã khớp</string>
     <string name="automix_enabled_subtitle">Tự động căn thời gian và hòa âm từng đoạn chuyển bài dựa trên bản nhạc. Tắt đi nếu điện thoại nóng lên hoặc nhạc bị giật lag.</string>
     <string name="automix_disabled_subtitle">Tự động căn thời gian và hòa âm đoạn chuyển bài mà không cần thanh trượt. Hiệu năng có thể khác nhau trên các thiết bị yếu hơn.</string>
+    <string name="automix_addon_needed">Tải về tiện ích mở rộng %1$d MB trong lần đầu bạn bật.</string>
+    <string name="automix_addon_downloading">Đang tải tiện ích mở rộng · %1$d%%</string>
+    <string name="automix_addon_failed">Không thể tải tiện ích mở rộng. Hãy kiểm tra kết nối, rồi bật Automix để thử lại.</string>
+    <string name="automix_addon_no_space">Không đủ dung lượng trống. Tiện ích mở rộng cần khoảng %1$d MB.</string>
+    <string name="automix_addon_remove">Xóa tiện ích mở rộng Automix</string>
+    <string name="automix_addon_remove_subtitle">Giải phóng %1$d MB. Khi bật lại Automix, tiện ích mở rộng sẽ được tải về lại.</string>
     <string name="advanced_automix">Automix nâng cao</string>
     <string name="advanced_automix_subtitle">Trộn nhạc như DJ: giữ nhịp khớp nhau, chuyển bài đúng phách và cắt giữa những bài không hòa hợp. Không xử lý thêm.</string>
     <string name="no_lyrics_sources_enabled">Không có. Sẽ không tải lời bài hát.</string>

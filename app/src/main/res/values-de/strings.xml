@@ -601,6 +601,12 @@
     <string name="version_cut_aligned">ausgerichtet</string>
     <string name="automix_enabled_subtitle">Timing und Überblendung jedes Übergangs werden direkt aus den Titeln bestimmt. Schalte dies aus, wenn das Telefon heiß wird oder die Wiedergabe stockt.</string>
     <string name="automix_disabled_subtitle">Timing und Überblendung von Übergängen erfolgen automatisch, ohne Regler. Die Leistung kann auf langsameren Geräten variieren.</string>
+    <string name="automix_addon_needed">Lädt beim ersten Einschalten ein %1$d MB großes Add-on herunter.</string>
+    <string name="automix_addon_downloading">Add-on wird heruntergeladen · %1$d%%</string>
+    <string name="automix_addon_failed">Das Add-on konnte nicht heruntergeladen werden. Prüfe deine Verbindung und schalte Automix dann wieder ein, um es erneut zu versuchen.</string>
+    <string name="automix_addon_no_space">Nicht genug freier Speicher. Das Add-on braucht etwa %1$d MB.</string>
+    <string name="automix_addon_remove">Automix-Add-on entfernen</string>
+    <string name="automix_addon_remove_subtitle">Gibt %1$d MB frei. Wenn du Automix wieder einschaltest, wird es erneut heruntergeladen.</string>
     <string name="advanced_automix">Erweiterter Automix</string>
     <string name="advanced_automix_subtitle">Mischt wie ein DJ: hält die Beats synchron, setzt jeden Übergang auf den Beat und schneidet zwischen Songs, die nicht zusammenpassen. Keine zusätzliche Verarbeitung.</string>
     <string name="no_lyrics_sources_enabled">Keine. Songtexte werden nicht abgerufen.</string>

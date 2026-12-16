@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.playback.smart.AutomixPack
 import com.music.bitchord.ui.expressive.ExpressiveChoice
 import com.music.bitchord.ui.expressive.SoftTextField
 import com.music.bitchord.ui.icons.SfIcons
@@ -938,20 +939,7 @@ fun SettingsScreen(
                 artTransitionTitle.takeIf { smartFade }, miniArtTransitionTitle.takeIf { smartFade },
             ) {
                 BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = automixTitle,
-                        subtitle = stringResource(
-                            if (smartFade) R.string.automix_enabled_subtitle else R.string.automix_disabled_subtitle,
-                        ),
-                        trailing = {
-                            IosSwitch(
-                                checked = smartFade,
-                                onCheckedChange = AppSettings::setSmartFadeEnabled,
-                            )
-                        },
-                        onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
-                    )
+                    AutomixSettingsRow(title = automixTitle, on = smartFade)
                     if (smartFade) {
                         val artwork by AppSettings.autoMixArtwork.collectAsStateWithLifecycle()
                         SettingsSubRow(
@@ -2650,6 +2638,52 @@ private fun SettingsGroupScope.colourRows() {
     val matchArt = stringResource(R.string.match_album_art)
     row(matchArt, "cover", "bottom bar", "navigation", "mini player", "menu", "colour", "color") {
         MatchAlbumArtSettingsRow(matchArt)
+    }
+}
+
+/**
+ * Automix's switch. What it runs on is an add-on, fetched the first time it is
+ * turned on: the row says so beforehand, counts it down, and is on once it is
+ * here. Switched off again on the way, it stops.
+ */
+@Composable
+private fun AutomixSettingsRow(title: String, on: Boolean) {
+    val pack by AutomixPack.state.collectAsStateWithLifecycle()
+    val coming = pack as? AutomixPack.State.Downloading
+    val missing = pack as? AutomixPack.State.Missing
+    val toggle: () -> Unit = {
+        if (on || coming != null) {
+            AppSettings.setSmartFadeEnabled(false)
+            AutomixPack.cancel()
+        } else {
+            AppSettings.setSmartFadeEnabled(true)
+            AutomixPack.download()
+        }
+    }
+    SettingsRow(
+        icon = SfIcons.AutoAwesome,
+        title = title,
+        subtitle = when {
+            on -> stringResource(R.string.automix_enabled_subtitle)
+            coming != null ->
+                stringResource(R.string.automix_addon_downloading, (coming.fraction * 100).roundToInt())
+            missing?.problem == AutomixPack.Problem.DOWNLOAD -> stringResource(R.string.automix_addon_failed)
+            missing?.problem == AutomixPack.Problem.SPACE ->
+                stringResource(R.string.automix_addon_no_space, AutomixPack.installedMb)
+            missing != null -> stringResource(R.string.automix_disabled_subtitle) + "\n" +
+                stringResource(R.string.automix_addon_needed, AutomixPack.downloadMb)
+            else -> stringResource(R.string.automix_disabled_subtitle)
+        },
+        trailing = { IosSwitch(checked = on || coming != null, onCheckedChange = { toggle() }) },
+        onClick = toggle,
+    )
+    if (!on && pack == AutomixPack.State.Ready && AutomixPack.installedMb > 0) {
+        SettingsRow(
+            icon = SfIcons.Trash,
+            title = stringResource(R.string.automix_addon_remove),
+            subtitle = stringResource(R.string.automix_addon_remove_subtitle, AutomixPack.installedMb),
+            onClick = AutomixPack::remove,
+        )
     }
 }
 

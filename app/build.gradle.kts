@@ -79,6 +79,12 @@ android {
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"ReChord-\"")
+        // The Automix add-on: not in this app but beside it in the same release.
+        // The release and Preview builds say which one that is.
+        val automixUrl = providers.gradleProperty("bitchord.automixUrl").orNull?.takeIf { it.isNotBlank() }
+            ?: "https://github.com/dabestakoh/ReChord/releases/download/v${rootProject.extra["bitchordVersionName"]}"
+        buildConfigField("String", "AUTOMIX_URL", "\"${automixUrl.trimEnd('/')}\"")
+        buildConfigField("boolean", "AUTOMIX_BUNDLED", "false")
         // Set by the Preview CI to the run number so a tester can tell builds
         // apart; empty for every other build. Not part of versionName.
         buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("bitchord.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
@@ -214,6 +220,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging {
+        // The Automix engine is in the add-on (see automixPacks); the small
+        // library its Java side loads stays, and finds it there.
+        jniLibs.excludes += "**/libonnxruntime.so"
         resources {
             // SMBJ's BouncyCastle and jspecify both ship this descriptor.
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
@@ -446,6 +455,36 @@ val verifyDevInstall = tasks.register("verifyDevInstall") {
     }
 }
 tasks.matching { it.name == "installDevDebug" }.configureEach { finalizedBy(verifyDevInstall) }
+
+/*
+ * The Automix add-on: the analysis engine and its models, one file per phone
+ * type, to go beside the APKs in a release. What the app accepts is written down
+ * in src/main/assets/automix.properties, which every file here has to match.
+ */
+val automixEngine: Configuration by configurations.creating { isTransitive = false }
+dependencies { automixEngine("com.microsoft.onnxruntime:onnxruntime-android:1.28.0@aar") }
+
+val automixPacks = tasks.register("automixPacks") {
+    description = "Builds the Automix add-on for each phone type into build/outputs/automix."
+}
+val automixVersion = Properties().apply {
+    file("src/main/assets/automix.properties").inputStream().use { load(it) }
+}.getProperty("version").trim()
+for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
+    val pack = tasks.register<Zip>("automixPack_$abi") {
+        from({ zipTree(automixEngine.singleFile) }) {
+            include("jni/$abi/libonnxruntime.so")
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
+        from("../native/automix") { include("*.onnx") }
+        archiveFileName.set("ReChord-Automix-${automixVersion}_$abi.zip")
+        destinationDirectory.set(layout.buildDirectory.dir("outputs/automix"))
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+    automixPacks.configure { dependsOn(pack) }
+}
 
 /*
  * The watch app rides inside the phone app, so "BitChord for Wear OS" in

@@ -16,6 +16,7 @@ import com.music.bitchord.download.DownloadPathTemplate
 import com.music.bitchord.playback.AutoMixVisualFeed
 import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
+import com.music.bitchord.playback.smart.AutomixPack
 import com.music.bitchord.ui.player.AutoMixArtworkPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -1090,6 +1091,8 @@ object AppSettings {
     fun init(context: Context, authStore: AuthStore) {
         prefs = context.getSharedPreferences("bitchord_settings", Context.MODE_PRIVATE)
         this.authStore = authStore
+        // Automix is only on where its add-on is, so that has to be known first.
+        AutomixPack.init(context)
         if (prefs.all.isEmpty()) {
             val isCarMode = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK) ==
                 android.content.res.Configuration.UI_MODE_TYPE_CAR
@@ -1187,7 +1190,7 @@ object AppSettings {
         )
         crossfadeSeconds.value = prefs.getInt(KEY_CROSSFADE, 0)
         playbackFadeMs.value = sanitizePlaybackFadeMs(prefs.getInt(KEY_PLAYBACK_FADE_MS, 0))
-        smartFadeEnabled.value = prefs.getBoolean(KEY_SMART_FADE, false)
+        smartFadeEnabled.value = prefs.getBoolean(KEY_SMART_FADE, false) && AutomixPack.ready
         _autoMixArtwork.value = AutoMixArtworkPreferences(
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),
@@ -1591,7 +1594,16 @@ object AppSettings {
         return ((bounded + 50) / 100) * 100
     }
 
+    /** Automix, switched on or off by the listener. On takes effect once its add-on is here. */
     fun setSmartFadeEnabled(value: Boolean) {
+        prefs.edit().putBoolean(KEY_SMART_FADE, value).apply()
+        applySmartFade(value && AutomixPack.ready)
+    }
+
+    /** From [AutomixPack], as the add-on arrives: on now, if that is what it was fetched for. */
+    fun onAutomixReady() = applySmartFade(prefs.getBoolean(KEY_SMART_FADE, false))
+
+    private fun applySmartFade(value: Boolean) {
         if (smartFadeEnabled.value != value) {
             val previous = _autoMixArtwork.value
             _autoMixArtwork.value = previous.copy(
@@ -1600,7 +1612,6 @@ object AppSettings {
             )
         }
         smartFadeEnabled.value = value
-        prefs.edit().putBoolean(KEY_SMART_FADE, value).apply()
     }
 
     fun setAutoMixArtTransition(value: Boolean) {
