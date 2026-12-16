@@ -37,7 +37,7 @@ internal object DiffuseLink {
         /** Not installed, or too old to draw for another app. */
         MISSING,
         READY,
-        /** Installed, but this version gave no picture when asked. */
+        /** Installed, but this version does not answer this app. */
         REFUSED,
     }
 
@@ -101,14 +101,16 @@ internal object DiffuseLink {
     ) {
         val connection = Connection(context.applicationContext, surface, width, height)
         try {
-            val started = connection.bind(component) &&
-                withTimeoutOrNull(FIRST_FRAME_MS) { connection.firstFrame.await() } == true
-            if (!started) {
-                Log.i(TAG, "Diffuse drew nothing for this app")
+            if (!connection.bind(component)) return
+            val started = withTimeoutOrNull(FIRST_FRAME_MS) { connection.firstFrame.await() }
+            // Silence is the answer of a version that does not know this app. An
+            // error is only this once: the next time the lyrics open asks again.
+            if (started == null) {
+                Log.i(TAG, "Diffuse did not answer this app")
                 refusedInstall = installedAt(context, component)
                 current.value = State.REFUSED
-                return
             }
+            if (started != true) return
             onFirstFrame()
             connection.ended.await()
         } finally {

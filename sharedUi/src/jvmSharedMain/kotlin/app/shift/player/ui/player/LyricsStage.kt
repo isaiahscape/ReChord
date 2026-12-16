@@ -79,6 +79,8 @@ internal fun LyricsHeader(
     onFavorite: () -> Unit,
     onMenu: () -> Unit,
     onClose: () -> Unit,
+    /** Where the cover is and how it steps aside as the player closes into the bar. */
+    coverModifier: Modifier = Modifier,
 ) {
     val ink = LocalPlayerAccent.current
     Row(
@@ -98,9 +100,9 @@ internal fun LyricsHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
+                modifier = coverModifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(7.dp))
                     .background(ink.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {

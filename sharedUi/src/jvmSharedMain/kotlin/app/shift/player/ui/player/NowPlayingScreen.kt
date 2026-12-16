@@ -2353,7 +2353,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         dismissBandBottom = bounds.bottom
                     },
                     queuePreview = if (queueDragging) ({ queueSlide.floatValue }) else null,
-                    onDismissPane = { queueSelection.clear(); queueOpen = false; closeLyrics() },
                     playbackOrigin = if (hideSongStatus) null else playbackOriginText(song, playedBy),
                     onOpenPlaybackOrigin = openPlaybackOrigin,
                     onOpenAlbum = onOpenAlbum,
@@ -2403,8 +2402,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     landscape = sideways,
                     onToggleRotate = onToggleRotate,
                     lyricsBackdrop = { LyricsBackdrop(lyricsOpen, reduceAnimation, fullArtworkBlurContent) },
-                    lyricsChrome = { header ->
-                        if (header) {
+                    lyricsChrome = { headerCover ->
+                        if (headerCover != null) {
                             LyricsHeader(
                                 song = song,
                                 liked = likeStatus == LikeStatus.LIKE,
@@ -2412,6 +2411,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                 onFavorite = onToggleLike,
                                 onMenu = onOpenMenu,
                                 onClose = closeLyrics,
+                                coverModifier = headerCover,
                             )
                         } else {
                             LyricsDeck(
@@ -2511,7 +2511,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         .hazeSource(queueHaze, zIndex = -1f),
                                 ),
                         )
-                        LyricsBackdrop(visible = lyricsOpen, reduceAnimation = reduceAnimation, still = null)
+                        LyricsBackdrop(visible = lyricsOpen && !layoutPreview, reduceAnimation = reduceAnimation, still = null)
                     },
                     artwork = { artworkModifier ->
                         LandscapeArtwork(
@@ -2743,7 +2743,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 }
                 // Over the still, and outside what is recorded: a shared card and
                 // the frosted bars keep the cover's own blur.
-                LyricsBackdrop(visible = lyricsOpen, reduceAnimation = reduceAnimation, still = null)
+                LyricsBackdrop(visible = lyricsOpen && !layoutPreview, reduceAnimation = reduceAnimation, still = null)
 
                 // This transparent top gradient is always present while the modal
                 // player owns the system bar. Its opacity follows the actual top-band

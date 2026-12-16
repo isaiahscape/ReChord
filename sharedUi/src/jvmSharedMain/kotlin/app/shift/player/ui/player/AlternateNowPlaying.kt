@@ -241,7 +241,6 @@ internal fun AlternateNowPlaying(
     panelGestures: Modifier = Modifier,
     onArtworkBand: (Rect) -> Unit = {},
     queuePreview: (() -> Float)? = null,
-    onDismissPane: () -> Unit = {},
     playbackOrigin: String? = null,
     onOpenPlaybackOrigin: () -> Unit = {},
     onOpenAlbum: (String) -> Unit = {},
@@ -253,8 +252,8 @@ internal fun AlternateNowPlaying(
     artPx: Int = ART_PX,
     /** Behind everything while the lyrics are up. */
     lyricsBackdrop: @Composable () -> Unit = {},
-    /** Over the upright lyrics with true, under them with false. */
-    lyricsChrome: @Composable (header: Boolean) -> Unit = {},
+    /** The header over the upright lyrics, given what its cover needs to dock; with null, the controls under them. */
+    lyricsChrome: @Composable (headerCover: Modifier?) -> Unit = {},
 ) {
     AlternateNowPlayingBody(
         AlternateNowPlayingArgs(
@@ -303,7 +302,6 @@ internal fun AlternateNowPlaying(
             panelGestures = panelGestures,
             onArtworkBand = onArtworkBand,
             queuePreview = queuePreview,
-            onDismissPane = onDismissPane,
             playbackOrigin = playbackOrigin,
             onOpenPlaybackOrigin = onOpenPlaybackOrigin,
             onOpenAlbum = onOpenAlbum,
@@ -365,7 +363,6 @@ private class AlternateNowPlayingArgs(
     val panelGestures: Modifier,
     val onArtworkBand: (Rect) -> Unit,
     val queuePreview: (() -> Float)?,
-    val onDismissPane: () -> Unit,
     val playbackOrigin: String?,
     val onOpenPlaybackOrigin: () -> Unit,
     val onOpenAlbum: (String) -> Unit,
@@ -376,7 +373,7 @@ private class AlternateNowPlayingArgs(
     val onToggleRotate: (() -> Unit)?,
     val artPx: Int,
     val lyricsBackdrop: @Composable () -> Unit,
-    val lyricsChrome: @Composable (Boolean) -> Unit,
+    val lyricsChrome: @Composable (Modifier?) -> Unit,
 )
 
 @Composable
@@ -1210,7 +1207,14 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                         .windowInsetsPadding(stableStatusBarInsets())
                                                         .padding(start = 18.dp, top = DISMISS_STRIP_HEIGHT, end = paneEndInset),
                                                 ) {
-                                                    lyricsChrome(true)
+                                                    // Only while it is the page: leaving, the cover docks from the player's own.
+                                                    lyricsChrome(
+                                                        if (active) {
+                                                            Modifier.onGloballyPositioned(reportArtwork).graphicsLayer { alpha = liveCoverAlpha() }
+                                                        } else {
+                                                            Modifier
+                                                        },
+                                                    )
                                                     Box(Modifier.fillMaxWidth().weight(1f)) { lyricsPane(active) }
                                                 }
                                                 PlayerPane.Queue -> Box(
@@ -1240,7 +1244,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                     ) {
                                         val inlinePaneControls = !compact && pane != PlayerPane.Main
                                         if (pane == PlayerPane.Lyrics) {
-                                            lyricsChrome(false)
+                                            lyricsChrome(null)
                                         } else Column(Modifier.fillMaxWidth().onSizeChanged { fullDeckHeight = it.height }) {
                                             if (inlinePaneControls) {
                                                 Column(
@@ -1396,12 +1400,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                     .offset { IntOffset(0, playerHandleTop(handlePanel).roundToPx()) }
                     .size(32.dp, 3.5.dp)
                     .background(Color.White.copy(alpha = 0.26f), handleShape))
-                if (!landscape && pane == PlayerPane.Lyrics) {
-                    LayoutArtwork(currentCoverModel, Modifier.align(Alignment.CenterStart).padding(start = 18.dp)
-                        .size(36.dp).onGloballyPositioned(reportArtwork).clip(RoundedCornerShape(7.dp))
-                        .clickable(onClick = onDismissPane).graphicsLayer { alpha = liveCoverAlpha() },
-                        trackId = song.videoId)
-                }
             }
         }
     }
