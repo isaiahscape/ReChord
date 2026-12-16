@@ -2,9 +2,9 @@ package app.shift.player.ui.player
 
 import app.shift.player.playback.audio.LyricsAutoSyncEngine
 import app.shift.player.playback.audio.PosterSpectrumTap
-import app.shift.player.ui.components.AudioPipelineDialog
-import app.shift.player.ui.components.CastDialog
-import app.shift.player.ui.components.rememberRemoteArtworkUrl
+import app.shift.player.ui.components.AudioPipelineDialog as AppAudioPipelineDialog
+import app.shift.player.ui.components.CastDialog as AppCastDialog
+import app.shift.player.ui.components.rememberRemoteArtworkUrl as rememberAppRemoteArtworkUrl
 import app.shift.player.ui.replay.year.BestPartStart
 import app.shift.player.ui.replay.year.BestParts
 import app.shift.player.wear.WearBridge
@@ -175,7 +175,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     @Composable
     override fun rememberRemoteArtworkUrl(song: Song?): String? =
-        rememberRemoteArtworkUrl(song)
+        rememberAppRemoteArtworkUrl(song)
 
     // Lazy, all three: the player is not the first thing the process does, and
     // none of these objects should be woken for a launch that never opens it.
@@ -311,11 +311,11 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     @Composable
     override fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) =
-        CastDialog(hazeState = hazeState, onDismiss = onDismiss)
+        AppCastDialog(hazeState = hazeState, onDismiss = onDismiss)
 
     @Composable
     override fun AudioPipelineDialog(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit) =
-        AudioPipelineDialog(
+        AppAudioPipelineDialog(
             hazeState = hazeState,
             onDismiss = onDismiss,
             isPlaying = isPlaying,
