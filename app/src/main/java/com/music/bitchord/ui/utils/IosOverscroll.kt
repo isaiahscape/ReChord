@@ -207,7 +207,7 @@ private class IosOverscrollFactory(
     override fun hashCode(): Int = 31 * density.hashCode() + scope.hashCode()
 }
 
-/** Provides iOS-style rubber-band overscroll to every descendant scroll container. */
+/** iOS-style rubber-band overscroll for Now Playing's lists; the rest of the app has Android's own. */
 @Composable
 fun rememberIosOverscrollFactory(): OverscrollFactory {
     val density = LocalDensity.current

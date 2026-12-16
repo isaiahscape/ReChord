@@ -414,7 +414,6 @@ class MainActivity : AppCompatActivity() {
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-            val iosOverscrollFactory = rememberIosOverscrollFactory()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
             val composeView = LocalView.current
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
@@ -444,7 +443,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
                 CompositionLocalProvider(
-                    LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
                 ) {
@@ -3442,7 +3440,12 @@ private fun BitChordApp(
                         .growFromMiniBar(activeDock),
                 ) {
                     Box(if (reduceDynamicBlur) Modifier else Modifier.hazeSource(playerMenuHaze)) {
-                        CompositionLocalProvider(LocalPlayerDock provides activeDock) {
+                        CompositionLocalProvider(
+                            LocalPlayerDock provides activeDock,
+                            // The player's lists keep their rubber band. Everywhere else a
+                            // list ends the way Android's do, in a slight stretch.
+                            LocalOverscrollFactory provides rememberIosOverscrollFactory(),
+                        ) {
                             nowPlaying(playerSong)
                         }
                     }
