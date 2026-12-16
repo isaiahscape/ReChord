@@ -630,6 +630,7 @@
     <string name="automix_addon_no_space">Yeterli boş alan yok. Eklenti yaklaşık %1$d MB gerektiriyor.</string>
     <string name="automix_addon_remove">Automix eklentisini kaldır</string>
     <string name="automix_addon_remove_subtitle">%1$d MB yer açar. Automix\'i yeniden açtığınızda eklenti tekrar indirilir.</string>
+    <string name="automix_addon_unsupported">Automix bu telefonda kullanılamıyor.</string>
     <string name="advanced_automix">Gelişmiş Automix</string>
     <string name="advanced_automix_subtitle">Bir DJ gibi miksler: ritimleri senkron tutar, her geçişi vuruşta yapar ve uyuşmayan şarkılar arasında keser. Ek işlem yok.</string>
     <string name="no_lyrics_sources_enabled">Yok. Sözler alınmayacak.</string>

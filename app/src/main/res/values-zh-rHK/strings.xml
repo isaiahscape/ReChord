@@ -584,6 +584,7 @@
     <string name="automix_addon_no_space">可用空間不足。外掛需要約 %1$d MB。</string>
     <string name="automix_addon_remove">移除 Automix 外掛</string>
     <string name="automix_addon_remove_subtitle">釋放 %1$d MB 空間。重新開啟 Automix 時會再次下載外掛。</string>
+    <string name="automix_addon_unsupported">這部手機無法使用 Automix。</string>
     <string name="advanced_automix">高階自動混音</string>
     <string name="advanced_automix_subtitle">像 DJ 一樣混音：保持節拍同步，每次切換都踩在拍子上，並在不搭的歌曲之間直接切換。無需額外處理。</string>
     <string name="no_lyrics_sources_enabled">無。將不會獲取歌詞。</string>

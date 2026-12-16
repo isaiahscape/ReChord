@@ -563,6 +563,7 @@
     <string name="automix_addon_no_space">Za mało wolnego miejsca. Wtyczka potrzebuje około %1$d MB.</string>
     <string name="automix_addon_remove">Usuń wtyczkę Automix</string>
     <string name="automix_addon_remove_subtitle">Zwalnia %1$d MB. Ponowne włączenie Automix pobierze wtyczkę ponownie.</string>
+    <string name="automix_addon_unsupported">Automix nie jest dostępny na tym telefonie.</string>
     <string name="advanced_automix">Zaawansowany Automix</string>
     <string name="advanced_automix_subtitle">Miksuje jak DJ: utrzymuje zgrane bity, każdą zmianę robi w rytm i tnie między utworami, które do siebie nie pasują. Bez dodatkowego przetwarzania.</string>
     <string name="no_lyrics_sources_enabled">Brak. Teksty nie zostaną pobrane.</string>

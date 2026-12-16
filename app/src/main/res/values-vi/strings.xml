@@ -630,6 +630,7 @@
     <string name="automix_addon_no_space">Không đủ dung lượng trống. Tiện ích mở rộng cần khoảng %1$d MB.</string>
     <string name="automix_addon_remove">Xóa tiện ích mở rộng Automix</string>
     <string name="automix_addon_remove_subtitle">Giải phóng %1$d MB. Khi bật lại Automix, tiện ích mở rộng sẽ được tải về lại.</string>
+    <string name="automix_addon_unsupported">Automix không dùng được trên điện thoại này.</string>
     <string name="advanced_automix">Automix nâng cao</string>
     <string name="advanced_automix_subtitle">Trộn nhạc như DJ: giữ nhịp khớp nhau, chuyển bài đúng phách và cắt giữa những bài không hòa hợp. Không xử lý thêm.</string>
     <string name="no_lyrics_sources_enabled">Không có. Sẽ không tải lời bài hát.</string>

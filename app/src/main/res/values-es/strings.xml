@@ -620,6 +620,7 @@
     <string name="automix_addon_no_space">No hay suficiente espacio libre. El complemento necesita unos %1$d MB.</string>
     <string name="automix_addon_remove">Quitar el complemento de Automix</string>
     <string name="automix_addon_remove_subtitle">Libera %1$d MB. Al volver a activar Automix, se descargará de nuevo.</string>
+    <string name="automix_addon_unsupported">Automix no está disponible en este teléfono.</string>
     <string name="advanced_automix">Mezcla automática avanzada</string>
     <string name="advanced_automix_subtitle">Mezcla como un DJ: mantiene los ritmos sincronizados, hace cada cambio a tiempo y corta entre canciones que no encajan. Sin procesamiento adicional.</string>
     <string name="no_lyrics_sources_enabled">Ninguna. No se buscarán letras.</string>

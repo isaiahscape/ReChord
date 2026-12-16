@@ -607,6 +607,7 @@
     <string name="automix_addon_no_space">पर्याप्त खाली जगह नहीं है। एडऑन को लगभग %1$d MB चाहिए।</string>
     <string name="automix_addon_remove">Automix एडऑन हटाएँ</string>
     <string name="automix_addon_remove_subtitle">%1$d MB जगह खाली होगी। Automix दोबारा चालू करने पर यह फिर से डाउनलोड होगा।</string>
+    <string name="automix_addon_unsupported">इस फ़ोन पर Automix उपलब्ध नहीं है।</string>
     <string name="advanced_automix">एडवांस्ड ऑटोमिक्स</string>
     <string name="advanced_automix_subtitle">DJ की तरह मिक्स करता है: बीट्स को मिलाए रखता है, हर बदलाव बीट पर करता है और जो गाने मेल नहीं खाते उनके बीच कट करता है। कोई अतिरिक्त प्रोसेसिंग नहीं।</string>
     <string name="no_lyrics_sources_enabled">कोई नहीं। लिरिक्स नहीं लिए जाएंगे।</string>

@@ -607,6 +607,7 @@
     <string name="automix_addon_no_space">Nicht genug freier Speicher. Das Add-on braucht etwa %1$d MB.</string>
     <string name="automix_addon_remove">Automix-Add-on entfernen</string>
     <string name="automix_addon_remove_subtitle">Gibt %1$d MB frei. Wenn du Automix wieder einschaltest, wird es erneut heruntergeladen.</string>
+    <string name="automix_addon_unsupported">Automix ist auf diesem Telefon nicht verfügbar.</string>
     <string name="advanced_automix">Erweiterter Automix</string>
     <string name="advanced_automix_subtitle">Mischt wie ein DJ: hält die Beats synchron, setzt jeden Übergang auf den Beat und schneidet zwischen Songs, die nicht zusammenpassen. Keine zusätzliche Verarbeitung.</string>
     <string name="no_lyrics_sources_enabled">Keine. Songtexte werden nicht abgerufen.</string>

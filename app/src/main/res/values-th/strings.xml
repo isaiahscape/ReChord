@@ -606,6 +606,7 @@
     <string name="automix_addon_no_space">พื้นที่ว่างไม่เพียงพอ แอดออนต้องใช้ประมาณ %1$d MB</string>
     <string name="automix_addon_remove">นำแอดออน Automix ออก</string>
     <string name="automix_addon_remove_subtitle">คืนพื้นที่ %1$d MB การเปิด Automix อีกครั้งจะดาวน์โหลดแอดออนใหม่</string>
+    <string name="automix_addon_unsupported">โทรศัพท์เครื่องนี้ใช้ Automix ไม่ได้</string>
     <string name="advanced_automix">Automix ขั้นสูง</string>
     <string name="advanced_automix_subtitle">มิกซ์แบบดีเจ: รักษาจังหวะให้ตรงกัน เปลี่ยนเพลงตรงจังหวะ และตัดข้ามเพลงที่เข้ากันไม่ได้ ไม่มีการประมวลผลเพิ่ม</string>
     <string name="no_lyrics_sources_enabled">ไม่มี จะไม่มีการดึงเนื้อเพลง</string>

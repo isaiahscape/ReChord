@@ -557,6 +557,7 @@
     <string name="automix_addon_no_space">Não há espaço livre suficiente. A extensão precisa de cerca de %1$d MB.</string>
     <string name="automix_addon_remove">Remover a extensão do Automix</string>
     <string name="automix_addon_remove_subtitle">Libera %1$d MB. Ao ativar o Automix de novo, a extensão será baixada outra vez.</string>
+    <string name="automix_addon_unsupported">O Automix não está disponível neste telefone.</string>
     <string name="advanced_automix">Automix avançado</string>
     <string name="advanced_automix_subtitle">Mixa como um DJ: mantém as batidas alinhadas, faz cada mudança no tempo e corta entre músicas que não combinam. Sem processamento extra.</string>
     <string name="no_lyrics_sources_enabled">Nenhuma. As letras não serão baixadas.</string>

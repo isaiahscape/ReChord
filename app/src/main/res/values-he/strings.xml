@@ -556,6 +556,7 @@
     <string name="automix_addon_no_space">אין מספיק מקום פנוי. התוסף דורש כ-%1$d MB.</string>
     <string name="automix_addon_remove">הסר את התוסף של Automix</string>
     <string name="automix_addon_remove_subtitle">משחרר %1$d MB. הפעלה מחדש של Automix תוריד אותו שוב.</string>
+    <string name="automix_addon_unsupported">Automix אינו זמין בטלפון הזה.</string>
     <string name="advanced_automix">Automix מתקדם</string>
     <string name="advanced_automix_subtitle">מערבב כמו די-ג׳יי: שומר על הקצב מסונכרן, מבצע כל מעבר על הפעמה וחותך בין שירים שלא מתמזגים. ללא עיבוד נוסף.</string>
     <string name="no_lyrics_sources_enabled">אין. מילים לא יורדו.</string>

@@ -2669,12 +2669,14 @@ private fun AutomixSettingsRow(title: String, on: Boolean) {
                 stringResource(R.string.automix_addon_downloading, (coming.fraction * 100).roundToInt())
             missing?.problem == AutomixPack.Problem.DOWNLOAD -> stringResource(R.string.automix_addon_failed)
             missing?.problem == AutomixPack.Problem.SPACE ->
-                stringResource(R.string.automix_addon_no_space, AutomixPack.installedMb)
+                stringResource(R.string.automix_addon_no_space, AutomixPack.neededMb)
             missing != null -> stringResource(R.string.automix_disabled_subtitle) + "\n" +
                 stringResource(R.string.automix_addon_needed, AutomixPack.downloadMb)
+            pack == AutomixPack.State.Unsupported -> stringResource(R.string.automix_addon_unsupported)
             else -> stringResource(R.string.automix_disabled_subtitle)
         },
-        trailing = { IosSwitch(checked = on || coming != null, onCheckedChange = { toggle() }) },
+        enabled = pack != AutomixPack.State.Unsupported,
+        trailing = { IosSwitch(checked = on || coming != null, onCheckedChange = { if (pack != AutomixPack.State.Unsupported) toggle() }) },
         onClick = toggle,
     )
     if (!on && pack == AutomixPack.State.Ready && AutomixPack.installedMb > 0) {

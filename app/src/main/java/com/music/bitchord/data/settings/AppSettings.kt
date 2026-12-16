@@ -1190,7 +1190,9 @@ object AppSettings {
         )
         crossfadeSeconds.value = prefs.getInt(KEY_CROSSFADE, 0)
         playbackFadeMs.value = sanitizePlaybackFadeMs(prefs.getInt(KEY_PLAYBACK_FADE_MS, 0))
-        smartFadeEnabled.value = prefs.getBoolean(KEY_SMART_FADE, false) && AutomixPack.ready
+        val wantsAutomix = prefs.getBoolean(KEY_SMART_FADE, false)
+        smartFadeEnabled.value = wantsAutomix && AutomixPack.ready
+        if (wantsAutomix) AutomixPack.downloadIfFree()
         _autoMixArtwork.value = AutoMixArtworkPreferences(
             artTransition = prefs.getBoolean(KEY_AUTOMIX_ART_TRANSITION, false),
             miniPlayerTransition = prefs.getBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, false),

@@ -584,6 +584,7 @@
     <string name="automix_addon_no_space">空き容量が足りません。アドオンには約 %1$d MB が必要です。</string>
     <string name="automix_addon_remove">Automix のアドオンを削除</string>
     <string name="automix_addon_remove_subtitle">%1$d MB 空きます。Automix を再びオンにすると、アドオンは再ダウンロードされます。</string>
+    <string name="automix_addon_unsupported">このスマートフォンでは Automix を利用できません。</string>
     <string name="advanced_automix">高度なオートミックス</string>
     <string name="advanced_automix_subtitle">DJ のようにミックスします。ビートを揃え、切り替えを拍に合わせ、合わない曲同士はカットでつなぎます。追加の処理は不要です。</string>
     <string name="no_lyrics_sources_enabled">なし。歌詞は取得されません。</string>
