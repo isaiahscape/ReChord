@@ -9,10 +9,6 @@ const val ACTION_PRUNE_ARTIST_AUTOPLAY = "com.music.bitchord.action.PRUNE_ARTIST
 
 const val EXTRA_PRUNE_ARTIST_KEY = "com.music.bitchord.extra.PRUNE_ARTIST_KEY"
 
-const val ACTION_REFRESH_AUTOPLAY_MODE = "com.music.bitchord.action.REFRESH_AUTOPLAY_MODE"
-
-const val ACTION_TUNE_RADIO = "com.music.bitchord.action.TUNE_RADIO"
-
 /** Session command used by album/playlist playback to install a bounded context. */
 const val ACTION_START_BOUNDED_CONTEXT = "com.music.bitchord.action.START_BOUNDED_CONTEXT"
 
@@ -30,30 +26,15 @@ const val EXTRA_BOUNDED_CONTEXT_SOURCE_ID = "bitchord.boundedContext.sourceId"
 
 const val EXTRA_BOUNDED_CONTEXT_CONTINUATION = "bitchord.boundedContext.continuation"
 
-/** Session command used to smoothly swap the current track's version (film vs release). */
-const val ACTION_SWAP_VERSION = "com.music.bitchord.action.SWAP_VERSION"
-
-const val EXTRA_SWAP_MEDIA_ITEM = "bitchord.swap.media_item"
-
 const val ACTION_TOGGLE_FAVORITE = "com.music.bitchord.action.TOGGLE_FAVORITE"
 
 /** Session command used by the media notification's and the 4×1 widget's Shuffle button. */
 const val ACTION_TOGGLE_SHUFFLE = "com.music.bitchord.action.TOGGLE_SHUFFLE"
 
-/** Session actions exposed to Android Auto for the track that is playing. */
-const val ACTION_START_STATION = "com.music.bitchord.action.START_STATION"
-
-const val ACTION_REVERT_TO_ORIGINAL = "com.music.bitchord.action.REVERT_TO_ORIGINAL"
-
-const val ACTION_SWAP_TO_VERSION = "com.music.bitchord.action.SWAP_TO_VERSION"
-
 /** Session commands bracketing an explicit radio queue replacement. */
 const val ACTION_BEGIN_RADIO_QUEUE = "com.music.bitchord.action.BEGIN_RADIO_QUEUE"
 
 const val ACTION_COMMIT_RADIO_QUEUE = "com.music.bitchord.action.COMMIT_RADIO_QUEUE"
-
-/** Session command behind the player menu's "Upgrade quality". */
-const val ACTION_UPGRADE_QUALITY = "com.music.bitchord.action.UPGRADE_QUALITY"
 
 /**
  * Session command marking the span of a queue drag in the UI — see

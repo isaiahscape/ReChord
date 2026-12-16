@@ -55,25 +55,23 @@ class SourceFormatsTest {
         assertEquals("https://host", found.baseUrl)
     }
 
-    /** The legacy shape: JS plugins filed under `category:*` keys. */
+    // ── Recognised, and refused for a stated reason ───────────────────────
+
+    /** Source code ReChord no longer runs, filed under `category:*` keys. */
     @Test
-    fun `a module index is recognised by its category keys`() {
-        val body = """
+    fun `a module index is refused by name whatever it lists`() {
+        val full = """
             {"category:music":[
               {"id":"m1","name":"One","download":"one.js"},
               {"id":"m2","name":"Two","download":"two.js"}]}
         """.trimIndent()
 
-        val found = SourceFormats.detect(body, "https://host/index.json")
-
-        assertTrue("expected ModuleIndex, got $found", found is DetectedFormat.ModuleIndex)
-        found as DetectedFormat.ModuleIndex
-        assertEquals(2, found.moduleCount)
-        // The index URL is the document itself, not a base to append to.
-        assertEquals("https://host/index.json", found.url)
+        for (body in listOf(full, """{"category:music":[]}""")) {
+            val reason = reason(SourceFormats.detect(body, "https://host/index.json"))
+            assertTrue(reason, reason.contains("module index"))
+            assertTrue(reason, reason.contains("addon server"))
+        }
     }
-
-    // ── Recognised, and refused for a stated reason ───────────────────────
 
     /**
      * Stream is not required. A row may carry its own `streamURL`, which

@@ -13,10 +13,8 @@ import org.junit.Test
  * The addon priority order.
  *
  * Worth its own tests because the ordering is *implicit*: there is no rank
- * field, the stored list order is the priority, and what makes that work is
- * that `active()` sorts by kind with a stable sort. A change that swapped in an
- * unstable sort, or that rebuilt the list through a map, would break priority
- * silently — every source still present, every one of them tried, just not in
+ * field, the stored list order is the priority. A change that rebuilt the list
+ * through a map would break priority silently — every source still present, every one of them tried, just not in
  * the order the user dragged them into.
  */
 class AddonOrderTest {
@@ -36,15 +34,13 @@ class AddonOrderTest {
 
     private fun seed(vararg names: String): List<SourceConfig> {
         val addons = names.map(::addon)
-        SourceRegistry.configs.value = addons +
-            SourceConfig(kind = SourceKind.JIOSAAVN) +
-            SourceConfig(kind = SourceKind.YOUTUBE)
+        SourceRegistry.configs.value = addons
         return addons
     }
 
     /** The user-added sources in stored order, which is the order they are tried. */
     private fun addonLabels() =
-        SourceRegistry.configs.value.filter { it.kind.isUserAdded }.map { it.label }
+        SourceRegistry.configs.value.map { it.label }
 
     @Test
     fun `reordering puts the addons in the order given`() {
@@ -53,19 +49,6 @@ class AddonOrderTest {
         SourceRegistry.reorderAddons(listOf(c.id, a.id, b.id))
 
         assertEquals(listOf("c", "a", "b"), addonLabels())
-    }
-
-    /** A drag moves addons past each other and must not disturb anything else. */
-    @Test
-    fun `reordering leaves the fixed-rank sources alone`() {
-        val addons = seed("a", "b")
-
-        SourceRegistry.reorderAddons(listOf(addons[1].id, addons[0].id))
-
-        assertEquals(
-            listOf(SourceKind.ADDON, SourceKind.ADDON, SourceKind.JIOSAAVN, SourceKind.YOUTUBE),
-            SourceRegistry.configs.value.map { it.kind },
-        )
     }
 
     /**
@@ -156,9 +139,8 @@ class AddonOrderTest {
         assertNull(SourceRegistry.duplicateOf("https://b.example.com"))
     }
 
-    /** A built-in source has no address, so nothing can collide with it. */
     @Test
-    fun `a blank URL never matches the built-in sources`() {
+    fun `a blank URL is never a duplicate`() {
         seed("a")
         assertNull(SourceRegistry.duplicateOf(""))
         assertNull(SourceRegistry.duplicateOf("   "))

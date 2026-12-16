@@ -6,20 +6,16 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
-import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.playback.AutoplayRadio
 import com.music.bitchord.playback.BoundedContextPersistence
 import com.music.bitchord.playback.BoundedContextPlan
 import com.music.bitchord.playback.BoundedContextRequests
 import com.music.bitchord.playback.BoundedQueueEdits
 import com.music.bitchord.playback.BoundedQueuePlanner
-import com.music.bitchord.playback.ContinuationPage
-import com.music.bitchord.playback.ContinuationResultStatus
 import com.music.bitchord.playback.EXTRA_BOUNDED_CONTEXT_SONGS
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueTimeline
@@ -38,14 +34,8 @@ import java.util.UUID
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-
-/** Backoff before each retry of a failed bounded continuation page. */
-private val BOUNDED_CONTINUATION_RETRIES_MS = longArrayOf(2_000L, 5_000L, 15_000L)
 
 /**
  * Latest desired shuffle state wins. Nothing logical is mutated until the
@@ -153,7 +143,6 @@ internal fun SessionQueue.prepareBoundedContext(
         sourceKey = "${source.type.name}:${source.id.orEmpty()}",
         browseId = source.id,
         songs = requestedSongs,
-        continuationToken = request.continuationToken,
     )
     val selectedIndex = registered.songs.indexOfFirst { it.contextEntryKey() == selectedKey }
         .takeIf { it >= 0 } ?: 0
@@ -168,9 +157,8 @@ internal fun SessionQueue.prepareBoundedContext(
     val window = QueueWindow(registered.songs.size, shuffleSeed = Random.nextLong())
         .startAt(selectedIndex, shuffle)
 
-    boundedContinuationJob?.cancel()
     boundedContextWindow = window
-    if (boundedContextToken != contextToken) resetAutoplayRadio()
+    if (boundedContextToken != contextToken) resetQueueContinuation()
     boundedContextToken = contextToken
     boundedContextSource = source
     boundedContextRequest = request
@@ -185,8 +173,7 @@ internal fun SessionQueue.prepareBoundedContext(
     val userQueue = upcoming.filter { it.queueTier == QueueTier.USER_QUEUE }.map(MediaItem::toSong)
     // The old queue's AutoPlay tail is not carried over, as the flat path
     // in [QueueTimeline.buildContextQueue] does not: it was suggested for
-    // the music being replaced, and with ten of them already waiting at the
-    // end [loadAutoplayForCurrentTrack] never asks for this context's own.
+    // the music being replaced.
     repeatAllStash = emptyList()
     repeatAllStashSeed = null
     val repeatAll = exoPlayer.repeatMode == Player.REPEAT_MODE_ALL
@@ -218,32 +205,24 @@ internal fun SessionQueue.prepareBoundedContext(
 
     val items = boundedMediaItems(plan, window)
     val start = plan.history.size
-    startBoundedContinuationLoading(contextToken)
     return MediaSession.MediaItemsWithStartPosition(
         ImmutableList.copyOf(items), start.coerceIn(items.indices), 0L,
     )
 }
 
-/** Clears local bounded state before a non-context queue replaces the player. */
-internal fun SessionQueue.resetAutoplayRadio() {
+/** Forgets what was going to follow the queue being replaced. */
+internal fun SessionQueue.resetQueueContinuation() {
     resetNextAlbumContinuation()
-    autoplayLoadJob?.cancel()
-    autoplayLoadJob = null
-    autoplaySeed = null
-    autoplayRadio = AutoplayRadio()
-    autoplayModeStash.clear()
-    autoplayModeStashSeed = null
     SessionTasteFeedback.clearAnchor()
 }
 
+/** Clears local bounded state before a non-context queue replaces the player. */
 internal fun SessionQueue.clearBoundedContext() {
-    resetAutoplayRadio()
+    resetQueueContinuation()
     boundedEditState = BoundedQueueEdits.invalidateContext(boundedEditState)
     boundedContextRequest?.handoffToken?.let(BoundedContextRequests::discard)
     boundedCanonicalJob?.cancel()
     boundedCanonicalJob = null
-    boundedContinuationJob?.cancel()
-    boundedContinuationJob = null
     boundedTopUpJob?.cancel()
     boundedTopUpJob = null
     boundedContextRegistry.register(
@@ -259,48 +238,6 @@ internal fun SessionQueue.clearBoundedContext() {
     boundedContextSource = null
     boundedContextRequest = null
     QueueShuffle.clearCanonicalContext()
-}
-
-/** Follows the continuation independently of the detail-page lifecycle. */
-internal fun SessionQueue.startBoundedContinuationLoading(contextToken: String) {
-    boundedContinuationJob?.cancel()
-    boundedContinuationJob = scope.launch {
-        var failures = 0
-        while (isActive && boundedContextToken == contextToken) {
-            val request = boundedContextRegistry.claimContinuation(contextToken) ?: return@launch
-            val page = withContext(Dispatchers.IO) {
-                YtMusicRepository.moreSongs(request.continuationToken).getOrNull()
-            }
-            if (page == null) {
-                // fail() leaves the token claimable. A single dropped
-                // request used to end loading for good, leaving both the
-                // queue and the page cut short; retry with backoff, then
-                // hand the walk back to the detail page.
-                boundedContextRegistry.fail(request)
-                if (++failures > BOUNDED_CONTINUATION_RETRIES_MS.size) {
-                    boundedContextRequest?.handoffToken?.let(BoundedContextRequests::release)
-                    return@launch
-                }
-                delay(BOUNDED_CONTINUATION_RETRIES_MS[failures - 1])
-                continue
-            }
-            failures = 0
-            val source = boundedContextSource
-            val songs = page.songs.map { song ->
-                if (source == null) song else song.copy(
-                    queueTier = QueueTier.CONTEXT,
-                    playbackSource = source.title,
-                    playbackSourceType = source.type,
-                    playbackSourceId = source.id,
-                )
-            }
-            val result = boundedContextRegistry.complete(
-                request,
-                ContinuationPage(songs = songs, continuationToken = page.continuation),
-            )
-            if (result.status != ContinuationResultStatus.COMPLETED) return@launch
-        }
-    }
 }
 
 internal fun SessionQueue.scheduleBoundedContextTopUp() {

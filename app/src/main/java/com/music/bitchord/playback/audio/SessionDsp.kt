@@ -2,27 +2,17 @@ package com.music.bitchord.playback.audio
 
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
-import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.playback.AudioOutputStatus
-import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.CrossfadeController
 import com.music.bitchord.playback.EqualizerProcessor
 import com.music.bitchord.playback.LoudnessProcessor
 import com.music.bitchord.playback.SpatialAudioProcessor
 import com.music.bitchord.playback.TransitionFilterProcessor
 import kotlin.math.pow
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.music.bitchord.playback.toneCurve
 import com.music.bitchord.playback.manualCurve
@@ -60,8 +50,6 @@ internal class SessionDsp(
         private set
     var spareFilter: TransitionFilterProcessor = second.filter
         private set
-
-    private var loudnessRetryJob: Job? = null
 
     /**
      * Whether the format currently arriving at the active player's decoder
@@ -117,42 +105,21 @@ internal class SessionDsp(
         second.filter.parkEcho()
     }
 
-    fun close() {
-        loudnessRetryJob?.cancel()
-    }
-
     /**
-     * Observes DSP-related settings (spatial audio, loudness/ReplayGain, speaker bypass, and
-     * equalizer) on [scope] and pushes updates into both player chains.
+     * Observes DSP-related settings (spatial audio, ReplayGain and equalizer) on [scope] and pushes updates into both player chains.
      */
     fun observeSettings() {
         scope.launch {
             AppSettings.spatialAudio.collect { applySpatialAudioEnabled() }
         }
         scope.launch {
-            AppSettings.loudnessNormalization.collect {
-                setupLoudness(player()?.currentMediaItem?.mediaId)
-            }
-        }
-        scope.launch {
             combine(
                 AppSettings.replayGainMode,
                 AppSettings.replayGainPreampDb,
                 AppSettings.replayGainPreventClipping,
-            ) { _, _, _ -> Unit }.drop(1).collect {
+            ) { _, _, _ -> Unit }.collect {
                 setupLoudness(player()?.currentMediaItem?.mediaId)
             }
-        }
-        scope.launch {
-            // Same route the player's output caption reads, so "on speaker"
-            // means the same thing here as there.
-            combine(
-                AppSettings.loudnessOffOnSpeaker,
-                AudioOutputStatus.current.map { it.routeKind == AudioRouting.Kind.PHONE }.distinctUntilChanged(),
-            ) { off, onSpeaker -> off && onSpeaker }
-                .distinctUntilChanged()
-                .drop(1)
-                .collect { setupLoudness(player()?.currentMediaItem?.mediaId) }
         }
         scope.launch {
             // Explicit <Any, _>: these flows have mixed element types, and
@@ -212,22 +179,14 @@ internal class SessionDsp(
     }
 
     /**
-     * The linear gain [LoudnessProcessor] applies to [mediaId]: YouTube's own
-     * normalization figure — see
-     * [com.music.bitchord.data.innertube.StreamResolver.loudnessDbFor] —
-     * bounded the way the platform effect this replaced was, or exactly 1 when
-     * nothing is known yet or the setting is off.
+     * The linear gain [LoudnessProcessor] applies to [mediaId]: its ReplayGain,
+     * bounded, or exactly 1 when it has none or ReplayGain is off.
      *
      * Called on the audio thread, so it only reads things that are safe there:
-     * a StateFlow value and a ConcurrentHashMap.
-     *
-     * A track substituted to JioSaavn or an addon still carries a figure here
-     * as long as it was queued from YouTube, because [StreamResolver] resolves
-     * the YouTube stream alongside the substitute lookup rather than only when
-     * one fails — see [StreamResolver.loudnessDbFor]'s own doc.
+     * StateFlow values and [ReplayGainStore]'s memory.
      */
-    fun loudnessGainFor(mediaId: String): Float = loudnessGainMb(mediaId)
-        ?.let { 10.0.pow(it / 2000.0).toFloat() }
+    fun loudnessGainFor(mediaId: String): Float = replayGainDb(mediaId)
+        ?.let { 10.0.pow(it.toDouble().coerceIn(MIN_REPLAYGAIN_DB, MAX_REPLAYGAIN_DB) / 20.0).toFloat() }
         ?: 1f
 
     private fun replayGainDb(mediaId: String?): Float? {
@@ -242,20 +201,6 @@ internal class SessionDsp(
             preampDb = AppSettings.replayGainPreampDb.value,
             preventClipping = AppSettings.replayGainPreventClipping.value,
         )
-    }
-
-    private fun loudnessGainMb(mediaId: String?): Int? {
-        // Prefer embedded ReplayGain tags on local files when ReplayGain is enabled.
-        replayGainDb(mediaId)?.let { rgDb ->
-            return (rgDb * 100.0).roundToInt().coerceIn(MIN_REPLAYGAIN_MB, MAX_REPLAYGAIN_MB)
-        }
-        if (!AppSettings.loudnessNormalization.value) return null
-        if (AppSettings.loudnessOffOnSpeaker.value &&
-            AudioOutputStatus.current.value.routeKind == AudioRouting.Kind.PHONE
-        ) return null
-        val id = mediaId?.takeIf { it.isNotBlank() } ?: return null
-        val loudnessDb = StreamResolver.loudnessDbFor(id) ?: return null
-        return (-loudnessDb * 100.0).roundToInt().coerceIn(MIN_LOUDNESS_GAIN_MB, MAX_LOUDNESS_GAIN_MB)
     }
 
     /**
@@ -311,47 +256,12 @@ internal class SessionDsp(
         return exoPlayer.getMediaItemAt(next).mediaId
     }
 
-    private fun publishLoudnessFor(mediaId: String?) {
-        val rgDb = replayGainDb(mediaId)
-        if (rgDb != null) {
-            AudioOutputStatus.publishLoudness(gainDb = rgDb, lufs = null)
-            return
-        }
-        val gainMb = loudnessGainMb(mediaId)
-        val lufs = mediaId?.takeIf { it.isNotBlank() }?.let(StreamResolver::loudnessDbFor)
-        if (gainMb == null || lufs == null) {
-            AudioOutputStatus.publishLoudness(gainDb = null, lufs = null)
-        } else {
-            AudioOutputStatus.publishLoudness(gainDb = gainMb / 100f, lufs = lufs.toFloat())
-        }
-    }
-
-    /**
-     * One re-read of the readout, a few seconds after a transition, for the
-     * track whose YouTube figure had not resolved yet when [setupLoudness]
-     * first ran — the substitute lookup that wins the race for a JioSaavn or
-     * addon track is often quicker than the YouTube walk running alongside it.
-     *
-     * Only the readout: the gain itself is read lazily by [LoudnessProcessor]
-     * and glides in on its own the moment the figure lands.
-     */
-    fun scheduleLoudnessRetry(mediaId: String?) {
-        loudnessRetryJob?.cancel()
-        val id = mediaId?.takeIf { it.isNotBlank() } ?: return
-        if (StreamResolver.loudnessDbFor(id) != null) return
-        loudnessRetryJob = scope.launch {
-            delay(LOUDNESS_RETRY_MS)
-            if (player()?.currentMediaItem?.mediaId == id) publishLoudnessFor(id)
-        }
-    }
+    private fun publishLoudnessFor(mediaId: String?) =
+        AudioOutputStatus.publishLoudness(gainDb = replayGainDb(mediaId), lufs = null)
 
     private companion object {
-        /** Bounds on a track's normalization gain, in millibels: the range the platform LoudnessEnhancer this replaced accepted. */
-        const val MIN_LOUDNESS_GAIN_MB = -1500
-        const val MAX_LOUDNESS_GAIN_MB = 300
-        const val MIN_REPLAYGAIN_MB = -2000
-        const val MAX_REPLAYGAIN_MB = 1200
-        /** How long [scheduleLoudnessRetry] waits for a still-resolving figure. */
-        const val LOUDNESS_RETRY_MS = 6_000L
+        /** Bounds on a track's ReplayGain, in decibels. */
+        const val MIN_REPLAYGAIN_DB = -20.0
+        const val MAX_REPLAYGAIN_DB = 12.0
     }
 }

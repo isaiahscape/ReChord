@@ -36,7 +36,6 @@ import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.youTubeThumbnailFallback
-import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.sources.TrackMatcher
@@ -101,8 +100,6 @@ data class PlayerState(
      */
     val hasPrevious: Boolean = false,
     val hasNext: Boolean = false,
-    /** True while the current item is the replacement installed by a quality upgrade. */
-    val isQualityUpgraded: Boolean = false,
 )
 
 /** Binds to [PlaybackService] for the lifetime of the composition. */
@@ -151,22 +148,6 @@ fun MediaController.pruneArtistAutoplay(artistKey: String) {
     sendCustomCommand(
         SessionCommand(ACTION_PRUNE_ARTIST_AUTOPLAY, Bundle.EMPTY),
         bundleOf(EXTRA_PRUNE_ARTIST_KEY to artistKey),
-    )
-}
-
-/** Refreshes upcoming Autoplay tracks after toggling Familiar vs Discovery mode. */
-fun MediaController.refreshAutoplayMode() {
-    sendCustomCommand(
-        SessionCommand(ACTION_REFRESH_AUTOPLAY_MODE, Bundle.EMPTY),
-        Bundle.EMPTY,
-    )
-}
-
-/** Re-anchors upcoming Autoplay suggestions to [song] without interrupting playback. */
-fun MediaController.tuneRadioTo(song: Song) {
-    sendCustomCommand(
-        SessionCommand(ACTION_TUNE_RADIO, Bundle.EMPTY),
-        bundleOf(EXTRA_SWAP_MEDIA_ITEM to song.toSongBundle()),
     )
 }
 
@@ -220,48 +201,12 @@ suspend fun MediaController.beginRadioQueue() {
 }
 
 /**
- * Asks the service to go looking for a better copy of the playing track, now,
- * because the listener asked for it.
- *
- * A session command rather than a `replaceMediaItem` from here: the item has to
- * be rebuilt, the track's cached rendition has to be dropped and the automatic
- * path's verdicts about it have to be cleared, and all three live on the
- * service's side of the session — see [PlaybackService]'s `upgradeQualityNow`.
- */
-fun MediaController.upgradeQuality() {
-    sendCustomCommand(
-        SessionCommand(ACTION_UPGRADE_QUALITY, Bundle.EMPTY),
-        Bundle.EMPTY,
-    )
-}
-
-/**
- * Asks the service to revert the playing track to YouTube's original stream.
- */
-fun MediaController.revertToOriginal() {
-    sendCustomCommand(
-        SessionCommand(ACTION_REVERT_TO_ORIGINAL, Bundle.EMPTY),
-        Bundle.EMPTY,
-    )
-}
-
-/**
- * Asks the service to smoothly transition the playing track to another version/rendition.
- */
-fun MediaController.swapToVersion(targetSong: Song) {
-    sendCustomCommand(
-        SessionCommand(ACTION_SWAP_VERSION, Bundle.EMPTY),
-        bundleOf(EXTRA_SWAP_MEDIA_ITEM to targetSong.toSongBundle()),
-    )
-}
-
-/**
  * The credited artists, read back out of the two parallel lists they travel in.
  *
  * A `Song` is a data class and a `MediaItem`'s extras are a `Bundle`, which
  * holds scalars and collections of them — so the credits cross as their names
  * and their ids side by side rather than as the list itself. A blank id is a
- * name YouTube stated without a channel behind it, which is kept so the credit
+ * name stated without a page behind it, which is kept so the credit
  * still reads; it simply has no page to open.
  *
  * Shorter of the two lists wins, and they are written together, so a bundle
@@ -379,7 +324,6 @@ class PlayerReads internal constructor(private val snapshot: State<PlayerState>)
     val queueIndex by derivedStateOf { snapshot.value.queueIndex }
     val hasPrevious by derivedStateOf { snapshot.value.hasPrevious }
     val hasNext by derivedStateOf { snapshot.value.hasNext }
-    val isQualityUpgraded by derivedStateOf { snapshot.value.isQualityUpgraded }
     internal val value: PlayerState get() = snapshot.value
 }
 
@@ -526,8 +470,6 @@ fun rememberPlayerReads(controller: MediaController?): PlayerReads {
                 queueIndex = player.currentMediaItemIndex,
                 hasPrevious = player.hasPreviousMediaItem(),
                 hasNext = player.hasNextMediaItem(),
-                isQualityUpgraded = item?.mediaMetadata?.extras
-                    ?.getBoolean(EXTRA_QUALITY_UPGRADED) == true,
             )
         }
 
@@ -762,9 +704,6 @@ private const val EXTRA_SOURCE_HI_RES = "bitchord.sourceHiRes"
 private const val EXTRA_IS_VIDEO = "bitchord.isVideo"
 private const val EXTRA_VIDEO_ORIGIN = "bitchord.isVideoOrigin"
 
-/** Set only on the replacement item produced by [QualityUpgrade]. */
-const val EXTRA_QUALITY_UPGRADED = "bitchord.qualityUpgraded"
-
 /** Whether this item was selected from a music-video row, even after conversion. */
 val MediaItem.isVideoOrigin: Boolean
     get() = mediaMetadata.extras?.getBoolean(EXTRA_VIDEO_ORIGIN) == true ||
@@ -820,9 +759,7 @@ private fun Song.matchQuery(): String = buildString {
     TrackMatcher.secondsOf(durationText)?.let { append("&d=").append(it) }
     albumName?.takeIf { it.isNotBlank() }?.let { append("&l=").append(Uri.encode(it)) }
     isExplicit?.let { append("&e=").append(if (it) "1" else "0") }
-    // `m` controls source routing, not player policy. A converted catalogue
-    // track keeps [isVideoOrigin] for AutoMix, but is intentionally audio here
-    // so the normal source-quality upgrade path can improve it.
+    // `m` controls source routing, not player policy.
     if (isVideo) append("&m=1")
 }
 
@@ -832,7 +769,7 @@ private fun Song.matchQuery(): String = buildString {
  * Empty for every other source.
  */
 private fun Song.pickedMixQuery(configId: String): String {
-    if (SourceRegistry.config(configId)?.kind != SourceKind.ADDON) return ""
+    if (SourceRegistry.config(configId) == null) return ""
     return "&${SourceResolver.MIX_PARAM}=${SourceResolver.mixOf(sourceQuality)}"
 }
 
@@ -874,18 +811,8 @@ fun Song.toMediaItem(): MediaItem {
         // option either.
         sourceTrack != null -> SourceRegistry.trackUri(sourceTrack.first, sourceTrack.second)
             .let { "$it${matchQuery()}${pickedMixQuery(sourceTrack.first)}" }
-        // A track the listener reverted by hand stays reverted — see
-        // [OriginalVersion]. Applied here rather than at the one menu that
-        // reverts, because "stays" has to mean the next queue entry built for
-        // this song too: another play from a list, a restored queue, Android
-        // Auto. Everything downstream reads the item's URI and nothing reads
-        // the preference, so this is the only place it has to be said.
-        OriginalVersion.isPinned(videoId) -> directYouTubeUri()
-        // The same three fields, for the same reason, on the YouTube path: a
-        // source ranked above YouTube gets offered this track before YouTube
-        // resolves it — see [SourceResolver.substituteForYouTube] — and that
-        // match is made on them, which the loader thread has no other way to
-        // reach.
+        // An online id from an earlier version with no file behind it. Nothing
+        // resolves it any more: the player reports it unavailable and moves on.
         else -> "bitchord://watch?v=$videoId${matchQuery()}"
     }
     return MediaItem.Builder()
@@ -938,12 +865,11 @@ fun Song.toMediaItem(): MediaItem {
             // trip back out — Media3 leaves a MediaItem's localConfiguration
             // out of the bundle it sends to a MediaController — so without this
             // a track playing from a file reaches the UI looking like any other
-            // YouTube track, and the player's menu offers to rate, download and
-            // share it.
+            // streamed track, and the player's menu offers to download it.
             //
             // Set for every track rather than only the local and AutoPlay ones,
             // because the runtime applies to all of them: gated on those two, a
-            // plain YouTube track carries no extras at all, so [toSong] reads
+            // plain streamed track carries no extras at all, so [toSong] reads
             // back a null duration and later matching loses the `&d=` it
             // depends on.
             .apply {
@@ -992,57 +918,6 @@ fun Song.toMediaItem(): MediaItem {
 }
 
 /**
- * The current song reopened through YouTube alone, bypassing every substitute
- * and quality-upgrade path.  The separate rendition tag is essential: the
- * base cache key may currently contain JioSaavn or module bytes, and resuming
- * that entry as though it were a YouTube WebM corrupts the stream.
- */
-fun Song.toDirectYouTubeMediaItem(): MediaItem =
-    toMediaItem().buildUpon()
-        .setUri(directYouTubeUri())
-        .build()
-
-private fun Song.directYouTubeUri(): String =
-    "bitchord://watch?v=$videoId${matchQuery()}&$DIRECT_YOUTUBE_PARAMETER=1&q=original"
-
-/**
- * Whether there is a YouTube upload behind this song to go back *to* — the
- * question "Revert to original" only means something for.
- *
- * Offered for any track that has one rather than only for a track a quality
- * upgrade has visibly swapped, because the swap is not the only way to end up
- * on a copy that is wrong. A source ranked above YouTube gets first refusal on
- * every track — see [SourceResolver.substituteForYouTube] — so a song can be
- * playing JioSaavn's or a module's idea of it from its very first second, with
- * nothing on screen having changed and nothing to undo. Those are precisely the
- * ones worth doubting: the match is made on title, artist and runtime, and a
- * live version, a remaster or a different mix agreeing on all three is a
- * catalogue's ordinary business. The listener is the only one who can hear that
- * it is the wrong recording, and until this was always available they had no
- * way to say so.
- *
- * The three exclusions are all "there is no such upload", not "reverting would
- * be unwise":
- *
- *  - a track queued from a module's own catalogue has no YouTube id at all,
- *    only a source-and-track key that would build a nonsense URI;
- *  - a file on the device is identified by its own `content://` or `file://`
- *    URI, for the same reason;
- *  - a music video *is* the YouTube upload, so there is nowhere for it to go.
- *    Its catalogue match is a separate control with its own way back — see
- *    `VideoAudioVersionButton`.
- */
-fun Song.hasYouTubeOriginal(): Boolean =
-    videoId.isNotBlank() &&
-        !videoId.startsWith("content://") &&
-        !videoId.startsWith("file://") &&
-        !isVideo &&
-        SourceRegistry.parseTrackKey(videoId) == null
-
-/** A playback URI carrying this is explicitly requested YouTube, never a substitute. */
-const val DIRECT_YOUTUBE_PARAMETER = "direct_youtube"
-
-/**
  * Which track a playback URI is for, as a media id — the inverse of the URI
  * [toMediaItem] builds, as far as the identity goes.
  *
@@ -1077,16 +952,9 @@ fun mediaIdIn(uri: Uri): String? = if (uri.authority == "source") {
  * starts. Built off the main thread and handed to the player back on it, which
  * is where Media3 requires the call to be made.
  */
-internal const val EXTRA_ARTIST_RADIO_CURSOR = "rechord.artistRadioCursor"
-internal const val EXTRA_ARTIST_RADIO_NAME = "rechord.artistRadioName"
-internal const val EXTRA_ARTIST_RADIO_ID = "rechord.artistRadioId"
-
 suspend fun MediaController.playSongs(
     songs: List<Song>,
     startIndex: Int,
-    artistRadioCursor: String? = null,
-    radioArtistName: String? = null,
-    radioArtistId: String? = null,
 ) {
     if (songs.isEmpty()) return
     sendCustomCommand(
@@ -1125,16 +993,7 @@ suspend fun MediaController.playSongs(
         mediaItems
     }
     val start = queueStartIndex(startIndex, items.size, shuffled)
-    val playable = if (artistRadioCursor == null) items else items.toMutableList().apply {
-        val seed = get(start)
-        val extras = Bundle(seed.mediaMetadata.extras ?: Bundle.EMPTY).apply {
-            putString(EXTRA_ARTIST_RADIO_CURSOR, artistRadioCursor)
-            putString(EXTRA_ARTIST_RADIO_NAME, radioArtistName)
-            putString(EXTRA_ARTIST_RADIO_ID, radioArtistId)
-        }
-        set(start, seed.buildUpon().setMediaMetadata(seed.mediaMetadata.buildUpon().setExtras(extras).build()).build())
-    }
-    setMediaItems(playable, start, 0L)
+    setMediaItems(items, start, 0L)
     prepare()
     play()
 }

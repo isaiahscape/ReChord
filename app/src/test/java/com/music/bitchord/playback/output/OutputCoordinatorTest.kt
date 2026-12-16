@@ -25,13 +25,11 @@ class OutputCoordinatorTest {
         var failuresLeft = 0
         var rebuilds = 0
         var reroutes = 0
-        var stops = 0
         var errors = 0
         var running = 0
         var overlapped = false
 
         override fun isSettled() = settled
-        override suspend fun stopSettling() { stops++ }
         override fun needsRebuild() = floatChanged
         override fun reroute() { reroutes++; applied = wanted }
         override suspend fun rebuild() {
@@ -100,7 +98,6 @@ class OutputCoordinatorTest {
         advanceTimeBy(OutputCoordinator.SETTLE_LIMIT_MS - 100)
         assertEquals(0, host.rebuilds)
         advanceTimeBy(200)
-        assertEquals(1, host.stops)
         assertEquals(1, host.rebuilds)
     }
 

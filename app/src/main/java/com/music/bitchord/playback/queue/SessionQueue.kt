@@ -6,7 +6,6 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.playback.AutoplayRadio
 import com.music.bitchord.playback.BoundedContextRequests
 import com.music.bitchord.playback.BoundedQueueEditState
 import com.music.bitchord.playback.ContextRegistry
@@ -41,7 +40,6 @@ internal class SessionQueue(
         val crossfade: CrossfadeController?
         val mediaSession: MediaLibrarySession?
         val partySync: PartySync?
-        val versionSwapJob: Job?
         val outputRouter: OutputRouter
         val castPlayback: CastPlayback
         val watchSpeaker: RemoteSpeaker
@@ -57,8 +55,6 @@ internal class SessionQueue(
         get() = host.mediaSession
     val partySync: PartySync?
         get() = host.partySync
-    val versionSwapJob: Job?
-        get() = host.versionSwapJob
     val outputRouter: OutputRouter
         get() = host.outputRouter
     val castPlayback: CastPlayback
@@ -111,20 +107,10 @@ internal class SessionQueue(
 
     var boundedCanonicalJob: Job? = null
 
-    var boundedContinuationJob: Job? = null
-
     var boundedTopUpJob: Job? = null
 
     /** Coalesced bounded edits waiting for CrossfadeController settlement. */
     var boundedEditState = BoundedQueueEditState()
-
-    /** One party top-up at a time; see [topUpPartyAutoplay]. */
-    val partyAutoplayLock = Mutex()
-
-    /** AutoPlay tracks ahead of the current one as of the last queue edit. */
-    var autoplayAheadSeen = 0
-
-    var autoplayLoadJob: Job? = null
 
     /** In-flight lookup for the next album when Continue to Next Album is enabled. */
     var nextAlbumJob: Job? = null
@@ -132,30 +118,15 @@ internal class SessionQueue(
     /** Album browseIds already queued in the current album-to-album chain. */
     val visitedNextAlbums = LinkedHashSet<String>()
 
-    /** Album browseId for which no further album was found (lets Autoplay take over cleanly). */
+    /** Album browseId for which no further album was found (so it is not looked for again). */
     var nextAlbumExhaustedFor: String? = null
-
-    var autoplayRadio = AutoplayRadio()
-
-    var autoplaySeed: String? = null
-
-    val autoplayModeStash = mutableMapOf<com.music.bitchord.data.model.AutoplayMode, List<Song>>()
-
-    var autoplayModeStashSeed: String? = null
 
     /**
      * What AutoPlay had queued when repeat-all was switched on, held so
-     * switching it off again puts back the same tracks rather than a fresh
-     * mix.
+     * switching it off again puts them back.
      *
-     * Repeat-all loops the queue as it stands, so AutoPlay's endless supply of
-     * new tracks comes out of it first — see [onRepeatModeChanged]. Fetching a
-     * replacement mix afterwards is the obvious thing to do and the wrong one:
-     * the track that was queued next has usually been analysed for the
-     * transition into it by then (see
-     * [com.music.bitchord.playback.smart.TrackAnalyzer]), and a different track
-     * in its place means that several-second decode is spent again, on a song
-     * that is now much closer than it was. Turning repeat on and back off
+     * Repeat-all loops the queue as it stands, so AutoPlay's tracks come out of
+     * it first — see [onRepeatModeChanged]. Turning repeat on and back off
      * should leave the queue where it found it.
      */
     var repeatAllStash: List<MediaItem> = emptyList()
@@ -173,14 +144,6 @@ internal class SessionQueue(
      * arrived, and leaving repeat-all is the half that has to restore.
      */
     var lastRepeatMode = Player.REPEAT_MODE_OFF
-
-    /**
-     * Every song AutoPlay has offered or played this service instance, kept
-     * only so "don't repeat suggestions" has something to check against once
-     * a song scrolls out of the live queue or the queue itself is replaced.
-     * Never persisted — a fresh process means a fresh session.
-     */
-    val sessionSongHistory = mutableListOf<Song>()
 }
 
 internal data class QueueUndoFingerprint(

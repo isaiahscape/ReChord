@@ -15,14 +15,11 @@ import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.playback.EXTRA_LOCAL_PATH
 import com.music.bitchord.playback.EXTRA_LOCAL_URI
-import com.music.bitchord.playback.QualityUpgrade
-import com.music.bitchord.playback.StreamChoice
 import com.music.bitchord.playback.resolve.Measured
 import com.music.bitchord.playback.resolve.measure
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -55,16 +52,7 @@ internal class NerdStatsPublisher(
      * it keeps naming the outgoing track's codec until the renderer has read a
      * sample of the incoming one. Anything that asks "what is playing right
      * now" in the moments after a transition is therefore told about the track
-     * before it, and [adoptCachedTrack] is asked exactly there — a queue
-     * advance is one of the places [lookForBetterCopy] runs from.
-     *
-     * Observed: 'Harleys In Hawaii' came up fifteen milliseconds after the
-     * queue moved onto it, twenty seconds after the previous track had been
-     * upgraded to FLAC. The renderer still said `audio/flac`, so a WebM Opus
-     * stream — verified by the `1A 45 DF A3` on its cache entry — was written
-     * off as "already lossless from cache" and, because that verdict is
-     * recorded once and for good, never offered an upgrade again for the rest
-     * of the session.
+     * before it.
      */
     var audioFormatFor: String? = null
 
@@ -81,13 +69,9 @@ internal class NerdStatsPublisher(
      * Bitrate is the awkward one. A lossless stream gets the rate its samples
      * decode to, which is a product of three figures already measured and is
      * the number a listener can compare between tracks. A lossy one gets the
-     * container's, when the container states it — YouTube's WebM and MP4 do
+     * container's, when the container states it. A streamed WebM often does
      * not, so [Format.bitrate] arrives as `NO_VALUE` and the honest figure is
-     * whatever named this stream instead. The source's own figure comes ahead
-     * of YouTube's because a track can have both: one resolved through YouTube
-     * and then upgraded to a module stream mid-song has a stale 160 sitting in
-     * [NerdStats.pickedBitrateKbps] describing audio that stopped playing
-     * several seconds ago. Anything still unknown is left null for the UI to
+     * whatever named this stream instead. Anything still unknown is left null for the UI to
      * omit — better a shorter line than a made-up number.
      */
     fun isLocalPlayback(mediaId: String, mediaItem: MediaItem?): Boolean {
@@ -123,26 +107,13 @@ internal class NerdStatsPublisher(
             return "Local Storage"
         }
 
-        // 1. Forced upgrade stream on active playback URI
         val uri = mediaItem?.localConfiguration?.uri
-        if (uri != null) {
-            QualityUpgrade.forcedStream(uri)?.let { upgraded ->
-                val name = upgraded.sourceConfigId?.let { SourceRegistry.config(it)?.displayName }
-                if (!name.isNullOrBlank()) return name
-            }
-        }
 
-        // A cached FLAC replayed from disk opened no resolver, so whatever was
-        // recorded for this id describes the lossy copy resolved earlier.
-        if (NerdStats.isLosslessMime(player?.audioFormat?.sampleMimeType)) {
-            AudioCache.replayedFlacSourceName(id)?.let { return it }
-        }
-
-        // 2. Exact recorded source for this media item
+        // 1. Exact recorded source for this media item
         val exactRecorded = NerdStats.exactSourceFor(id)
         if (!exactRecorded.isNullOrBlank()) return exactRecorded
 
-        // 3. Source-backed track key (e.g. src:<configId>::<trackId>)
+        // 2. Source-backed track key (e.g. src:<configId>::<trackId>)
         val sourceTrack = SourceRegistry.parseTrackKey(id)
         if (sourceTrack != null) {
             val config = SourceRegistry.config(sourceTrack.first)
@@ -150,14 +121,7 @@ internal class NerdStatsPublisher(
             return "Unknown"
         }
 
-        // 4. Stream substitution (e.g. YouTube substituted by addon)
-        StreamChoice.of(id)?.let { serving ->
-            val name = serving.sourceConfigId?.let { SourceRegistry.config(it)?.displayName }
-                ?: if (StreamChoice.isSubstitute(id)) "Module" else null
-            if (!name.isNullOrBlank()) return name
-        }
-
-        // 5. Virtual bitchord://source?s=... playback URI
+        // 3. Virtual bitchord://source?s=... playback URI
         if (uri?.authority == "source") {
             val configId = uri.getQueryParameter("s")
             val name = configId?.let { SourceRegistry.config(it)?.displayName }
@@ -165,14 +129,9 @@ internal class NerdStatsPublisher(
             return "Unknown"
         }
 
-        // 6. Non-prefixed mediaId fallback to recorded source if any
+        // 4. Non-prefixed mediaId fallback to recorded source if any
         val recorded = NerdStats.sourceFor(id)
         if (!recorded.isNullOrBlank()) return recorded
-
-        // 7. YouTube video ID
-        if (id.length == 11 || uri?.getQueryParameter("v") != null) {
-            return "YouTube"
-        }
 
         return "Unknown"
     }
@@ -294,10 +253,6 @@ internal class NerdStatsPublisher(
                 Pair(localBitrateCache[mediaId], TelemetryProvenance.AUTHORITATIVE)
             dsd == null && isRawPcm && pcmDataRate != null ->
                 Pair(pcmDataRate, TelemetryProvenance.DERIVED)
-            // A replayed cached FLAC states no bitrate of its own; the figure
-            // left for this id is the lossy copy it replaced.
-            isLossless && mediaId != null && AudioCache.isReplayingCachedFlac(mediaId) ->
-                Pair(null, TelemetryProvenance.UNKNOWN)
             else ->
                 NerdStats.sourceBitrate(mediaId) { measuredStreamKbps(player) }
                     ?: Pair(null, TelemetryProvenance.UNKNOWN)

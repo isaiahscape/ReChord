@@ -1,4 +1,4 @@
-package com.music.bitchord.data.sources.module
+package com.music.bitchord.data.sources.addon
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -10,16 +10,10 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * One in-flight-or-recent answer per key, shared by everyone who asks for it.
  *
- * Nothing below a module's index was shared or kept before this, and the
- * index is the cheap half: it is one document that changes almost never, while
- * `searchTracks` and `getTrackStreamUrl` are live calls into somebody else's
- * backend. Measured on one track, in one ninety-second window, against one
- * module — 'What Did I Miss?' was searched twice for the identical query and
- * asked twice for the identical track's stream URL. None of that is a bug in
- * any one caller. A track simply passes this way several times over — the live
- * resolve, the second look under the music, the lossless pass after a lossy
- * swap, a re-resolve when the player reopens the source — and every one of
- * those started from nothing.
+ * A search and a stream lookup are live calls into somebody else's server, and a
+ * track passes this way several times over: the resolve, the next track's
+ * preparation, a re-resolve when the player reopens the source. Without this
+ * every one of those starts from nothing.
  *
  * Two things are shared here, and they are not the same thing:
  *
@@ -31,15 +25,12 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * ### Why the work is not started in the caller's scope
  *
- * Because this layer's callers are *designed* to give up. [ModuleSource.search]
- * launches every module in an index at once and cancels the losers;
+ * Because this layer's callers are *designed* to give up:
  * [SourceResolver.bestAcross][com.music.bitchord.data.sources.SourceResolver]
  * cancels every source still running as soon as one of them answers. Started in
  * the caller's scope, each of those cancellations tore down a request that had
- * already reached the module's server — so the server did the work, answered,
- * and found nobody listening. From the far end that is indistinguishable from a
- * client hammering it and hanging up, and it was a large part of what the
- * module's operator was seeing.
+ * already reached the server — so the server did the work, answered, and found
+ * nobody listening.
  *
  * Given a [scope] that outlives any one caller, a cancelled caller drops its
  * `await` and nothing else. The request finishes and lands here, where it is
@@ -47,9 +38,8 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * ### What is not kept
  *
- * A failure. A module that was briefly unreachable should be asked again on the
- * next track rather than written off for the window — the same rule
- * [ModuleManager.fetchIndex] applies, for the same reason. An *empty* answer is
+ * A failure. An addon that was briefly unreachable should be asked again on the
+ * next track rather than written off for the window. An *empty* answer is
  * not a failure: "this catalogue does not have that recording" is a real answer,
  * and re-asking for it is exactly the waste this exists to stop.
  */
@@ -100,20 +90,6 @@ internal class SharedCalls<T>(
 
     /** Everything held, dropped — the configuration it was all about is gone. */
     fun clear() = entries.clear()
-
-    /**
-     * Drops answers that have already completed while preserving work still in
-     * flight.
-     *
-     * An explicit refresh should ask the server again instead of accepting a
-     * cached empty response, but it should not detach from a request which is
-     * already on the wire and cause a duplicate call beside it. The next
-     * caller therefore still joins running work and starts fresh for everything
-     * else.
-     */
-    fun clearCompleted() {
-        entries.entries.removeIf { !it.value.work.isActive }
-    }
 
     /** For tests and diagnostics: how many answers are being held. */
     internal fun size() = entries.size

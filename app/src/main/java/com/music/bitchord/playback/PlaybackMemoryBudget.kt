@@ -7,7 +7,7 @@ import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 
 internal enum class PlaybackBufferRole {
-    ACTIVE, STANDBY, QUALITY_CHECK,
+    ACTIVE, STANDBY,
 }
 
 internal class PlaybackMemoryBudget(heapLimitBytes: Long, lowRamDevice: Boolean) {
@@ -19,7 +19,6 @@ internal class PlaybackMemoryBudget(heapLimitBytes: Long, lowRamDevice: Boolean)
     val playlistSnapshotCacheEntries = if (constrained) 6 else if (tightHeap) 10 else 16
     val analysisResultCacheEntries = if (constrained) 128 else 256
     val maxWholeTrackAnalysisSeconds = if (tightHeap) 12.0 * 60.0 else 20.0 * 60.0
-    val innertubeParsePermits = if (tightHeap) 2 else 4
 
     private val pressureThresholdBytes = heapLimitBytes - heapLimitBytes / 4
 
@@ -29,8 +28,6 @@ internal class PlaybackMemoryBudget(heapLimitBytes: Long, lowRamDevice: Boolean)
         val mib = when (role) {
             PlaybackBufferRole.ACTIVE -> if (underPressure) 4 else if (constrained) 5 else 8
             PlaybackBufferRole.STANDBY -> if (underPressure) 2 else if (constrained) 3 else 4
-            // The quality check still needs 12 seconds ahead of a moving playhead.
-            PlaybackBufferRole.QUALITY_CHECK -> if (underPressure) 12 else if (constrained) 16 else 20
         }
         return mib * MIB
     }
@@ -38,7 +35,6 @@ internal class PlaybackMemoryBudget(heapLimitBytes: Long, lowRamDevice: Boolean)
     fun minimumReadAheadUs(role: PlaybackBufferRole): Long = when (role) {
         PlaybackBufferRole.ACTIVE -> 3_000_000L
         PlaybackBufferRole.STANDBY -> 4_000_000L
-        PlaybackBufferRole.QUALITY_CHECK -> 16_000_000L
     }
 
     private companion object {
@@ -64,10 +60,7 @@ internal class PlaybackBufferControl(
     maxBufferMs, maxBufferMs,
     startBufferMs, startBufferMs,
     rebufferMs, rebufferMs,
-    budget.targetBytes(
-        if (role == PlaybackBufferRole.QUALITY_CHECK) role else PlaybackBufferRole.ACTIVE,
-        underPressure = false,
-    ),
+    budget.targetBytes(PlaybackBufferRole.ACTIVE, underPressure = false),
     /* prioritizeTimeOverSizeThresholds = */ true,
     /* prioritizeTimeOverSizeThresholdsForLocalPlayback = */ true,
     backBufferMs,

@@ -213,7 +213,6 @@ internal class OutputRouter(
             // this readout naming a bit depth that was never written.
             delegateSupportsPcm24 = false,
             processingEnabled = AppSettings.equalizerEnabled.value ||
-                AppSettings.loudnessNormalization.value ||
                 AppSettings.replayGainMode.value != com.music.bitchord.data.settings.ReplayGainMode.OFF ||
                 AppSettings.spatialAudio.value,
         )

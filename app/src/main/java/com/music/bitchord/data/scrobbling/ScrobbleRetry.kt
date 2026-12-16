@@ -31,8 +31,7 @@ import java.util.concurrent.TimeUnit
  *
  * ## Why WorkManager
  *
- * The app already runs its background work through WorkManager (see
- * [com.music.bitchord.download.PlaylistSync]) and its own configuration, so a
+ * The app already runs its background work through WorkManager and its own configuration, so a
  * one-shot constrained worker is the smallest thing that is still durable
  * across process death and Doze. A coroutine would retry only while the process
  * lived, which is exactly the case a commute tests.

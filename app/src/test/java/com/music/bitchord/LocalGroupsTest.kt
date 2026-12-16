@@ -482,37 +482,6 @@ class LocalGroupsTest {
         assertTrue("9%" !in catalogue)
     }
 
-    @Test
-    fun isLocalOnlyQueueMediaId_matchesOnlyDeviceFileIds() {
-        assertTrue(com.music.bitchord.playback.queue.isLocalOnlyQueueMediaId("content://media/external/audio/media/42"))
-        assertTrue(com.music.bitchord.playback.queue.isLocalOnlyQueueMediaId("file:///sdcard/Music/song.flac"))
-        assertTrue(!com.music.bitchord.playback.queue.isLocalOnlyQueueMediaId("dQw4w9WgXcQ"))
-        assertTrue(!com.music.bitchord.playback.queue.isLocalOnlyQueueMediaId(""))
-    }
-
-    @Test
-    fun canvasRepository_cleansLocalTrackNumbersAndFeaturedArtists() {
-        assertEquals(
-            "IGOR'S THEME",
-            com.music.bitchord.data.canvas.CanvasRepository.cleanTitleForLookup("01 - IGOR'S THEME"),
-        )
-        assertEquals(
-            "99.9%",
-            com.music.bitchord.data.canvas.CanvasRepository.cleanTitleForLookup("99.9%"),
-        )
-        assertEquals(
-            "Tyler, The Creator",
-            com.music.bitchord.data.canvas.CanvasRepository.cleanArtistForLookup("Tyler, The Creator feat. Rex Orange County"),
-        )
-        assertEquals(
-            "Daft Punk",
-            com.music.bitchord.data.canvas.CanvasRepository.cleanArtistForLookup("Daft Punk; Pharrell Williams"),
-        )
-        assertEquals(
-            "AC/DC",
-            com.music.bitchord.data.canvas.CanvasRepository.cleanArtistForLookup("AC/DC"),
-        )
-    }
 
     @Test
     fun variousArtists_untaggedMultiDiscCompilationGroupsIntoSingleAlbum() {

@@ -5,7 +5,6 @@ import com.music.bitchord.playback.sleepPauseTarget
 import androidx.media3.common.Player
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
-import com.music.bitchord.data.innertube.PlaybackTracker
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ListeningRecorder
 import com.music.bitchord.playback.SleepTimer
@@ -42,7 +41,6 @@ internal class ProgressReporter(
         fun memoryUnderPressure(): Boolean
         fun recordMemoryPressure()
         fun savePlaybackState(player: ExoPlayer)
-        fun lookForBetterCopy(player: ExoPlayer)
     }
 
     private val player: ExoPlayer?
@@ -51,10 +49,8 @@ internal class ProgressReporter(
     private var lastPressureReportAt: Long? = null
 
     /**
-     * Feeds played-seconds to [PlaybackTracker]. The tracker can't read the
-     * player itself — ExoPlayer is confined to this thread — and a history
-     * entry with no watchtime behind it barely registers as a listen, so the
-     * sampling has to come from here.
+     * Feeds listening time to [ListeningRecorder], which can't read the player
+     * itself: ExoPlayer is confined to this thread.
      */
     fun reportProgress() {
         scope.launch {
@@ -75,9 +71,6 @@ internal class ProgressReporter(
                 }
                 if (player != null && player.isPlaying) {
                     host.lastPositionSeconds = player.currentPosition / 1000
-                    player.currentMediaItem?.mediaId?.let {
-                        PlaybackTracker.onProgress(it, host.lastPositionSeconds)
-                    }
                     // The device's own listening record — see [ListeningRecorder],
                     // which counts wall-clock time between ticks rather than
                     // reading the position. This loop is the only place in the app
@@ -92,14 +85,6 @@ internal class ProgressReporter(
                     // The renderer can settle on its format a moment after the
                     // track change, which no callback of ours follows up on.
                     nerdStats.publishNerdStats()
-                    // The backstop for the second look. The callbacks that
-                    // start it fire at moments a track may not be resolved
-                    // yet — the resolve happens on the loader thread when the
-                    // source is opened, which for a track skipped to directly
-                    // is after its own transition has been and gone. Cheap to
-                    // repeat: it returns immediately unless the track is
-                    // pending and nothing is already looking.
-                    host.lookForBetterCopy(player)
                 } else if (speakers.active) {
                     // On a speaker (Cast, the watch) the phone's player is held paused on
                     // purpose and the receiver owns the clock, so the branch above never runs and

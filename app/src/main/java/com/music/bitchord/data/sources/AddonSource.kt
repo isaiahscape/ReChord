@@ -2,14 +2,12 @@ package com.music.bitchord.data.sources
 
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.addon.AddonClient
 import com.music.bitchord.data.sources.addon.AddonException
 import com.music.bitchord.data.sources.addon.AddonManifest
 import com.music.bitchord.data.sources.addon.AddonNotFound
 import com.music.bitchord.data.sources.addon.AddonStream
 import com.music.bitchord.data.sources.addon.AddonTrack
-import com.music.bitchord.data.sources.addon.AddonUnavailable
 import com.music.bitchord.playback.StreamContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,11 +23,8 @@ import java.util.Locale
  * what the rest of the app understands, and it is deliberately the only place
  * that knows both vocabularies.
  *
- * Where [ModuleSource] has to fan out across every plugin in an index and
- * reconcile their answers, one addon is one catalogue and one search. There is
- * no interleaving, no per-module budget and no engine pool, which is most of
- * why this file is a third the length of that one. A user wanting two
- * catalogues adds two addons, and [SourceRegistry] walks them in order.
+ * One addon is one catalogue and one search. A user wanting two catalogues adds
+ * two addons, and [SourceRegistry] walks them in order.
  */
 class AddonSource(
     override val config: SourceConfig,
@@ -46,11 +41,8 @@ class AddonSource(
      * Rows this addon has recently handed over, by their own track id.
      *
      * Two things need them after the fact and neither is reachable from a bare
-     * id. The first is the duration the catalogue claimed, which
-     * [QualityUpgrade][com.music.bitchord.playback.QualityUpgrade] checks a
-     * substitute against before cutting it into a track already playing — a
-     * match on title and artist alone has put a 189s cut under a 163s
-     * recording before. The second is the row's own `streamURL`, which the
+     * id. The first is the duration the catalogue claimed, which travels on
+     * [SourceStream.durationSec]. The second is the row's own `streamURL`, which the
      * spec allows in place of a `/stream` answer and which is the only thing
      * left to try when that endpoint has nothing.
      *
@@ -165,10 +157,6 @@ class AddonSource(
     /**
      * One request, one catalogue, in the order the addon returned it.
      *
-     * [waitForAll] is ignored, and has nothing here to mean: it exists so a
-     * background pass can wait out the slow plugin in a module index, and an
-     * addon is a single call whose entire cost is one HTTP round trip.
-     *
      * The tier is [request]'s when a stream is what this search is for, and
      * lossless otherwise. Asking at the tier that will actually be streamed is
      * the point: a tier-aware catalogue describes its rows differently per
@@ -186,14 +174,12 @@ class AddonSource(
     override suspend fun search(
         query: String,
         limit: Int,
-        waitForAll: Boolean,
         request: StreamRequest?,
     ): List<Song> = searchAddon(query, limit, request)
 
     override suspend fun searchForMatch(
         query: TrackSearchQuery,
         limit: Int,
-        waitForAll: Boolean,
         request: StreamRequest,
     ): List<Song> = searchAddon(query.addonQuery, limit, request, query.title, query.artist)
 
@@ -233,9 +219,9 @@ class AddonSource(
                         // for *below* every stereo row — see
                         // [AddonTrack.isDolbyAtmos].
                         sourceQuality = if (track.isDolbyAtmos) {
-                            ModuleSource.DOLBY
+                            SourceTiers.DOLBY
                         } else {
-                            ModuleSource.qualityTier("${track.audioQuality} ${track.format}")
+                            SourceTiers.qualityTier("${track.audioQuality} ${track.format}")
                         },
                         sourceHiRes = !track.isDolbyAtmos && track.isHiRes,
                     )
@@ -253,9 +239,8 @@ class AddonSource(
      *
      * [stereoOnly] is that row being the stereo mix, and it withholds the
      * `?atmos=auto` every other request carries — see [AddonClient.stream].
-     * Only the pinned play of a row asks for this; matching a YouTube track
-     * to an addon and the upgrade passes still welcome whichever mix the
-     * addon thinks best.
+     * Only the pinned play of a row asks for this; matching a recording
+     * across addons still welcomes whichever mix the addon thinks best.
      */
     suspend fun stream(trackId: String, request: StreamRequest, stereoOnly: Boolean): SourceStream? =
         withContext(Dispatchers.IO) {
@@ -324,18 +309,18 @@ class AddonSource(
      *
      * Three refusals, each of which is the only place it can be caught:
      *
-     *  - **Unopenable.** [ModuleSource.malformed] is OkHttp's own parser plus
+     *  - **Unopenable.** [SourceTiers.malformed] is OkHttp's own parser plus
      *    the doubled-origin test, asked here where refusing costs nothing.
      *  - **Encrypted.** The spec forbids an addon sending a protected rendition
      *    unless the request asked for one, and this app never does. Handing the
      *    player bytes it has no key for fails later and less clearly.
-     *  - **Immersive, on a device that can't.** [ModuleSource.unplayable] again,
+     *  - **Immersive, on a device that can't.** [SourceTiers.unplayable] again,
      *    for exactly the reason set out there: an Atmos rendition is routinely
      *    the *only* one offered for a track, so there is no lower sibling to
      *    fall back to and refusing is what lets another source be heard.
      */
     private fun openable(url: String, answer: AddonStream, trackId: String, tier: String): SourceStream? {
-        if (ModuleSource.malformed(url)) {
+        if (SourceTiers.malformed(url)) {
             TrackLog.w(
                 TAG,
                 "${config.displayName}: malformed URL for $trackId; skipping it — ${url.take(120)}",
@@ -351,7 +336,7 @@ class AddonSource(
         }
 
         val format = formatOf(answer, url, tier)
-        if (ModuleSource.unplayable(format, atmosAllowed = DeviceCodecs.atmosWanted)) {
+        if (SourceTiers.unplayable(format, atmosAllowed = DeviceCodecs.atmosWanted)) {
             val why = DeviceCodecs.atmosRefusal()
             TrackLog.w(
                 TAG,
@@ -395,7 +380,7 @@ class AddonSource(
                 ?.lowercase(Locale.ROOT)?.takeIf { it in AUDIO_CODECS }
             ?: if (answer.isDolbyAtmos) {
                 "eac3-joc"
-            } else if (ModuleSource.qualityTier(answer.qualityText) == ModuleSource.LOSSLESS) {
+            } else if (SourceTiers.qualityTier(answer.qualityText) == SourceTiers.LOSSLESS) {
                 "flac"
             } else {
                 url.substringBefore('?').substringAfterLast('.')
@@ -426,18 +411,13 @@ class AddonSource(
             is StreamRequest.Lossless -> AddonClient.TIER_LOSSLESS
             is StreamRequest.Best -> AddonClient.TIER_HIGH
             is StreamRequest.Capped ->
-                if (maxKbps <= ModuleSource.LOW_CEILING_KBPS) AddonClient.TIER_LOW else AddonClient.TIER_HIGH
+                if (maxKbps <= SourceTiers.LOW_CEILING_KBPS) AddonClient.TIER_LOW else AddonClient.TIER_HIGH
         }
 
     /** Dropped along with the source it belongs to — see [SourceRegistry.publish]. */
     fun release() {
         rows.clear()
         client.clear()
-    }
-
-    /** Forces the next completed track lookup back onto the network. */
-    fun clearCompletedTrackCalls() {
-        client.clearCompletedTrackCalls()
     }
 
     private companion object {
@@ -464,7 +444,7 @@ class AddonSource(
          * `mp4` is in the list and is the interesting one. It names a container
          * rather than a codec, so it is not in [SELF_DESCRIBING_CONTAINERS] and
          * never overrides something better — but leaving it out entirely was
-         * wrong in a way worth spelling out. A live addon's JioSaavn backend
+         * wrong in a way worth spelling out. One live addon
          * answers `{"format": "mp4", "quality": "320kbps"}` with a URL ending
          * `_320.mp4`, and with `mp4` unrecognised *nothing* named the codec: the
          * format came back with a null one, and a null codec means

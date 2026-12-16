@@ -38,12 +38,6 @@ sealed interface DetectedFormat {
      */
     data class Addon(val manifest: AddonManifest, val baseUrl: String) : DetectedFormat
 
-    /**
-     * A module index: JS plugins listed under `category:*` keys, run in the
-     * QuickJS sandbox. See [ModuleIndex][com.music.bitchord.data.sources.module.ModuleIndex].
-     */
-    data class ModuleIndex(val moduleCount: Int, val url: String) : DetectedFormat
-
     /** Recognised, and not something this app can play. [reason] is shown to the user. */
     data class Unsupported(val reason: String) : DetectedFormat
 }
@@ -158,17 +152,13 @@ object SourceFormats {
                 "That JSON is a list, and every format ReChord reads is an object",
             )
 
-        // 1. A module index: JS plugins filed under "category:*" keys. First
-        //    because its marker is unmistakable and belongs to no other format.
+        // 1. A module index: JS plugins filed under "category:*" keys, which is a
+        //    marker no other format has. ReChord does not run source code, so it
+        //    is named and refused rather than read.
         if (obj.keys.any { it.startsWith("category:") }) {
-            val modules = runCatching {
-                com.music.bitchord.data.sources.module.ModuleIndex.parseModules(json, body)
-            }.getOrDefault(emptyList())
-            return if (modules.isEmpty()) {
-                DetectedFormat.Unsupported("That module index listed no modules")
-            } else {
-                DetectedFormat.ModuleIndex(modules.size, url)
-            }
+            return DetectedFormat.Unsupported(
+                "That is a module index, which ReChord does not support. Add an addon server instead",
+            )
         }
 
         // 2. An addon manifest. Recognised by `resources`, or failing that by

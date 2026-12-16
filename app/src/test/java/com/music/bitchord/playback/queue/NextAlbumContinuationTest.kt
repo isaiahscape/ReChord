@@ -1,8 +1,6 @@
 package com.music.bitchord.playback.queue
 
 import com.music.bitchord.data.LocalGroups
-import com.music.bitchord.data.model.HomeShelf
-import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.Song
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,15 +20,15 @@ class NextAlbumContinuationTest {
     )
 
     @Test
-    fun isAlbumBrowseIdMatchesLocalAndOnlineAlbumsOnly() {
+    fun isAlbumBrowseIdMatchesLocalAlbumsOnly() {
         val localAlbumId = LocalGroups.albumsOf("local:all", listOf(song("1", "Album A")), emptyList())
             .single().browseId
         val localArtistId = LocalGroups.artistsOf("local:all", listOf(song("1", "Album A")))
             .single().browseId
 
         assertTrue(isAlbumBrowseId(localAlbumId))
-        assertTrue(isAlbumBrowseId("MPREb_abc123"))
-        assertTrue(isAlbumBrowseId("OLAK5uy_xyz789"))
+        assertFalse(isAlbumBrowseId("MPREb_abc123"))
+        assertFalse(isAlbumBrowseId("OLAK5uy_xyz789"))
         assertFalse(isAlbumBrowseId(localArtistId))
         assertFalse(isAlbumBrowseId("VLPL12345"))
         assertFalse(isAlbumBrowseId("local:all"))
@@ -69,40 +67,6 @@ class NextAlbumContinuationTest {
     }
 
     @Test
-    fun pickNextOnlineAlbumFollowsArtistDiscographyAndSkipsVisited() {
-        val a1 = ShelfItem("Album 1", "2020", null, null, "MPREb_1")
-        val a2 = ShelfItem("Album 2", "2022", null, null, "MPREb_2")
-        val a3 = ShelfItem("Album 3", "2024", null, null, "MPREb_3")
-        val playlist = ShelfItem("Best Of", "Playlist", null, null, "VLPL_999")
-        val sections = listOf(
-            HomeShelf("Albums", listOf(a1, a2, a3)),
-            HomeShelf("Playlists", listOf(playlist)),
-        )
-
-        val next1 = pickNextOnlineAlbum("MPREb_1", "Album 1", sections, setOf("MPREb_1"))
-        assertEquals("MPREb_2", next1?.browseId)
-
-        val next2 = pickNextOnlineAlbum("MPREb_2", "Album 2", sections, setOf("MPREb_1", "MPREb_2"))
-        assertEquals("MPREb_3", next2?.browseId)
-
-        val exhausted = pickNextOnlineAlbum(
-            "MPREb_3",
-            "Album 3",
-            sections,
-            setOf("MPREb_1", "MPREb_2", "MPREb_3"),
-        )
-        assertNull(exhausted)
-
-        // Reaching the end of the artist's albums must not wrap back to an earlier unvisited album.
-        val noWrap = pickNextOnlineAlbum("MPREb_3", "Album 3", sections, setOf("MPREb_3"))
-        assertNull(noWrap)
-
-        // Title-only match fallback when browseId differs (e.g. OLAK vs MPREb).
-        val titleMatch = pickNextOnlineAlbum("OLAK5uy_alt", "album 1", sections, setOf("OLAK5uy_alt"))
-        assertEquals("MPREb_2", titleMatch?.browseId)
-    }
-
-    @Test
     fun isAlbumBrowseIdMatchesDownloadsFolderAlbums() {
         val dlAlbum = LocalGroups.albumsOf("local:downloads", listOf(song("1", "DL Album")), emptyList())
             .single().browseId
@@ -118,7 +82,6 @@ class NextAlbumContinuationTest {
                 repeatMode = androidx.media3.common.Player.REPEAT_MODE_OFF,
                 inParty = false,
                 contextMatches = true,
-                radioMatches = true,
                 activeAlbumNow = "MPREb_1",
                 startedAlbumId = "MPREb_1",
             ),
@@ -130,7 +93,6 @@ class NextAlbumContinuationTest {
                 repeatMode = androidx.media3.common.Player.REPEAT_MODE_OFF,
                 inParty = false,
                 contextMatches = true,
-                radioMatches = true,
                 activeAlbumNow = "MPREb_2",
                 startedAlbumId = "MPREb_1",
             ),
@@ -141,7 +103,6 @@ class NextAlbumContinuationTest {
                 repeatMode = androidx.media3.common.Player.REPEAT_MODE_ALL,
                 inParty = false,
                 contextMatches = true,
-                radioMatches = true,
                 activeAlbumNow = "MPREb_1",
                 startedAlbumId = "MPREb_1",
             ),

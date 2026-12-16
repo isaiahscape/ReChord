@@ -112,10 +112,10 @@ object AudioOutputStatus {
         val outputExactDetail: String? = null,
         /**
          * Gain loudness normalization is applying to the playing track, in dB,
-         * or null when it is off or YouTube offered no figure for this track.
+         * or null when it is off or this track carries no figure.
          */
         val loudnessGainDb: Float? = null,
-        /** YouTube's own normalization figure for the playing track, in dB, when known. */
+        /** The normalization figure for the playing track, in dB, when known. */
         val loudnessLufs: Float? = null,
     ) {
         override fun equals(other: Any?): Boolean {
@@ -391,7 +391,7 @@ object AudioOutputStatus {
 
     /**
      * What loudness normalization is doing to the playing track. Nulls mean
-     * "nothing" — off, or YouTube offered no figure for this track — and are
+     * "nothing" — off, or no figure for this track — and are
      * what the readout shows as inactive.
      */
     fun publishLoudness(gainDb: Float?, lufs: Float?) {

@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
-import kotlinx.coroutines.flow.first
 
 /**
  * The stock renderers, plus FFmpeg after the MediaCodec one.
@@ -30,13 +29,9 @@ import kotlinx.coroutines.flow.first
  * was proved; Qualcomm vendor images ship `c2.qti.alac.sw.decoder`, which
  * released itself on its first input buffer (realme RMX3842, Android 16) and
  * misreports position on the tracks it does play. A codec that fails mid-
- * playback is never retried on the next renderer — the track just falls to
- * YouTube — so the only fix is not to start there. Nothing is given up: the
+ * playback is never retried on the next renderer — the track just fails,
+ * so the only fix is not to start there. Nothing is given up: the
  * vendor codec is software as well, and lossless decoders agree to the bit.
- *
- * Shared by the real players and the upgrade audition, which must be able to
- * decode whatever it is auditioning or it can never prove it — and with the
- * same decoder, or the proof is of something else.
  */
 internal open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
     protected open fun onSourceFormat(format: Format) = Unit

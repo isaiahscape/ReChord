@@ -94,7 +94,6 @@ internal class SessionPlayer(
         },
         isExternalVolumeOwner = {
             crossfade.isTransitioning() ||
-                com.music.bitchord.playback.upgrade.QualityUpgradeController.isBlendingVolume ||
                 (com.music.bitchord.data.settings.AppSettings.sleepTimerFadeOut.value &&
                     com.music.bitchord.playback.SleepTimer.remainingMs()
                         ?.let { it < com.music.bitchord.playback.SleepTimer.FADE_OUT_DURATION_MS } == true)

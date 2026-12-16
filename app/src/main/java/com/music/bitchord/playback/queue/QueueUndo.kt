@@ -40,15 +40,12 @@ import com.music.bitchord.playback.queueEntryId
 import com.music.bitchord.playback.queueTier
 import com.music.bitchord.playback.removeQueueEntriesWithUndo
 import com.music.bitchord.playback.replayFromHistory
-import com.music.bitchord.playback.session.SessionPlayer
 import com.music.bitchord.playback.toSong
 import com.music.bitchord.playback.undoQueueEdit
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -93,7 +90,7 @@ internal fun SessionQueue.invalidateQueueUndo() {
 internal fun SessionQueue.checkQueueUndoValidity() {
     val edit = queueUndoEdit ?: return
     if (SystemClock.elapsedRealtime() >= edit.expiresAt ||
-        crossfade?.isTransitioning() == true || versionSwapJob?.isActive == true ||
+        crossfade?.isTransitioning() == true ||
         queueUndoFingerprint() != edit.after
     ) invalidateQueueUndo()
 }
@@ -103,9 +100,8 @@ internal fun SessionQueue.isQueueUndoRestoring(raw: ExoPlayer): Boolean = queueU
 } == true
 
 internal suspend fun SessionQueue.settleQueueUndoEdit(): Boolean = withTimeoutOrNull(5_000L) {
-    versionSwapJob?.join()
     if (crossfade?.isTransitioning() == true) crossfade?.onSkipRequested()
-    while (crossfade?.isTransitioning() == true || versionSwapJob?.isActive == true) delay(16L)
+    while (crossfade?.isTransitioning() == true) delay(16L)
     true
 } ?: false
 

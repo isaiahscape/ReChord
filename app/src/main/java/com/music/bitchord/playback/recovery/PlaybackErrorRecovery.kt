@@ -8,21 +8,18 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TrackLog
-import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.AudioCache
-import com.music.bitchord.playback.PlaybackFallback
 import com.music.bitchord.playback.PlaybackService.Companion.RECOVERY_DELAY_MS
-import com.music.bitchord.playback.QualityUpgrade
-import com.music.bitchord.playback.StreamChoice
 import com.music.bitchord.playback.StreamContainer
 import com.music.bitchord.playback.output.AudioErrorRecovery
 import com.music.bitchord.playback.progress.ProgressReporter
 import com.music.bitchord.playback.queue.SessionQueue
+import com.music.bitchord.playback.resolve.TrackUnavailableException
+import com.music.bitchord.playback.resolve.trackUnavailableIn
 import com.music.bitchord.playback.toMediaItem
 import com.music.bitchord.playback.toSong
-import com.music.bitchord.playback.toYouTubeFallbackMediaItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -36,14 +33,13 @@ internal interface PlaybackErrorRecoveryHost {
         val player: ExoPlayer?
         val audibleMediaId: String?
         var consecutiveErrorSkips: Int
-        var swappingMediaId: String?
         val queue: SessionQueue
         val progress: ProgressReporter
         fun recoverFromOutputError(failed: ExoPlayer)
 }
 
 /**
- * What happens when a track fails: retry, another source, or move past it. A
+ * What happens when a track fails: retry, or move past it. A
  * failure of the audio output is not the track's and goes back to the owner.
  */
 internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : PlaybackErrorRecoveryHost by host {
@@ -59,7 +55,7 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      * The track [recoverFrom] is about to seek-and-prepare, so that the
      * transition its own retry may fire can be told from the queue moving on or
      * the listener asking again — see [onTrackBecameCurrent]. Cleared by the
-     * transition it describes, the same way [swappingMediaId] is.
+     * transition it describes.
      */
     var retryingMediaId: String? = null
 
@@ -75,18 +71,18 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
             error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
             AudioCache.isOffline()
 
+    /** Tracks skipped as unavailable since [audibleAtRuledOut] was heard. See [skipReason]. */
+    private val ruledOut = mutableSetOf<String>()
+    private var audibleAtRuledOut: String? = null
+
     /**
      * Puts a track that died mid-read back on its feet.
      *
-     * Two things get thrown away before trying again, because both have been
-     * seen to be the actual fault and neither is visible from the exception:
-     *
-     *  - The cached bytes. An entry filled from two different files reads
-     *    fine until playback reaches the seam and then throws forever, and no
-     *    number of retries against the same entry will do anything else.
-     *  - The choice of who serves the track. If the source that was picked is
-     *    the one handing over something unreadable, resolving again from
-     *    scratch is the only way to land anywhere else.
+     * The cached bytes are thrown away before trying again, because they have
+     * been seen to be the actual fault and the exception does not say so: an
+     * entry filled from two different files reads fine until playback reaches
+     * the seam and then throws forever, and no number of retries against the
+     * same entry will do anything else.
      *
      * The position is kept: this should look like a hiccup, not like the song
      * starting over.
@@ -112,8 +108,7 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
         // touch, and the only one where the fix is to stop asking for the file.
         //
         // Everything below this point recovers a *stream*: it discards cached
-        // bytes, releases the choice of who serves the track, and prepares the
-        // same item again. Against `file:///…/Drake - Janice STFU.m4a` that is
+        // bytes and prepares the same item again. Against `file:///…/Drake - Janice STFU.m4a` that is
         // all wasted — the uri is baked into the item already in the timeline,
         // so `prepare()` reopens the identical dead path and fails identically.
         // Observed as eight `ERROR_CODE_IO_FILE_NOT_FOUND`s in three seconds
@@ -139,39 +134,15 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
         ) {
             return
         }
-        // An addon/JioSaavn stream gets one chance. If it fails after selection,
-        // retrying the ordinary item only lets the same deterministic lookup win
-        // again. Rebuild it as an explicit YouTube request instead. This also
-        // clears a DASH/HLS MIME left on an upgraded item, which otherwise makes
-        // Media3 parse YouTube's WebM bytes as a manifest forever.
-        if (fallbackFailedAlternativeToYouTube(item, uri, position, error)) return
-        // Giving up on the *retry*, not on everything below it.
+        // Giving up on the *retry*, not on everything below it: the cached bytes
+        // go either way, because [recoveries] is cleared the moment any track
+        // becomes current and the listener who presses play again must not be
+        // handed the entry that just failed. Only the seek-and-prepare at the
+        // end is skipped.
         //
-        // A track that has exhausted its attempts is not finished with.
-        // [recoveries] is cleared the moment any track becomes current, so the
-        // listener who presses play again gets a fresh count — and used to get,
-        // along with it, the exact URL that had just failed three times.
-        // [StreamChoice] outlives this method by [StreamChoice.TTL_MS], and the
-        // resolving factory reads it *before* it resolves anything, so the
-        // replay failed instantly and in silence: no resolve logged, no lookup
-        // attempted, and none of the refusals recorded below ever consulted,
-        // because reaching them means getting as far as resolving. Fifteen
-        // minutes of a track that cannot be played and does not even try, which
-        // to the listener is a track that is permanently broken. Reported as
-        // "sometimes songs don't play even if I've played it before", and the
-        // 1.4 log of one shows it exactly — a selection, five seconds, a 404,
-        // and not one resolver line in between.
-        //
-        // So everything from here to the discard runs either way, and only the
-        // seek-and-prepare at the end is skipped.
-        //
-        // A verdict counts as exhausting the attempts immediately. The resolver
-        // only throws [StreamResolver.PermanentlyUnplayableException] once it has
-        // established that no client, no session and no extraction can serve the
-        // track, so the two further attempts this would otherwise spend are two
-        // more full walks for an answer already in hand — and in the report they
-        // were exactly that, at roughly seventeen youtubei requests each.
-        val verdict = permanentReason(error)
+        // A verdict counts as exhausting the attempts immediately: it says the
+        // answer cannot change, so asking again is only a longer silence.
+        val verdict = trackUnavailableIn(error)?.message
         val givingUp = verdict != null || attempts > MAX_RECOVERIES
         // A track that has never made a sound has *failed to start*, whatever
         // the error was, and the queue should move past it once the attempts are
@@ -184,64 +155,11 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
         } else if (givingUp) {
             TrackLog.w("BitChord", "$mediaId has failed $attempts times; leaving it alone", about = mediaId)
         }
-        // The upgraded rendition goes with the cache entry it lived in, so the
-        // marker on the URI would otherwise point at nothing.
-        QualityUpgrade.forget(mediaId)
-        // A track that died on an upgraded URI died on the *upgrade*, and it
-        // must not be offered that same swap again the moment it recovers.
-        // Left unrecorded, the second look starts over on the retry, finds the
-        // same FLAC at the same dead URL, cuts the audio for it again, and
-        // fails again — twice more before [MAX_RECOVERIES] stops it. Observed
-        // on a Tidal URL answering ERROR_CODE_IO_BAD_HTTP_STATUS.
-        //
-        // This is also the other half of what [StreamChoice.isSubstitute]
-        // cannot see below: a track that started on YouTube and swapped to a
-        // module mid-song (see [QualityUpgrade]) was remembered by
-        // [StreamChoice] as an *un*substituted YouTube choice — the swap
-        // never went through [StreamChoice.remember] at all — so a die on
-        // this URI is invisible to the `isSubstitute` check even though it is
-        // exactly the same failure: a module handed over a URL it cannot
-        // actually serve. Left as it was, [resolveWithModulePriority] — the
-        // only place that reads [StreamChoice.substitutesRefused] — kept
-        // racing the same broken module on every single retry, because
-        // nothing had ever told it to stop. Observed on a Tidal DASH manifest
-        // that came back malformed 23 times in two minutes, once for every
-        // tap of the play button.
-        val diedOnModuleStream = uri?.let(QualityUpgrade::cacheTag)
-            ?.let { it == "hifi" || it.startsWith("hifi-") } == true
-        if (diedOnModuleStream) {
-            QualityUpgrade.refuseUpgrades(mediaId)
-        }
         // Whatever failed took its claimed format with it. The stream that
         // recovers is a different one and has not promised anything yet, so
         // leaving the old claim behind is how a badge earned by a FLAC ends up
-        // sitting over the Opus that replaced it.
+        // sitting over the lossy stream that replaced it.
         NerdStats.clearDeclared(mediaId)
-        // A track that died on a substituted stream died on the *substitution*,
-        // and the retry must not be free to make the same one again. The lookup
-        // behind it is deterministic and, by the second attempt, cached — so it
-        // wins the race against YouTube by the same margin it won it the first
-        // time and hands back the identical dead URL, until [MAX_RECOVERIES]
-        // stops trying. That is a track that never plays at all while a working
-        // YouTube URL sits in [StreamResolver]'s cache, resolved and unused.
-        // The same reasoning as [QualityUpgrade.refuseUpgrades] above, for the
-        // substitution that happens *before* the first note rather than after.
-        // Read before the forget below, which is what clears the evidence.
-        uri?.getQueryParameter("v")
-            ?.takeIf { diedOnModuleStream || StreamChoice.isSubstitute(it) }
-            ?.let { videoId ->
-                StreamChoice.refuseSubstitutes(videoId)
-                TrackLog.w(
-                    "BitChord",
-                    "$videoId broke on a substituted stream; YouTube serves it for now",
-                    about = mediaId,
-                )
-                // And no swapping back to it mid-song either: the second look asks
-                // the same catalogues the same question and would cut the audio that
-                // just recovered to land on the same refusal.
-                QualityUpgrade.refuseUpgrades(videoId)
-            }
-        uri?.getQueryParameter("v")?.let(StreamChoice::forget)
         // Read now, not after the delay: it describes the failure, and the
         // connection may be back by then.
         val networkFault = isNetworkFault(error)
@@ -251,11 +169,7 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
             delay(RECOVERY_DELAY_MS)
             uri?.let { withContext(Dispatchers.IO) { AudioCache.discard(it, keepComplete = networkFault) } }
             // The bytes go even when nothing is going to be prepared after
-            // them. A half-filled entry whose owner has just been forgotten is
-            // the seam this file's [StreamChoice] note is about: the next play
-            // resolves freely, lands on a different source, and streams it into
-            // the middle of the last one. Releasing the choice without dropping
-            // the bytes would trade one stuck track for a corrupt one.
+            // them, so the next play of this track starts from a clean entry.
             if (givingUp) {
                 // A track nobody can play must not leave the player parked in
                 // IDLE on it. Nothing else in this service calls prepare() again,
@@ -264,7 +178,7 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
                 // the outside that is indistinguishable from a hung app — which
                 // is what the report describes and what "it was stuck on my
                 // phone too" means. Moving on is the only honest answer.
-                skipReason(verdict, error, neverStarted, attempts)?.let { reason ->
+                skipReason(mediaId, verdict, error, neverStarted, attempts)?.let { reason ->
                     withContext(Dispatchers.Main) { skipPastUnplayable(mediaId, reason) }
                 }
                 return@launch
@@ -284,82 +198,6 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
     }
 
     /**
-     * Replaces a failed addon/JioSaavn/quality-upgrade rendition with YouTube
-     * audio and never offers the failed source again during this playback.
-     */
-    private fun fallbackFailedAlternativeToYouTube(
-        item: MediaItem,
-        uri: Uri?,
-        position: Long,
-        error: PlaybackException,
-    ): Boolean {
-        val playbackUri = uri ?: return false
-        // A track the listener picked from an addon is that addon's or nothing:
-        // a YouTube Opus copy under it is a different, lesser recording they
-        // did not ask for. Let the ordinary retry/skip path deal with it.
-        if (playbackUri.authority == "source") return false
-        val videoId = playbackUri.getQueryParameter("v")
-        val substituted = videoId?.let(StreamChoice::isSubstitute) == true
-        if (!PlaybackFallback.isAlternative(playbackUri.toString(), substituted)) return false
-        return replaceWithYouTube(
-            item = item,
-            playbackUri = playbackUri,
-            position = position,
-            keepComplete = isNetworkFault(error),
-            why = "failed on a higher-quality source",
-        )
-    }
-
-    /**
-     * Puts [item] back on YouTube's own audio at [position], and never offers
-     * the source it was on again during this playback. Shared by a stream that
-     * failed and one that opened fine and turned out to be the wrong length —
-     * see [checkSubstituteLength].
-     *
-     * @param keepComplete see [AudioCache.discard]: true only when the fault
-     *   was the network's, so the bytes on disk are not to blame.
-     */
-    fun replaceWithYouTube(
-        item: MediaItem,
-        playbackUri: Uri,
-        position: Long,
-        keepComplete: Boolean,
-        why: String,
-    ): Boolean {
-        val videoId = playbackUri.getQueryParameter("v")
-        val fallback = item.toYouTubeFallbackMediaItem() ?: return false
-        val mediaId = item.mediaId
-
-        QualityUpgrade.forget(mediaId)
-        QualityUpgrade.refuseUpgrades(mediaId)
-        videoId?.let {
-            StreamChoice.refuseSubstitutes(it)
-            StreamChoice.forget(it)
-        }
-        NerdStats.clearDeclared(mediaId)
-        recoveries.remove(mediaId)
-        TrackLog.w(
-            "BitChord",
-            "$mediaId $why; falling back to YouTube audio",
-            about = mediaId,
-        )
-
-        scope.launch(TrackLog.about(mediaId)) {
-            delay(RECOVERY_DELAY_MS)
-            withContext(Dispatchers.IO) { AudioCache.discard(playbackUri, keepComplete = keepComplete) }
-            withContext(Dispatchers.Main) {
-                val live = this@PlaybackErrorRecovery.player ?: return@withContext
-                if (live.currentMediaItem?.mediaId != mediaId) return@withContext
-                swappingMediaId = mediaId
-                live.replaceMediaItem(live.currentMediaItemIndex, fallback)
-                live.seekTo(live.currentMediaItemIndex, position)
-                live.prepare()
-            }
-        }
-        return true
-    }
-
-    /**
      * Swaps a track whose downloaded file has gone missing back onto a stream,
      * in place and at the same position.
      *
@@ -373,7 +211,8 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      *
      * The record goes first, then the item is rebuilt from its own metadata with
      * the local uri stripped, which sends [Song.toMediaItem] down its streaming
-     * branch. Position is kept, so this reads as the hiccup [recoverFrom] is
+     * branch. A track no source can stream then fails once more, with a
+     * [TrackUnavailableException], and is skipped. Position is kept, so this reads as the hiccup [recoverFrom] is
      * written around rather than the song starting over.
      *
      * @return false when this is not that situation and the caller should carry
@@ -425,15 +264,11 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      * Reopens a track whose stream turned out to be a manifest, with the type
      * declared this time.
      *
-     * The net under everything else in this file that tries not to reach a
-     * manifest through a progressive source — [StreamContainer] has the full
-     * account of why one cannot be played that way and how it happens anyway.
-     * The live path now declines to substitute one at all, but that is only the
-     * `bitchord://watch?v=…` half: a track queued from a module's own search
-     * results plays through `bitchord://source?…`, is resolved by that module
-     * and by nothing else, and has no YouTube copy to start on. For those there
-     * is no choice to make in advance, and this is the only place that can see
-     * what actually came back.
+     * A stream is opened by a progressive source built minutes ago from an
+     * extensionless `bitchord://` address, and a manifest cannot be played that
+     * way — [StreamContainer] has the full account. Nothing can tell in advance
+     * which tracks an addon will answer with one, so this is the only place that
+     * can see what actually came back.
      *
      * What makes it safe to act on is that the URL is not in doubt. The
      * resolving data source records what it served ([StreamContainer.served]),
@@ -447,11 +282,7 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      *
      * The cached bytes go first. They are the manifest, written under the
      * track's ordinary key by the read that failed, and leaving them there
-     * invites the segments that follow to be appended to an index — the seam
-     * this file's [StreamChoice] note is about, reached from a new direction.
-     * [StreamChoice] itself is deliberately left alone: the whole point is to
-     * come back to the *same* stream, and forgetting the pin would send the
-     * reopen off to race for a different one.
+     * invites the segments that follow to be appended to an index.
      *
      * @return false when this is not that situation — no record, nothing
      *   manifest-shaped, or an item that already declares its type and so has
@@ -511,9 +342,8 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      *
      * Two things get past here.
      *
-     * A [verdict] always does, unconditionally and exactly as it did before this
-     * function existed: the resolver has established the track cannot be served
-     * by anyone, and a playlist with a run of age-gated or region-locked tracks
+     * A [verdict] always does, unconditionally: the resolver has established the
+     * track cannot be served by anyone, and a playlist with a run of such tracks
      * in it should walk straight through them.
      *
      * Everything else gets past only when the track never made a sound. The
@@ -537,15 +367,24 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      * and leaves the queue where it was. The count only resets when something
      * actually plays, so a working track anywhere in a bad patch restores the
      * full allowance. Verdicts are exempt: they are a statement about one track
-     * rather than a guess, and their skipping is behaviour that already works.
+     * rather than a guess. Each is skipped once, though: coming round to the
+     * same track with nothing heard in between means a repeating queue holds
+     * nothing that can play.
      */
     private fun skipReason(
+        mediaId: String,
         verdict: String?,
         error: PlaybackException,
         neverStarted: Boolean,
         attempts: Int,
     ): String? {
-        if (verdict != null) return verdict
+        if (verdict != null) {
+            if (audibleMediaId != audibleAtRuledOut) {
+                audibleAtRuledOut = audibleMediaId
+                ruledOut.clear()
+            }
+            return verdict.takeIf { ruledOut.add(mediaId) }
+        }
         if (!neverStarted) return null
         if (consecutiveErrorSkips >= MAX_CONSECUTIVE_SKIPS) {
             TrackLog.w(
@@ -563,11 +402,9 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
      * Leave a track the resolver has ruled out and carry on down the queue.
      *
      * The item is left in place rather than removed: the listener queued it, and
-     * the reason it cannot be played is usually temporary in a way this service
-     * cannot see the end of — signing in clears an age gate, travelling clears a
-     * region block, and a stream that 403s now resolves again in an hour.
-     * Removing it would quietly rewrite a queue on the strength of a ten-minute
-     * verdict.
+     * the reason it cannot be played is often temporary in a way this service
+     * cannot see the end of. Removing it would quietly rewrite a queue on the
+     * strength of one failure.
      *
      * Whether a failure has earned this at all is [skipReason]'s decision, not
      * this method's; by here the answer is yes.
@@ -593,27 +430,6 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
         exoPlayer.prepare()
     }
 
-    /**
-     * Why [error] means "never", or null if it only means "not just now".
-     *
-     * Unwrapped by hand because the classification is the resolver's and the
-     * exception has been through Media3's loader by the time it arrives:
-     * `ExoPlaybackException` wrapping `Loader.UnexpectedLoaderException` wrapping
-     * what the resolver actually threw. A shallow `is` check sees only the
-     * outermost of those three.
-     */
-    private fun permanentReason(error: Throwable?): String? {
-        var cause = error
-        var depth = 0
-        while (cause != null && depth++ < PERMANENT_CAUSE_DEPTH) {
-            if (cause is StreamResolver.PermanentlyUnplayableException) {
-                return cause.message ?: "This track cannot be played"
-            }
-            cause = cause.cause?.takeIf { it !== cause }
-        }
-        return null
-    }
-
     private companion object {
         /** How many times one track is picked up off the floor — see [recoverFrom]. */
         const val MAX_RECOVERIES = 2
@@ -624,11 +440,5 @@ internal class PlaybackErrorRecovery(host: PlaybackErrorRecoveryHost) : Playback
          * only failing because there is no connection behind it.
          */
         const val MAX_CONSECUTIVE_SKIPS = 4
-        /**
-         * How far into an exception's causes a resolver verdict is looked for.
-         * Media3 wraps twice on this path and the coroutine machinery may add
-         * one; nothing nests deeper. See [permanentReason].
-         */
-        const val PERMANENT_CAUSE_DEPTH = 8
     }
 }

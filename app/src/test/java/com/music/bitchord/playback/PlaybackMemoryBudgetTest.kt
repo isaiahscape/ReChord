@@ -12,8 +12,8 @@ class PlaybackMemoryBudgetTest {
         val constrained = PlaybackMemoryBudget(384L * MIB, lowRamDevice = true)
         val smallHeap = PlaybackMemoryBudget(128L * MIB, lowRamDevice = false)
 
-        assertEquals(32 * MIB, totalTarget(normal, underPressure = false))
-        assertEquals(24 * MIB, totalTarget(constrained, underPressure = false))
+        assertEquals(12 * MIB, totalTarget(normal, underPressure = false))
+        assertEquals(8 * MIB, totalTarget(constrained, underPressure = false))
         assertEquals(totalTarget(constrained, false), totalTarget(smallHeap, false))
         assertTrue(constrained.artworkCacheBytes < normal.artworkCacheBytes)
         assertTrue(constrained.browseCacheEntries < normal.browseCacheEntries)
@@ -34,11 +34,10 @@ class PlaybackMemoryBudgetTest {
 
         assertFalse(budget.isUnderPressure(143L * MIB))
         assertTrue(budget.isUnderPressure(144L * MIB))
-        assertEquals(18 * MIB, totalTarget(budget, underPressure = true))
+        assertEquals(6 * MIB, totalTarget(budget, underPressure = true))
         for (role in PlaybackBufferRole.entries) {
             assertTrue(budget.targetBytes(role, true) < budget.targetBytes(role, false))
         }
-        assertTrue(budget.minimumReadAheadUs(PlaybackBufferRole.QUALITY_CHECK) > 12_000_000L)
     }
 
     @Test
@@ -51,7 +50,6 @@ class PlaybackMemoryBudgetTest {
         assertTrue(dap268.tightHeap)
         assertFalse(dap268.constrained)
         assertTrue(lowRam.constrained)
-        assertTrue(dap268.innertubeParsePermits < flagship.innertubeParsePermits)
         assertTrue(dap268.maxWholeTrackAnalysisSeconds < flagship.maxWholeTrackAnalysisSeconds)
         assertTrue(dap268.playlistSnapshotCacheEntries < flagship.playlistSnapshotCacheEntries)
         assertTrue(lowRam.playlistSnapshotCacheEntries < dap268.playlistSnapshotCacheEntries)

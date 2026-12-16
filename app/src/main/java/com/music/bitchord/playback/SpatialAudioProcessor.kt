@@ -139,9 +139,8 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
      * means "inactive for this format" and the chain routes around this
      * processor instead.
      *
-     * Nothing from YouTube is anything but stereo, so this only ever showed
-     * itself on files from the device: every mono or multichannel track in the
-     * local library failed to play while downloads were fine.
+     * Every mono or multichannel track in the
+     * local library failed to play while stereo files were fine.
      */
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount != 2) {

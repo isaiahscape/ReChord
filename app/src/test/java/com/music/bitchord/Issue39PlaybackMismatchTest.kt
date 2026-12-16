@@ -34,7 +34,6 @@ class Issue39PlaybackMismatchTest {
         override suspend fun search(
             query: String,
             limit: Int,
-            waitForAll: Boolean,
             request: StreamRequest?,
         ): List<Song> = results
 

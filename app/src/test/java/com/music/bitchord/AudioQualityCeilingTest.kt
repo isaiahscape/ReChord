@@ -4,48 +4,45 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.permits
 import com.music.bitchord.data.sources.SourceKind
+import com.music.bitchord.data.sources.SourceResolver
+import com.music.bitchord.data.sources.StreamRequest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Which sources each streaming ceiling pays for — the rule every playback
- * walk filters on, and the one a lowered ceiling has to take back from
- * whatever was already pinned or found under the old one.
+ * What a streaming ceiling asks a source for. It lowers the tier; it never
+ * leaves an addon out, or a capped connection would play nothing at all.
  */
 class AudioQualityCeilingTest {
 
-    private val lossless = SourceKind.entries.filter { it.canServeLossless }
-
     @Test
-    fun `lossless asks every source`() {
-        SourceKind.entries.forEach { assertTrue(it.name, AudioQuality.LOSSLESS.permits(it)) }
-    }
-
-    @Test
-    fun `high skips every source that can serve lossless and keeps JioSaavn`() {
-        lossless.forEach { assertFalse(it.name, AudioQuality.HIGH.permits(it)) }
-        assertTrue(AudioQuality.HIGH.permits(SourceKind.JIOSAAVN))
-        assertTrue(AudioQuality.HIGH.permits(SourceKind.YOUTUBE))
-    }
-
-    @Test
-    fun `medium and low leave YouTube alone`() {
-        for (ceiling in listOf(AudioQuality.MEDIUM, AudioQuality.LOW)) {
-            SourceKind.entries.forEach { kind ->
-                assertEquals("$ceiling/$kind", kind == SourceKind.YOUTUBE, ceiling.permits(kind))
-            }
+    fun `an addon may play at every quality`() {
+        AudioQuality.entries.forEach { ceiling ->
+            assertTrue("$ceiling refused an addon", ceiling.permits(SourceKind.ADDON))
         }
     }
 
     @Test
-    fun `a lower rung never permits a source a higher one skips`() {
-        val rungs = AudioQuality.entries
-        for (i in rungs.indices) for (j in i + 1 until rungs.size) {
-            SourceKind.entries.forEach { kind ->
-                if (rungs[i].permits(kind)) assertTrue("${rungs[j]} / $kind", rungs[j].permits(kind))
+    fun `each ceiling asks for its own tier`() {
+        val override = AppSettings.streamCeilingOverride.value
+        val wifi = AppSettings.audioQualityWifi.value
+        val metered = AppSettings.meteredConnection.value
+        try {
+            AppSettings.streamCeilingOverride.value = null
+            AppSettings.meteredConnection.value = false
+            val asked = AudioQuality.entries.associateWith { ceiling ->
+                AppSettings.audioQualityWifi.value = ceiling
+                SourceResolver.requestForNow()
             }
+            assertEquals(StreamRequest.Lossless, asked.getValue(AudioQuality.LOSSLESS))
+            for (capped in AudioQuality.entries.filter { it.maxKbps != Int.MAX_VALUE }) {
+                assertEquals(StreamRequest.Capped(capped.maxKbps), asked.getValue(capped))
+            }
+        } finally {
+            AppSettings.audioQualityWifi.value = wifi
+            AppSettings.meteredConnection.value = metered
+            AppSettings.streamCeilingOverride.value = override
         }
     }
 

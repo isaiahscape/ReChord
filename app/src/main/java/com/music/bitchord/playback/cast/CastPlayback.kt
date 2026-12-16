@@ -658,7 +658,7 @@ class CastPlayback(
 
         /**
          * What a stream is, for a receiver that is told rather than left to
-         * guess. googlevideo URLs say so themselves; the rest are named by
+         * guess. A URL may say so itself; the rest are named by
          * their extension, and an unnamed one is taken to be MP4 audio, which
          * is what nearly every unnamed stream here is.
          */

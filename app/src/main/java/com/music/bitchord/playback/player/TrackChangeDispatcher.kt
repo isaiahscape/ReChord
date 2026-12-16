@@ -9,14 +9,12 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TrackLog
-import com.music.bitchord.data.innertube.PlaybackTracker
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.stats.ListeningRecorder
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.CrossfadeController
-import com.music.bitchord.playback.QualityUpgrade
 import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.SleepTimer
 import com.music.bitchord.playback.audio.SessionDsp
@@ -35,7 +33,6 @@ import com.music.bitchord.playback.queueTier
 import com.music.bitchord.playback.recovery.PlaybackErrorRecovery
 import com.music.bitchord.playback.rotateExpiredHistory
 import com.music.bitchord.playback.toSong
-import com.music.bitchord.playback.upgrade.QualityUpgradeController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 
@@ -50,13 +47,14 @@ internal interface TrackChangeDispatcherHost {
         var lastPositionSeconds: Long
         var trackSelectedAt: Long?
         var audibleMediaId: String?
-        var consecutiveErrorSkips: Int
+
+        /** The item being replaced in place, whose transition is not a track change. */
         var swappingMediaId: String?
+        var consecutiveErrorSkips: Int
         val dsp: SessionDsp
         val nerdStats: NerdStatsPublisher
         val readAhead: ReadAheadController
         val queue: SessionQueue
-        val upgrade: QualityUpgradeController
         val recovery: PlaybackErrorRecovery
         val lyrics: SessionLyrics
         val presence: ScrobblePresence
@@ -72,14 +70,9 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
 
     private val remoteArtwork = RemoteArtworkResolver(host)
 
-    fun registerCurrentPlay() {
-        player?.currentMediaItem?.mediaId?.let(PlaybackTracker::onPlaying)
-    }
-
     /**
      * Everything that has to happen when a different song becomes the one
-     * playing: history, scrobbles, ListenBrainz, the sleep timer, read-ahead
-     * and the second look for a better copy.
+     * playing: history, scrobbles, ListenBrainz, the sleep timer and read-ahead.
      *
      * Called from two places, and it has to be, because there are now two ways
      * for the current song to change. ExoPlayer's own item transition covers
@@ -115,7 +108,7 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
         nerdStats.measuredBitrateCache.clear()
         AudioOutputStatus.onTrackTransition()
         // The entry this track is read from now counts as played — the only
-        // kind the Cached songs folder lists. See [AudioCache.Origin].
+        // kind the Cached songs folder lists.
         mediaItem?.let { AudioCache.notePlayed(it.toSong(), it.localConfiguration?.uri) }
         readAhead.scheduleForeignCachePurge()
         mediaItem?.mediaId?.let { id ->
@@ -132,14 +125,8 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
         dsp.activeTrackIsDolbyAtmos = NerdStats.declaredFormat(mediaItem?.mediaId)?.isDolbyAtmos == true
         dsp.applySpatialAudioEnabled()
 
-        // A genuinely different track, so the gain is re-read for it. A
-        // quality upgrade never reaches here — it returns early in
-        // [Player.Listener.onMediaItemTransition] via [swappingMediaId] — which
-        // is precisely what carries the applied gain across the swap.
+        // A genuinely different track, so the gain is re-read for it.
         dsp.setupLoudness(mediaItem?.mediaId)
-        if (mediaItem == null || !nerdStats.isLocalPlayback(mediaItem.mediaId, mediaItem)) {
-            dsp.scheduleLoudnessRetry(mediaItem?.mediaId)
-        }
 
         // Keep a real, bounded history in the player rather than merely hiding
         // old rows in Compose. MediaController mirrors the playlist across the
@@ -210,16 +197,6 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
         // And the same instant on the wall clock, which is the one
         // logcat stamps its lines with — see [TrackLog].
         mediaItem?.mediaId?.let(TrackLog::onTrackStarted)
-        // A play beginning is what ends the last one's upgrade verdict. Here
-        // rather than in [QualityUpgrade.forget] because that runs on the
-        // failure and rollback paths, where a previous "no" is exactly what
-        // should be kept.
-        mediaItem?.mediaId?.let {
-            QualityUpgrade.onPlaybackStarted(
-                it,
-                mediaItem.localConfiguration?.uri?.let(QualityUpgrade::cacheTag),
-            )
-        }
         TrackLog.d(
             "BitChord",
             "TIMING track selected: ${mediaItem?.mediaId} (reason=$reason)",
@@ -229,7 +206,6 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
         // currentPosition already belongs to the new item by now, so
         // the outgoing track is closed out on the last sampled value.
         val prevPlayedMs = lastPositionSeconds * 1000L
-        PlaybackTracker.onTrackChanged(lastPositionSeconds)
         lastPositionSeconds = 0
 
         // And the local record, which needs the transition even when the track
@@ -291,20 +267,8 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
             sleepPauseTarget(sessionPlayer, exoPlayer)?.pause()
             SleepTimer.cancel()
         }
-        if (exoPlayer.isPlaying) registerCurrentPlay()
         queue.savePlaybackState(exoPlayer)
-        readAhead.convertVideosAround(exoPlayer)
-        readAhead.prefetchAround(exoPlayer)
-        // The second look belongs to the track it was started for; the
-        // queue moving on ends it — unless it is already proving what it
-        // found, see [cancelStaleUpgradeJob] — and starts the new
-        // track's own, which nothing else here would. The
-        // track arriving has usually been resolved already, by
-        // ExoPlayer preparing the next item while this one played, so
-        // it is pending by now; the ones that aren't are picked up by
-        // the sampler in [reportProgress].
-        upgrade.cancelStaleUpgradeJob()
-        upgrade.lookForBetterCopy(exoPlayer)
+        readAhead.driveDirectWindow()
         // Covers crossfades too: a blended advance never reaches
         // onMediaItemTransition, and [adoptPlayer] calls this handler by hand.
         publishWidgetState()

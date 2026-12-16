@@ -13,9 +13,6 @@ internal fun sleepPauseTarget(sessionPlayer: Player?, localPlayer: Player?): Pla
 internal fun safeCurrentIndex(current: Int, count: Int): Int =
     if (count <= 0) 0 else current.coerceIn(0, count - 1)
 
-/** Version swaps are local-only; a remote speaker would be left playing the old cut. */
-internal fun shouldDeferVersionSwap(remoteSpeakerActive: Boolean): Boolean = remoteSpeakerActive
-
 /** System/companion controllers that legitimately drive the media session. */
 private val TRUSTED_CONTROLLER_PACKAGES = setOf(
     "android",

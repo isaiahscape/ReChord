@@ -199,17 +199,6 @@ class CrossfadeController(
      * purpose — see [LoudnessProcessor].
      */
     private val onBlendHeadroom: (Float) -> Unit = {},
-    /**
-     * True while the service is mid-swap between two versions/cuts of the
-     * current track. That swap fades across the same active/standby pair
-     * this controller does, so the two must never run at once — arming a
-     * transition here would tear the standby player away from the version
-     * swap that already owns it, and the other direction is guarded
-     * symmetrically where the swap starts. Checked once at the top of
-     * [considerAutoTransition] rather than the pieces inside it, since
-     * [Phase.IDLE] is the only phase that can still be preempted for free.
-     */
-    private val versionSwapActive: () -> Boolean = { false },
     /** Invoked after [finish] has completed cleanup and returned to IDLE. */
     private val onSettled: () -> Unit = {},
     /**
@@ -997,7 +986,7 @@ class CrossfadeController(
         val step = if (AppSettings.mixViewOpen.value) IDLE_STEP_MS else PAUSED_MARKER_STEP_MS
         if (now - pausedMarkerAt < step) return
         pausedMarkerAt = now
-        if (versionSwapActive() || ListenTogether.state.value.inParty) return
+        if (ListenTogether.state.value.inParty) return
         if (!player.hasNextMediaItem() || player.repeatMode == Player.REPEAT_MODE_ONE) return
         // A queue restored paused is not prepared yet, so the player has no
         // duration until play: the runtime the item was queued with stands in,
@@ -1027,12 +1016,6 @@ class CrossfadeController(
 
     private fun planAutoTransition(player: ExoPlayer) {
         plannedTransition = null
-        // Not while a version swap owns the standby player — see
-        // [versionSwapActive]. Nothing to clean up on the way out unlike the
-        // party case below: a version swap is a between-tracks affair on the
-        // same item, so the transition window and mix flag it would have
-        // armed still describe the next track correctly once the swap lets go.
-        if (versionSwapActive()) return
         // Not while listening together. A blend starts the next track early, by
         // a length this device decides for itself from its own copy of the
         // audio — so in a party every member would begin the next song at a
@@ -2587,16 +2570,16 @@ class CrossfadeController(
         player.skipSilenceEnabled -> "skip silence is on"
         SleepTimer.afterTrack.value -> "sleep timer"
         state.current != TrackAnalysisState.ANALYSED || state.next != TrackAnalysisState.ANALYSED -> "waiting on analysis"
-        isSourceBacked(current) || isSourceBacked(next) -> "analysed off another recording"
+        isSourceBacked(current) || isSourceBacked(next) -> "a streamed copy may still be arriving"
         loopPortOf(player)?.supportsLoopMix != true -> "this output can't take it"
         loopPortOf(standby()) == null -> "no standby sink"
         else -> null
     }
 
-    /** A track whose analysis reads a matched YouTube recording rather than what plays. */
+    /** An add-on's track, whose copy on disk may still be filling in under the loop cut from it. */
     private fun isSourceBacked(item: MediaItem): Boolean {
         val uri = item.localConfiguration?.uri ?: return true
-        return uri.getQueryParameter("v") == null && uri.authority == "source"
+        return uri.authority == "source"
     }
 
     /**

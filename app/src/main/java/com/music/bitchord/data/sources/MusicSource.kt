@@ -1,15 +1,12 @@
 package com.music.bitchord.data.sources
 
 import com.music.bitchord.data.model.Song
-import java.util.Locale
 
 /**
  * A URL the player can open, and what is expected to come back out of it.
  *
  * [headers] travel with the fetch because some sources bind the stream URL to
- * the request that asks for it — see the User-Agent dance in
- * [StreamResolver][com.music.bitchord.data.innertube.StreamResolver]. Sources
- * that don't care leave it empty.
+ * the request that asks for it. Sources that don't care leave it empty.
  */
 data class SourceStream(
     val url: String,
@@ -19,37 +16,17 @@ data class SourceStream(
      * Whether this is less than was asked for, taken because nothing better
      * turned up in time.
      *
-     * Playing it is the right call — a track that plays at 128kbps beats a
-     * track that doesn't play — but it is worth knowing, because the reason is
-     * usually a catalogue that was slow rather than a catalogue that was
-     * missing, and the same question asked again during playback gets a better
-     * answer often enough to be worth asking. See
-     * [QualityUpgrade][com.music.bitchord.playback.QualityUpgrade].
+     * Playing it is the right call: a track that plays at 128kbps beats a
+     * track that doesn't play.
      */
     val belowRequest: Boolean = false,
-    /**
-     * How long the catalogue says this recording is, when it says.
-     *
-     * Carried so that a stream found for a track that is *already playing* can
-     * be checked against the length the decoder reports before it is cut in —
-     * see [QualityUpgrade][com.music.bitchord.playback.QualityUpgrade.lookAgain].
-     * The match that produced this stream was made on a duration claimed by
-     * whoever queued the track, which is not the same evidence: measured here,
-     * a 163s track was matched to a 189s cut of the same song under the same
-     * title, and the only place that was catchable before the audio broke was
-     * against the runtime being played.
-     */
+    /** How long the catalogue says this recording is, when it says. */
     val durationSec: Int? = null,
     /**
      * Which [MusicSource.configId] this came from, when the caller knows.
      *
      * Set by [SourceResolver] once a source has actually answered — never by a
-     * source itself, since it has no reason to know its own id. Kept so a
-     * second look during playback (see
-     * [QualityUpgrade][com.music.bitchord.playback.QualityUpgrade]) can leave
-     * the source already serving the track out of the search: asking it again
-     * for the same recording at the same tier is deterministic and only ever
-     * reproduces the stream already playing.
+     * source itself, since it has no reason to know its own id.
      */
     val sourceConfigId: String? = null,
 )
@@ -103,10 +80,7 @@ data class TrackSearchQuery(
  * One place tracks can come from.
  *
  * Deliberately small: a source is asked to search its own catalogue and to turn
- * one of its own track ids into something openable. It is not asked for home
- * feeds, related tracks or radio — those stay with YouTube, which is the only
- * source that has them, and a source interface wide enough to express them
- * would be an interface only one implementation could ever satisfy.
+ * one of its own track ids into something openable.
  *
  * Implementations are constructed by [SourceRegistry] from a stored
  * [SourceConfig] and are expected to be cheap to build and safe to hold: no
@@ -133,11 +107,6 @@ interface MusicSource {
      * Tracks matching [query], as [Song]s already tagged with this source's id
      * so that playing one comes back here — see [SourceRegistry.trackUri].
      *
-     * @param waitForAll whether every backend this source fans out to is worth
-     *   waiting for. False while someone is staring at a paused player, where
-     *   a straggler costs more than the rows it would have added; true for the
-     *   background pass that runs *during* playback and can afford the slow
-     *   catalogue that turns out to be the one holding the FLAC.
      * @param request the stream this search is being made on behalf of, when it
      *   is being made on behalf of one. A catalogue that describes its rows by
      *   tier — most of them do, in the `audioQuality` a row advertises —
@@ -150,16 +119,14 @@ interface MusicSource {
     suspend fun search(
         query: String,
         limit: Int = 25,
-        waitForAll: Boolean = false,
         request: StreamRequest? = null,
     ): List<Song>
 
     suspend fun searchForMatch(
         query: TrackSearchQuery,
         limit: Int,
-        waitForAll: Boolean = false,
         request: StreamRequest,
-    ): List<Song> = search(query.text, limit, waitForAll, request)
+    ): List<Song> = search(query.text, limit, request)
 
     /**
      * @param trackId this source's own id for the track, as issued by [search].

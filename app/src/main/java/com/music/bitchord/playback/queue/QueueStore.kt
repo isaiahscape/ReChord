@@ -9,6 +9,7 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.BoundedContextPersistence
 import com.music.bitchord.playback.BoundedContextRequests
 import com.music.bitchord.playback.BoundedQueueEdits
+import com.music.bitchord.playback.ContinuationState
 import com.music.bitchord.playback.LastPlayed
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueWindow
@@ -19,9 +20,6 @@ import com.music.bitchord.playback.queueEntryId
 import com.music.bitchord.playback.queueTier
 import com.music.bitchord.playback.toMediaItem
 import com.music.bitchord.playback.toSong
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 
 /** Serialize only the bounded window needed for a future cold-start resume. */
 internal fun SessionQueue.saveQueueSnapshot(player: ExoPlayer) {
@@ -95,12 +93,8 @@ internal fun SessionQueue.saveBoundedContextSnapshot(player: ExoPlayer, immediat
 internal fun SessionQueue.beginRadioQueue() {
     crossfade?.onSkipRequested()
     clearBoundedContext()
-    autoplayLoadJob?.cancel()
-    autoplayLoadJob = null
-    autoplaySeed = null
     repeatAllStash = emptyList()
     repeatAllStashSeed = null
-    sessionSongHistory.clear()
     persistedQueueStart = 0
     LastPlayed.clearImmediately()
 }
@@ -123,30 +117,9 @@ internal fun SessionQueue.savePlaybackState(player: ExoPlayer) {
 /** Restore the bounded queue without preparing or resolving a stream. */
 internal fun SessionQueue.restoreLastQueue(player: ExoPlayer): Boolean {
     val last = LastPlayed.load() ?: return false
-    val localOnly = com.music.bitchord.data.settings.AppSettings.appMode.value ==
-        com.music.bitchord.data.settings.AppMode.LOCAL_ONLY
-    val songs = if (localOnly) {
-        last.songs.filter { isLocalOnlyQueueMediaId(it.videoId) }
-    } else {
-        last.songs
-    }
-    if (songs.isEmpty()) {
-        if (localOnly) LastPlayed.clear()
-        return false
-    }
-    val restoredIndex = if (localOnly) {
-        val prevId = last.songs.getOrNull(last.index)?.videoId
-        songs.indexOfFirst { it.videoId == prevId }.takeIf { it >= 0 } ?: 0
-    } else {
-        last.index
-    }
-    val restoredPos = if (localOnly && last.songs.getOrNull(last.index)?.videoId != songs[restoredIndex].videoId) {
-        0L
-    } else {
-        last.positionMs
-    }
+    if (last.songs.isEmpty()) return false
     persistedQueueStart = 0
-    player.setMediaItems(songs.map { it.toMediaItem() }, restoredIndex, restoredPos)
+    player.setMediaItems(last.songs.map { it.toMediaItem() }, last.index, last.positionMs)
     return true
 }
 
@@ -156,16 +129,7 @@ internal fun SessionQueue.restoreLastQueue(player: ExoPlayer): Boolean {
  */
 internal fun SessionQueue.restoreBoundedQueueOrLast(player: ExoPlayer): Boolean {
     val persisted = BoundedContextPersistence.load()
-    if (persisted != null && restoreBoundedQueue(player, persisted)) {
-        if (com.music.bitchord.data.settings.AppSettings.appMode.value ==
-            com.music.bitchord.data.settings.AppMode.LOCAL_ONLY
-        ) {
-            purgeOnlineTracksForLocalOnlyMode()
-            if (player.mediaItemCount > 0) return true
-        } else {
-            return true
-        }
-    }
+    if (persisted != null && restoreBoundedQueue(player, persisted)) return true
     if (persisted != null) BoundedContextPersistence.clearImmediately()
     return restoreLastQueue(player)
 }
@@ -185,7 +149,11 @@ internal fun SessionQueue.restoreBoundedQueue(
     if (projected.currentIndex !in projected.entries.indices) return false
 
     val restoredContext = runCatching {
-        boundedContextRegistry.restore(projected.context)
+        // A list saved half-loaded by an earlier version has nothing left that
+        // could finish it, and would otherwise never count as played out.
+        boundedContextRegistry.restore(
+            projected.context.copy(continuationToken = null, continuationState = ContinuationState.EXHAUSTED),
+        )
     }.getOrNull() ?: return false
     if (restoredContext.songs.isEmpty()) return false
 
@@ -216,7 +184,7 @@ internal fun SessionQueue.restoreBoundedQueue(
     if (items.size != projected.entries.size) return false
 
     boundedContextWindow = restoredWindow
-    if (boundedContextToken != contextToken) resetAutoplayRadio()
+    if (boundedContextToken != contextToken) resetQueueContinuation()
     boundedContextToken = contextToken
     boundedContextSource = persisted.source
     boundedContextRequest = BoundedContextRequests.restore(
@@ -224,7 +192,7 @@ internal fun SessionQueue.restoreBoundedQueue(
             songs = restoredContext.songs,
             startIndex = restoredCurrent,
             source = persisted.source,
-            continuationToken = restoredContext.continuationToken,
+            continuationToken = null,
             shuffle = restoredWindow.isShuffleEnabled,
         ),
     )
@@ -235,6 +203,5 @@ internal fun SessionQueue.restoreBoundedQueue(
     QueueShuffle.setEnabled(restoredWindow.isShuffleEnabled)
     AppSettings.setShuffleEnabled(restoredWindow.isShuffleEnabled)
     exoPlayer.setMediaItems(items, projected.currentIndex, projected.positionMs)
-    startBoundedContinuationLoading(contextToken)
     return true
 }

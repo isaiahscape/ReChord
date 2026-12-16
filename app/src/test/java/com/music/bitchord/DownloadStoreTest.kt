@@ -11,7 +11,7 @@ import com.music.bitchord.download.Downloader
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.download.SavedSongMetadata
 import com.music.bitchord.download.resolvedDownloadDates
-import com.music.bitchord.download.youtubeDownloadBadge
+import com.music.bitchord.download.lossyDownloadBadge
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,8 +101,7 @@ class DownloadStoreTest {
 
     @Test
     fun `an unknown or absent codec is nothing to file`() {
-        // Every one of these falls the download through to YouTube's AAC, so
-        // answering with a guess here would cost a file nothing can open.
+        // Answering with a guess here would cost a file nothing can open.
         assertNull(DownloadStore.storable(null))
         assertNull(DownloadStore.storable(""))
         assertNull(DownloadStore.storable("opus"))
@@ -111,10 +110,10 @@ class DownloadStoreTest {
     }
 
     @Test
-    fun `youtube downloads retain their codec and resolved bitrate`() {
-        assertEquals("OPUS · 160 kbps", youtubeDownloadBadge("webm", 160))
-        assertEquals("AAC · 128 kbps", youtubeDownloadBadge("m4a", 128))
-        assertNull(youtubeDownloadBadge("webm", 0))
+    fun `lossy downloads retain their codec and resolved bitrate`() {
+        assertEquals("OPUS · 160 kbps", lossyDownloadBadge("webm", 160))
+        assertEquals("AAC · 128 kbps", lossyDownloadBadge("m4a", 128))
+        assertNull(lossyDownloadBadge("webm", 0))
     }
 
     // ---- What the file is called -------------------------------------------
@@ -251,8 +250,8 @@ class DownloadStoreTest {
         (sniffed(head, stated = stated) as? Downloader.Probe.File)?.container
 
     /**
-     * Named for the bytes, not the label. An addon's `aac` and `mp3` used to
-     * have nowhere to land and went to YouTube; JioSaavn's `mp4` always did.
+     * Named for the bytes, not the label: an addon's `aac`, `mp3` and `mp4` do
+     * not say which container they arrive in.
      */
     @Test
     fun `a source file is filed by what its opening bytes are`() {

@@ -22,8 +22,17 @@ class DiscordArtworkLookupTest {
         assertEquals(DiscordArtworkSource.AUTO, DiscordArtworkSource.fromValue("spotify"))
         assertEquals(DiscordArtworkSource.APPLE_MUSIC, DiscordArtworkSource.fromValue("apple_music"))
         assertEquals(DiscordArtworkSource.DEEZER, DiscordArtworkSource.fromValue("deezer"))
-        assertEquals(DiscordArtworkSource.YOUTUBE_MUSIC, DiscordArtworkSource.fromValue("youtube_music"))
+        // A choice saved by a version that still offered it.
+        assertEquals(DiscordArtworkSource.AUTO, DiscordArtworkSource.fromValue("youtube_music"))
         assertEquals(DiscordArtworkSource.OFF, DiscordArtworkSource.fromValue("off"))
+    }
+
+    @Test
+    fun itunesCovers_areAskedForAtTheSizeDiscordDraws() {
+        assertEquals(
+            "https://is1-ssl.mzstatic.com/image/thumb/Music/500x500bb.jpg",
+            DiscordArtworkLookup.upgradeItunesUrl("https://is1-ssl.mzstatic.com/image/thumb/Music/100x100bb.jpg", 500),
+        )
     }
 
     @Test

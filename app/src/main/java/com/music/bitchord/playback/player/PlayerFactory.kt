@@ -35,7 +35,6 @@ import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectRoutingSink
 import com.music.bitchord.playback.output.OutputRouter
 import com.music.bitchord.playback.render.FfmpegFallbackRenderersFactory
-import kotlinx.coroutines.flow.first
 
 /** What [PlayerFactory] needs from the player's owner, on the main thread. */
 internal interface PlayerFactoryHost {
@@ -283,19 +282,17 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
      *    is genuinely struggling, and coming back with a second of audio in
      *    hand only buys the next stall.
      */
-    fun playbackLoadControl(role: PlaybackBufferRole): PlaybackBufferControl {
-        val checkingQuality = role == PlaybackBufferRole.QUALITY_CHECK
-        return PlaybackBufferControl(
+    private fun playbackLoadControl(role: PlaybackBufferRole): PlaybackBufferControl =
+        PlaybackBufferControl(
             budget = memoryBudget,
             role = role,
             minBufferMs = (memoryBudget.minimumReadAheadUs(role) / 1000).toInt(),
-            maxBufferMs = if (checkingQuality) AUDITION_BUFFER_MS else FAR_BUFFER_MS,
+            maxBufferMs = FAR_BUFFER_MS,
             startBufferMs = START_PLAYBACK_MS,
-            rebufferMs = if (checkingQuality) START_PLAYBACK_MS else RESUME_PLAYBACK_MS,
-            backBufferMs = if (checkingQuality) 0 else memoryBudget.backBufferMs,
+            rebufferMs = RESUME_PLAYBACK_MS,
+            backBufferMs = memoryBudget.backBufferMs,
             underPressure = ::memoryUnderPressure,
         )
-    }
 
     private companion object {
         /** Shortest gap "skip silence" is allowed to touch. */
@@ -306,7 +303,5 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
         const val START_PLAYBACK_MS = 500
         /** More room after a stall than at the start — see the load control. */
         const val RESUME_PLAYBACK_MS = 2_000
-        /** Time ceiling for proving a quality upgrade on the silent player. */
-        const val AUDITION_BUFFER_MS = 40_000
     }
 }

@@ -28,7 +28,7 @@ import java.util.Locale
  * [PlaybackService.recoverFrom][com.music.bitchord.playback.PlaybackService] to
  * recover from and nothing on screen to explain it. The other half of the time
  * it is a decoder-init failure, which recovers, but only by spending the
- * attempt budget and landing on YouTube. Both are worse than never offering the
+ * attempt budget. Both are worse than never offering the
  * rendition.
  *
  * ### Getting the answer right
@@ -36,7 +36,7 @@ import java.util.Locale
  * The verdict has to be the *renderer's* verdict, because the renderer is who
  * acts on it, and a hand-rolled second opinion that disagrees is worse than no
  * opinion at all — a false yes is the silent skip above, and a false no quietly
- * drops a capable flagship to YouTube for every Atmos track it will ever play.
+ * skips a capable flagship past every Atmos track it will ever play.
  * So [MediaCodecUtil] is asked first: it is precisely what `MediaCodecSelector`
  * hands `MediaCodecAudioRenderer`, including Media3's per-device workarounds
  * and its blocklists for decoders that are advertised and don't work.
@@ -82,7 +82,7 @@ object DeviceCodecs {
 
     /**
      * Test seam, and the field override of last resort. The decision that
-     * depends on this lives in [ModuleSource.unplayable] and is tested
+     * depends on this lives in [SourceTiers.unplayable] and is tested
      * directly; this exists so a caller can stand in for a device without a
      * decoder.
      */

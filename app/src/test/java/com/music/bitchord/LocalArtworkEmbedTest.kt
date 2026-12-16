@@ -178,14 +178,7 @@ class LocalArtworkEmbedTest {
     }
 
     @Test
-    fun artworkSearchUrlUpgradesAndSampleSize() {
-        assertEquals(
-            "https://is1-ssl.mzstatic.com/image/thumb/Music/1200x1200bb.jpg",
-            ArtworkSearchRepository.upgradeItunesUrl(
-                "https://is1-ssl.mzstatic.com/image/thumb/Music/100x100bb.jpg",
-                1200,
-            ),
-        )
+    fun pickedCoverSampleSize() {
         assertEquals(4, ArtworkSearchRepository.computeInSampleSize(4800, 4800, 1200))
         assertEquals(1, ArtworkSearchRepository.computeInSampleSize(1200, 1200, 1200))
     }

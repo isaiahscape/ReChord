@@ -23,18 +23,12 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.music.bitchord.R
-import com.music.bitchord.data.LikeState
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.OfflinePlaylists
-import com.music.bitchord.data.TrackLog
-import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.PlaybackSourceType
 import com.music.bitchord.data.model.QueueTier
-import com.music.bitchord.data.model.SearchFilter
-import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isUnresolvedSpotify
-import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.ACTION_BEGIN_RADIO_QUEUE
 import com.music.bitchord.playback.ACTION_CLEAR_BOUNDED_CONTEXT
@@ -47,40 +41,25 @@ import com.music.bitchord.playback.ACTION_QUEUE_REMOVE_ENTRIES_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_REMOVE_WITH_UNDO
 import com.music.bitchord.playback.ACTION_QUEUE_REPLAY_HISTORY
 import com.music.bitchord.playback.ACTION_QUEUE_UNDO
-import com.music.bitchord.playback.ACTION_REFRESH_AUTOPLAY_MODE
-import com.music.bitchord.playback.ACTION_REVERT_TO_ORIGINAL
 import com.music.bitchord.playback.ACTION_START_BOUNDED_CONTEXT
-import com.music.bitchord.playback.ACTION_START_STATION
-import com.music.bitchord.playback.ACTION_SWAP_TO_VERSION
-import com.music.bitchord.playback.ACTION_SWAP_VERSION
 import com.music.bitchord.playback.ACTION_TOGGLE_AUTOPLAY
 import com.music.bitchord.playback.ACTION_TOGGLE_FAVORITE
 import com.music.bitchord.playback.ACTION_TOGGLE_SHUFFLE
-import com.music.bitchord.playback.ACTION_UPGRADE_QUALITY
-import com.music.bitchord.playback.AutoplayRadio
 import com.music.bitchord.playback.BoundedContextRequests
 import com.music.bitchord.playback.BoundedQueuePlanner
-import com.music.bitchord.playback.EXTRA_ARTIST_RADIO_CURSOR
 import com.music.bitchord.playback.EXTRA_PRUNE_ARTIST_KEY
 import com.music.bitchord.playback.EXTRA_QUEUE_DRAG_ACTIVE
-import com.music.bitchord.playback.EXTRA_SWAP_MEDIA_ITEM
-import com.music.bitchord.playback.MAX_QUEUED_AUTOPLAY
-import com.music.bitchord.playback.MusicOnlyPlayback
 import com.music.bitchord.playback.PartySync
-import com.music.bitchord.playback.QueueBuilder
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueSource
 import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.beginRadioQueue
 import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.cast.CastPlayback
-import com.music.bitchord.playback.fromAutoplay
 import com.music.bitchord.playback.moveQueueEntryToUser
 import com.music.bitchord.playback.queue.SessionQueue
 import com.music.bitchord.playback.queue.beginRadioQueue
 import com.music.bitchord.playback.queue.clearBoundedContext
-import com.music.bitchord.playback.queue.dropAutoplayTracksFromQueue
-import com.music.bitchord.playback.queue.loadAutoplayForCurrentTrack
 import com.music.bitchord.playback.queue.moveQueueEntryToUser
 import com.music.bitchord.playback.queue.prepareBoundedContext
 import com.music.bitchord.playback.queue.removeQueueEntriesWithUndo
@@ -94,20 +73,14 @@ import com.music.bitchord.playback.queue.undoQueueEdit
 import com.music.bitchord.playback.queueTier
 import com.music.bitchord.playback.removeQueueEntriesWithUndo
 import com.music.bitchord.playback.replayFromHistory
-import com.music.bitchord.playback.songFromBundle
 import com.music.bitchord.playback.toMediaItem
 import com.music.bitchord.playback.toSong
 import com.music.bitchord.playback.undoQueueEdit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import com.music.bitchord.playback.session.SessionCommands
 
 /**
@@ -128,17 +101,8 @@ internal class LibraryCallback(
         val partySync: PartySync?
         val castPlayback: CastPlayback
 
-        /** The controllers shown the car's buttons. */
-        val carControllers: MutableSet<MediaSession.ControllerInfo>
-
         fun canLike(item: MediaItem?): Boolean
         fun refreshCustomLayouts()
-        fun startStationFromSession()
-        fun swapVersion(replacement: MediaItem, onSwapCommitted: (() -> Unit)? = null)
-        fun revertCurrentToOriginal()
-        fun swapCurrentToVersion(args: Bundle)
-        fun toggleFavorite(videoId: String)
-        fun upgradeQualityNow()
     }
 
     private val mediaSession: MediaLibrarySession?
@@ -149,9 +113,6 @@ internal class LibraryCallback(
         get() = host.partySync
     private val castPlayback: CastPlayback
         get() = host.castPlayback
-    private val carControllers: MutableSet<MediaSession.ControllerInfo>
-        get() = host.carControllers
-
 
     override fun onConnect(
         session: MediaSession,
@@ -185,16 +146,9 @@ internal class LibraryCallback(
             .add(SessionCommands.clearBoundedContextCommand)
             .add(SessionCommands.autoplayCommand)
             .add(SessionCommands.pruneArtistAutoplayCommand)
-            .add(SessionCommands.refreshAutoplayModeCommand)
-            .add(SessionCommands.tuneRadioCommand)
             .add(SessionCommands.shuffleCommand)
-            .add(SessionCommands.startStationCommand)
-            .add(SessionCommands.revertToOriginalCommand)
-            .add(SessionCommands.swapToVersionCommand)
             .add(SessionCommands.beginRadioQueueCommand)
             .add(SessionCommands.commitRadioQueueCommand)
-            .add(SessionCommands.upgradeQualityCommand)
-            .add(SessionCommands.swapVersionCommand)
             .add(SessionCommands.queueDragCommand)
             .add(SessionCommands.queueMoveToUserCommand)
             .add(SessionCommands.queueReplayHistoryCommand)
@@ -211,13 +165,8 @@ internal class LibraryCallback(
 
     override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
         if (session.isAutoCompanionController(controller) || session.isAutomotiveController(controller)) {
-            carControllers += controller
             host.refreshCustomLayouts()
         }
-    }
-
-    override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
-        if (carControllers.remove(controller)) host.refreshCustomLayouts()
     }
 
     override fun onCustomCommand(
@@ -285,82 +234,9 @@ internal class LibraryCallback(
                     }
                 }
             }
-            ACTION_REFRESH_AUTOPLAY_MODE -> {
-                val exoPlayer = player
-                val current = exoPlayer?.currentMediaItem?.toSong()
-                val targetMode = AppSettings.autoplayMode.value
-                val previousMode = if (targetMode == com.music.bitchord.data.model.AutoplayMode.FAMILIAR) {
-                    com.music.bitchord.data.model.AutoplayMode.DISCOVERY
-                } else {
-                    com.music.bitchord.data.model.AutoplayMode.FAMILIAR
-                }
-                if (exoPlayer != null && current != null) {
-                    if (queue.autoplayModeStashSeed != current.videoId) {
-                        queue.autoplayModeStash.clear()
-                        queue.autoplayModeStashSeed = current.videoId
-                    }
-                    val currentIdx = exoPlayer.currentMediaItemIndex
-                    val upcomingAutoplay = (currentIdx + 1 until exoPlayer.mediaItemCount)
-                        .map { exoPlayer.getMediaItemAt(it) }
-                        .filter { it.fromAutoplay }
-                        .map { it.toSong() }
-                    if (upcomingAutoplay.isNotEmpty()) {
-                        queue.autoplayModeStash[previousMode] = upcomingAutoplay
-                        val reclaimedIds = upcomingAutoplay.mapTo(HashSet()) { it.videoId }
-                        queue.sessionSongHistory.removeAll { it.videoId in reclaimedIds }
-                    }
-                }
-                queue.autoplayLoadJob?.cancel()
-                queue.autoplayLoadJob = null
-                queue.autoplaySeed = null
-                queue.autoplayRadio = AutoplayRadio()
-                queue.dropAutoplayTracksFromQueue()
-                val stashed = if (current != null && queue.autoplayModeStashSeed == current.videoId) {
-                    queue.autoplayModeStash.remove(targetMode)
-                } else {
-                    null
-                }
-                if (exoPlayer != null && !stashed.isNullOrEmpty()) {
-                    val disliked = com.music.bitchord.data.LikeState.dislikedIds()
-                    val queuedNow = (0 until exoPlayer.mediaItemCount)
-                        .map { exoPlayer.getMediaItemAt(it).toSong() }
-                    val restored = stashed.filter { song ->
-                        song.videoId !in disliked &&
-                            !SessionTasteFeedback.isSongCooled(song) &&
-                            queuedNow.none { QueueBuilder.isSameRecording(it, song) }
-                    }.take(MAX_QUEUED_AUTOPLAY)
-                    if (restored.isNotEmpty()) {
-                        exoPlayer.addMediaItems(restored.map { it.toMediaItem() })
-                        if (AppSettings.dontRepeatSuggestions.value) queue.sessionSongHistory += restored
-                    }
-                    if (restored.size < MAX_QUEUED_AUTOPLAY) {
-                        queue.loadAutoplayForCurrentTrack()
-                    }
-                } else {
-                    queue.loadAutoplayForCurrentTrack()
-                }
-            }
             ACTION_TOGGLE_SHUFFLE -> queue.toggleShuffleFromSession()
-            ACTION_START_STATION -> host.startStationFromSession()
-            ACTION_REVERT_TO_ORIGINAL -> host.revertCurrentToOriginal()
-            ACTION_SWAP_TO_VERSION -> host.swapCurrentToVersion(args)
             ACTION_BEGIN_RADIO_QUEUE -> queue.beginRadioQueue()
             ACTION_COMMIT_RADIO_QUEUE -> player?.let(queue::saveQueueSnapshotImmediately)
-            ACTION_UPGRADE_QUALITY -> host.upgradeQualityNow()
-            ACTION_SWAP_VERSION -> {
-                val bundle = args.getBundle(EXTRA_SWAP_MEDIA_ITEM)
-                if (bundle != null) {
-                    val targetSong = songFromBundle(bundle)
-                    val currentId = session.player.currentMediaItem?.mediaId
-                    if (targetSong.isVideo) {
-                        TrackLog.w("BitChord", "blocked video version request from replacing the audio item", currentId)
-                    } else {
-                        currentId?.let(MusicOnlyPlayback::letGo)
-                        TrackLog.d("BitChord", "requested audio version swap to ${targetSong.videoId}", currentId)
-                        host.swapVersion(targetSong.toMediaItem())
-                    }
-                }
-            }
             ACTION_QUEUE_DRAG -> {
                 if (args.getBoolean(EXTRA_QUEUE_DRAG_ACTIVE, false)) {
                     partySync?.beginQueueDrag()
@@ -372,22 +248,11 @@ internal class LibraryCallback(
             // send this for one the player offers no Like on.
             ACTION_TOGGLE_FAVORITE -> session.player.currentMediaItem
                 ?.takeIf(host::canLike)
-                ?.let { item ->
-                    val song = item.toSong()
-                    if (song.localUri != null) {
-                        // On the device and nowhere else: nothing to
-                        // reconcile, and the button follows [OfflinePlaylists.liked].
-                        OfflinePlaylists.toggleLike(song)
-                    } else {
-                        host.toggleFavorite(item.mediaId)
-                    }
-                }
+                ?.let { OfflinePlaylists.toggleLike(it.toSong()) }
             else -> return Futures.immediateFuture(
                 SessionResult(SessionError.ERROR_NOT_SUPPORTED),
             )
         }
-        // The actual YouTube rating is asynchronous. The command itself has been accepted;
-        // the notification is refreshed when the network write completes.
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
 
@@ -420,12 +285,6 @@ internal class LibraryCallback(
         val rootParams = LibraryParams.Builder()
             .setExtras(rootExtras)
             .build()
-        scope.launch(Dispatchers.IO) {
-            try {
-                catalog.cachedHomeFeed()
-            } catch (_: Exception) {}
-        }
-
         return Futures.immediateFuture(LibraryResult.ofItem(rootItem, rootParams))
     }
 
@@ -446,7 +305,6 @@ internal class LibraryCallback(
         ).build()
         val items: List<MediaItem> = when (parentId) {
             MEDIA_ROOT_ID -> listOf(
-                catalog.createFolderItem(MEDIA_QUICK_PICKS_ID, context.getString(R.string.auto_quick_picks), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS),
                 catalog.createFolderItem(MEDIA_RECENTS_ID, context.getString(R.string.auto_recents), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS),
                 catalog.createFolderItem(MEDIA_PLAYLISTS_ID, context.getString(R.string.playlists), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS, isGrid = true),
                 catalog.createFolderItem(MEDIA_LIKED_ID, context.getString(R.string.auto_liked), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS),
@@ -457,17 +315,7 @@ internal class LibraryCallback(
                 catalog.createFolderItem(MEDIA_LOCAL_MUSIC_ID, context.getString(R.string.local_music), folderType = MediaMetadata.FOLDER_TYPE_MIXED),
             )
             MEDIA_RECENTS_ID -> {
-                val snapshot = catalog.snapshotRecents()
-                val songs = if (snapshot.isNotEmpty()) {
-                    if (!catalog.isRecentsFresh()) {
-                        catalog.refreshFolderInBackground(session, browser, parentId, params) {
-                            catalog.cachedRecentsSongs().size
-                        }
-                    }
-                    snapshot
-                } else {
-                    catalog.cachedRecentsSongs()
-                }
+                val songs = catalog.recentSongs()
                 songs.forEach { songCache.put(it.videoId, it) }
                 if (songs.isNotEmpty()) catalog.autoBrowseItems(songs, QueueSource(context.getString(R.string.auto_recents), PlaybackSourceType.BROWSE, parentId)) else listOf(
                     catalog.createInfoItem(
@@ -477,74 +325,28 @@ internal class LibraryCallback(
                     ),
                 )
             }
-            MEDIA_QUICK_PICKS_ID -> {
-                val snapshot = catalog.snapshotQuickPicks()
-                val songs = if (snapshot.isNotEmpty()) {
-                    if (!catalog.isQuickPicksFresh()) {
-                        catalog.refreshFolderInBackground(session, browser, parentId, params) {
-                            catalog.cachedQuickPicksSongs().size
-                        }
-                    }
-                    snapshot
-                } else {
-                    catalog.cachedQuickPicksSongs().ifEmpty {
-                        catalog.snapshotHome()?.shelves?.flatMap { it.items }
-                            ?.mapNotNull { with(catalog) { it.toSongOrNull() } }
-                            ?.distinctBy { it.videoId }
-                            .orEmpty()
-                    }
-                }
+            MEDIA_LIKED_ID -> {
+                val songs = catalog.likedSongs()
                 songs.forEach { songCache.put(it.videoId, it) }
-                if (songs.isNotEmpty()) catalog.autoBrowseItems(songs, QueueSource(context.getString(R.string.auto_quick_picks), PlaybackSourceType.BROWSE, parentId)) else listOf(
+                if (songs.isNotEmpty()) catalog.autoBrowseItems(
+                    songs,
+                    QueueSource(
+                        context.getString(R.string.auto_liked),
+                        PlaybackSourceType.BROWSE,
+                        OfflinePlaylists.PREFIX + OfflinePlaylists.LIKED_ID,
+                    ),
+                ) else listOf(
                     catalog.createInfoItem(
-                        "msg:empty_quick_picks",
-                        context.getString(R.string.auto_empty_quick_picks_title),
-                        context.getString(R.string.auto_empty_quick_picks_subtitle),
+                        "msg:empty_liked",
+                        context.getString(R.string.auto_empty_liked_title),
+                        context.getString(R.string.auto_empty_liked_subtitle),
                     ),
                 )
-            }
-            MEDIA_LIKED_ID -> {
-                if (com.music.bitchord.data.innertube.Innertube.cookie == null) {
-                    listOf(catalog.createLoginPromptItem())
-                } else {
-                    val snapshot = catalog.snapshotLiked()
-                    val songs = if (snapshot.isNotEmpty()) {
-                        if (!catalog.isLikedFresh()) {
-                            catalog.refreshFolderInBackground(session, browser, parentId, params) {
-                                catalog.cachedLikedSongs().size
-                            }
-                        }
-                        snapshot
-                    } else {
-                        catalog.cachedLikedSongs()
-                    }
-                    songs.forEach { songCache.put(it.videoId, it) }
-                    if (songs.isNotEmpty()) {
-                        catalog.likedMutex.withLock {
-                            val page = catalog.cachedLikedPage
-                            if (catalog.cachedLikedCookie != com.music.bitchord.data.innertube.Innertube.cookie) emptyList()
-                            else catalog.autoBrowseItems(
-                                page?.songs ?: songs,
-                                QueueSource(context.getString(R.string.auto_liked), PlaybackSourceType.BROWSE, YtMusicRepository.LIKED_MUSIC),
-                                page?.continuation,
-                                catalog.cachedLikedCookie,
-                            )
-                        }
-                    } else {
-                        listOf(
-                            catalog.createInfoItem(
-                                "msg:empty_liked",
-                                context.getString(R.string.auto_empty_liked_title),
-                                context.getString(R.string.auto_empty_liked_subtitle),
-                            ),
-                        )
-                    }
-                }
             }
             MEDIA_DOWNLOADS_ID -> {
                 val downloaded = Downloads.getDownloadedSongs(context)
                 downloaded.forEach { songCache.put(it.videoId, it) }
-                if (downloaded.isNotEmpty()) catalog.autoBrowseItems(downloaded, QueueSource(context.getString(R.string.downloads), PlaybackSourceType.BROWSE, parentId), cookie = null) else listOf(
+                if (downloaded.isNotEmpty()) catalog.autoBrowseItems(downloaded, QueueSource(context.getString(R.string.downloads), PlaybackSourceType.BROWSE, parentId)) else listOf(
                     catalog.createInfoItem(
                         "msg:empty_downloads",
                         context.getString(R.string.auto_empty_offline_title),
@@ -552,35 +354,19 @@ internal class LibraryCallback(
                     ),
                 )
             }
-            MEDIA_PLAYLISTS_ID -> {
-                if (com.music.bitchord.data.innertube.Innertube.cookie == null) {
-                    listOf(catalog.createLoginPromptItem())
-                } else {
-                    val snapshot = catalog.snapshotPlaylistCards()
-                    val playlists = if (snapshot.isNotEmpty()) {
-                        if (!catalog.isPlaylistsFresh()) {
-                            catalog.refreshFolderInBackground(session, browser, parentId, params) {
-                                catalog.cachedPlaylistCards().size
-                            }
-                        }
-                        snapshot
-                    } else {
-                        catalog.cachedPlaylistCards()
-                    }
-                    if (playlists.isNotEmpty()) playlists.map(catalog::shelfToGridPlaylistItem) else listOf(
-                        catalog.createInfoItem(
-                            "msg:empty_playlists",
-                            context.getString(R.string.auto_empty_playlists_title),
-                            context.getString(R.string.auto_empty_playlists_subtitle),
-                        ),
-                    )
-                }
+            MEDIA_PLAYLISTS_ID -> catalog.playlistItems().ifEmpty {
+                listOf(
+                    catalog.createInfoItem(
+                        "msg:empty_playlists",
+                        context.getString(R.string.auto_empty_playlists_title),
+                    ),
+                )
             }
             MEDIA_LOCAL_MUSIC_ID -> {
                 val local = LocalMediaRepository.getLocalMusic(context)
                 if (local.isNotEmpty()) {
                     catalog.paginate(local, page, pageSize).forEach { songCache.put(it.videoId, it) }
-                    catalog.autoBrowseItems(local, QueueSource(context.getString(R.string.local_music), PlaybackSourceType.BROWSE, parentId), cookie = null)
+                    catalog.autoBrowseItems(local, QueueSource(context.getString(R.string.local_music), PlaybackSourceType.BROWSE, parentId))
                 } else listOf(
                     catalog.createInfoItem(
                         "msg:empty_local",
@@ -591,23 +377,16 @@ internal class LibraryCallback(
             }
             else -> {
                 when {
-                    parentId.startsWith("playlist:") || parentId.startsWith("browse:") -> {
-                        val id = parentId.substringAfter(':')
-                        val browseId = if (parentId.startsWith("playlist:")) "VL$id" else id
-                        val cookie = com.music.bitchord.data.innertube.Innertube.cookie
-                        val songPage = withTimeoutOrNull(2500L) {
-                            YtMusicRepository.browseSongs(browseId).getOrNull()
-                                ?: if (browseId != id) YtMusicRepository.browseSongs(id).getOrNull() else null
-                        }
-                        if (songPage == null) emptyList() else {
-                            songPage.songs.forEach { songCache.put(it.videoId, it) }
-                            val source = QueueSource(
-                                songPage.header?.title ?: context.getString(R.string.playlists),
-                                PlaybackSourceType.BROWSE,
-                                browseId,
-                            )
-                            catalog.autoBrowseItems(songPage.songs, source, songPage.continuation, cookie)
-                        }
+                    parentId.startsWith("playlist:") -> {
+                        val browseId = parentId.removePrefix("playlist:")
+                        val songs = catalog.playlistSongs(browseId)
+                        songs.forEach { songCache.put(it.videoId, it) }
+                        val source = QueueSource(
+                            OfflinePlaylists.get(browseId)?.title ?: context.getString(R.string.playlists),
+                            PlaybackSourceType.BROWSE,
+                            browseId,
+                        )
+                        catalog.autoBrowseItems(songs, source)
                     }
                     else -> {
                         val cachedSong = songCache[parentId]
@@ -635,7 +414,7 @@ internal class LibraryCallback(
             if (selection != null) {
                 val (context, index) = selection
                 return@future LibraryResult.ofItem(
-                    context.page.songs[index].toMediaItem().buildUpon().setMediaId(mediaId).build(), null,
+                    context.songs[index].toMediaItem().buildUpon().setMediaId(mediaId).build(), null,
                 )
             }
         }
@@ -651,13 +430,11 @@ internal class LibraryCallback(
                         .build(),
                 ).build()
             MEDIA_RECENTS_ID -> catalog.createFolderItem(MEDIA_RECENTS_ID, context.getString(R.string.auto_recents), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS)
-            MEDIA_QUICK_PICKS_ID -> catalog.createFolderItem(MEDIA_QUICK_PICKS_ID, context.getString(R.string.auto_quick_picks), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS)
             MEDIA_PLAYLISTS_ID -> catalog.createFolderItem(MEDIA_PLAYLISTS_ID, context.getString(R.string.playlists), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS, isGrid = true)
             MEDIA_MORE_ID -> catalog.createFolderItem(MEDIA_MORE_ID, context.getString(R.string.more), folderType = MediaMetadata.FOLDER_TYPE_MIXED)
             MEDIA_LIKED_ID -> catalog.createFolderItem(MEDIA_LIKED_ID, context.getString(R.string.auto_liked), folderType = MediaMetadata.FOLDER_TYPE_PLAYLISTS)
             MEDIA_DOWNLOADS_ID -> catalog.createFolderItem(MEDIA_DOWNLOADS_ID, context.getString(R.string.downloads))
             MEDIA_LOCAL_MUSIC_ID -> catalog.createFolderItem(MEDIA_LOCAL_MUSIC_ID, context.getString(R.string.local_music))
-            "msg:login_required" -> catalog.createLoginPromptItem()
             else -> {
                 if (mediaId.startsWith("msg:")) {
                     catalog.createInfoItem(
@@ -669,11 +446,11 @@ internal class LibraryCallback(
                     val cached = catalog.findBrowseSong(mediaId)
                     if (cached != null) {
                         cached.toMediaItem()
-                    } else if (mediaId.startsWith("playlist:") || mediaId.startsWith("browse:")) {
+                    } else if (mediaId.startsWith("playlist:")) {
                         catalog.createGridPlaylistItem(
                             mediaId = mediaId,
-                            title = if (mediaId.contains("MPREb_")) "Album" else context.getString(R.string.playlists),
-                            folderType = if (mediaId.contains("MPREb_")) MediaMetadata.FOLDER_TYPE_ALBUMS else MediaMetadata.FOLDER_TYPE_PLAYLISTS,
+                            title = OfflinePlaylists.get(mediaId.removePrefix("playlist:"))?.title
+                                ?: context.getString(R.string.playlists),
                         )
                     } else {
                         catalog.createInfoItem(
@@ -735,26 +512,6 @@ internal class LibraryCallback(
             )
         }
 
-        // 5. Fallback to Quick Picks / Home shelves
-        val fallbackSongs = try {
-            withTimeoutOrNull(2500L) {
-                val home = YtMusicRepository.home().getOrNull()
-                home?.shelves?.flatMap { shelf ->
-                    shelf.items.mapNotNull { with(catalog) { it.toMediaItemOrNull() } }
-                }?.distinctBy { it.mediaId }
-            } ?: emptyList()
-        } catch (_: Exception) {
-            emptyList()
-        }
-
-        if (fallbackSongs.isNotEmpty()) {
-            return@future MediaSession.MediaItemsWithStartPosition(
-                ImmutableList.copyOf(fallbackSongs),
-                0,
-                0L,
-            )
-        }
-
         // Return empty instead of throwing an unhandled exception to prevent crash
         MediaSession.MediaItemsWithStartPosition(
             ImmutableList.of(),
@@ -769,9 +526,9 @@ internal class LibraryCallback(
         query: String,
         params: LibraryParams?,
     ): ListenableFuture<LibraryResult<Void>> = scope.future(Dispatchers.IO) {
-        val (songs, browses) = catalog.searchAll(query)
-        catalog.storeSearchResults(query, songs, browses)
-        session.notifySearchResultChanged(browser, query, songs.size + browses.size, params)
+        val songs = catalog.searchAll(query)
+        catalog.storeSearchResults(query, songs)
+        session.notifySearchResultChanged(browser, query, songs.size, params)
         LibraryResult.ofVoid(params)
     }
 
@@ -783,15 +540,10 @@ internal class LibraryCallback(
         pageSize: Int,
         params: LibraryParams?,
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future(Dispatchers.IO) {
-        val cachedSongs = catalog.searchResults[query]
-        val cachedBrowses = catalog.searchBrowseResults[query]
-        val (songs, browses) = if (cachedSongs != null || cachedBrowses != null) {
-            cachedSongs.orEmpty() to cachedBrowses.orEmpty()
-        } else {
-            catalog.searchAll(query).also { catalog.storeSearchResults(query, it.first, it.second) }
-        }
+        val songs = catalog.searchResults[query]
+            ?: catalog.searchAll(query).also { catalog.storeSearchResults(query, it) }
         songs.forEach { songCache.put(it.videoId, it) }
-        val items = songs.map { it.toMediaItem() } + browses.map(catalog::browseItemToGridItem)
+        val items = songs.map { it.toMediaItem() }
         val pageItems = catalog.paginate(items, page, pageSize)
         catalog.rememberBrowsePage(pageItems)
         LibraryResult.ofItemList(ImmutableList.copyOf(pageItems), params)
@@ -822,18 +574,13 @@ internal class LibraryCallback(
                 throw expired
             }
             val bounded = withContext(Dispatchers.Main) {
-                if (context.cookie != null) {
-                    check(context.cookie == com.music.bitchord.data.innertube.Innertube.cookie) {
-                        "Account changed; reopen the folder"
-                    }
-                }
                 if (CastController.state.value.casting || castPlayback.active) return@withContext null
                 val token = BoundedContextRequests.put(
                     BoundedContextRequests.Request(
-                        songs = context.page.songs,
+                        songs = context.songs,
                         startIndex = index,
                         source = context.source,
-                        continuationToken = context.page.continuation,
+                        continuationToken = null,
                         shuffle = QueueShuffle.enabled.value,
                     ),
                 )
@@ -849,7 +596,7 @@ internal class LibraryCallback(
             }
             if (bounded != null) return@future bounded
             // Cast uses an explicit queue. Resolve browser-only ids to real tracks.
-            val songs = context.page.songs
+            val songs = context.songs
             require(!songs[index].isUnresolvedSpotify) { "Selected track is unavailable" }
             val castIndex = (0 until index).count { !songs[it].isUnresolvedSpotify }
             val items = songs.filterNot { it.isUnresolvedSpotify }.map { it.toMediaItem() }
@@ -879,13 +626,8 @@ internal class LibraryCallback(
         require(parts.size == 3 && parts[0] == "auto-browse") { "Invalid browse id" }
         val context = synchronized(catalog.autoBrowseContexts) { catalog.autoBrowseContexts[parts[1]] }
         if (context == null) throw AutoBrowseCatalog.ExpiredBrowseContextException()
-        if (context.cookie != null) {
-            require(context.cookie == com.music.bitchord.data.innertube.Innertube.cookie) {
-                "Account changed; reopen the folder"
-            }
-        }
         val index = parts[2].toIntOrNull()
-        require(index != null && index in context.page.songs.indices) { "Invalid browse index" }
+        require(index != null && index in context.songs.indices) { "Invalid browse index" }
         return context to index
     }
 
@@ -902,66 +644,27 @@ internal class LibraryCallback(
                     val selection = runCatching { autoBrowseSelection(id) }.getOrNull()
                     if (selection != null) {
                         val (context, index) = selection
-                        resolved.add(context.page.songs[index].toMediaItem())
+                        resolved.add(context.songs[index].toMediaItem())
                     }
                 }
                 !searchQuery.isNullOrBlank() -> {
                     val cached = catalog.searchResults[searchQuery]
-                    val songs = if (!cached.isNullOrEmpty()) {
-                        cached
-                    } else {
-                        try {
-                            withTimeoutOrNull(3000L) {
-                                YtMusicRepository.search(searchQuery, SearchFilter.SONGS).getOrNull()
-                                    ?.mapNotNull { if (it is SearchResult.Track) it.song else null }
-                            } ?: emptyList()
-                        } catch (_: Exception) {
-                            emptyList()
-                        }
-                    }
+                    val songs = cached?.takeIf { it.isNotEmpty() } ?: catalog.searchAll(searchQuery)
                     songs.forEach { songCache.put(it.videoId, it) }
                     if (songs.isNotEmpty()) {
                         resolved.addAll(songs.map { it.toMediaItem() })
                     }
                 }
                 id.startsWith("playlist:") -> {
-                    val playlistId = id.removePrefix("playlist:")
-                    val songs = try {
-                        withTimeoutOrNull(3000L) {
-                            YtMusicRepository.browseSongs("VL$playlistId").getOrNull()?.songs
-                                ?: YtMusicRepository.browseSongs(playlistId).getOrNull()?.songs
-                        } ?: emptyList()
-                    } catch (_: Exception) {
-                        emptyList()
-                    }
-                    songs.forEach { songCache.put(it.videoId, it) }
-                    resolved.addAll(songs.map { it.toMediaItem() })
-                }
-                id.startsWith("browse:") -> {
-                    val browseId = id.removePrefix("browse:")
-                    val songs = try {
-                        withTimeoutOrNull(3000L) {
-                            YtMusicRepository.browseSongs(browseId).getOrNull()?.songs
-                        } ?: emptyList()
-                    } catch (_: Exception) {
-                        emptyList()
-                    }
+                    val songs = catalog.playlistSongs(id.removePrefix("playlist:"))
                     songs.forEach { songCache.put(it.videoId, it) }
                     resolved.addAll(songs.map { it.toMediaItem() })
                 }
                 id == MEDIA_ROOT_ID || id == MEDIA_RECENTS_ID -> {
-                    val songs = catalog.cachedRecentsSongs()
-                    resolved.addAll(songs.map { it.toMediaItem() })
-                }
-                id == MEDIA_QUICK_PICKS_ID -> {
-                    val songs = catalog.cachedQuickPicksSongs()
-                    resolved.addAll(songs.map { it.toMediaItem() })
+                    resolved.addAll(catalog.recentSongs().map { it.toMediaItem() })
                 }
                 id == MEDIA_LIKED_ID -> {
-                    val songs = catalog.cachedLikedSongs()
-                    if (songs.isNotEmpty()) {
-                        resolved.addAll(songs.map { it.toMediaItem() })
-                    }
+                    resolved.addAll(catalog.likedSongs().map { it.toMediaItem() })
                 }
                 id == MEDIA_DOWNLOADS_ID -> {
                     val downloaded = Downloads.getDownloadedSongs(context)
@@ -969,18 +672,8 @@ internal class LibraryCallback(
                     resolved.addAll(downloaded.map { it.toMediaItem() })
                 }
                 id == MEDIA_PLAYLISTS_ID -> {
-                    val songs = try {
-                        withTimeoutOrNull(2500L) {
-                            val playlists = YtMusicRepository.userPlaylists().getOrNull() ?: emptyList()
-                            val first = playlists.firstOrNull()
-                            if (first != null) {
-                                YtMusicRepository.browseSongs("VL${first.playlistId}").getOrNull()?.songs
-                                    ?: YtMusicRepository.browseSongs(first.playlistId).getOrNull()?.songs
-                            } else null
-                        } ?: emptyList()
-                    } catch (_: Exception) {
-                        emptyList()
-                    }
+                    val first = OfflinePlaylists.playlists.value.firstOrNull { !it.isLiked }
+                    val songs = first?.let { catalog.playlistSongs(it.browseId) }.orEmpty()
                     songs.forEach { songCache.put(it.videoId, it) }
                     resolved.addAll(songs.map { it.toMediaItem() })
                 }
@@ -988,12 +681,6 @@ internal class LibraryCallback(
                     val local = LocalMediaRepository.getLocalMusic(context)
                     local.forEach { songCache.put(it.videoId, it) }
                     resolved.addAll(local.map { it.toMediaItem() })
-                }
-                item.mediaMetadata.extras?.containsKey(EXTRA_ARTIST_RADIO_CURSOR) == true -> {
-                    // Keep the cursor and the selected queue entry when the controller's
-                    // MediaItem crosses the session without its local URI.
-                    val playable = if (item.localConfiguration != null) item else item.toSong().toMediaItem()
-                    resolved.add(playable.buildUpon().setMediaMetadata(item.mediaMetadata).build())
                 }
                 remembered != null -> {
                     resolved.add(remembered.toMediaItem())

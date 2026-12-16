@@ -2,9 +2,7 @@ package com.music.bitchord.data.sources.addon
 
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.TrackLog
-import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.DeviceCodecs
-import com.music.bitchord.data.sources.module.SharedCalls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,10 +20,7 @@ import java.util.concurrent.TimeUnit
  * One addon server, and every question this app knows how to ask it.
  *
  * Three endpoints, all GETs returning JSON, none of them executing anything on
- * this side. Compare [ModuleManager][com.music.bitchord.data.sources.module.ModuleManager],
- * which has to fetch an index, download a JavaScript file per entry and stand
- * up a QuickJS interpreter to ask the same two questions — the whole of that
- * apparatus is what this protocol replaces with a URL.
+ * this side.
  *
  * One instance is held per configured source, so the manifest and the answers
  * shaped by it survive across tracks. Everything is shared through
@@ -289,7 +284,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
      *    Atmos-capable addon into a miss. `auto` is try-Atmos-then-stereo.
      *  - **It is asked for, not asserted.** Both gates are the same two the
      *    playback side enforces in
-     *    [ModuleSource.unplayable][com.music.bitchord.data.sources.ModuleSource.unplayable],
+     *    [SourceTiers.unplayable][com.music.bitchord.data.sources.SourceTiers.unplayable],
      *    so an addon is only ever offered Atmos when an Atmos answer would
      *    actually be accepted. With either gate shut the parameter is absent
      *    entirely and the addon's own default — stereo — stands.
@@ -421,20 +416,6 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         searches.clear()
         streams.clear()
         quietUntilMs = 0L
-    }
-
-    /**
-     * Makes the next catalogue and stream lookups real requests without
-     * disturbing a request already in flight.
-     *
-     * Used only for the listener's explicit "Upgrade quality" action. Normal
-     * playback keeps those caches, but a manual retry must be able to recover
-     * immediately from an addon which answered empty while one of its backends
-     * was unavailable or handed out a URL that did not work.
-     */
-    fun clearCompletedTrackCalls() {
-        searches.clearCompleted()
-        streams.clearCompleted()
     }
 
     /** Parts joined length-prefixed, so no byte a part may contain can act as a delimiter. */

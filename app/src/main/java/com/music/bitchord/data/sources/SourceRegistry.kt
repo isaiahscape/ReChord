@@ -3,32 +3,32 @@ package com.music.bitchord.data.sources
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
-import android.util.Log
 import com.music.bitchord.auth.EncryptedPrefs
 import com.music.bitchord.data.TrackLog
-import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.permits
 import com.music.bitchord.data.sources.addon.AddonClient
 import com.music.bitchord.data.sources.addon.AddonException
 import com.music.bitchord.data.sources.addon.AddonQualityOption
 import com.music.bitchord.data.sources.addon.DetectedFormat
 import com.music.bitchord.data.sources.addon.SourceFormats
-import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.playback.audio.LosslessOutput
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 
 /**
- * One configured source: which protocol, which index.
+ * One configured source: which protocol, which server.
  *
- * Stored in encrypted prefs — [baseUrl] is a module index the user called
- * "for my private use", not something to leave sitting in plain-text
- * SharedPreferences on a device someone else might get into.
+ * Stored in encrypted prefs — [baseUrl] can carry the user's own token, and is
+ * not something to leave sitting in plain-text SharedPreferences on a device
+ * someone else might get into.
  */
 @Serializable
 data class SourceConfig(
@@ -37,8 +37,7 @@ data class SourceConfig(
     /** What the user called it. Blank falls back to the server's host, or the kind's own label. */
     val label: String = "",
     val baseUrl: String = "",
-    /** JioSaavn is opt-in because catalogue matches can select the wrong recording. */
-    val enabled: Boolean = kind != SourceKind.JIOSAAVN,
+    val enabled: Boolean = true,
     /**
      * The addon's `allowDownloads`, as its manifest last said. Stored rather
      * than asked each time so the answer is there without a request — see
@@ -91,15 +90,9 @@ data class SourceConfig(
 }
 
 /**
- * The user's sources, always tried in the fixed order [SourceKind] declares:
- * their own addons first, then JioSaavn, then YouTube Music.
- *
- * [SourceKind.YOUTUBE] is seeded on first run and cannot be deleted, only
- * disabled — it needs no configuration, so a "remove" would delete something
- * the user could not then re-create by typing anything in, it would just be a
- * switch that hides itself. Addons are entirely optional: with none
- * configured, YouTube is the only active source on a fresh install. JioSaavn
- * is present but off until the user accepts its catalogue-matching risk.
+ * The user's own sources, asked in the order they put them in. None ships with
+ * the app: with no addon configured the list is empty and only local files,
+ * network shares and downloads play.
  */
 object SourceRegistry {
 
@@ -115,9 +108,8 @@ object SourceRegistry {
     /**
      * Built instances, keyed by config id, rebuilt whenever [configs] changes.
      *
-     * Held rather than constructed per call so that a source with any warmed
-     * state — a module whose index has already been fetched — keeps it across
-     * tracks instead of re-probing on every resolve.
+     * Held rather than constructed per call so that a source keeps its manifest
+     * and recent answers across tracks instead of asking again on every resolve.
      */
     private var instances: Map<String, MusicSource> = emptyMap()
 
@@ -125,85 +117,59 @@ object SourceRegistry {
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "bitchord_sources", "bitchord_sources_plain")
 
-        val stored = prefs.getString(KEY_SOURCES, null)?.let(::decodeStored) ?: emptyList()
-        val jioOptInMigrationDone = prefs.getBoolean(KEY_JIOSAAVN_OPT_IN_V1, false)
-        val after = sourcesForInit(stored, forceJioSaavnOff = !jioOptInMigrationDone)
-
-        // Publish state and the migration marker in one preferences edit. If a
-        // process dies after recording the marker but before recording the
-        // disabled source, the next launch would otherwise believe the forced
-        // opt-out had already happened and silently restore the old on state.
-        publish(after, persist = false)
-        if (after != stored || !jioOptInMigrationDone) {
-            prefs.edit()
-                .putString(KEY_SOURCES, json.encodeToString(ListSerializer(SourceConfig.serializer()), after))
-                .putBoolean(KEY_JIOSAAVN_OPT_IN_V1, true)
-                .apply()
+        val raw = prefs.getString(KEY_SOURCES, null) ?: return publish(emptyList(), persist = false)
+        withoutRetired(raw)?.let { cleaned ->
+            TrackLog.d(TAG, "removing stored sources of a kind this build no longer has")
+            prefs.edit().putString(KEY_SOURCES, cleaned).apply()
         }
+        publish(decodeStored(raw), persist = false)
     }
 
     /**
-     * Built-in seeding and one-time source migrations, kept pure for tests.
+     * [raw] without the entries whose kind is in [RETIRED_KINDS], or null when
+     * it holds none and nothing needs rewriting.
      *
-     * [forceJioSaavnOff] is true exactly once for every install that first runs
-     * this version, including upgrades whose stored config currently says on.
-     * Once the marker is written, a user who deliberately enables JioSaavn is
-     * left enabled on subsequent launches.
+     * Works on the JSON itself, so every other entry is written back exactly as
+     * it was stored, including one this build cannot read for another reason.
      */
-    internal fun sourcesForInit(
-        stored: List<SourceConfig>,
-        forceJioSaavnOff: Boolean,
-    ): List<SourceConfig> {
-        // Seeded rather than persisted-on-first-write, so a build adding a new
-        // built-in kind picks it up for existing installs too. SourceConfig's
-        // default is the policy: JioSaavn off, YouTube on.
-        val seeded = stored + BUILT_IN_KINDS
-            .filter { kind -> stored.none { it.kind == kind } }
-            .map { SourceConfig(kind = it) }
-
-        // The retired built-in module is removed, while a custom module entered
-        // by the user is preserved.
-        return seeded
-            .filterNot { it.kind == SourceKind.MODULE }
-            .map { config ->
-                when {
-                    config.kind == SourceKind.YOUTUBE && !config.enabled -> config.copy(enabled = true)
-                    config.kind == SourceKind.JIOSAAVN && forceJioSaavnOff -> config.copy(enabled = false)
-                    else -> config
-                }
-            }
+    internal fun withoutRetired(raw: String): String? {
+        val elements = runCatching { json.parseToJsonElement(raw).jsonArray }.getOrNull() ?: return null
+        val kept = elements.filterNot { element ->
+            val kind = (element as? JsonObject)?.get("kind")
+            runCatching { kind?.jsonPrimitive?.contentOrNull }.getOrNull() in RETIRED_KINDS
+        }
+        return if (kept.size == elements.size) null else JsonArray(kept).toString()
     }
 
     /**
      * Decodes a stored source list one entry at a time rather than as a
-     * single list, so one entry naming a kind this build no longer has —
-     * left over from before a kind was retired — doesn't take every other
-     * entry down with it. A strict `List<SourceConfig>` decode fails whole:
-     * one bad enum value and the user's real, working module config is
+     * single list, so one entry naming a kind this build no longer has doesn't
+     * take every other entry down with it. A strict `List<SourceConfig>` decode
+     * fails whole: one bad enum value and the user's real, working addons are
      * silently gone along with it.
      */
-    private fun decodeStored(raw: String): List<SourceConfig> {
+    internal fun decodeStored(raw: String): List<SourceConfig> {
         val elements = runCatching { json.parseToJsonElement(raw).jsonArray }
             .getOrElse { return emptyList() }
         return elements.mapNotNull { element ->
             runCatching { json.decodeFromJsonElement(SourceConfig.serializer(), element) }
-                .onFailure { TrackLog.w(TAG, "dropping unreadable stored source: ${it.message}") }
+                // The type only: the message can quote the entry, address and all.
+                .onFailure { TrackLog.w(TAG, "dropping unreadable stored source: ${it.javaClass.simpleName}") }
                 .getOrNull()
         }
     }
 
     /**
-     * The enabled sources, module first and YouTube last, however they're stored.
+     * The enabled sources, in the user's order. Both playback and downloads
+     * start here, so turning an addon off excludes it from both.
      *
-     * The user's standing choice and nothing else. Both playback and downloads
-     * start here, so disabling JioSaavn or an addon excludes it from both. A
-     * stream is budgeted further by [activeForPlayback]; downloads deliberately
-     * apply no connection-quality ceiling — see [SourceResolver.forDownload].
+     * The connection's quality ceiling does not appear here: it decides which
+     * *tier* a source is asked for — see [SourceResolver.requestForNow] — and an
+     * addon can serve the lower ones as well as lossless.
      */
     fun active(): List<MusicSource> {
         return enabledConfigs(configs.value)
             .filterNot { it.awaitsLosslessOutput }
-            .sortedBy { it.kind.rank }
             .mapNotNull { instances[it.id] }
     }
 
@@ -226,15 +192,11 @@ object SourceRegistry {
     /**
      * The enabled addons [activeForDownload] leaves out, and why.
      *
-     * Both are the addon's own rules, and both used to be applied in silence: a
-     * listener with an addon connected watched downloads arrive from JioSaavn
-     * or YouTube with nothing to say the addon had been passed over on purpose.
-     * The second is the one that catches people out — the phone speaker and
+     * Both are the addon's own rules. The second is the one that catches people out — the phone speaker and
      * ordinary Bluetooth don't count as lossless outputs.
      */
     fun addonsLeftOutOfDownloads(): List<Pair<SourceConfig, DownloadExclusion>> =
         enabledConfigs(configs.value)
-            .filter { it.kind == SourceKind.ADDON }
             .mapNotNull { config ->
                 when {
                     !config.allowDownloads -> config to DownloadExclusion.DOWNLOADS_NOT_ALLOWED
@@ -282,58 +244,9 @@ object SourceRegistry {
     internal fun enabledConfigs(configs: List<SourceConfig>): List<SourceConfig> =
         configs.filter { it.enabled && it.isComplete }
 
-    /**
-     * [active], minus the sources the ceiling on the connection in hand does
-     * not pay for — see [AudioQuality.permits].
-     *
-     * Every path that starts or plans a *stream* asks this rather than
-     * [active], so the Wi-Fi and mobile-data rungs stay two independent
-     * answers to "what does this minute cost" and switching networks switches
-     * between them. Downloads deliberately keep asking [active]: what a saved
-     * file is worth is [DownloadQuality][com.music.bitchord.data.settings.DownloadQuality]'s
-     * question, and when it may be fetched is
-     * [AppSettings.wifiOnlyDownloads][com.music.bitchord.data.settings.AppSettings.wifiOnlyDownloads]'s.
-     */
-    fun activeForPlayback(): List<MusicSource> {
-        val ceiling = AppSettings.effectiveAudioQuality
-        return active().filter { ceiling.permits(it.kind) }
-    }
-
-    /**
-     * Whether a stream [configId] served may still be played under the ceiling
-     * in force — the same test as [activeForPlayback], asked of a stream that
-     * was found earlier, under whatever ceiling applied then.
-     *
-     * Null or unknown is a yes: a stream that names no source is YouTube's own,
-     * and YouTube is permitted on every rung.
-     */
-    fun permitsForPlayback(
-        configId: String?,
-        ceiling: AudioQuality = AppSettings.effectiveAudioQuality,
-    ): Boolean {
-        val kind = configId?.let { config(it)?.kind } ?: return true
-        return ceiling.permits(kind)
-    }
-
     fun instance(configId: String): MusicSource? = instances[configId]
 
     fun config(configId: String): SourceConfig? = configs.value.firstOrNull { it.id == configId }
-
-    /**
-     * Drops completed addon track answers for an explicit quality retry.
-     *
-     * Empty responses are normally legitimate and cached, but an addon whose
-     * upstream was temporarily down can express that outage as HTTP 200 with
-     * no rows. The listener pressing "Upgrade quality" is an explicit request
-     * to ask again now, not to repeat that cached answer or a previously issued
-     * stream URL. In-flight calls stay shared so a quick second press cannot
-     * duplicate work already on the wire.
-     */
-    fun clearCompletedAddonTrackCalls() {
-        instances.values
-            .filterIsInstance<AddonSource>()
-            .forEach(AddonSource::clearCompletedTrackCalls)
-    }
 
     // ── Editing ─────────────────────────────────────────────────────────
 
@@ -347,7 +260,7 @@ object SourceRegistry {
     /**
      * The config as it should be stored, rather than as it was typed.
      *
-     * Only addons have anything to tidy, and only their URL: the two forms
+     * Only the URL has anything to tidy: the two forms
      * people paste — the addon's root and its `manifest.json` — address the
      * same server, and storing them as typed makes two configs that behave
      * identically look different on screen and compare unequal in
@@ -356,27 +269,14 @@ object SourceRegistry {
      * and not just the one with a text field.
      */
     private fun SourceConfig.tidied(): SourceConfig =
-        if (kind == SourceKind.ADDON) copy(baseUrl = AddonClient.normalizeBase(baseUrl)) else this
+        copy(baseUrl = AddonClient.normalizeBase(baseUrl))
 
     fun remove(configId: String) {
-        val target = config(configId) ?: return
-        if (target.kind in BUILT_IN_KINDS) return
         publish(configs.value.filterNot { it.id == configId })
     }
 
-    /**
-     * Turns one source on or off.
-     *
-     * YouTube is not switchable and silently ignores a request to disable it.
-     * It is the only source that can supply a home feed, radio or related
-     * tracks, and nothing else holds the full catalogue — switching it off
-     * doesn't even stop it being played, because a YouTube-queued track whose
-     * substitutes all miss still falls back to it. A switch that cannot honour
-     * its own off position is worse than no switch, so it isn't offered one:
-     * see [SourcesScreen][com.music.bitchord.ui.screens.SourcesScreen].
-     */
+    /** Turns one source on or off. */
     fun setEnabled(configId: String, enabled: Boolean) {
-        if (!enabled && config(configId)?.kind == SourceKind.YOUTUBE) return
         publish(configs.value.map { if (it.id == configId) it.copy(enabled = enabled) else it })
     }
 
@@ -384,27 +284,22 @@ object SourceRegistry {
      * Puts the addons in [orderedIds], which is the order they will be asked in.
      *
      * The stored list *is* the priority order and needs no rank field to carry
-     * it: [active] sorts by [SourceKind.ordinal] and Kotlin's sort is stable,
-     * so two sources of the same kind keep the order they are held in here.
-     * Writing a rank alongside would be a second source of truth for a fact the
-     * list already states, and the two would drift the first time one was
-     * written without the other.
+     * it: [active] walks it as it is held here.
      *
      * Ids that name nothing are dropped and addons the caller forgot to mention
      * are appended, so a list that has moved on since the drag started — an
      * addon removed on another screen, say — reorders what it can rather than
-     * deleting the rest. Everything that is not an addon keeps its place, since
-     * its rank is decided by its kind and is not the user's to set.
+     * deleting the rest.
      */
     fun reorderAddons(orderedIds: List<String>) {
-        val addons = configs.value.filter { it.kind.isUserAdded }
+        val addons = configs.value
         if (addons.size < 2) return
         val byId = addons.associateBy { it.id }
         val moved = orderedIds.mapNotNull(byId::get)
         val missed = addons.filterNot { config -> moved.any { it.id == config.id } }
         val reordered = moved + missed
         if (reordered.map { it.id } == addons.map { it.id }) return
-        publish(reordered + configs.value.filterNot { it.kind.isUserAdded })
+        publish(reordered)
     }
 
     private fun publish(next: List<SourceConfig>, persist: Boolean = true) {
@@ -438,12 +333,9 @@ object SourceRegistry {
      * Works out what is at [url] and returns a config that speaks to it, or a
      * refusal saying what was found instead.
      *
-     * This is what makes the editor accept "any JSON" rather than one shape.
-     * The kind is *detected* rather than chosen up front: pasting an addon's
-     * root, an addon's `manifest.json`, or a module index all end here, and
-     * which [MusicSource] gets built is decided by what the server actually
-     * returned. Anything recognised but unplayable — an extension registry, a
-     * manifest that cannot stream — comes back as a failure carrying a line
+     * Pasting an addon's root or its `manifest.json` both end here. Anything
+     * recognised but unplayable — a module index, an extension registry, a
+     * manifest that cannot search — comes back as a failure carrying a line
      * written for the person reading it.
      *
      * [existing] is carried through so editing a saved source keeps its id and
@@ -465,17 +357,6 @@ object SourceRegistry {
                     pickedQuality = existing?.pickedQuality?.takeIf { picked ->
                         detected.manifest.qualityOptions.any { it.value == picked }
                     },
-                ),
-            )
-            is DetectedFormat.ModuleIndex -> Result.success(
-                (existing ?: SourceConfig(kind = SourceKind.CUSTOM_MODULE)).copy(
-                    kind = SourceKind.CUSTOM_MODULE,
-                    // The index URL itself, not a base: a module index is the
-                    // document, where an addon's manifest only points at one.
-                    baseUrl = detected.url,
-                    label = existing?.label.orEmpty(),
-                    qualityOptions = emptyList(),
-                    pickedQuality = null,
                 ),
             )
             is DetectedFormat.Unsupported -> Result.failure(AddonException(detected.reason))
@@ -533,11 +414,6 @@ object SourceRegistry {
 
     private fun build(config: SourceConfig): MusicSource = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
-        // Same protocol, same implementation — the kinds differ only in rank.
-        SourceKind.CUSTOM_MODULE -> ModuleSource(config)
-        SourceKind.MODULE -> ModuleSource(config)
-        SourceKind.JIOSAAVN -> JioSaavnSource(config)
-        SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
     /**
@@ -563,12 +439,11 @@ object SourceRegistry {
      * rather than added beside it: that field is the app's media id everywhere —
      * the queue, the notification, the history, the like state — and a second
      * identity field would have to be threaded through every one of them, with
-     * each place that forgot silently falling back to treating the track as
-     * YouTube's.
+     * each place that forgot silently failing to find the track.
      */
     fun trackKey(configId: String, trackId: String) = "$PREFIX$configId$SEPARATOR$trackId"
 
-    /** The `(configId, trackId)` inside a [trackKey], or null if this is an ordinary YouTube id. */
+    /** The `(configId, trackId)` inside a [trackKey], or null if this is any other id. */
     fun parseTrackKey(key: String): Pair<String, String>? = SourceTrackKeys.parse(key)
 
     /** The playback URI for a source-backed track; [PlaybackService] resolves it at open time. */
@@ -581,11 +456,10 @@ object SourceRegistry {
             .build()
             .toString()
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    /** Kinds earlier versions stored and this one has no [SourceKind] for. */
+    private val RETIRED_KINDS = setOf("YOUTUBE", "JIOSAAVN", "MODULE", "CUSTOM_MODULE")
 
     private const val KEY_SOURCES = "sources"
-    /** One-shot migration: existing users must explicitly opt in again. */
-    private const val KEY_JIOSAAVN_OPT_IN_V1 = "jiosaavn_opt_in_v1"
     private const val PREFIX = "src:"
     private const val SEPARATOR = "::"
 }

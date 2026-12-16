@@ -22,7 +22,7 @@ import kotlin.math.exp
  * ## Which track
  *
  * The gain is read lazily through [gainFor] on the audio thread rather than
- * pushed in as a number. A YouTube figure often resolves a few seconds after
+ * pushed in as a number. A figure can resolve a few seconds after
  * the track starts (the substitute lookup wins the race), and a pushed value
  * needed a retry timer to pick it up; a lazy read picks it up on the next
  * block, glided rather than stepped.

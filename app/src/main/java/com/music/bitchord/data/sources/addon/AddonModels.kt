@@ -12,11 +12,7 @@ import kotlinx.serialization.json.booleanOrNull
  *
  * An addon is an ordinary HTTP server, not code: it answers `/manifest.json`,
  * `/search?q=` and `/stream/{id}` with JSON, and nothing is ever executed on
- * this side. That is the whole reason this package exists alongside
- * [module][com.music.bitchord.data.sources.module] rather than inside it —
- * the two speak different protocols, and the module one has to download and
- * run somebody's JavaScript to ask the same two questions.
- *
+ * this side.
  *
  * Every field the app does not need is absent from these classes rather than
  * present and ignored; what is here is what is read, and a field that stops
@@ -304,7 +300,7 @@ data class AddonStream(
      * this field buys is the log line saying *which* miss it was, and the
      * second of those two is a configuration problem on the addon's own setup
      * page that a user can go and fix. Losing that text would turn it into a
-     * track that silently plays from YouTube instead.
+     * track that silently fails to play.
      */
     @SerialName("error") val error: String? = null,
 ) {

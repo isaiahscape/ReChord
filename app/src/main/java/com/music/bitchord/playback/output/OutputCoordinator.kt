@@ -18,11 +18,8 @@ internal class OutputCoordinator(
     private val host: Host,
 ) {
     interface Host {
-        /** False while a blend or a version swap should finish first. */
+        /** False while a blend should finish first. */
         fun isSettled(): Boolean
-
-        /** The wait for [isSettled] ran out: end whatever is still running, and its cleanup. */
-        suspend fun stopSettling()
 
         /** Whether the players' sink configuration no longer suits the output. */
         fun needsRebuild(): Boolean
@@ -50,10 +47,9 @@ internal class OutputCoordinator(
     }
 
     private suspend fun apply() {
-        val settled = withTimeoutOrNull(SETTLE_LIMIT_MS) {
+        withTimeoutOrNull(SETTLE_LIMIT_MS) {
             while (!host.isSettled()) delay(POLL_MS)
-        } != null
-        if (!settled) guard { withTimeoutOrNull(SETTLE_LIMIT_MS) { host.stopSettling() } }
+        }
         // Read after the wait, so everything asked for meanwhile is covered.
         val asked = rebuildWanted
         rebuildWanted = false
