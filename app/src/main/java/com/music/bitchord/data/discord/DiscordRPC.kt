@@ -27,8 +27,7 @@ import java.util.Locale
  *   │art │  Artist                 <- state
  *   └────┘  Hi-Res Lossless · FLAC · 4608 kbps · 24-bit · 96 kHz
  *           ▁▁▁▁▁▁ 1:04 / 3:47     <- from the timestamps
- *   [ Listen on YouTube Music ]    <- button 1
- *   [ Visit ReChord           ]   <- button 2
+ *   [ Visit ReChord ]             <- the button
  * ```
  */
 class DiscordRPC(
@@ -61,10 +60,8 @@ class DiscordRPC(
         playbackSpeed: Float = 1.0f,
         useDetails: Boolean = false,
         status: String = "online",
-        button1Text: String = "",
-        button1Visible: Boolean = true,
-        button2Text: String = "",
-        button2Visible: Boolean = true,
+        buttonText: String = "",
+        buttonVisible: Boolean = true,
         activityType: String = "listening",
         activityName: String = "",
         audioQuality: String? = null,
@@ -84,18 +81,10 @@ class DiscordRPC(
         val remainingDuration = durationMillis - currentPlaybackTimeMillis
         val adjustedRemainingDuration = (remainingDuration / playbackSpeed).toLong()
 
-        val trackUrl = watchUrl(song)
         val buttonsList = mutableListOf<Pair<String, String>>()
-        if (button1Visible && trackUrl != null) {
+        if (buttonVisible) {
             val resolvedText = resolveVariables(
-                button1Text.ifEmpty { DEFAULT_BUTTON_1 },
-                song,
-            )
-            buttonsList.add(resolvedText to trackUrl)
-        }
-        if (button2Visible) {
-            val resolvedText = resolveVariables(
-                button2Text.ifEmpty { DEFAULT_BUTTON_2 },
+                buttonText.ifEmpty { DEFAULT_BUTTON },
                 song,
             )
             buttonsList.add(resolvedText to PROJECT_URL)
@@ -119,7 +108,6 @@ class DiscordRPC(
             name = name,
             details = songTitleWithRate,
             state = song.artist,
-            detailsUrl = trackUrl,
             // Asked for at a size Discord's own card actually draws — the row
             // thumbnail our lists use is 160px and reads soft blown up to the
             // 96dp sleeve in a presence card.
@@ -160,18 +148,10 @@ class DiscordRPC(
     companion object {
         const val PROJECT_URL = "https://github.com/dabestakoh/ReChord"
 
-        const val DEFAULT_BUTTON_1 = "Listen on YouTube Music"
-        const val DEFAULT_BUTTON_2 = "Visit ReChord"
+        const val DEFAULT_BUTTON = "Visit ReChord"
 
         /** Discord draws the sleeve at roughly 96dp; 480px covers it on any density. */
         private const val ART_PX = 480
-        private val YOUTUBE_VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")
-
-        fun isYouTubeVideoId(videoId: String): Boolean =
-            YOUTUBE_VIDEO_ID_REGEX.matches(videoId)
-
-        fun watchUrl(song: Song): String? =
-            song.videoId.takeIf(::isYouTubeVideoId)?.let { "https://music.youtube.com/watch?v=$it" }
 
         /**
          * Resolves template variables in text.

@@ -5,7 +5,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
-import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.BoundedContextRequests
 import com.music.bitchord.playback.BoundedQueueEditState
 import com.music.bitchord.playback.ContextRegistry
@@ -178,7 +177,6 @@ internal data class QueueUndoEdit(
     val removedCurrent: Boolean,
     val after: QueueUndoFingerprint,
     val expiresAt: Long,
-    val softSkippedAutoplay: List<Song> = emptyList(),
 )
 
 /** Only a matching restoration event batch may bypass pruning/cursor advancement. */

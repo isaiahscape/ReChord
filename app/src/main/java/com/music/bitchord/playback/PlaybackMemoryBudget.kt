@@ -16,7 +16,6 @@ internal class PlaybackMemoryBudget(heapLimitBytes: Long, lowRamDevice: Boolean)
     val backBufferMs = if (constrained) 5_000 else 10_000
     val browseCacheEntries = if (constrained) 512 else 1_024
     val artworkCacheBytes = (heapLimitBytes / 10).coerceAtMost(if (constrained) 16L * MIB else 48L * MIB)
-    val playlistSnapshotCacheEntries = if (constrained) 6 else if (tightHeap) 10 else 16
     val analysisResultCacheEntries = if (constrained) 128 else 256
     val maxWholeTrackAnalysisSeconds = if (tightHeap) 12.0 * 60.0 else 20.0 * 60.0
 

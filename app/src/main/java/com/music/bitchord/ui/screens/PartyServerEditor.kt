@@ -72,7 +72,7 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
                             R.string.listen_together_switched_to_default
                         is ServerConnectionState.Offline ->
                             if (ListenTogether.customServerUrl.value.isNotBlank()) {
-                                R.string.listen_together_status_all_offline
+                                partyServerOfflineText()
                             } else {
                                 R.string.listen_together_server_offline
                             }
@@ -93,11 +93,13 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
         scope.launch {
             ListenTogether.setCustomServerUrl("")
             busy = false
-            Toast.makeText(
-                context,
-                context.getString(R.string.listen_together_switched_to_default),
-                Toast.LENGTH_SHORT,
-            ).show()
+            if (ListenTogether.defaultServer.isNotBlank()) {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.listen_together_switched_to_default),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
             onDismiss()
         }
     }

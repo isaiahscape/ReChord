@@ -35,6 +35,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,20 +56,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
+import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.data.stats.ReplayPeriod
 import com.music.bitchord.data.stats.ReplaySummary
+import com.music.bitchord.ui.LocalPages
 import com.music.bitchord.ui.components.uniqueKeys
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.player.MeshGradientBackground
 import com.music.bitchord.ui.player.rememberArtworkColors
 import com.music.bitchord.ui.theme.AccentRed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Whether the Replay page is being shown in dark mode (vs light). */
 @Composable
@@ -101,13 +108,12 @@ fun ReplayScreen(
     onOpenStory: (ReplayStoryPage) -> Unit,
     onPlaySong: (Song) -> Unit,
     /**
-     * Opens the artist's page. The browse id is null for most rows — an artist
-     * is counted by name, and the id only rides along when the track that
-     * credited them carried one — so the caller has to be able to find the page
-     * from the name alone. Same for the album below.
+     * Opens the page Local Music has for an artist, found by name. Only called
+     * for a name that has one; the other rows are not links. Same for the album
+     * below, which also gets its artist and cover.
      */
-    onOpenArtist: (String?, String) -> Unit,
-    onOpenAlbum: (String?, String, String?, String?) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onOpenAlbum: (String, String?, String?) -> Unit,
     onShare: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -118,6 +124,7 @@ fun ReplayScreen(
     val summary = state.summary
     val leadArtwork = summary?.songs?.firstOrNull()?.song?.thumbnailUrl
     val palette = rememberArtworkColors(leadArtwork)
+    val links by rememberReplayLinks(summary)
     val topSongs = stringResource(R.string.top_songs)
     val topArtists = stringResource(R.string.top_artists)
     val topAlbums = stringResource(R.string.top_albums)
@@ -215,9 +222,10 @@ fun ReplayScreen(
                         rows = summary.artistRows(CHART_LENGTH),
                         dark = dark,
                         circular = true,
+                        isLink = { it.title in links.artists },
                         onClick = { index ->
                             val artist = summary.artists.getOrNull(index) ?: return@chart
-                            onOpenArtist(artist.browseId, artist.title)
+                            onOpenArtist(artist.title)
                         },
                     )
                     chart(
@@ -225,9 +233,10 @@ fun ReplayScreen(
                         title = topAlbums,
                         rows = summary.albumRows(CHART_LENGTH),
                         dark = dark,
+                        isLink = { it.title in links.albums },
                         onClick = { index ->
                             val album = summary.albums.getOrNull(index) ?: return@chart
-                            onOpenAlbum(album.browseId, album.title, album.subtitle, album.artworkUrl)
+                            onOpenAlbum(album.title, album.subtitle, album.artworkUrl)
                         },
                     )
                     if (summary.genres.isNotEmpty()) {
@@ -236,6 +245,7 @@ fun ReplayScreen(
                             title = topGenres,
                             rows = summary.genreRows(CHART_LENGTH),
                             dark = dark,
+                            isLink = { false },
                             onClick = {},
                         )
                     } else if (ArtistFacts.genresAvailable) {
@@ -442,6 +452,25 @@ private fun ReplayActionRow(icon: ImageVector, label: String, dark: Boolean, onC
 
 // ── Charts ──────────────────────────────────────────────────────────────────
 
+/** The charted artists and albums that have a page in Local Music, by name. */
+private data class ReplayLinks(val artists: Set<String> = emptySet(), val albums: Set<String> = emptySet())
+
+/** Looked up off the main thread, and again whenever the library changes. */
+@Composable
+private fun rememberReplayLinks(summary: ReplaySummary?): State<ReplayLinks> {
+    val library by LocalLibraryIndex.songs.collectAsStateWithLifecycle()
+    return produceState(ReplayLinks(), summary, library) {
+        value = if (summary == null) ReplayLinks() else withContext(Dispatchers.Default) {
+            ReplayLinks(
+                artists = summary.artists.take(CHART_LENGTH).map { it.title }
+                    .filterTo(HashSet()) { LocalPages.artist(it, library) != null },
+                albums = summary.albums.take(CHART_LENGTH).map { it.title }
+                    .filterTo(HashSet()) { LocalPages.album(it, library) != null },
+            )
+        }
+    }
+}
+
 private fun LazyListScope.chart(
     key: String,
     title: String,
@@ -449,12 +478,13 @@ private fun LazyListScope.chart(
     dark: Boolean,
     onClick: (Int) -> Unit,
     circular: Boolean = false,
+    isLink: (ReplayRow) -> Boolean = { true },
 ) {
     if (rows.isEmpty()) return
     item("$key-title") { SectionTitle(title, dark) }
     val keys = uniqueKeys(rows) { "$key-${it.key}" }
     itemsIndexed(rows, key = { index, _ -> keys[index] }) { _, row ->
-        ReplayChartRow(row, circular, dark) { onClick(row.rank - 1) }
+        ReplayChartRow(row, circular, dark, enabled = isLink(row)) { onClick(row.rank - 1) }
     }
     item("$key-gap") { Spacer(Modifier.height(20.dp)) }
 }
@@ -477,14 +507,20 @@ private fun SectionTitle(text: String, dark: Boolean) {
 }
 
 @Composable
-private fun ReplayChartRow(row: ReplayRow, circular: Boolean, dark: Boolean, onClick: () -> Unit) {
+private fun ReplayChartRow(
+    row: ReplayRow,
+    circular: Boolean,
+    dark: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     val textColor = if (dark) Color.White else Color.Black
     val textVariant = if (dark) Color.White.copy(alpha = 0.55f) else Color.Black.copy(alpha = 0.55f)
     val shape = if (circular) CircleShape else RoundedCornerShape(6.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = PAGE_GUTTER + 4.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

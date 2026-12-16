@@ -44,7 +44,7 @@ internal class RetiredPlatformCleanup(
 
     private fun deleteSnapshots(): Boolean {
         val retired = filesDir.listFiles { file ->
-            file.name == SPOTIFY_SNAPSHOTS || TOP_PICKS.matches(file.name)
+            file.name in SNAPSHOTS || TOP_PICKS.matches(file.name)
         } ?: return !filesDir.exists()
         // Every one is tried, so a single stuck file does not keep the others.
         return retired.map { it.deleteRecursively() }.all { it }
@@ -61,7 +61,13 @@ internal class RetiredPlatformCleanup(
         private const val VERSION = 1
         internal const val KEY_DONE = "cleanup_version"
 
-        private const val SPOTIFY_SNAPSHOTS = "spotify_snapshots"
+        private val SNAPSHOTS = setOf(
+            "spotify_snapshots",
+            "replay_heatmaps.json",
+            // What the online suggestions learned from listening; nothing reads either.
+            "taste_memory",
+            "time_of_day_taste.json",
+        )
         private val TOP_PICKS = Regex("""top_picks_v\d+\.json""")
 
         /** Schedules whose workers no longer exist. */

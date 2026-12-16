@@ -30,6 +30,9 @@ internal object RetiredSettings {
         "upgrade_length_slack_seconds",
         "loudness_normalization",
         "loudness_off_on_speaker",
+        // The Discord button that opened the song on YouTube Music.
+        "discord_button_1_text",
+        "discord_button_1_visible",
         // The online home page.
         "hide_recents",
         "hide_home_videos",

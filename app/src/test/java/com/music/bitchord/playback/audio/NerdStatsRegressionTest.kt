@@ -95,33 +95,29 @@ class NerdStatsRegressionTest {
     fun readAheadDeclaration_survivesTheTrackBecomingCurrent() {
         // The resolver opens the next item before it becomes current.
         NerdStats.onSourceStream("next", StreamFormat(codec = "eac3-joc", kbps = 768), "Addon")
-        NerdStats.onStreamPicked("next", 160)
 
         NerdStats.onTrackTransition("next")
 
         assertTrue(NerdStats.declaredFormat("next")?.isDolbyAtmos == true)
         assertEquals("Addon", NerdStats.sourceFor("next"))
-        assertEquals(160, NerdStats.pickedBitrateKbps("next"))
     }
 
     // ── Which bitrate describes the stream ───────────────────────────────────
 
     @Test
-    fun losslessUpgradeWithoutABitrate_doesNotInheritThePickedOpus() {
-        NerdStats.onStreamPicked("track", 160, "YouTube")
-        NerdStats.onSourceStream("track", StreamFormat(codec = "flac", sampleRateHz = 96_000, bitDepth = 24), "Tidal")
+    fun losslessWithoutABitrate_reportsNone() {
+        NerdStats.onSourceStream("track", StreamFormat(codec = "flac", sampleRateHz = 96_000, bitDepth = 24), "Addon")
 
         assertNull(NerdStats.sourceBitrate("track") { 4_000 })
     }
 
     @Test
-    fun revertedUpgrade_fallsBackToThePickedStream() {
-        NerdStats.onStreamPicked("track", 160, "YouTube")
-        NerdStats.onSourceStream("track", StreamFormat(codec = "flac"), "Tidal")
+    fun aFailedStream_takesItsClaimWithIt() {
+        NerdStats.onSourceStream("track", StreamFormat(codec = "mp3", kbps = 320), "Addon")
 
         NerdStats.clearDeclared("track")
 
-        assertEquals(160 to TelemetryProvenance.AUTHORITATIVE, NerdStats.sourceBitrate("track") { null })
+        assertNull(NerdStats.sourceBitrate("track") { null })
     }
 
     @Test
@@ -138,7 +134,6 @@ class NerdStatsRegressionTest {
     @Test
     fun tierGuessedBitrate_givesWayToTheMeasuredOne() {
         // HIGH asked for, nothing stated, server walked down to a 128 copy.
-        NerdStats.onStreamPicked("track", 160, "YouTube")
         NerdStats.onSourceStream("track", StreamFormat(codec = "mp3", kbps = 320, kbpsInferred = true), "Addon")
 
         assertEquals(129 to TelemetryProvenance.MEASURED, NerdStats.sourceBitrate("track") { 129 })
@@ -146,7 +141,6 @@ class NerdStatsRegressionTest {
 
     @Test
     fun tierGuessedBitrate_isOnlyDerivedUntilMeasured() {
-        NerdStats.onStreamPicked("track", 160, "YouTube")
         NerdStats.onSourceStream("track", StreamFormat(codec = "mp3", kbps = 320, kbpsInferred = true), "Addon")
 
         assertEquals(320 to TelemetryProvenance.DERIVED, NerdStats.sourceBitrate("track") { null })

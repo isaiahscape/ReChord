@@ -21,7 +21,6 @@ import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueTimeline
 import com.music.bitchord.playback.QueueWindow
 import com.music.bitchord.playback.QueueWindowEntry
-import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.canonicalIndex
 import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.contextCycleId
@@ -213,7 +212,6 @@ internal fun SessionQueue.prepareBoundedContext(
 /** Forgets what was going to follow the queue being replaced. */
 internal fun SessionQueue.resetQueueContinuation() {
     resetNextAlbumContinuation()
-    SessionTasteFeedback.clearAnchor()
 }
 
 /** Clears local bounded state before a non-context queue replaces the player. */

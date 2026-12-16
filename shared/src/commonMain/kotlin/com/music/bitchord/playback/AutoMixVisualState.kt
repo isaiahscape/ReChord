@@ -6,8 +6,8 @@ object AutoMixArtworkTuning {
     const val START_LAG_AFTER_SWAP = 0.6
     const val WINDOW_SECONDS = 2.6
     const val MIN_WINDOW_SECONDS = 0.8
-    // Arming starts the incoming cover decode, ambient prep and the standby Canvas
-    // decoder. A seek straight into the mix arms right at the overlap; starting the
+    // Arming starts the incoming cover decode, and ambient prep.
+    // A seek straight into the mix arms right at the overlap; starting the
     // reveal before that work settles shares its frames with it and drops to low fps.
     const val MIN_PREPARE_LEAD_SECONDS = 1.5
     private const val LINEAR_REVEAL_WEIGHT = 0.25f
@@ -22,13 +22,10 @@ object AutoMixArtworkTuning {
     const val NOISE_HIGH = 0.82f
     const val NOISE_SEED_SPAN = 32f
     const val NOISE_OCTAVES = 3
-    const val CANVAS_PREPARE_TIMEOUT_MS = 4_000L
     // The audio clock is sampled every 20-30ms, a quarter of a 120Hz display's frames.
     // The UI extrapolates between samples, at most this far, so a stalled controller
     // cannot run the reveal ahead of the audio.
     const val MAX_PROGRESS_EXTRAPOLATION_SECONDS = 0.12
-    // Leave one audio-clock sample of margin so a late UI callback cannot join the window.
-    const val CANVAS_READY_MARGIN_SECONDS = 0.05
 
     /**
      * The artwork window for a swap observed at [swap], with the overlap ending at [end].

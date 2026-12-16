@@ -157,15 +157,15 @@ object TrackLog {
      *
      * The alternative is passing an id down to every call that logs, and the
      * lines worth having are exactly the ones furthest from anyone who knows
-     * which track they are for: a fetch inside a QuickJS export inside a module
-     * search inside a source ladder. None of those layers has any other use for
+     * which track they are for: a fetch inside an add-on search inside a source
+     * ladder. None of those layers has any other use for
      * a track id, and threading one through all of them to serve a debug button
      * would be a worse trade than the button is worth.
      *
      * Carried as a [kotlinx.coroutines.ThreadContextElement] rather than a bare
      * thread local because that work hops threads constantly —
-     * `withContext(IO)` for a fetch, `Dispatchers.Default` for the JS engine —
-     * and this follows it, including into every child coroutine.
+     * `withContext(IO)` for a fetch, `Dispatchers.Default` for parsing — and
+     * this follows it, including into every child coroutine.
      */
     fun about(id: String?): CoroutineContext = working.asContextElement(id)
 

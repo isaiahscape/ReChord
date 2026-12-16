@@ -1,7 +1,6 @@
 package com.music.bitchord.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.music.bitchord.data.settings.LibrarySort
 import kotlinx.coroutines.flow.StateFlow
 
@@ -38,12 +37,3 @@ object AppUi {
     val host: AppUiHost
         get() = checkNotNull(installed) { "AppUi.install was not called" }
 }
-
-/**
- * Whether the feeds answer a pull at the top with a refresh.
- *
- * On a phone that is a drag with a finger. A window has no such gesture — only
- * the mouse wheel, which scrolling up past the top of a page would turn into a
- * refresh nobody asked for — so the desktop switches it off.
- */
-val LocalPullToRefreshEnabled = staticCompositionLocalOf { true }

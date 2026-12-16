@@ -159,9 +159,6 @@ class AudioPipelineTest {
 
         NerdStats.onSourceStream("track-456", StreamFormat(codec = "flac"), source = "Unified Addon")
         assertEquals("Unified Addon", NerdStats.sourceFor("track-456"))
-
-        NerdStats.onStreamPicked("track-789", 320, source = "JioSaavn")
-        assertEquals("JioSaavn", NerdStats.sourceFor("track-789"))
     }
 
     @Test

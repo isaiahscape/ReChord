@@ -469,29 +469,6 @@ data class BrowseItem(
     val type: BrowseType,
 )
 
-/** Search rows are heterogeneous once filters other than "Songs" are used. */
-sealed interface SearchResult {
-    /** The promoted card returned only at the head of an unfiltered search. */
-    data class TopTrack(val song: Song) : SearchResult
-    data class Track(val song: Song) : SearchResult
-    data class Browse(val item: BrowseItem) : SearchResult
-}
-
-enum class SearchFilter(
-    val label: String,
-    val params: String?,
-    val requiresAuth: Boolean = false,
-) {
-    /** YouTube Music's mixed search page: songs, artists, albums and playlists. */
-    ALL("All", null),
-    SONGS("Songs", "EgWKAQIIAWoKEAkQChAFEAMQBA=="),
-    VIDEOS("Videos", "EgWKAQIQAWoKEAkQChAFEAMQBA=="),
-    ALBUMS("Albums", "EgWKAQIYAWoKEAkQChAFEAMQBA=="),
-    ARTISTS("Artists", "EgWKAQIgAWoKEAkQChAFEAMQBA=="),
-    PLAYLISTS("Playlists", "EgWKAQIoAWoKEAkQChAFEAMQBA=="),
-    LIBRARY("Library", "agIYBA==", requiresAuth = true);
-}
-
 /** A card in a home-feed carousel: either a track (videoId) or an album/playlist (browseId). */
 data class ShelfItem(
     val title: String,
@@ -506,12 +483,6 @@ data class ShelfItem(
     val isVideo: Boolean = false,
     val albumTitle: String? = null,
 )
-
-/**
- * A "Mixed for you" card and its English title, which is what says what kind
- * of mix it is whatever language [item] is shown in.
- */
-data class KeyedMix(val item: ShelfItem, val englishTitle: String)
 
 /** How a shelf's items are laid out — the web player's `ShelfLayout`, by the same rules. */
 enum class ShelfLayout {
@@ -532,36 +503,6 @@ data class Account(
     val thumbnailUrl: String?,
 )
 
-/**
- * One identity the signed-in session can act as: the Google account's own
- * channel, plus any brand channel it owns.
- *
- * A brand channel is a separate YouTube identity attached to the same login,
- * and YouTube Music treats it as a separate listener — its own library, likes,
- * history and recommendations. Nothing in the cookie says which one is meant,
- * so a client that never asks gets whichever one the web player happens to
- * default to, which is why a listener whose music lives on a brand channel
- * signs in and is shown a stranger's account.
- *
- * @param pageId `X-Goog-PageId`. Null for the account's own channel, which is
- *   not a delegated page and must not be given one.
- * @param dataSyncId `context.user.onBehalfOfUser`, taken from the switcher's
- *   `datasyncIdToken` — never guessed, since Google answers one it cannot tie
- *   to the session with 401.
- */
-data class AccountChannel(
-    val name: String,
-    val subtitle: String,
-    val thumbnailUrl: String?,
-    val pageId: String?,
-    val dataSyncId: String?,
-    /** Whether YouTube's own switcher marks this as the session's active one. */
-    val activeOnWeb: Boolean,
-) {
-    /** Identity of the selection, stable across refetches of the list. */
-    val key: String get() = pageId ?: dataSyncId ?: name
-}
-
 data class HomeShelf(
     val title: String,
     val items: List<ShelfItem>,
@@ -572,84 +513,6 @@ data class HomeShelf(
     val layout: ShelfLayout = ShelfLayout.CARDS,
     val subjectBrowseId: String? = null,
 )
-
-/** These shelves without their music videos, and without any shelf that leaves empty. */
-fun List<HomeShelf>.withoutVideos(): List<HomeShelf> = mapNotNull { shelf ->
-    if (shelf.layout == ShelfLayout.VIDEO) return@mapNotNull null
-    val items = shelf.items.filterNot { it.isVideo }
-    if (items.isEmpty()) null else shelf.copy(items = items)
-}
-
-/**
- * These shelves minus any that mostly repeat one already on the page, or one earlier in this
- * batch. YouTube serves the same new releases from FEmusic_new_releases ("Albums & singles") and
- * FEmusic_explore ("New albums & singles"), lightly reordered under a different heading, so a
- * title check alone lets both through.
- *
- * Only browsable items (albums, playlists, artists) are compared. Song shelves overlap on
- * purpose: Recents and YouTube's own "Listen again" share tracks but rank them differently.
- */
-fun List<HomeShelf>.withoutRepeatsOf(existing: List<HomeShelf>): List<HomeShelf> {
-    val shown = existing.toMutableList()
-    return filter { shelf ->
-        val keys = shelf.browseKeys()
-        val repeat = keys.isNotEmpty() && shown.any { other ->
-            val shared = other.browseKeys().count { it in keys }
-            shared > 0 && shared >= REPEAT_SHELF_SHARE * minOf(shelf.items.size, other.items.size)
-        }
-        if (!repeat) shown += shelf
-        !repeat
-    }
-}
-
-/** Share of the smaller shelf's items both must hold for one to count as a repeat of the other. */
-private const val REPEAT_SHELF_SHARE = 0.6
-
-private fun HomeShelf.browseKeys(): Set<String> = items.mapNotNullTo(HashSet()) { it.browseId }
-
-/** A page of the Home feed, plus the token for the next one — null once exhausted. */
-data class HomeFeed(
-    val shelves: List<HomeShelf>,
-    val continuation: String?,
-)
-
-/** One server-defined group of the buttons shown on Explore. */
-data class MoodGenreSection(
-    val title: String,
-    val items: List<MoodGenre>,
-)
-
-/** A mood or genre button and the exact browse request that it represents. */
-data class MoodGenre(
-    val title: String,
-    val browseId: String,
-    val params: String?,
-    /** First real cover from the category's playlist shelves, loaded in the background. */
-    val thumbnailUrl: String? = null,
-    /** YouTube Music's own stripe colour for the button, as ARGB; null when the button carries none. */
-    val stripeColor: Long? = null,
-)
-
-/**
- * The signed-in library, as YouTube Music splits it: the auto-generated Liked
- * Music playlist, the tracks explicitly added to the library, and a shelf per
- * saved collection (playlists, albums, artists, subscriptions, podcasts).
- */
-data class LibraryPage(
-    val likedSongs: List<Song>,
-    val librarySongs: List<Song>,
-    val shelves: List<HomeShelf>,
-    /**
-     * The continuation token behind [likedSongs]' first page, when Liked Music
-     * has more tracks than that one page held. Consumed by whoever owns the
-     * library's lifecycle to finish syncing the liked collection into
-     * [com.music.bitchord.data.LikeState]; never stored as page state.
-     */
-    val likedContinuation: String? = null,
-) {
-    val isEmpty: Boolean
-        get() = likedSongs.isEmpty() && librarySongs.isEmpty() && shelves.isEmpty()
-}
 
 /** A browsed album / artist / playlist page. */
 data class DetailPage(
@@ -753,29 +616,6 @@ data class UserPlaylist(
 ) {
     val browseId: String get() = "VL$playlistId"
 }
-
-/**
- * The per-track state that only YouTube can answer: its rating, and whether it
- * is in the library.
- *
- * Library membership is not addressable by video id — it is toggled with an
- * opaque feedback token that YouTube mints per row and per direction, so the
- * tokens have to be fetched before the action can be offered at all. Both
- * arrive together on the watch queue's own menu, which is why this is one
- * lookup rather than two.
- */
-data class SongMenu(
-    /**
-     * The rating YouTube states on this row, or null when the row states
-     * none — which is common, and is *not* the same as INDIFFERENT. A watch
-     * queue frequently renders without a like button at all, and reading that
-     * silence as "not liked" is how a liked song ends up claiming it isn't.
-     */
-    val likeStatus: LikeStatus?,
-    val inLibrary: Boolean,
-    val addToLibraryToken: String?,
-    val removeFromLibraryToken: String?,
-)
 
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>

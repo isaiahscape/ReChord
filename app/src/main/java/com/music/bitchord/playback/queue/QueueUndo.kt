@@ -8,7 +8,6 @@ import com.music.bitchord.R
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.model.QueueEntryIdentity
 import com.music.bitchord.data.model.QueueTier
-import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.playback.AudioRouting
@@ -32,7 +31,6 @@ import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.QueueUndoNotice
 import com.music.bitchord.playback.QueueWindow
 import com.music.bitchord.playback.QueueWindowEntry
-import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.canonicalIndex
 import com.music.bitchord.playback.contextCycleId
 import com.music.bitchord.playback.moveQueueEntryToUser
@@ -180,7 +178,6 @@ internal suspend fun SessionQueue.finishQueueUndoRemoval(
     removedCurrent: Boolean,
     mutationSettled: CompletableDeferred<Unit>,
     removedCount: Int,
-    softSkippedAutoplay: List<Song> = emptyList(),
     messageForCount: (Int) -> String,
 ): Boolean {
     partySync?.onLocalIntent()
@@ -204,7 +201,6 @@ internal suspend fun SessionQueue.finishQueueUndoRemoval(
     val edit = QueueUndoEdit(
         token, before, oldPosition, removedCurrent, after,
         SystemClock.elapsedRealtime() + 4_500L,
-        softSkippedAutoplay = softSkippedAutoplay,
     )
     queueUndoEdit = edit
     QueueScreenUndo.publish(QueueUndoNotice(token, messageForCount(removedCount)))
@@ -257,13 +253,6 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
         boundedContextWindow = before.window?.let { QueueWindow.restore(it) }
         return false
     }
-    val removedAutoplay = indices.mapNotNull { idx ->
-        val song = before.items.getOrNull(idx)?.toSong() ?: return@mapNotNull null
-        if (song.queueTier == QueueTier.AUTOPLAY && song.localUri == null &&
-            !song.videoId.startsWith("content://") && !song.videoId.startsWith("file://")
-        ) song else null
-    }
-    removedAutoplay.forEach(SessionTasteFeedback::recordEarlySkip)
     return finishQueueUndoRemoval(
         before = before,
         raw = raw,
@@ -271,7 +260,6 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
         removedCurrent = removedCurrent,
         mutationSettled = mutationSettled,
         removedCount = removedCount,
-        softSkippedAutoplay = removedAutoplay,
         messageForCount = { count ->
             context.resources.getQuantityString(R.plurals.queue_removed_count, count, count)
         },
@@ -316,15 +304,6 @@ internal suspend fun SessionQueue.removeQueueWithUndo(args: Bundle, clear: Boole
         return false
     }
     val removedCount = before.items.size - raw.mediaItemCount
-    val removedAutoplay = if (!clear) {
-        val song = before.items.getOrNull(requestedIndex)?.toSong()
-        if (song != null && song.queueTier == QueueTier.AUTOPLAY && song.localUri == null &&
-            !song.videoId.startsWith("content://") && !song.videoId.startsWith("file://")
-        ) {
-            SessionTasteFeedback.recordEarlySkip(song)
-            listOf(song)
-        } else emptyList()
-    } else emptyList()
     return finishQueueUndoRemoval(
         before = before,
         raw = raw,
@@ -332,7 +311,6 @@ internal suspend fun SessionQueue.removeQueueWithUndo(args: Bundle, clear: Boole
         removedCurrent = removedCurrent,
         mutationSettled = mutationSettled,
         removedCount = removedCount,
-        softSkippedAutoplay = removedAutoplay,
         messageForCount = {
             if (clear) getString(R.string.queue_cleared)
             else getString(
@@ -364,7 +342,6 @@ internal suspend fun SessionQueue.undoQueueEdit(args: Bundle): Boolean {
         isQueueUndoSubsequence(edit.after.items, before.items)
     val position = if (edit.removedCurrent) edit.positionMs else
         (if (speakers.active) speakers.positionMs else raw.currentPosition).coerceAtLeast(0L)
-    edit.softSkippedAutoplay.forEach(SessionTasteFeedback::undoEarlySkip)
     invalidateQueueUndo() // Consume before any callbacks: an inverse is never itself undoable.
     boundedTopUpJob?.cancel()
     boundedTopUpJob = null

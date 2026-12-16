@@ -2172,7 +2172,6 @@ fun SettingsScreen(
                         com.music.bitchord.data.stats.ListeningStats.clearAll()
                         withContext(Dispatchers.IO) {
                             com.music.bitchord.data.backup.ReplaySync.clearSynced(context)
-                            com.music.bitchord.data.stats.TimeOfDayTasteStore.clear(context)
                         }
                         if (includeLocal) {
                             com.music.bitchord.data.LocalPlayHistory.clear()

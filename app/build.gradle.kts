@@ -34,13 +34,13 @@ val localProps = Properties().apply {
  * Empty is a supported state, not a broken build: the field below is only the
  * *default* the address box on the Listen Together screen starts with, and
  * anything typed there wins and persists. So a fresh checkout without this line
- * builds and runs, and simply asks for an address the first time somebody opens
- * the screen. See ListenTogether.DEFAULT_SERVER.
+ * builds and runs, contacts no server, and keeps creating and joining off until
+ * somebody enters an address. See ListenTogether.defaultServer.
  */
 val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
         ?: System.getenv("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
-        ?: "https://bitchord-listen-together.onrender.com"
+        ?: ""
     ).trim().trimEnd('/')
 
 // See the root build.gradle.kts: one version for the phone and its watch app.

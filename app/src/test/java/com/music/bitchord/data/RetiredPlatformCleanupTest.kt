@@ -183,7 +183,14 @@ class RetiredPlatformCleanupTest {
     }
 
     private companion object {
-        val RETIRED_FILES = listOf("spotify_snapshots/library.json", "top_picks_v3.json", "top_picks_v12.json")
+        val RETIRED_FILES = listOf(
+            "spotify_snapshots/library.json",
+            "top_picks_v3.json",
+            "top_picks_v12.json",
+            "replay_heatmaps.json",
+            "taste_memory/signed-out.json",
+            "time_of_day_taste.json",
+        )
     }
 
     private class FakePrefs : SharedPreferences {

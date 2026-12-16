@@ -449,6 +449,37 @@ class JamInviteLinkTest {
         assertFalse(state.isFallback)
     }
 
+    @Test
+    fun `no default server - a custom server that is down is kept and nothing else is probed`() = runBlocking {
+        var defaultProbed = false
+        val (effective, state) = ListenTogether.resolveServerConnection(
+            customServer = "https://sleeping-custom.example.com",
+            defaultServer = "",
+            probeCustom = { ProbeResult(isOnline = false) },
+            probeDefault = {
+                defaultProbed = true
+                ProbeResult(isOnline = true, latencyMs = 1L)
+            },
+        )
+        assertFalse(defaultProbed)
+        assertEquals("https://sleeping-custom.example.com", effective)
+        assertEquals(ServerConnectionState.Offline, state)
+    }
+
+    @Test
+    fun `no server at all - nothing is probed`() = runBlocking {
+        var probes = 0
+        val (effective, state) = ListenTogether.resolveServerConnection(
+            customServer = "",
+            defaultServer = "",
+            probeCustom = { probes++; ProbeResult(isOnline = true, latencyMs = 1L) },
+            probeDefault = { probes++; ProbeResult(isOnline = true, latencyMs = 1L) },
+        )
+        assertEquals(0, probes)
+        assertEquals("", effective)
+        assertEquals(ServerConnectionState.Offline, state)
+    }
+
     // -------------------------------------------------------------------------
     // Latency & Resolution Invariants
     // -------------------------------------------------------------------------

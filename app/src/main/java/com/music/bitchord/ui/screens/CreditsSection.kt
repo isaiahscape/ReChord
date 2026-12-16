@@ -89,7 +89,7 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
     CreditEntry(
         title = "Convx",
         license = "GPL-3.0",
-        description = "By cosmictaserdev-creator. Module loading and QuickJS execution utilities.",
+        description = "By cosmictaserdev-creator. iOS-style list overscroll.",
         url = "https://github.com/cosmictaserdev-creator/Convx",
     ),
 )

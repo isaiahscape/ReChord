@@ -3,7 +3,6 @@ package com.music.bitchord.data
 import com.music.bitchord.data.sources.SourceTrackKeys
 import com.music.bitchord.data.sources.StreamFormat
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -85,14 +84,6 @@ object NerdStats {
          * just what a source promised. [claimed] alone would let a source
          * that said "FLAC" and quietly served Opus still light the badge.
          *
-         * Which is exactly what it did, because this was written as
-         * `claimed?.isLossless == true || …` — the claim on its own, the very
-         * thing the paragraph above says it must not be. Observed: an upgrade
-         * to a Tidal FLAC was served, recorded as the declared format, and
-         * then died on `ERROR_CODE_IO_BAD_HTTP_STATUS`; playback recovered
-         * onto YouTube's Opus and the badge went on reading "Lossless" over
-         * it, because the claim outlived the stream that made it.
-         *
          * So the decoder gets the only word. The claim used to stand in
          * before the renderer had been configured, on the grounds that a
          * wrong answer there lasts a second rather than a song; it no longer
@@ -100,7 +91,7 @@ object NerdStats {
          * badge that was wrong, [current] is nulled across a track change so
          * that gap shows nothing rather than the previous track's figures,
          * and "measured or not stated" is a rule that can be read off the
-         * screen — "measured, except briefly, when it is whatever the module
+         * screen — "measured, except briefly, when it is whatever the add-on
          * said" is not.
          */
         val isLossless: Boolean
@@ -123,8 +114,7 @@ object NerdStats {
 
         /**
          * Whether this is lossy, but at the top of what lossy gets — a 320kbps
-         * AAC or MP3 from a module's HIGH tier, rather than YouTube's 160kbps
-         * Opus.
+         * AAC or MP3 from an add-on's HIGH tier, rather than a 160kbps Opus.
          *
          * Worth naming on screen because it is the honest answer often enough
          * to matter: plenty of catalogues simply have no lossless copy of a
@@ -135,22 +125,21 @@ object NerdStats {
          * Decided on the bitrate rather than on which source served it: a
          * 256kbps stream is a 256kbps stream wherever it came from — and on
          * [bitrateKbps] rather than on [claimed], for the reason [isLossless]
-         * gives at length. A module that offers a LOSSLESS tier and then
-         * serves SoundCloud at 128kbps is the ordinary case here, not the
-         * exotic one.
+         * gives. An add-on that offers a LOSSLESS tier and then serves 128kbps
+         * is the ordinary case here, not the exotic one.
          */
         val isHiQuality: Boolean
             get() = !isLossless && (bitrateKbps ?: 0) >= HI_QUALITY_KBPS
 
         /**
-         * Whether this is a medium quality stream (e.g. YouTube Opus ~160kbps, AAC 128-192kbps).
+         * Whether this is a medium quality stream (e.g. Opus ~160kbps, AAC 128-192kbps).
          * Sits strictly between low-quality (<= 80kbps) and high-quality (>= 256kbps).
          */
         val isMediumQuality: Boolean
             get() = !isLossless && (bitrateKbps ?: 0) in (LOW_QUALITY_MAX_KBPS + 1) until HI_QUALITY_KBPS
 
         /**
-         * Whether this is a low quality stream (e.g. YouTube Opus 50-70kbps).
+         * Whether this is a low quality stream (e.g. Opus 50-70kbps).
          */
         val isLowQuality: Boolean
             get() = !isLossless && (bitrateKbps ?: 0) in 1..LOW_QUALITY_MAX_KBPS
@@ -168,12 +157,10 @@ object NerdStats {
     /**
      * Whether [mimeType] names a bit-exact codec.
      *
-     * Exposed because the decoder's own verdict is also what decides whether a
-     * track playing from the disk cache is worth hunting a better copy of — see
-     * [QualityUpgrade.adoptUnresolved][com.music.bitchord.playback.QualityUpgrade.adoptUnresolved].
-     * Reading [Snapshot.isLossless] there instead would mean trusting whichever
-     * track the last [current] publish happened to describe, which after a
-     * queue advance is the previous one.
+     * Exposed for callers holding a mime type of their own: reading
+     * [Snapshot.isLossless] there instead would mean trusting whichever track
+     * the last [current] publish happened to describe, which after a queue
+     * advance is the previous one.
      */
     fun isLosslessMime(mimeType: String?): Boolean =
         mimeType != null && (LOSSLESS_CODEC_SUFFIXES.any { mimeType.endsWith(it) } || mimeType.startsWith("audio/dsd"))
@@ -202,8 +189,7 @@ object NerdStats {
     /**
      * The bitrate a lossy stream has to reach to be worth calling out.
      *
-     * At 256 an Apple-style AAC counts and YouTube's Opus, which tops out
-     * around 160, does not — which is the distinction the label exists to
+     * At 256 a good AAC counts and an Opus stream around 160 does not — which is the distinction the label exists to
      * draw.
      */
     const val HI_QUALITY_KBPS = 256
@@ -263,56 +249,16 @@ object NerdStats {
     }
 
     /**
-     * Track ids with a search for a better copy still running while something
-     * lesser plays. This is what the UI shows "looking for a better copy"
-     * from. A track leaves
-     * the set the moment its own lookup settles either way, never on a timer.
-     */
-    val racingLossless = MutableStateFlow<Set<String>>(emptySet())
-
-    fun onLosslessRaceStart(videoId: String) {
-        // Upgrade lookups also run for read-ahead items, so two loader threads
-        // can arrive here together. Assigning `value += videoId` is a
-        // read/modify/write sequence: both threads can read the same old set and
-        // the last assignment then erases the other track's marker. That left
-        // the audible track upgrading in the background while Now Playing fell
-        // through to its plain "High quality" label. StateFlow.update retries
-        // the transform atomically when another writer wins that race.
-        racingLossless.update { it + videoId }
-    }
-
-    fun onLosslessRaceEnd(videoId: String) {
-        // Atomic for the same reason as start: completing one read-ahead lookup
-        // must not discard a concurrently-started lookup for another track.
-        racingLossless.update { it - videoId }
-    }
-
-    /**
-     * Bitrate in kbps of the stream picked for each videoId.
+     * The format each source stated for the stream it handed over, by track id.
      *
-     * Keyed by track rather than kept as a single "last picked": the read-ahead
+     * Keyed by track rather than kept as a single "last": the read-ahead
      * resolves the *next* track through the same code, so one loose value would
      * end up describing the wrong song.
      */
-    private val picked = ConcurrentHashMap<String, Int>()
-
-    /** As [picked], for the richer format a source can state. */
     private val declared = ConcurrentHashMap<String, StreamFormat>()
 
     /** Authoritative source name that supplied the stream, keyed by media/track id. */
     private val sources = ConcurrentHashMap<String, String>()
-
-    fun onStreamPicked(videoId: String, kbps: Int, source: String? = null) {
-        if (kbps > 0) {
-            // Enough for the queue in hand; this is a lookup, not a store.
-            if (picked.size >= MAX_REMEMBERED) picked.clear()
-            picked[videoId] = kbps
-        }
-        if (!source.isNullOrBlank()) {
-            if (sources.size >= MAX_REMEMBERED) sources.clear()
-            sources[videoId] = source
-        }
-    }
 
     /** Recorded as a source hands over a stream, keyed by that source's own track id. */
     fun onSourceStream(trackId: String?, format: StreamFormat, source: String? = null) {
@@ -339,18 +285,12 @@ object NerdStats {
             ?: SourceTrackKeys.parse(key)?.second?.let { sources[it] }
     }
 
-    fun pickedBitrateKbps(videoId: String?): Int? = videoId?.let { picked[it] }
-
     /**
      * The bitrate the stream behind [mediaId] is being served at, for when the
      * decoder doesn't say, and how much that figure is worth.
      *
-     * A declared format is the stream the player was handed, so when there is
-     * one the earlier [picked] figure for the same id describes the
-     * stream it replaced. That is how an upgrade to a FLAC that states no
-     * bitrate used to read "160 kbps": the claim had none, and the lookup fell
-     * through to the Opus it upgraded from. A declared lossless stream gets no
-     * encoded bitrate here at all; its PCM rate is reported separately.
+     * A declared lossless stream gets no encoded bitrate here at all; its PCM
+     * rate is reported separately.
      *
      * A bitrate filled in from the tier an addon was asked for
      * ([StreamFormat.kbpsInferred]) is a guess. [measuredKbps], the stream's
@@ -369,20 +309,15 @@ object NerdStats {
             measuredKbps()?.let { return it to TelemetryProvenance.MEASURED }
             declared.kbps?.let { return it to TelemetryProvenance.DERIVED }
         }
-        pickedBitrateKbps(mediaId)?.let { return it to TelemetryProvenance.AUTHORITATIVE }
         return measuredKbps()?.let { it to TelemetryProvenance.MEASURED }
     }
 
     /**
      * Undoes [onSourceStream] for [trackId].
      *
-     * For when a swap to a claimed-better stream doesn't pan out and the
-     * player falls back to what it had — see
-     * [PlaybackService][com.music.bitchord.playback.PlaybackService]'s
-     * upgrade revert. Without this the claim from the abandoned stream keeps
-     * describing the one that's actually playing, which is how a reverted
-     * FLAC swap leaves the "Lossless" badge lit over plain Opus. [picked] is
-     * left alone: it is the stream being reverted *to*.
+     * For when that stream failed and playback recovers onto another: without
+     * this the claim from the abandoned one keeps describing the one that is
+     * actually playing.
      */
     fun clearDeclared(trackId: String?) {
         if (trackId != null) {
@@ -405,7 +340,7 @@ object NerdStats {
     /**
      * [mediaId] has become the playing track.
      *
-     * Only [current] goes. What was declared, picked and sourced for
+     * Only [current] goes. What was declared and sourced for
      * [mediaId] is keyed by the track and was recorded by the resolver before
      * this point: a read-ahead resolve, or the standby deck's during a
      * crossfade. Clearing it here would erase the incoming track's own claim,
@@ -429,32 +364,13 @@ object NerdStats {
      * Nothing else clears it: [current] is nulled when the queue moves on, and
      * a service standing back up is not the queue moving on.
      *
-     * Measured, with the process surviving throughout — one log buffer holds
-     * both halves:
-     *
-     * ```
-     *   15:12:11  upgraded to FLAC at 4759ms      ← last session
-     *   ——— app closed, service destroyed ———
-     *   15:13:38  AdEKgwUqPKI <- audio/opus       ← played from the cache
-     * ```
-     *
-     * Between those two lines the Now Playing screen read "Lossless" over a
-     * player that had not been handed a single byte, and the nerd stats sheet
-     * read `audio/opus · 160 kbps (source said: FLAC)` afterwards. Both are the
-     * same fact: [Snapshot.isLossless] falls back to [Snapshot.claimed] while
-     * the decoder has not spoken, and the claim came from a stream that had
-     * stopped existing a minute earlier.
-     *
-     * @see com.music.bitchord.playback.QualityUpgrade.forgetLastSession for the
-     *   half of this that decides whether the track gets its lossless copy back
-     *   rather than merely how it is labelled.
+     * Without this the Now Playing screen can read "Lossless" over a player that
+     * has not been handed a single byte.
      */
     fun forgetLastSession() {
         generation.incrementAndGet()
         activeMediaId = null
         current.value = null
-        racingLossless.value = emptySet()
-        picked.clear()
         declared.clear()
         sources.clear()
     }

@@ -68,12 +68,6 @@ internal class ScrobblePresence(
      */
     private var discordPresenceUp = false
 
-    /** The track whose listen is open, and how long it is; null between listens. */
-    val listeningSong: Song?
-        get() = listenBrainzSong
-    val listeningDurationMs: Long?
-        get() = listenBrainzDurationMs
-
     fun observe() {
         observeListenBrainz()
         observeDiscord()
@@ -300,10 +294,8 @@ internal class ScrobblePresence(
                 AppSettings.discordStatus,
                 AppSettings.discordActivityType,
                 AppSettings.discordActivityName,
-                AppSettings.discordButton1Text,
-                AppSettings.discordButton1Visible,
-                AppSettings.discordButton2Text,
-                AppSettings.discordButton2Visible,
+                AppSettings.discordButtonText,
+                AppSettings.discordButtonVisible,
                 AppSettings.discordArtworkSource,
                 AppSettings.playbackSpeed,
             ) { it.toList() }
@@ -404,10 +396,8 @@ internal class ScrobblePresence(
                 playbackSpeed = speed,
                 useDetails = AppSettings.discordUseDetails.value,
                 status = AppSettings.discordStatus.value,
-                button1Text = AppSettings.discordButton1Text.value,
-                button1Visible = AppSettings.discordButton1Visible.value,
-                button2Text = AppSettings.discordButton2Text.value,
-                button2Visible = AppSettings.discordButton2Visible.value,
+                buttonText = AppSettings.discordButtonText.value,
+                buttonVisible = AppSettings.discordButtonVisible.value,
                 activityType = AppSettings.discordActivityType.value,
                 activityName = AppSettings.discordActivityName.value,
                 audioQuality = audioQuality,

@@ -403,7 +403,7 @@ class MainActivity : AppCompatActivity() {
         // the request already standing by the time BitChordApp first reads it.
         PlayerDeepLink.consume(intent)
         JamInviteLink.consume(intent)
-        // Likewise for a link tapped or shared from another app — see [MusicLink].
+        // Likewise for an audio file opened from another app — see [MusicLink].
         MusicLink.consume(intent)
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
@@ -1341,7 +1341,6 @@ private fun BitChordApp(
                     playbackSourceId = current?.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
-                recordOnlineQueueIntent(song)
                 showQueueNotice(context.getString(R.string.song_added_to_queue))
             }
         }
@@ -1376,7 +1375,6 @@ private fun BitChordApp(
                     playbackSourceId = current?.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
-                recordOnlineQueueIntent(song)
                 showQueueNotice(context.getString(R.string.song_will_play_next))
             }
         }
@@ -1492,18 +1490,13 @@ private fun BitChordApp(
         val session = controller ?: return@LaunchedEffect
         try {
             when (request) {
-                // A web address, from an earlier version's shortcut or a share:
-                // there is no catalogue to look it up in.
-                is LinkRequest.Track, is LinkRequest.Page ->
-                    showQueueNotice(context.getString(R.string.couldnt_open_link))
                 is LinkRequest.Search -> {
-                    val song = if (request.play) viewModel.playableFor(request.query) else null
+                    val song = viewModel.playableFor(request.query)
                     if (song != null) {
                         playAlone(song, QueueSource(searchLabel, PlaybackSourceType.SEARCH))
                     } else {
                         // "Play X" found nothing here, so the search it fell back
                         // to is a better answer than silence is.
-                        if (!request.play) viewModel.searchFor(request.query)
                         dismissPlayer()
                         navigator.clear()
                         selectedTab = TAB_SEARCH
@@ -2262,8 +2255,8 @@ private fun BitChordApp(
                                     playAlone(song.withFileUri(), QueueSource(replayLabel, PlaybackSourceType.REPLAY))
                                 },
                                 // Pushed over Replay, so back returns to it.
-                                onOpenArtist = { _, name -> openLocalPage(name, null, BrowseType.ARTIST) },
-                                onOpenAlbum = { _, title, artist, art ->
+                                onOpenArtist = { name -> openLocalPage(name, null, BrowseType.ARTIST) },
+                                onOpenAlbum = { title, artist, art ->
                                     openLocalPage(title, artist, BrowseType.ALBUM, art)
                                 },
                                 onShare = {
@@ -5637,15 +5630,6 @@ private fun openLocalFolderFor(viewModel: MainViewModel, song: Song) {
         thumbnailUrl = null,
         type = BrowseType.PLAYLIST,
     )
-}
-
-private fun recordOnlineQueueIntent(song: Song) {
-    if (song.localUri == null &&
-        !song.videoId.startsWith("content://") &&
-        !song.videoId.startsWith("file://")
-    ) {
-        com.music.bitchord.playback.SessionTasteFeedback.recordQueuedIntent(song)
-    }
 }
 
 @Composable

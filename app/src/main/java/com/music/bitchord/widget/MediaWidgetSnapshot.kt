@@ -23,9 +23,9 @@ internal data class MediaWidgetSnapshot(
      * Whether the transport should show a pause glyph.
      *
      * This tracks `player.playWhenReady`, **not** `player.isPlaying`. The
-     * difference matters more here than almost anywhere else in the app: a
-     * YouTube track has to be resolved through NewPipe before it can buffer, and
-     * that can run for seconds, all of which `isPlaying` spends false. Keyed on
+     * difference matters more here than almost anywhere else in the app: an
+     * add-on track has to be resolved before it can buffer, and that can run
+     * for seconds, all of which `isPlaying` spends false. Keyed on
      * it, a widget would answer a tap by leaving the play glyph exactly where it
      * was — the one thing that makes a control feel broken. `playWhenReady`
      * flips the instant the command lands, which is also what the media

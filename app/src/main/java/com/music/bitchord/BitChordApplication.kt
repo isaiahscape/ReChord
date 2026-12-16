@@ -165,8 +165,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // and orphan cleanup run completely off the startup critical path.
         CoroutineScope(Dispatchers.IO).launch {
             SearchHistory.init(this@BitChordApplication)
-            com.music.bitchord.data.stats.TimeOfDayTasteStore.init(this@BitChordApplication)
-            com.music.bitchord.data.stats.PersistentTasteStore.init(this@BitChordApplication)
             ArtistFacts.init(this@BitChordApplication)
             if (versionUpdated) {
                 runCatching {

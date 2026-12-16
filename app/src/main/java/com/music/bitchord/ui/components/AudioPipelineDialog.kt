@@ -1100,7 +1100,6 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
                         text = when (deduction.label) {
                             "Output cannot preserve decoded PCM precision" ->
                                 "PCM precision reduced during playback"
-                            "Loudness normalization" -> "ReplayGain"
                             else -> deduction.label
                         },
                         modifier = Modifier.weight(1f),

@@ -98,7 +98,7 @@ enum class DiscordActivityKind(val value: String, val verb: String, val label: S
  * rendered by the activity, above the tab bar and mini player, rather than
  * inside the scrolling screen where a full-screen scrim would be trapped.
  */
-enum class DiscordDialog { TOKEN, STATUS, ACTIVITY_TYPE, ACTIVITY_NAME, BUTTON_1, BUTTON_2, ARTWORK_SOURCE }
+enum class DiscordDialog { TOKEN, STATUS, ACTIVITY_TYPE, ACTIVITY_NAME, BUTTON, ARTWORK_SOURCE }
 
 private fun statusOf(value: String) =
     DiscordPresenceStatus.entries.firstOrNull { it.value == value } ?: DiscordPresenceStatus.ONLINE
@@ -205,10 +205,8 @@ fun DiscordScreen(
     val status by AppSettings.discordStatus.collectAsStateWithLifecycle()
     val activityType by AppSettings.discordActivityType.collectAsStateWithLifecycle()
     val activityName by AppSettings.discordActivityName.collectAsStateWithLifecycle()
-    val button1Text by AppSettings.discordButton1Text.collectAsStateWithLifecycle()
-    val button1Visible by AppSettings.discordButton1Visible.collectAsStateWithLifecycle()
-    val button2Text by AppSettings.discordButton2Text.collectAsStateWithLifecycle()
-    val button2Visible by AppSettings.discordButton2Visible.collectAsStateWithLifecycle()
+    val buttonText by AppSettings.discordButtonText.collectAsStateWithLifecycle()
+    val buttonVisible by AppSettings.discordButtonVisible.collectAsStateWithLifecycle()
     val infoDismissed by AppSettings.discordInfoDismissed.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
 
@@ -378,28 +376,14 @@ fun DiscordScreen(
                 ) {
                     SettingsRow(
                         icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.first_button),
-                        subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
+                        title = buttonText.ifEmpty { DiscordRPC.DEFAULT_BUTTON },
                         trailing = {
                             IosSwitch(
-                                checked = button1Visible,
-                                onCheckedChange = AppSettings::setDiscordButton1Visible,
+                                checked = buttonVisible,
+                                onCheckedChange = AppSettings::setDiscordButtonVisible,
                             )
                         },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_1) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.second_button),
-                        subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button2Visible,
-                                onCheckedChange = AppSettings::setDiscordButton2Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_2) },
+                        onClick = { onOpenDialog(DiscordDialog.BUTTON) },
                     )
                 }
             }
@@ -417,10 +401,8 @@ fun DiscordScreen(
                 verb = kindOf(activityType).localizedVerb(),
                 useDetails = useDetails,
                 audioQuality = discordAudioQualityLine(nerdStats).takeIf { showAudioQuality },
-                button1Text = button1Text,
-                button1Visible = button1Visible,
-                button2Text = button2Text,
-                button2Visible = button2Visible,
+                buttonText = buttonText,
+                buttonVisible = buttonVisible,
             )
         }
 
@@ -574,11 +556,11 @@ private fun NoticeCard(text: String, onDismiss: () -> Unit) {
 
 /**
  * The card as Discord will draw it: heading, sleeve, an optional quality line, a
- * countdown, and up to two buttons.
+ * countdown, and the button.
  *
  * Deliberately not built from our own row primitives — this is a picture of
  * another app's UI, and the only way it does its job is by looking like one.
- * The buttons work, so it doubles as a way to check the links land.
+ * The button works, so it doubles as a way to check the link lands.
  */
 @Composable
 private fun RichPresencePreview(
@@ -589,10 +571,8 @@ private fun RichPresencePreview(
     verb: String,
     useDetails: Boolean,
     audioQuality: String?,
-    button1Text: String,
-    button1Visible: Boolean,
-    button2Text: String,
-    button2Visible: Boolean,
+    buttonText: String,
+    buttonVisible: Boolean,
 ) {
     val context = LocalContext.current
     val title = song?.title ?: stringResource(R.string.widget_preview_title)
@@ -660,30 +640,11 @@ private fun RichPresencePreview(
             }
         }
 
-        val resolved = { text: String, fallback: String ->
-            val chosen = text.ifEmpty { fallback }
-            if (song != null) DiscordRPC.resolveVariables(chosen, song) else chosen
-        }
-        val trackUrl = song?.let(DiscordRPC::watchUrl)
-        if (button1Visible && (song == null || trackUrl != null)) {
+        if (buttonVisible) {
             Spacer(Modifier.height(12.dp))
             PresenceButton(
-                label = resolved(button1Text, DiscordRPC.DEFAULT_BUTTON_1),
-                enabled = trackUrl != null,
-                onClick = {
-                    trackUrl?.let { url ->
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, url.toUri()),
-                        )
-                    }
-                },
-            )
-        }
-        if (button2Visible) {
-            Spacer(Modifier.height(8.dp))
-            PresenceButton(
-                label = resolved(button2Text, DiscordRPC.DEFAULT_BUTTON_2),
-                enabled = true,
+                label = buttonText.ifEmpty { DiscordRPC.DEFAULT_BUTTON }
+                    .let { text -> if (song != null) DiscordRPC.resolveVariables(text, song) else text },
                 onClick = {
                     context.startActivity(
                         Intent(Intent.ACTION_VIEW, DiscordRPC.PROJECT_URL.toUri()),
@@ -696,20 +657,20 @@ private fun RichPresencePreview(
 
 /** Discord's flat, full-width secondary button. */
 @Composable
-private fun PresenceButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun PresenceButton(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 0.9f else 0.4f))
-            .clickable(enabled = enabled, onClick = onClick)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.9f))
+            .clickable(onClick = onClick)
             .padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (enabled) 1f else 0.5f),
+            color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -880,25 +841,18 @@ fun DiscordDialogHost(
             )
         }
 
-        DiscordDialog.BUTTON_1, DiscordDialog.BUTTON_2 -> {
-            val first = which == DiscordDialog.BUTTON_1
-            val flow = if (first) AppSettings.discordButton1Text else AppSettings.discordButton2Text
-            val current by flow.collectAsStateWithLifecycle()
+        DiscordDialog.BUTTON -> {
+            val current by AppSettings.discordButtonText.collectAsStateWithLifecycle()
             var input by remember { mutableStateOf(current) }
             TextValueAlert(
                 hazeState = hazeState,
-                title = if (first) stringResource(R.string.first_button)
-                else stringResource(R.string.second_button),
+                title = stringResource(R.string.buttons),
                 message = stringResource(R.string.discord_button_variables),
-                placeholder = if (first) DiscordRPC.DEFAULT_BUTTON_1 else DiscordRPC.DEFAULT_BUTTON_2,
+                placeholder = DiscordRPC.DEFAULT_BUTTON,
                 value = input,
                 onValueChange = { input = it },
                 onSave = {
-                    if (first) {
-                        AppSettings.setDiscordButton1Text(input.trim())
-                    } else {
-                        AppSettings.setDiscordButton2Text(input.trim())
-                    }
+                    AppSettings.setDiscordButtonText(input.trim())
                     onDismiss()
                 },
                 onDismiss = onDismiss,

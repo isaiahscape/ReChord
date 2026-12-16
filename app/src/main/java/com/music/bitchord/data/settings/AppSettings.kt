@@ -925,10 +925,8 @@ object AppSettings {
     /** Overrides the "Listening to ___" line; empty means the app's own name. */
     val discordActivityName = MutableStateFlow("")
 
-    val discordButton1Text = MutableStateFlow("")
-    val discordButton1Visible = MutableStateFlow(true)
-    val discordButton2Text = MutableStateFlow("")
-    val discordButton2Visible = MutableStateFlow(true)
+    val discordButtonText = MutableStateFlow("")
+    val discordButtonVisible = MutableStateFlow(true)
 
     /** The notice about what connecting an account actually does has been read. */
     val discordInfoDismissed = MutableStateFlow(false)
@@ -1381,10 +1379,8 @@ object AppSettings {
         discordStatus.value = prefs.getString(KEY_DISCORD_STATUS, "online").orEmpty()
         discordActivityType.value = prefs.getString(KEY_DISCORD_ACTIVITY_TYPE, "listening").orEmpty()
         discordActivityName.value = prefs.getString(KEY_DISCORD_ACTIVITY_NAME, "").orEmpty()
-        discordButton1Text.value = prefs.getString(KEY_DISCORD_BUTTON_1_TEXT, "").orEmpty()
-        discordButton1Visible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_1_VISIBLE, true)
-        discordButton2Text.value = prefs.getString(KEY_DISCORD_BUTTON_2_TEXT, "").orEmpty()
-        discordButton2Visible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_2_VISIBLE, true)
+        discordButtonText.value = prefs.getString(KEY_DISCORD_BUTTON_TEXT, "").orEmpty()
+        discordButtonVisible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_VISIBLE, true)
         discordInfoDismissed.value = prefs.getBoolean(KEY_DISCORD_INFO_DISMISSED, false)
     }
 
@@ -2392,24 +2388,14 @@ object AppSettings {
         prefs.edit().putString(KEY_DISCORD_ACTIVITY_NAME, value).apply()
     }
 
-    fun setDiscordButton1Text(value: String) {
-        discordButton1Text.value = value
-        prefs.edit().putString(KEY_DISCORD_BUTTON_1_TEXT, value).apply()
+    fun setDiscordButtonText(value: String) {
+        discordButtonText.value = value
+        prefs.edit().putString(KEY_DISCORD_BUTTON_TEXT, value).apply()
     }
 
-    fun setDiscordButton1Visible(value: Boolean) {
-        discordButton1Visible.value = value
-        prefs.edit().putBoolean(KEY_DISCORD_BUTTON_1_VISIBLE, value).apply()
-    }
-
-    fun setDiscordButton2Text(value: String) {
-        discordButton2Text.value = value
-        prefs.edit().putString(KEY_DISCORD_BUTTON_2_TEXT, value).apply()
-    }
-
-    fun setDiscordButton2Visible(value: Boolean) {
-        discordButton2Visible.value = value
-        prefs.edit().putBoolean(KEY_DISCORD_BUTTON_2_VISIBLE, value).apply()
+    fun setDiscordButtonVisible(value: Boolean) {
+        discordButtonVisible.value = value
+        prefs.edit().putBoolean(KEY_DISCORD_BUTTON_VISIBLE, value).apply()
     }
 
     fun setDiscordInfoDismissed(value: Boolean) {
@@ -3179,10 +3165,8 @@ object AppSettings {
     private const val KEY_DISCORD_STATUS = "discord_status"
     private const val KEY_DISCORD_ACTIVITY_TYPE = "discord_activity_type"
     private const val KEY_DISCORD_ACTIVITY_NAME = "discord_activity_name"
-    private const val KEY_DISCORD_BUTTON_1_TEXT = "discord_button_1_text"
-    private const val KEY_DISCORD_BUTTON_1_VISIBLE = "discord_button_1_visible"
-    private const val KEY_DISCORD_BUTTON_2_TEXT = "discord_button_2_text"
-    private const val KEY_DISCORD_BUTTON_2_VISIBLE = "discord_button_2_visible"
+    private const val KEY_DISCORD_BUTTON_TEXT = "discord_button_2_text"
+    private const val KEY_DISCORD_BUTTON_VISIBLE = "discord_button_2_visible"
     private const val KEY_DISCORD_INFO_DISMISSED = "discord_info_dismissed"
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
     private const val KEY_LIBRARY_SCROLL_STYLE = "library_scroll_style"

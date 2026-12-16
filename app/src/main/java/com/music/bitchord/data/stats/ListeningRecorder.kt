@@ -77,7 +77,6 @@ object ListeningRecorder {
         val counts = !playCounted && playedThisTrack >= threshold
         if (counts) {
             playCounted = true
-            TimeOfDayTasteStore.record(song)
             com.music.bitchord.data.LocalPlayHistory.recordCountedPlay(song)
         }
 

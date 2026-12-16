@@ -259,7 +259,7 @@ fun ListenTogetherScreen(
                 pendingServerSwitchInvite = code to targetServer
                 return@LaunchedEffect
             }
-        } else if (customServer.isNotBlank()) {
+        } else if (customServer.isNotBlank() && ListenTogether.defaultServer.isNotBlank()) {
             pendingServerSwitchInvite = code to ""
             return@LaunchedEffect
         }
@@ -531,10 +531,9 @@ fun ListenTogetherScreen(
             }
         }
 
-        // Last, and empty by default. Nobody setting up a party needs to think
-        // about an address — there is one built in — so this is where somebody
-        // running their own server comes looking, rather than the first thing
-        // everybody else has to read past.
+        // Last, because a build may name a default server, and then nobody
+        // setting up a party needs to think about an address. Without one this
+        // is where a server is entered, and creating and joining wait for it.
         //
         // A row and a dialog rather than a box sitting open on the page. An
         // address is typed once and then never again, and a field left on
@@ -550,15 +549,17 @@ fun ListenTogetherScreen(
                 icon = SfIcons.Dns,
                 title = stringResource(R.string.listen_together_custom_server),
                 subtitleContent = {
-                    Text(
-                        text = customServer.ifBlank {
-                            stringResource(R.string.listen_together_using_default)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (customServer.isNotBlank() || ListenTogether.defaultServer.isNotBlank()) {
+                        Text(
+                            text = customServer.ifBlank {
+                                stringResource(R.string.listen_together_using_default)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (customServer.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
                         ServerConnectionLine(connectionState)
@@ -653,7 +654,7 @@ private fun ServerConnectionLine(connection: ServerConnectionState) {
         ServerConnectionState.Offline -> Triple(
             SfIcons.CloudOff,
             MaterialTheme.colorScheme.error,
-            stringResource(R.string.listen_together_status_all_offline),
+            stringResource(partyServerOfflineText()),
         )
         // Nothing to say: the row above already reads "using the built-in one".
         is ServerConnectionState.DefaultOnline -> return
@@ -674,6 +675,14 @@ private fun ServerConnectionLine(connection: ServerConnectionState) {
         )
     }
 }
+
+/** Names the default server only in a build that has one. */
+internal fun partyServerOfflineText(): Int =
+    if (ListenTogether.defaultServer.isNotBlank()) {
+        R.string.listen_together_status_all_offline
+    } else {
+        R.string.listen_together_server_offline
+    }
 
 /**
  * How long the newly made party sits on screen before the invite rises over it.

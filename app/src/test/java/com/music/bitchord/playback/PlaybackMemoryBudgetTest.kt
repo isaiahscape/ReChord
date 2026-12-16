@@ -41,7 +41,7 @@ class PlaybackMemoryBudgetTest {
     }
 
     @Test
-    fun tightHeapDevicesScaleDownSessionCachesAndParseConcurrency() {
+    fun tightHeapDevicesScaleDownSessionCaches() {
         val flagship = PlaybackMemoryBudget(512L * MIB, lowRamDevice = false)
         val dap268 = PlaybackMemoryBudget(268L * MIB, lowRamDevice = false)
         val lowRam = PlaybackMemoryBudget(192L * MIB, lowRamDevice = true)
@@ -51,8 +51,6 @@ class PlaybackMemoryBudgetTest {
         assertFalse(dap268.constrained)
         assertTrue(lowRam.constrained)
         assertTrue(dap268.maxWholeTrackAnalysisSeconds < flagship.maxWholeTrackAnalysisSeconds)
-        assertTrue(dap268.playlistSnapshotCacheEntries < flagship.playlistSnapshotCacheEntries)
-        assertTrue(lowRam.playlistSnapshotCacheEntries < dap268.playlistSnapshotCacheEntries)
         assertTrue(lowRam.analysisResultCacheEntries < flagship.analysisResultCacheEntries)
     }
 

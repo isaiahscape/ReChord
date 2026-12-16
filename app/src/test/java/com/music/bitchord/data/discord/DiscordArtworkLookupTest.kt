@@ -160,17 +160,4 @@ class DiscordArtworkLookupTest {
         DiscordArtworkLookup.trimMemory()
         assertNull(DiscordArtworkLookup.getCacheForTest(key))
     }
-
-    @Test
-    fun watchUrl_onlyReturnsUrlForValidYouTubeVideoIds() {
-        val ytSong = Song(videoId = "dQw4w9WgXcQ", title = "Song", artist = "Artist", thumbnailUrl = null)
-        val localSong = Song(videoId = "content://media/external/audio/media/42", title = "Local", artist = "Artist", thumbnailUrl = null)
-        val smbSong = Song(videoId = "smb:nas/music/track.flac", title = "SMB", artist = "Artist", thumbnailUrl = null)
-        val webDavSong = Song(videoId = "webdav:https://nas/track.flac", title = "WebDAV", artist = "Artist", thumbnailUrl = null)
-
-        assertEquals("https://music.youtube.com/watch?v=dQw4w9WgXcQ", DiscordRPC.watchUrl(ytSong))
-        assertNull(DiscordRPC.watchUrl(localSong))
-        assertNull(DiscordRPC.watchUrl(smbSong))
-        assertNull(DiscordRPC.watchUrl(webDavSong))
-    }
 }

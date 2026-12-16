@@ -142,15 +142,6 @@ fun MediaController.toggleAutoplay() {
     )
 }
 
-/** Removes remaining upcoming Autoplay items by [artistKey] after a Dislike. */
-fun MediaController.pruneArtistAutoplay(artistKey: String) {
-    if (artistKey.isBlank()) return
-    sendCustomCommand(
-        SessionCommand(ACTION_PRUNE_ARTIST_AUTOPLAY, Bundle.EMPTY),
-        bundleOf(EXTRA_PRUNE_ARTIST_KEY to artistKey),
-    )
-}
-
 /**
  * Routes Shuffle through the playback service so changing its state and
  * reordering the service-owned queue happen as one operation.

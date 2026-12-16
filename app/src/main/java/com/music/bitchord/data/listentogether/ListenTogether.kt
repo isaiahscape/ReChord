@@ -363,7 +363,8 @@ object ListenTogether {
 
     /**
      * The default party server this build ships pointed at, from `LISTEN_TOGETHER_SERVER`
-     * in `local.properties` or build environment.
+     * in `local.properties` or build environment. Blank when the build names none, in which
+     * case nothing is contacted until the listener enters a server of their own.
      */
     val defaultServer: String = when (val res = parseAndNormalizeServerUrl(BuildConfig.LISTEN_TOGETHER_SERVER)) {
         is ServerUrlValidationResult.Valid -> res.normalizedUrl
@@ -372,7 +373,7 @@ object ListenTogether {
 
     /**
      * The dynamic server currently determined to be healthy and available for IDLE operations.
-     * Probes custom server first if configured; falls back to [defaultServer] if custom is down.
+     * Probes custom server first if configured; falls back to [defaultServer], when there is one, if custom is down.
      */
     private val _effectiveIdleServer = MutableStateFlow(defaultServer)
     fun effectiveIdleServerBase(): String = _effectiveIdleServer.value
@@ -527,6 +528,9 @@ object ListenTogether {
             val customProbe = probeCustom()
             if (customProbe.isOnline) {
                 normCustom to ServerConnectionState.CustomOnline(customProbe.latencyMs)
+            } else if (defaultServer.isBlank()) {
+                // Nothing to fall back on. The address is kept, so the next try still has one.
+                normCustom to ServerConnectionState.Offline
             } else {
                 val defaultProbe = probeDefault()
                 if (defaultProbe.isOnline) {
@@ -536,6 +540,8 @@ object ListenTogether {
                     defaultServer to ServerConnectionState.Offline
                 }
             }
+        } else if (defaultServer.isBlank()) {
+            "" to ServerConnectionState.Offline
         } else {
             val defaultProbe = probeDefault()
             if (defaultProbe.isOnline) {
@@ -826,7 +832,9 @@ object ListenTogether {
 
         val failure = attempt.exceptionOrNull() ?: return@withLock Result.failure(IllegalStateException("Unknown create failure"))
 
-        if (normalizeServerBase(primary) != defaultServer && isEligibleForFallback(failure)) {
+        if (defaultServer.isNotBlank() && normalizeServerBase(primary) != defaultServer &&
+            isEligibleForFallback(failure)
+        ) {
             Log.w(TAG, "createParty failed on custom server, falling back to default: ${redact(failure.message)}")
             val fallbackNormalized = resolveHttpBase(defaultServer)
             val fallbackAttempt = runCatching {
@@ -845,8 +853,8 @@ object ListenTogether {
     }
 
     private suspend fun doCreateOnServer(serverBase: String, nickname: String, maxMembers: Int): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         val membership = post(
             "$serverBase/api/parties",
             JoinRequest(
@@ -898,8 +906,8 @@ object ListenTogether {
     }
 
     private suspend fun doJoinOnServer(serverBase: String, code: String, nickname: String): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("no_secure_storage", NO_SECURE_STORAGE)
         val cleaned = code.filter { it.isLetterOrDigit() }.uppercase()
         if (cleaned.length != CODE_LENGTH) {
             throw PartyException("bad_code", "A party code is six letters or digits.")

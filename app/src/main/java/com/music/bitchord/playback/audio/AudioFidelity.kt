@@ -156,7 +156,7 @@ object AudioFidelity {
         } else {
             buildList {
                 if (inputs.loudnessActive) {
-                    add("Loudness normalization" to LOUDNESS_POINTS)
+                    add("ReplayGain" to LOUDNESS_POINTS)
                 }
                 if (inputs.equalizerActive) {
                     add("Equalizer" to EQUALIZER_POINTS)

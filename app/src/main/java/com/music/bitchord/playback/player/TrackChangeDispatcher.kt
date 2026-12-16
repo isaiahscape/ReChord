@@ -10,12 +10,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.listentogether.ListenTogether
-import com.music.bitchord.data.model.QueueTier
 import com.music.bitchord.data.stats.ListeningRecorder
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.CrossfadeController
-import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.SleepTimer
 import com.music.bitchord.playback.audio.SessionDsp
 import com.music.bitchord.playback.cache.ReadAheadController
@@ -29,7 +27,6 @@ import com.music.bitchord.playback.queue.savePlaybackState
 import com.music.bitchord.playback.queue.scheduleBoundedContextTopUp
 import com.music.bitchord.playback.queue.syncBoundedContextCursor
 import com.music.bitchord.playback.queueHistoryTrimCount
-import com.music.bitchord.playback.queueTier
 import com.music.bitchord.playback.recovery.PlaybackErrorRecovery
 import com.music.bitchord.playback.rotateExpiredHistory
 import com.music.bitchord.playback.toSong
@@ -220,32 +217,6 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
         // reached ListenBrainz's ≥50% / ≥4-minute threshold) and playing_now for
         // the new song.
         val ended = previousEnded
-        val prevSong = presence.listeningSong
-        val prevDurMs = presence.listeningDurationMs
-        if (prevSong != null) {
-            if (ended || prevPlayedMs >= 30_000L || (prevDurMs != null && prevDurMs > 0L && prevPlayedMs * 2L >= prevDurMs)) {
-                SessionTasteFeedback.recordCompletedOrLiked(prevSong)
-            } else if (
-                reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK &&
-                prevPlayedMs < SessionTasteFeedback.EARLY_SKIP_THRESHOLD_MS &&
-                prevSong.queueTier != com.music.bitchord.data.model.QueueTier.USER_QUEUE
-            ) {
-                if (SessionTasteFeedback.recordEarlySkip(prevSong)) {
-                    val cooledArtist = SessionTasteFeedback.primaryArtistKey(prevSong)
-                    if (cooledArtist.isNotBlank()) {
-                        val currentIdx = exoPlayer.currentMediaItemIndex
-                        for (i in exoPlayer.mediaItemCount - 1 downTo currentIdx + 1) {
-                            val upcoming = exoPlayer.getMediaItemAt(i).toSong()
-                            if (upcoming.queueTier == com.music.bitchord.data.model.QueueTier.AUTOPLAY &&
-                                SessionTasteFeedback.primaryArtistKey(upcoming) == cooledArtist
-                            ) {
-                                exoPlayer.removeMediaItem(i)
-                            }
-                        }
-                    }
-                }
-            }
-        }
         presence.onTrackListen(newSong, durationMs, exoPlayer.isPlaying, ended, prevPlayedMs)
 
         // The renderer is still configured for the track that just ended at
