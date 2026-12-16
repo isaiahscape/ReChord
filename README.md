@@ -11,7 +11,8 @@
   </p>
 </div>
 
-Drop the needle, shift the mood.
+<p align="center">
+Drop the needle, shift the mood.</p>
 
 ## Screenshots
 
