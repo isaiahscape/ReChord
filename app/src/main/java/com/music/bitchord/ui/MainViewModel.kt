@@ -575,6 +575,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Runs a term picked out of the recent searches. */
     fun searchFor(term: String) {
         _query.value = term
+        if (_searchSource.value == SearchSource.LIBRARY) loadLibrarySongs()
         submitSearch()
     }
 
@@ -585,7 +586,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun playableFor(term: String): Song? {
         val match = withContext(Dispatchers.Default) {
             val wanted = com.music.bitchord.data.SearchTerm(term)
-            val songs = com.music.bitchord.data.LocalLibraryIndex.songs.value
+            // Read from disk if need be: on a cold start the list is not in memory yet.
+            val songs = com.music.bitchord.data.LocalLibraryIndex.get(getApplication())
             songs.firstOrNull { it.title.equals(term, ignoreCase = true) } ?: songs.firstOrNull { it.matchesSearch(wanted) }
         }
         if (match == null) searchFor(term)

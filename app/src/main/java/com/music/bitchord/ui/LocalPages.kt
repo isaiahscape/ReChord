@@ -1,6 +1,7 @@
 package com.music.bitchord.ui
 
 import com.music.bitchord.data.LocalGroups
+import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.smb.SmbConfig
 import com.music.bitchord.data.sources.SourceRegistry
@@ -31,6 +32,13 @@ internal object LocalPages {
             LocalGroups.normalizeAlbumArtist(song.localAlbumArtist)?.takeIf { it.equals(wanted, ignoreCase = true) }
         }?.let { LocalGroups.albumArtistPageId(LIBRARY, it) }
     }
+
+    /**
+     * [name] when it has a page of its own, else the whole [credit] it was picked
+     * out of: a file tagged "A & B" is filed under that, not under A.
+     */
+    fun creditedAs(name: String, credit: String, library: List<Song> = LocalLibraryIndex.songs.value): String =
+        if (artist(name, library) == null && artist(credit, library) != null) credit else name
 
     fun album(name: String?, library: List<Song>): String? {
         val wanted = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null

@@ -91,7 +91,6 @@ class Issue39PlaybackMismatchTest {
             request = StreamRequest.Lossless,
             strictLength = true,
             requireSharedArtist = true,
-            driftSec = 2,
         )
         assertNull("30s duration drift must be rejected under strictLength", matched)
     }
@@ -116,7 +115,6 @@ class Issue39PlaybackMismatchTest {
             request = StreamRequest.Lossless,
             strictLength = true,
             requireSharedArtist = true,
-            driftSec = 2,
         )
         assertEquals("https://example.com/audio.flac", matched?.second?.url)
     }

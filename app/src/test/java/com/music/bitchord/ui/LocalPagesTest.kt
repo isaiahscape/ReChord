@@ -43,6 +43,13 @@ class LocalPagesTest {
     }
 
     @Test
+    fun `one name out of a shared credit opens the page of that credit`() {
+        assertEquals("Guest & Host", LocalPages.creditedAs("Guest", "Guest & Host", library))
+        assertEquals("Host", LocalPages.creditedAs("Host", "Guest & Host", library))
+        assertEquals("Nobody", LocalPages.creditedAs("Nobody", "Nobody & Friend", library))
+    }
+
+    @Test
     fun `an artist only credited on the album opens as an album artist`() {
         assertEquals(LocalGroups.albumArtistPageId("local:all", "Host"), LocalPages.artist("Host", library))
     }

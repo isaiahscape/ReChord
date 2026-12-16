@@ -569,6 +569,8 @@ private fun BitChordApp(
     var selectedTab by rememberSaveable(stateSaver = TabSaver) { mutableStateOf(TAB_LOCAL) }
     LaunchedEffect(selectedTab) {
         if (selectedTab == TAB_LOCAL) viewModel.refreshLocalLibraryIfConfigured()
+        // Also when Search comes back on screen without being tapped, or its list never loads.
+        if (selectedTab == TAB_SEARCH && viewModel.searchSource.value == SearchSource.LIBRARY) viewModel.loadLibrarySongs()
     }
     /**
      * Whether the player's sheet is up. The player is always a full-screen
@@ -2030,7 +2032,7 @@ private fun BitChordApp(
             // this track's cover isn't the artist's picture.
             onOpenArtist = { _, name ->
                 dismissPlayer()
-                openLocalPage(name, null, BrowseType.ARTIST)
+                openLocalPage(LocalPages.creditedAs(name, song.artist), null, BrowseType.ARTIST)
             },
             onOpenPlaybackSource = openSource@{
                 val sourceType = song.playbackSourceType ?: PlaybackSourceType.QUEUE
