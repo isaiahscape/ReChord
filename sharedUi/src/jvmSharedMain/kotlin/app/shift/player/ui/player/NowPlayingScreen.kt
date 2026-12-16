@@ -1940,7 +1940,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     val onVolumeChange: (Float) -> Unit = volume::drag
     val onVolumeChangeFinished: () -> Unit = volume::release
 
-    // Lyrics, output and queue, with the output name under them — the row both
+    // The next song, lyrics and output — the row both
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val openLayoutPicker = onOpenLayoutPicker?.takeIf { !lyricsOpen && !queueOpen }?.let { open ->
@@ -1962,20 +1962,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onAddToPlaylist = { onQueueAddAllToPlaylist(listOf(song)) },
             compactToFit = compactToFit,
         )
-        if (!(sideways && !largeWindow)) {
-            Spacer(Modifier.height(if (compactPortrait) 8.dp else 18.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth().height(20.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                OutputCaption(
-                    accountName = accountName,
-                    onOpenOutput = openAudioOutput,
-                    onOpenMembers = openListenTogetherMembers,
-                    isPlaying = isPlaying,
-                )
-            }
-        }
     }
 
     // The drawers and dialogs the player raises over itself. Mounted beside
@@ -1992,9 +1978,10 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     showAudioPipeline = true
                 },
                 onOpenCast = { showCast = true },
+                // In a party the question is who is in it; its page is one tap further.
                 onListenTogether = {
                     showAudioOutput = false
-                    onListenTogether()
+                    if (PlayerPlatform.host.party.value.inParty) openListenTogetherMembers() else onListenTogether()
                 },
                 castAllowed = song.localUri == null &&
                     !song.videoId.startsWith("content://") &&

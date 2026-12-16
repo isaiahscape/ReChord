@@ -32,8 +32,6 @@
     <string name="listen_together_away">離席中 — 枠は確保されています</string>
     <string name="listen_together_host">ホスト</string>
     <string name="listen_together_in_party">パーティー中 · %1$s</string>
-    <string name="listen_together_jam">%1$s のジャム</string>
-    <string name="listen_together_jam_unnamed">一緒に聴いています</string>
     <string name="listen_together_manage">管理</string>
     <string name="listen_together_you">あなた</string>
     <string name="mixing">ミキシング</string>

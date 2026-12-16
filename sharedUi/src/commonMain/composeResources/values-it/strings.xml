@@ -32,8 +32,6 @@
     <string name="listen_together_away">Assente — il posto è tenuto</string>
     <string name="listen_together_host">Host</string>
     <string name="listen_together_in_party">In un party · %1$s</string>
-    <string name="listen_together_jam">Jam di %1$s</string>
-    <string name="listen_together_jam_unnamed">Ascolto insieme</string>
     <string name="listen_together_manage">Gestisci</string>
     <string name="listen_together_you">Tu</string>
     <string name="mixing">Mixaggio</string>

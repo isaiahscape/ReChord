@@ -32,8 +32,6 @@
     <string name="listen_together_away">Отошёл — место сохранено</string>
     <string name="listen_together_host">Хост</string>
     <string name="listen_together_in_party">В вечеринке · %1$s</string>
-    <string name="listen_together_jam">Джем %1$s</string>
-    <string name="listen_together_jam_unnamed">Слушаем вместе</string>
     <string name="listen_together_manage">Управление</string>
     <string name="listen_together_you">Вы</string>
     <string name="mixing">Сведение</string>

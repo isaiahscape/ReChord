@@ -125,7 +125,6 @@ import app.shift.player.ui.icons.ShiftIcons
 import dev.chrisbanes.haze.HazeState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.NerdStats
-import app.shift.player.data.listentogether.PartyMember
 import app.shift.player.data.settings.TrackAnalysisState
 import app.shift.player.data.model.Song
 import java.util.Locale
@@ -1270,7 +1269,7 @@ private fun PillSegment(
 
 /** "USB Bit-Perfect - DAC" and its lesser forms; the path alone for a nameless DAC. */
 @Composable
-private fun usbCaption(usb: UsbOutputUi): String {
+internal fun usbCaption(usb: UsbOutputUi): String {
     val named = usb.deviceName.isNotBlank()
     return when (usb.path) {
         UsbPath.BITPERFECT -> if (named) {
@@ -1292,95 +1291,10 @@ private fun usbCaption(usb: UsbOutputUi): String {
 }
 
 /**
- * The line under the transport: normally the output, and the party's name
- * whenever there is one.
- *
- * A party overrides the output rather than sitting beside it because the two
- * are not the same kind of fact. "Kushagra's Phone" answers which speaker in
- * this room; once there are four devices playing the same song, the room is no
- * longer what the listener is checking. The tap follows the label — whichever
- * one is on screen is the thing it opens.
- */
-@Composable
-internal fun OutputCaption(
-    accountName: String?,
-    onOpenOutput: () -> Unit,
-    /** Who's in it, before the settings page — see [ListenTogetherMembersSheet]. */
-    onOpenMembers: () -> Unit,
-    isPlaying: Boolean = true,
-) {
-    val badge = rememberPartyBadge()
-    val outputName = rememberAudioOutputName(accountName)
-    val outputFormat by PlayerPlatform.host.outputFormat.collectAsStateWithLifecycle()
-    // The shine means one thing: the DAC has this track to itself, bit-perfect
-    // or at the most the DAC can take. Anything weaker — a hi-res stream on a
-    // float-capable route — still passes through Android's mixer, which may
-    // resample it, so it no longer earns the same mark.
-    // The host's first name, exactly as the output line already shortens the
-    // account's — "Kushagra's Jam" alongside "Kushagra's Phone".
-    val jamName = badge.hostFirstName
-        ?.let { stringResource(Res.string.listen_together_jam, it) }
-        ?: stringResource(Res.string.listen_together_jam_unnamed)
-    val usb = outputFormat.usb
-    val caption = if (usb == null) outputName else usbCaption(usb)
-    // A USB line wears the shine only where its wording earns it.
-    val shines = if (usb == null) {
-        outputFormat.bitPerfect || outputFormat.dacLimited
-    } else {
-        usb.path == UsbPath.BITPERFECT || (usb.path == UsbPath.DIRECT && outputFormat.dacLimited)
-    }
-    val captionModifier = Modifier
-        // A DAC's name follows the path, so a USB line gets more room.
-        .fillMaxWidth(if (usb != null && !badge.inParty) 0.85f else 0.65f)
-        .clickable { if (badge.inParty) onOpenMembers() else onOpenOutput() }
-    if (!badge.inParty && shines) {
-        ShimmerText(
-            text = caption,
-            active = isPlaying,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            ),
-            modifier = captionModifier,
-        )
-    } else {
-        Text(
-            text = if (badge.inParty) jamName else caption,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-            color = LocalPlayerAccent.current.copy(alpha = 0.65f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = captionModifier,
-        )
-    }
-}
-
-/** The party fields used by the player caption. */
-private data class PartyBadge(
-    val inParty: Boolean,
-    val members: Int,
-    val hostFirstName: String?,
-)
-
-private fun PartyUi.badge(): PartyBadge = PartyBadge(
-    inParty = inParty,
-    members = members.size,
-    hostFirstName = members.firstOrNull(PartyMember::isHost)
-        ?.displayName
-        ?.trim()
-        ?.split(Regex("\\s+"))
-        ?.firstOrNull()
-        ?.takeIf { it.isNotBlank() },
-)
-
-/**
  * Whether the host has taken control of the party this device is listening in.
  *
- * Same `distinctUntilChanged` treatment as [rememberPartyBadge], and for the
- * same reason: this answer changes about twice a party, while the state it is
- * read from is replaced every few seconds.
+ * `distinctUntilChanged` because this answer changes about twice a party, while
+ * the state it is read from is replaced every few seconds.
  *
  * @see ListenTogether.State.controlsLocked
  */
@@ -1391,23 +1305,6 @@ internal fun rememberControlsLocked(): Boolean {
     }
     return locked
         .collectAsStateWithLifecycle(initialValue = PlayerPlatform.host.party.value.controlsLocked)
-        .value
-}
-
-/**
- * [PartyBadge] as it changes, and only when it actually does.
- *
- * `distinctUntilChanged` is the point of this: the party's own state is
- * replaced on every heartbeat and every position report, none of which move any
- * of these three fields.
- */
-@Composable
-private fun rememberPartyBadge(): PartyBadge {
-    val badges = remember {
-        PlayerPlatform.host.party.map { it.badge() }.distinctUntilChanged()
-    }
-    return badges
-        .collectAsStateWithLifecycle(initialValue = PlayerPlatform.host.party.value.badge())
         .value
 }
 
@@ -1945,9 +1842,7 @@ private fun LosslessLabel(
  * rather than assumed, so the sweep always clears the word fully at both
  * ends instead of being sized for whatever length happened to be typical.
  *
- * [style] and [baseAlpha] default to the quality badge's own look; the output
- * caption under the transport passes its own so the same sweep can run across
- * a differently-sized, centred line without the badge's styling leaking in.
+ * [style] and [baseAlpha] default to the quality badge's own look.
  */
 @Composable
 private fun ShimmerText(
