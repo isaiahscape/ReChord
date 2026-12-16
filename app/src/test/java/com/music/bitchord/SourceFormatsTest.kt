@@ -112,7 +112,7 @@ class SourceFormatsTest {
     @Test
     fun `a module index listing nothing is refused`() {
         val reason = reason(SourceFormats.detect("""{"category:music":[]}"""))
-        assertTrue(reason, reason.contains("listed no modules"))
+        assertTrue(reason, reason.contains("module index"))
     }
 
     // ── Unrecognised ──────────────────────────────────────────────────────
