@@ -322,9 +322,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
 import com.music.bitchord.ui.components.MiniPlayerPull
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionOnScreen
 import com.music.bitchord.ui.player.LocalPlayerDock
 import com.music.bitchord.ui.player.PlayerDock
+import com.music.bitchord.ui.player.growFromMiniBar
 import com.music.bitchord.ui.screens.DetailScreen
 import com.music.bitchord.ui.screens.sortedForDetail
 import com.music.bitchord.ui.screens.songSortForBrowseId
@@ -3435,12 +3438,8 @@ private fun BitChordApp(
                             }
                         }
                         .guardSheetFromContentTouches(nowPlayingSheetState, nowPlayingSheetState::requireOffset)
-                        // The sheet fills the window, so its height is the
-                        // whole of its travel: hidden sits that far down.
-                        .onSizeChanged {
-                            playerDock.sheetTravel = it.height.toFloat()
-                            playerSheetMotion.laidOut = true
-                        },
+                        .onPlayerSheetLaidOut(playerDock, playerSheetMotion)
+                        .growFromMiniBar(activeDock),
                 ) {
                     Box(if (reduceDynamicBlur) Modifier else Modifier.hazeSource(playerMenuHaze)) {
                         CompositionLocalProvider(LocalPlayerDock provides activeDock) {
@@ -5206,6 +5205,21 @@ private fun PlayerThemeIf(overPlayer: Boolean, content: @Composable () -> Unit) 
     val fromPlayer = remember { overPlayer }
     if (fromPlayer) PlayerTheme(content) else content()
 }
+
+/**
+ * Tells the [dock] how tall the player is and where it would stand fully open,
+ * which is where it is now less the offset that put it there. Measured once for
+ * each height: asked on every frame of the travel, rounding would move it by a pixel.
+ */
+private fun Modifier.onPlayerSheetLaidOut(dock: PlayerDock, motion: PlayerSheetMotion): Modifier =
+    onGloballyPositioned { coordinates ->
+        val at = motion.position()
+        val height = coordinates.size.height.toFloat()
+        if (at.isNaN() || (motion.laidOut && dock.sheetHeight == height)) return@onGloballyPositioned
+        dock.sheetHeight = height
+        dock.sheetOrigin = coordinates.positionOnScreen() - Offset(0f, at.toInt().toFloat())
+        motion.laidOut = true
+    }
 
 /** Off, the whole queue, this song: Now Playing's button and the song menu's. */
 private fun Player.cycleRepeat() {

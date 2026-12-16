@@ -31,6 +31,14 @@ import kotlin.math.abs
  */
 private const val SLIDE_STIFFNESS = 195f
 
+/**
+ * The same for a player growing out of the mini player and back into it: less
+ * of the screen to cross, and a surface that opens rather than a page that
+ * slides, so it is quicker, and quicker still to get out of the way.
+ */
+private const val GROW_STIFFNESS = 380f
+private const val SHRINK_STIFFNESS = 520f
+
 /** Close enough to stop, in pixels — rather than a spring's whole long tail. */
 private const val SLIDE_SETTLED_PX = 0.5f
 
@@ -193,7 +201,9 @@ class PlayerSheetMotion(
             withTimeoutOrNull(LAYOUT_WAIT_MS) {
                 snapshotFlow { laidOut && (!dock.hasMiniArt() || dock.attached) }.first { it }
             }
-            slide(from = travel, to = 0f)
+            // From where the mini player really is: until the sheet was laid out
+            // its place in the window was a guess.
+            slide(from = travel(), to = 0f)
             held = Float.NaN
         }
     }
@@ -268,6 +278,7 @@ class PlayerSheetMotion(
         settle = scope.launch {
             slide(from = from, to = travel(), velocity = velocity.coerceAtLeast(0f))
             dismissQuietly()
+            dock.reportLanding()
         }
     }
 
@@ -313,7 +324,12 @@ class PlayerSheetMotion(
             // carries on as it was moving and then settles — a flick fast,
             // a slow pull gently.
             slide(from = from, to = if (open) 0f else travel, velocity = speed)
-            if (open) held = Float.NaN else dismissQuietly()
+            if (open) {
+                held = Float.NaN
+            } else {
+                dismissQuietly()
+                dock.reportLanding()
+            }
         }
     }
 
@@ -338,7 +354,11 @@ class PlayerSheetMotion(
             initialVelocity = velocity,
             animationSpec = spring(
                 dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = SLIDE_STIFFNESS,
+                stiffness = when {
+                    !dock.grows -> SLIDE_STIFFNESS
+                    to > from -> SHRINK_STIFFNESS
+                    else -> GROW_STIFFNESS
+                },
                 visibilityThreshold = SLIDE_SETTLED_PX,
             ),
         ) { value, _ ->

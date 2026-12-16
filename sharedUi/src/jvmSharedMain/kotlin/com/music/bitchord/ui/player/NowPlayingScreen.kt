@@ -3126,6 +3126,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         fun dockRide(sleeve: Rect, mini: Rect): Float {
                             val travel = dock?.sheetTravel ?: return 0f
                             if (travel <= 0f) return 0f
+                            // A mini player that grows takes its cover along with it,
+                            // so the artwork has no mark of its own to overshoot.
+                            if (dock.grows) return 1f
                             // The cover's distance below where the sleeve sits with the
                             // sheet fully open, as a share of the sheet's travel.
                             return ((mini.top + dockFrame.offset - sleeve.top) / travel).coerceIn(0f, 1f)

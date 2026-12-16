@@ -216,6 +216,8 @@ internal fun Modifier.miniPlayerGestures(
     /** Listening in a party whose host holds the controls. Swipes say so instead of skipping. */
     locked: Boolean = false,
     onBlocked: () -> Unit = {},
+    /** False for a bar that grows into the player: what rises under the finger is the player then. */
+    lifts: Boolean = true,
 ): Modifier {
     // Playback state updates can recompose the bar while a finger is down.
     // Keep the gesture coroutine alive through those updates while still
@@ -225,6 +227,7 @@ internal fun Modifier.miniPlayerGestures(
     val currentOnPrevious by rememberUpdatedState(onPrevious)
     val currentLocked by rememberUpdatedState(locked)
     val currentOnBlocked by rememberUpdatedState(onBlocked)
+    val currentLifts by rememberUpdatedState(lifts)
     val scope = rememberCoroutineScope()
     // Read at draw only, in the layer below: a pull moves the bar without
     // recomposing it.
@@ -292,7 +295,7 @@ internal fun Modifier.miniPlayerGestures(
                 tracker.addPointerInputChange(change)
                 pulled -= delta
                 target.drag(delta)
-                lift.floatValue = pullLift(pulled, liftEase)
+                if (currentLifts) lift.floatValue = pullLift(pulled, liftEase)
             }
             target.release(
                 if (finished) tracker.calculateVelocity().y.coerceIn(-maxVelocity, maxVelocity) else 0f,

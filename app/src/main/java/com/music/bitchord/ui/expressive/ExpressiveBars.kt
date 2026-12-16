@@ -1,6 +1,8 @@
 package com.music.bitchord.ui.expressive
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -30,6 +32,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -51,6 +55,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -326,9 +332,42 @@ private fun NavigationTab(
     }
 }
 
-private val MINI_SHAPE = RoundedCornerShape(34.dp)
+private val MINI_CORNER = 34.dp
+private val MINI_SHAPE = RoundedCornerShape(MINI_CORNER)
 private val MINI_ART = 46.dp
 private val MINI_ART_CORNER = 14.dp
+
+/**
+ * The mini player as what the player grows out of and shrinks back into: says
+ * where it is and in what [color], and gives a little as the player lands in it.
+ */
+@Composable
+private fun Modifier.playerDockBar(dock: PlayerDock?, color: () -> Color): Modifier {
+    if (dock == null) return this
+    val placed = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val give = remember { Animatable(1f) }
+    DisposableEffect(dock) {
+        onDispose { placed[0]?.let(dock::releaseMiniBar) }
+    }
+    val before = remember(dock) { dock.landings }
+    LaunchedEffect(dock.landings) {
+        if (dock.landings == before) return@LaunchedEffect
+        // Pushed rather than set to a size, so it leaves from where the player left it.
+        give.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 520f), initialVelocity = LANDING_PUSH)
+    }
+    return this
+        .onGloballyPositioned { coordinates ->
+            placed[0] = coordinates
+            dock.reportMiniBar(coordinates, MINI_CORNER, color)
+        }
+        .graphicsLayer {
+            scaleX = give.value
+            scaleY = give.value
+        }
+}
+
+/** How hard the player lands in the bar, in its own sizes a second: a dip of about two hundredths. */
+private const val LANDING_PUSH = -0.8f
 
 /** The song playing now: tap or pull it up for the player, swipe it for the next song. */
 @Composable
@@ -362,7 +401,9 @@ private fun ExpressiveMiniPlayer(
                 },
                 locked = mini.locked,
                 onBlocked = mini.onBlocked,
+                lifts = mini.dock == null,
             )
+            .playerDockBar(mini.dock) { colorState.value.mini }
             .barSurface(MINI_SHAPE) { colorState.value.mini }
             .clickable(onClick = mini.onExpand)
             .padding(start = 11.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
