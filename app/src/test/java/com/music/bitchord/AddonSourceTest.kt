@@ -174,7 +174,7 @@ class AddonSourceTest {
         route("/stream/t1", json("""{"url":"https://cdn/a.flac"}"""))
         val source = source()
         assertTrue(source.health() is SourceHealth.Ok)
-        assertEquals(1, source.search("S", 10, false, null).size)
+        assertEquals(1, source.search("S", 10, null).size)
         assertNotNull(source.stream("t1", StreamRequest.Lossless))
         val sent = synchronized(seen) { seen.toList() }
         assertTrue(sent.none { it.getHeader("X-BitChord-Token") != null })
@@ -187,7 +187,7 @@ class AddonSourceTest {
         route("/manifest.json", manifest())
         route("/search", MockResponse().setResponseCode(401)
             .setHeader("WWW-Authenticate", """BitChord realm="bitchord-addons" """))
-        val result = source().search("S", 10, false, null)
+        val result = source().search("S", 10, null)
         assertTrue(result.isEmpty())
         val sent = synchronized(seen) { seen.filter { it.requestUrl?.encodedPath == "/search" } }
         assertEquals(1, sent.size)
