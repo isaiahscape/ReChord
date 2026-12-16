@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: check-${{ github.workflow }}-${{ github.ref }}
+  group: check-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -68,3 +68,49 @@ jobs:
             sharedUi/build/reports/tests/
             app/build/reports/tests/
           if-no-files-found: ignore
+
+  # Started by hand (Run workflow): it builds a whole debug APK, which the unit
+  # tests above don't have, so there DexRegisterBudgetTest skips itself.
+  register-budget:
+    name: DEX register budget
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache ARM64 native C++ build outputs
+        uses: actions/cache@v4
+        with:
+          path: app/.cxx
+          key: budget-cxx-arm64-${{ hashFiles('app/src/main/cpp/**', 'native/**', 'app/build.gradle.kts') }}
+          restore-keys: |
+            budget-cxx-arm64-
+
+      - name: Install Android NDK
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --install "ndk;27.0.12077973"
+
+      - run: touch local.properties && chmod +x gradlew
+
+      - name: Build the debug APK and measure it
+        run: |
+          ./gradlew :app:assembleDevDebug -PbitchordArm64Only=true -Pbitchord.bundleWear=false \
+            --build-cache --max-workers=3
+          ./gradlew :app:testDevDebugUnitTest --tests "com.music.bitchord.DexRegisterBudgetTest" \
+            --build-cache --max-workers=3
+
+      - name: Fail if the test skipped itself
+        run: |
+          report=app/build/test-results/testDevDebugUnitTest/TEST-com.music.bitchord.DexRegisterBudgetTest.xml
+          head -n 3 "$report"
+          grep -q 'skipped="0"' "$report"

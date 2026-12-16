@@ -59,18 +59,6 @@ fun ExpressiveTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-/** Expressive springs for a part that has to have them wherever it is drawn, such as the song menu over the player. */
-@Composable
-fun ExpressiveMotion(content: @Composable () -> Unit) {
-    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    MaterialTheme(
-        motionScheme = if (reduceAnimation) StillMotionScheme else MotionScheme.expressive(),
-        shapes = ExpressiveShapes,
-        typography = ExpressiveTypography,
-        content = content,
-    )
-}
-
 /** Android 12's colours off the wallpaper, or null before it. A new wallpaper restarts the activity. */
 @Composable
 private fun wallpaperColors(dark: Boolean): ColorScheme? {

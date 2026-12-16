@@ -1,19 +1,15 @@
 package com.music.bitchord.ui.components
 
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,21 +33,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.player.PlayerBackHandler
-import com.music.bitchord.ui.player.additiveChrome
+import com.music.bitchord.ui.expressive.ExpressiveMenuPopover
+import com.music.bitchord.ui.expressive.MenuMotion
+import com.music.bitchord.ui.expressive.MenuPanel
+import com.music.bitchord.ui.expressive.rememberMenuStill
+import com.music.bitchord.ui.expressive.swallowTouches
+import com.music.bitchord.ui.theme.CoverColors
 import com.music.bitchord.ui.utils.containSheetGestures
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -67,7 +66,7 @@ import kotlin.math.roundToInt
  * frosted plate so it reads as picked up rather than pasted over the blur.
  *
  * Only a hold opens this. The ⋮ opens the same actions hung off itself instead
- * (see [IosMenuPopover]) — the button is already where the finger is, while a
+ * (see [ExpressiveMenuPopover]) — the button is already where the finger is, while a
  * hold on the item itself is a gesture about *that item*, answered by lifting
  * it. The ⋮ is left out of the lifted picture: see [leftOutOfHeldPicture].
  *
@@ -82,7 +81,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
-fun <T : Any> HeldContextMenu(
+internal fun <T : Any> HeldContextMenu(
     item: T?,
     held: HeldItem?,
     hazeState: HazeState,
@@ -92,6 +91,8 @@ fun <T : Any> HeldContextMenu(
     inPlayerSheet: Boolean = false,
     /** Optional controls-free rendering; all other origins keep their captured picture. */
     preview: (@Composable (T) -> Unit)? = null,
+    /** What the menu's panel is painted in: the colours of the item's own cover. */
+    colors: @Composable (T) -> State<CoverColors>,
     actions: @Composable (T) -> Unit,
 ) {
     val requested = if (item != null && held != null) item to held else null
@@ -107,14 +108,7 @@ fun <T : Any> HeldContextMenu(
     val (menuItem, heldItem) = shown
     val open = requested != null
 
-    val context = LocalContext.current
-    val appReduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val systemAnimationsOff = remember(context) {
-        runCatching {
-            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-        }.getOrDefault(false)
-    }
-    val reduceMotion = appReduceAnimation || systemAnimationsOff
+    val reduceMotion = rememberMenuStill()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
 
     val progress = remember { Animatable(0f) }
@@ -125,9 +119,8 @@ fun <T : Any> HeldContextMenu(
                 if (reduceMotion) {
                     tween(durationMillis = 140, easing = LinearEasing)
                 } else {
-                    // Under-damped on purpose: the small overshoot is the "pop"
-                    // of the item coming off the page.
-                    spring(dampingRatio = 0.72f, stiffness = 420f)
+                    // The small overshoot is the "pop" of the item coming off the page.
+                    MenuMotion.defaultSpatialSpec()
                 },
             )
         } else {
@@ -146,13 +139,11 @@ fun <T : Any> HeldContextMenu(
     }
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     // Plain white or black at half strength, so the blur shows through as
     // frost rather than the surface greys reading as a flat slab over it. With
     // no blur behind there is nothing for that to frost, so the plate firms up
     // to stay legible over the bare scrim.
     val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 0.85f else 0.5f)
-    val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
     // The scrim does less work when the blur is there to push the page back,
     // and more when it is the only thing doing it.
     val scrimColor = when {
@@ -178,7 +169,7 @@ fun <T : Any> HeldContextMenu(
             .then(if (inPlayerSheet) Modifier.containSheetGestures() else Modifier)
             // Once it is on its way out nothing on it answers any more — a
             // second tap on a row mid-exit would run its action twice.
-            .then(if (open) Modifier else Modifier.pointerInput(Unit) { swallowAll() }),
+            .then(if (open) Modifier else Modifier.swallowTouches()),
         content = {
             // The page, pushed back. One alpha fades the whole of it rather
             // than a blur radius being animated per frame.
@@ -215,7 +206,6 @@ fun <T : Any> HeldContextMenu(
                     .pointerInput(Unit) {}
                     .clip(cardShape)
                     .background(plate)
-                    .border(0.5.dp, hairline, cardShape)
                     .then(
                         if (onPreviewClick != null) {
                             Modifier.clickable(enabled = open) { onPreviewClick(menuItem) }
@@ -237,20 +227,7 @@ fun <T : Any> HeldContextMenu(
                     )
                 }
             }
-            Column(
-                Modifier
-                    // Taps between rows land on the menu, not the scrim under it.
-                    .pointerInput(Unit) {}
-                    // The same frosted plate the held item sits on, so the
-                    // item and its menu read as one thing lifted off the page.
-                    .iosMenuPanel(fillOverride = plate, rimOverride = hairline)
-                    .padding(vertical = 8.dp),
-            ) {
-                // Added onto the plate, on a dark one only: see [IosMenuPopover].
-                Column(Modifier.additiveChrome(dark && !plain)) {
-                    actions(menuItem)
-                }
-            }
+            MenuPanel(colors = { colors(menuItem) }, header = false) { actions(menuItem) }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -275,7 +252,7 @@ fun <T : Any> HeldContextMenu(
         val visualW = plateW * liftScale
         val visualH = plateH * liftScale
 
-        val menuWidth = (width - margin * 2).coerceAtMost(IosMenuWidth.roundToPx()).coerceAtLeast(0)
+        val menuWidth = (width - margin * 2).coerceAtMost(HELD_MENU_WIDTH.roundToPx()).coerceAtLeast(0)
         val menuMaxHeight = (bottom - top - visualH.roundToInt() - gap).coerceAtLeast(0)
         val menu = measurables[2].measure(
             Constraints(minWidth = menuWidth, maxWidth = menuWidth, maxHeight = menuMaxHeight),
@@ -364,10 +341,5 @@ fun <T : Any> HeldContextMenu(
 
 private val CARD_RADIUS = 20.dp
 
-private suspend fun PointerInputScope.swallowAll() {
-    awaitPointerEventScope {
-        while (true) {
-            awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-        }
-    }
-}
+/** Narrower than a menu off a button, so it still reads as hanging from the item. */
+private val HELD_MENU_WIDTH = 300.dp

@@ -95,6 +95,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -236,8 +237,10 @@ import com.music.bitchord.ui.components.ReorderPlaylistPage
 import com.music.bitchord.ui.components.LongPressOrigin
 import com.music.bitchord.ui.components.MenuAnchor
 import com.music.bitchord.ui.components.menuAnchor
-import com.music.bitchord.ui.components.IosMenuPopover
 import com.music.bitchord.ui.components.SongActionsMenu
+import com.music.bitchord.ui.expressive.ExpressiveMenuPopover
+import com.music.bitchord.ui.expressive.PlayerQuickActions
+import com.music.bitchord.ui.expressive.rememberCoverColors
 import com.music.bitchord.ui.components.HeldContextMenu
 import com.music.bitchord.ui.components.HeldItem
 import com.music.bitchord.playback.rememberMediaController
@@ -263,8 +266,6 @@ import com.music.bitchord.ui.components.LocalLiquidGlassEnabled
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.layerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import com.music.bitchord.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
-import com.music.bitchord.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceRegistry
@@ -684,22 +685,8 @@ private fun BitChordApp(
      * which is what the ⋮ on the very same row opens.
      */
     var songMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
-    /** The ⋮ or ⋯ the track menu was opened from, for [IosMenuPopover] to hang off. */
+    /** The ⋮ or ⋯ the track menu was opened from, for [ExpressiveMenuPopover] to hang off. */
     var songMenuAnchor by remember { mutableStateOf<Rect?>(null) }
-    /**
-     * A still of the player for its ⋯ menu to blur — see the player's sheet
-     * below. Up here so the tap that opens the menu can ask for it: asked any
-     * later, the picture is read back on a frame of the menu's spring.
-     */
-    val playerBackdrop = rememberSnapshotBackdrop()
-    /**
-     * The same for a ⋮ or ⋯ menu over a page: a still of everything under it —
-     * the page, its bars, the mini player — blurred under the panel. The
-     * page's live haze, under a panel growing on a spring, was re-cut and
-     * rescaled with it on every frame: the blur swam against the panel's
-     * growth, and the whole page was rendered again for it each time.
-     */
-    val pageBackdrop = rememberSnapshotBackdrop()
     /** Holding a row anywhere but the player — the menu without the player's rows. */
     val openSongMenu: (Song) -> Unit = { song ->
         menuFromPlayer = false
@@ -1932,18 +1919,7 @@ private fun BitChordApp(
             // the toggle on that side prevents the UI from changing the icon
             // before its asynchronous reorder command has actually landed.
             onToggleShuffle = { controller?.toggleShuffle() },
-            onCycleRepeat = {
-                controller?.let {
-                    val next = when (it.repeatMode) {
-                        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                        Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                        else -> Player.REPEAT_MODE_OFF
-                    }
-                    // Persist the new repeat mode so it survives app restarts.
-                    AppSettings.setRepeatMode(next)
-                    it.repeatMode = next
-                }
-            },
+            onCycleRepeat = { controller?.cycleRepeat() },
             onJumpTo = { index ->
                 controller?.let { c ->
                     // The session applies the jump plan to its own player (see
@@ -2004,7 +1980,6 @@ private fun BitChordApp(
                 songMenuOrigin = LongPressOrigin.consume()
                 songMenuAnchor = MenuAnchor.consume()
                 songActions = queueSong
-                if (!AppSettings.reduceDynamicBlur.value) playerBackdrop.capture()
             },
             onOpenMenu = {
                 menuFromQueue = false
@@ -2012,9 +1987,6 @@ private fun BitChordApp(
                 songMenuOrigin = null
                 songMenuAnchor = MenuAnchor.consume()
                 songActions = song
-                // Taken on the frame the menu opens on, which is long anyway,
-                // rather than on one of its spring's.
-                if (!AppSettings.reduceDynamicBlur.value) playerBackdrop.capture()
             },
             // Pushed over whatever page is under the player, so back from it
             // returns there.
@@ -2147,15 +2119,7 @@ private fun BitChordApp(
         // the feed, the frosted bars, the tab row — becomes the left half of
         // a row, and the player is the right. Off a tablet the row has the
         // one child it always had and changes nothing.
-        //
-        // Everything a page's menu floats over, and so what [pageBackdrop]
-        // takes its still of; the menus themselves are drawn outside it. On the
-        // window's background, which the pages don't paint: see `paintBackdrop`.
-        Row(
-            Modifier
-                .fillMaxSize()
-                .snapshotBackdropSource(pageBackdrop, floor = MaterialTheme.colorScheme.background),
-        ) {
+        Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 val floatingBarsHeight = remember { mutableIntStateOf(0) }
                 // Reuse the captured nav glass while the destination crossfades.
@@ -3100,24 +3064,6 @@ private fun BitChordApp(
 
         val playerRaised = showNowPlaying && playerSong != null
 
-        // ---- The page's still, for a menu hung over it ----
-        // Taken as a ⋮ or ⋯ menu opens over a page, let go once it has played
-        // its way out — see [pageBackdrop]. Read in a scope of its own, as
-        // the menus are below, so a menu opening recomposes only this.
-        Isolated {
-            val pageMenuUp =
-                (songActions != null && songMenuOrigin == null && !(menuFromPlayer && playerRaised)) ||
-                    (browseActions != null && browseMenuOrigin == null && !browseRenameInSheet)
-            LaunchedEffect(pageMenuUp, reduceDynamicBlur) {
-                if (pageMenuUp && !reduceDynamicBlur && isGlassSupported()) {
-                    pageBackdrop.capture()
-                } else {
-                    delay(SNAPSHOT_RELEASE_DELAY_MS)
-                    pageBackdrop.release()
-                }
-            }
-        }
-
         // ---- Long-press track actions ----
         // One body for every frame the track menu comes in: the panel hung off
         // a ⋮ or the player's ⋯, and the one a held row lifts into. Every
@@ -3275,7 +3221,25 @@ private fun BitChordApp(
                 onOpenArtist = { id ->
                     openPage(id, song.artist, context.getString(R.string.artist), BrowseType.ARTIST)
                 },
-                showSleepTimer = fromPlayer && !fromQueue,
+                quick = if (fromPlayer && !fromQueue) {
+                    PlayerQuickActions(
+                        onCycleRepeat = { controller?.cycleRepeat() },
+                        onToggleShuffle = { controller?.toggleShuffle() },
+                        // The popup lives in the player, so the menu only has to close
+                        // and ask for it; it lays the next transition out on its own.
+                        onAutomixOverview = if (automixOn) {
+                            {
+                                songActions = null
+                                MixViewRequest.open = true
+                            }
+                        } else {
+                            null
+                        },
+                        locked = controlsLocked,
+                    )
+                } else {
+                    null
+                },
                 onNowPlayingLayout = if (fromPlayer) {
                     { songActions = null; showPlayerLayouts = true }
                 } else null,
@@ -3307,16 +3271,6 @@ private fun BitChordApp(
                     {
                         songActions = null
                         showLyricsOffset = true
-                    }
-                } else {
-                    null
-                },
-                // The popup lives in the player, so the menu only has to close
-                // and ask for it; it lays the next transition out on its own.
-                onAutomixOverview = if (fromPlayer && !fromQueue && automixOn) {
-                    {
-                        songActions = null
-                        MixViewRequest.open = true
                     }
                 } else {
                     null
@@ -3493,38 +3447,16 @@ private fun BitChordApp(
                             playerSheetMotion.laidOut = true
                         },
                 ) {
-                    // The still the ⋯ menu below blurs under its panel — taken
-                    // by the tap that opens it (see onOpenMenu), not the player
-                    // live, which re-rendered all of it under the panel on every
-                    // frame anything in it moved (see [SnapshotBackdrop]). Let
-                    // go once the menu has played its way out. Drawn in this
-                    // sheet's own window, as the menu has to be to sit above
-                    // the player. Not under "reduce dynamic blur": the panel
-                    // is opaque then.
-                    val playerMenuUp = songActions != null && songMenuOrigin == null && menuFromPlayer
-                    LaunchedEffect(playerMenuUp, reduceDynamicBlur) {
-                        if (!playerMenuUp || reduceDynamicBlur) {
-                            delay(SNAPSHOT_RELEASE_DELAY_MS)
-                            playerBackdrop.release()
-                        }
-                    }
-                    Box(
-                        when {
-                            reduceDynamicBlur -> Modifier
-                            else -> Modifier.snapshotBackdropSource(playerBackdrop)
-                        }.then(
-                            if (reduceDynamicBlur) Modifier else Modifier.hazeSource(playerMenuHaze),
-                        ),
-                    ) {
+                    Box(if (reduceDynamicBlur) Modifier else Modifier.hazeSource(playerMenuHaze)) {
                         CompositionLocalProvider(LocalPlayerDock provides activeDock) {
                             nowPlaying(playerSong)
                         }
                     }
-                    IosMenuPopover(
+                    ExpressiveMenuPopover(
                         item = songActions?.takeIf { songMenuOrigin == null && menuFromPlayer },
                         anchor = songMenuAnchor,
                         onDismiss = { songActions = null },
-                        backdrop = playerBackdrop,
+                        colors = { song -> rememberCoverColors(song) },
                     ) { song ->
                         songMenuBody(song)
                     }
@@ -3533,6 +3465,7 @@ private fun BitChordApp(
                         held = songMenuOrigin,
                         hazeState = playerMenuHaze,
                         inPlayerSheet = true,
+                        colors = { song -> rememberCoverColors(song) },
                         preview = if (menuFromQueue) {
                             { song -> com.music.bitchord.ui.player.QueueSongPreview(song) }
                         } else null,
@@ -3614,6 +3547,7 @@ private fun BitChordApp(
                 item = songActions?.takeUnless { menuFromPlayer && playerRaised },
                 held = songMenuOrigin,
                 hazeState = hazeState,
+                colors = { song -> rememberCoverColors(song) },
                 onDismiss = { songActions = null },
                 preview = if (menuFromQueue) {
                     { song -> com.music.bitchord.ui.player.QueueSongPreview(song) }
@@ -3631,19 +3565,18 @@ private fun BitChordApp(
             }
             // A tap on a ⋮ — or on the player's ⋯ while the player is part of the
             // page, as on a tablet — hangs the same menu off that button. While the
-            // player is a sheet the sheet draws its own (above), so it can sit
-            // over the player and blur it.
+            // player is a sheet the sheet draws its own (above), in its own window,
+            // to sit over the player.
             // A player menu goes with the player: left up, it would carry on here,
             // over the page.
             LaunchedEffect(playerRaised) {
                 if (!playerRaised && menuFromPlayer) songActions = null
             }
-            IosMenuPopover(
+            ExpressiveMenuPopover(
                 item = songActions?.takeIf { songMenuOrigin == null && !(menuFromPlayer && playerRaised) },
                 anchor = songMenuAnchor,
                 onDismiss = { songActions = null },
-                backdrop = pageBackdrop,
-                hazeState = hazeState,
+                colors = { song -> rememberCoverColors(song) },
             ) { song ->
                 songMenuBody(song)
             }
@@ -3921,6 +3854,7 @@ private fun BitChordApp(
                 item = browseActions,
                 held = browseMenuOrigin,
                 hazeState = hazeState,
+                colors = { target -> rememberCoverColors(target.thumbnailUrl) },
                 onDismiss = { browseActions = null },
                 // Tapping the lifted card opens it, as a tap on it in the list
                 // would have. Not for a Local Music grouping, which has no page.
@@ -3940,12 +3874,11 @@ private fun BitChordApp(
                 browseMenuBody(target)
             }
             // A tap on a ⋯ — the release page's own — hangs the menu off it.
-            IosMenuPopover(
+            ExpressiveMenuPopover(
                 item = browseActions?.takeIf { browseMenuOrigin == null && !browseRenameInSheet },
                 anchor = browseMenuAnchor,
                 onDismiss = { browseActions = null },
-                backdrop = pageBackdrop,
-                hazeState = hazeState,
+                colors = { target -> rememberCoverColors(target.thumbnailUrl) },
             ) { target ->
                 browseMenuBody(target)
             }
@@ -5255,8 +5188,17 @@ private fun PlayerDialog(onDismissRequest: () -> Unit, content: @Composable () -
     }
 }
 
-/** Longer than the ⋯ menu's exit, so its panel keeps its frost on the way out. */
-private const val SNAPSHOT_RELEASE_DELAY_MS = 400L
+/** Off, the whole queue, this song: Now Playing's button and the song menu's. */
+private fun MediaController.cycleRepeat() {
+    val next = when (repeatMode) {
+        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+        Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+        else -> Player.REPEAT_MODE_OFF
+    }
+    // Persist the new repeat mode so it survives app restarts.
+    AppSettings.setRepeatMode(next)
+    repeatMode = next
+}
 
 /**
  * The player sheet's shape: square, as [RectangleShape] was, but reaching a
@@ -5709,66 +5651,47 @@ private val GLASS_BACKDROP_FROZEN: () -> Boolean = {
     GlassMotion.nav.frozen() || GlassMotion.scroll.frozen()
 }
 
+/** The springs a page arrives on: the expressive scheme's, with its slight overshoot. */
+private val PageMotion = MotionScheme.expressive()
+
+/** How far across its own width a page travels, and how far the one under it gives way. */
+private const val PAGE_TRAVEL = 10
+private const val PAGE_GIVE = 30
+
 /**
- * Normal mode: single-layer fade (only the top page alpha-blends over the
- * static page underneath — half the GPU cost of a dual-layer crossfade, no
- * mid-transition dim flash).
- * Reduce Animation mode: fast pure horizontal slide (zero `saveLayer` alpha
- * overhead while keeping fluid navigation instead of jarring snaps).
+ * Pages change places with a short slide and a fade. Only the page on top is
+ * faded, over the other one standing whole beneath it: half the cost of a
+ * crossfade, and no dim moment half way. Tabs go the way they lie in the bar; a
+ * page that is opened comes in over the one it was opened from, and going back
+ * takes it off again the way it came.
+ *
+ * "Reduce animation" makes it a cut.
  */
 private fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
     reduceAnimation: Boolean,
 ): ContentTransform {
+    if (reduceAnimation) {
+        return ContentTransform(EnterTransition.None, ExitTransition.None)
+    }
     val initial = initialState
     val target = targetState
-    if (initial is AppDestination.Tab && target is AppDestination.Tab) {
-        if (reduceAnimation) {
-            val forward = target.index >= initial.index
-            return ContentTransform(
-                targetContentEnter = slideInHorizontally(tween(150, easing = FastOutSlowInEasing)) {
-                    if (forward) it / 5 else -it / 5
-                },
-                initialContentExit = slideOutHorizontally(tween(150, easing = FastOutSlowInEasing)) {
-                    if (forward) -it / 5 else it / 5
-                },
-                targetContentZIndex = 1f,
-            )
-        }
+    val tabs = initial is AppDestination.Tab && target is AppDestination.Tab
+    val slide = PageMotion.defaultSpatialSpec<IntOffset>()
+    val fade = PageMotion.defaultEffectsSpec<Float>()
+    if (!tabs && target.depth < initial.depth) {
         return ContentTransform(
-            targetContentEnter = fadeIn(tween(140, easing = FastOutSlowInEasing)),
-            initialContentExit = fadeOut(tween(110, easing = FastOutSlowInEasing)),
-            targetContentZIndex = 1f,
-        )
-    }
-    val isPush = target.depth >= initial.depth
-    if (reduceAnimation) {
-        return if (isPush) {
-            ContentTransform(
-                targetContentEnter = slideInHorizontally(tween(160, easing = FastOutSlowInEasing)) { it },
-                initialContentExit = slideOutHorizontally(tween(160, easing = FastOutSlowInEasing)) { -it / 4 },
-                targetContentZIndex = 1f,
-            )
-        } else {
-            ContentTransform(
-                targetContentEnter = slideInHorizontally(tween(160, easing = FastOutSlowInEasing)) { -it / 4 },
-                initialContentExit = slideOutHorizontally(tween(160, easing = FastOutSlowInEasing)) { it },
-                targetContentZIndex = 0f,
-            )
-        }
-    }
-    return if (isPush) {
-        ContentTransform(
-            targetContentEnter = fadeIn(tween(150, easing = FastOutSlowInEasing)),
-            initialContentExit = ExitTransition.KeepUntilTransitionsFinished,
-            targetContentZIndex = 1f,
-        )
-    } else {
-        ContentTransform(
-            targetContentEnter = EnterTransition.None,
-            initialContentExit = fadeOut(tween(140, easing = FastOutSlowInEasing)),
+            targetContentEnter = slideInHorizontally(slide) { -it / PAGE_GIVE },
+            initialContentExit = slideOutHorizontally(slide) { it / PAGE_TRAVEL } + fadeOut(fade),
             targetContentZIndex = 0f,
         )
     }
+    val from = if (initial is AppDestination.Tab && target is AppDestination.Tab && target.index < initial.index) -1 else 1
+    return ContentTransform(
+        targetContentEnter = slideInHorizontally(slide) { from * it / PAGE_TRAVEL } + fadeIn(fade),
+        initialContentExit = slideOutHorizontally(slide) { -from * it / PAGE_GIVE } +
+            ExitTransition.KeepUntilTransitionsFinished,
+        targetContentZIndex = 1f,
+    )
 }
 
 @Composable

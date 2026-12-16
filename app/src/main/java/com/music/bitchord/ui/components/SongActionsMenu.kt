@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.components
 
-import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.R
@@ -9,29 +8,18 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +27,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -51,13 +38,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import com.music.bitchord.ui.player.ThinSlider
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.LocalLibraryIndex
@@ -73,7 +61,20 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.LocalPages
 import com.music.bitchord.ui.isUnavailable
 import com.music.bitchord.ui.components.thumbnailBorder
-import com.music.bitchord.ui.theme.ArtworkPalette
+import com.music.bitchord.ui.expressive.ExpressiveMenuPopover
+import com.music.bitchord.ui.expressive.GroupInner
+import com.music.bitchord.ui.expressive.LocalMenuHasHeader
+import com.music.bitchord.ui.expressive.MenuGroup
+import com.music.bitchord.ui.expressive.MenuHeader
+import com.music.bitchord.ui.expressive.MenuIcons
+import com.music.bitchord.ui.expressive.MenuPageHeader
+import com.music.bitchord.ui.expressive.MenuRow
+import com.music.bitchord.ui.expressive.MenuSavedMark
+import com.music.bitchord.ui.expressive.MenuStar
+import com.music.bitchord.ui.expressive.PlayerQuickActions
+import com.music.bitchord.ui.expressive.PlayerQuickRow
+import com.music.bitchord.ui.expressive.menuColors
+import com.music.bitchord.ui.theme.PlayerTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -90,17 +91,18 @@ import java.util.Locale
  * has none — an add-on's stream, or a song kept from an online catalogue the
  * app no longer has — does not offer them.
  *
- * [showSleepTimer] is the player's extra: a sleep timer isn't a
- * property of some row in a list, so it only appears where it means something.
+ * [quick] is the player's extra: repeat, shuffle and a sleep timer aren't
+ * properties of some row in a list, so they only appear where they mean something.
  *
  * [onDownload] is only the *start* of a download — cancelling one and deleting
  * a saved file are answered here, because neither needs anything the caller
  * has. Starting one might: below API 29 it needs a storage permission that only
  * an Activity can ask for.
  *
- * Only the rows, in the iOS panel's own colours: the frame is the host's —
- * [IosMenuPopover] hung off the ⋮ or the player's ⋯ that opened it, or
- * [HeldContextMenu] under the row a hold lifted.
+ * Only what is on the panel, in the cover's colours: the frame is the host's,
+ * [ExpressiveMenuPopover] out of the ⋮ or the player's ⋯ that opened it, or
+ * [HeldContextMenu] under the row a hold lifted. That row is the menu's heading
+ * already, so there the cover and the name are left off and the rating is a row.
  */
 @Composable
 fun SongActionsMenu(
@@ -137,7 +139,12 @@ fun SongActionsMenu(
     onChangeArtwork: (() -> Unit)? = null,
     onOpenFolder: (() -> Unit)? = null,
     onDeleteFromDevice: (() -> Unit)? = null,
-    showSleepTimer: Boolean = false,
+    /**
+     * The player's row of joined buttons: repeat, shuffle, the next album, the
+     * next mix and the sleep timer. Null everywhere else, where none of them is
+     * about the song.
+     */
+    quick: PlayerQuickActions? = null,
     /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
@@ -145,11 +152,6 @@ fun SongActionsMenu(
     onCopyLog: (() -> Unit)? = null,
     /** Opens the timing control offered only by the main player's menu. */
     onLyricsOffset: (() -> Unit)? = null,
-    /**
-     * Opens the Automix mix popup on the next transition. Null hides the row —
-     * the player passes one only while Automix is on.
-     */
-    onAutomixOverview: (() -> Unit)? = null,
     onNowPlayingLayout: (() -> Unit)? = null,
     /** Queue rows already belong to the queue, so hide its insertion actions. */
     fromQueue: Boolean = false,
@@ -158,12 +160,15 @@ fun SongActionsMenu(
 ) {
     var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
     var pickingSleepTimer by remember { mutableStateOf(false) }
-    // A menu has no pages to swap, so Song Info opens as a dialog.
-    if (showingSongInfo) SongInfoDialog(song) { showingSongInfo = false }
-    // Neutral rather than the sleeve's colours: the panel floats over the page
-    // or the player, and an accent pitched against the artwork's tint is not
-    // guaranteed to read against the panel.
-    val palette = neutralMenuPalette()
+    // A menu has no pages to swap, so Song Info opens as a dialog. Over the
+    // player it is one of the player's own and keeps the player's look.
+    if (showingSongInfo) {
+        if (onNowPlayingLayout != null) {
+            PlayerTheme { SongInfoDialog(song) { showingSongInfo = false } }
+        } else {
+            SongInfoDialog(song) { showingSongInfo = false }
+        }
+    }
     val liked = likeStatus == LikeStatus.LIKE
     // A file on this device or a file server: what the device's playlists hold.
     val isOffline = song.localUri != null
@@ -172,254 +177,139 @@ fun SongActionsMenu(
     // Nothing to queue: an online song from an earlier version, with no copy here.
     val queueable = !fromQueue && !isUnavailable(song, saved.keys)
 
-    val rows: @Composable ColumnScope.() -> Unit = {
-        // Groups are drawn as they turn out to have something in them, and the
-        // separator goes *before* a group, never after — so a menu whose last
-        // group is empty doesn't end on a stray line.
-        var drawnAny = false
-        fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
+    // The player's menu has the sleep timer, and swaps its rows for the picker in place.
+    if (pickingSleepTimer) {
+        SleepTimerPicker(onBack = { pickingSleepTimer = false })
+        return
+    }
 
-        if (fromQueue && onSelectSongs != null) {
-            if (startsGroup()) IosMenuSeparator()
-            ActionRow(
-                SfIcons.Downloaded,
-                stringResource(R.string.select_songs),
-                accent = palette.accent,
-                onClick = onSelectSongs,
-            )
-        }
-
-        onNowPlayingLayout?.let {
-            if (startsGroup()) IosMenuSeparator()
-            ActionRow(SfIcons.Appearance, stringResource(R.string.now_playing_layout), accent = palette.accent, onClick = it)
-        }
-
-        // Leads with the action it is opened for most, as a tile: the rating,
-        // kept up after a tap so the new state shows in place.
-        if (isOffline) {
-            if (startsGroup()) IosMenuSeparator()
-            IosMenuQuickActions {
-                IosMenuQuickAction(
-                    icon = if (liked) SfIcons.StarFill else SfIcons.Star,
-                    label = stringResource(R.string.like),
-                    tint = if (liked) palette.accent else null,
-                    onClick = onToggleLike,
+    Column(modifier.fillMaxWidth()) {
+        val hasHeader = LocalMenuHasHeader.current
+        if (hasHeader) {
+            MenuHeader(
+                artworkUrl = rememberRemoteArtworkUrl(song),
+                subtitle = song.artist,
+                trailing = {
+                    if (song.videoId in saved) MenuSavedMark()
+                    if (isOffline) MenuStar(liked, onToggleLike)
+                },
+            ) { colors ->
+                ExplicitSongTitle(
+                    song = song,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = colors.content,
+                    badgeColor = colors.contentDim,
                 )
             }
         }
-
-        if (isOffline || onRemoveFromPlaylist != null) {
-            if (startsGroup()) IosMenuSeparator()
-            if (isOffline) {
-                ActionRow(
-                    icon = SfIcons.AddToPlaylist,
-                    label = stringResource(R.string.add_to_playlist),
-                    accent = palette.accent,
-                    onClick = onAddToPlaylist,
+        quick?.let {
+            PlayerQuickRow(
+                actions = it,
+                onSleepTimer = { pickingSleepTimer = true },
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
+        }
+        MenuGroup {
+            if (fromQueue && onSelectSongs != null) {
+                MenuRow(stringResource(R.string.select_songs), MenuIcons.SelectSongs, onSelectSongs)
+            }
+            // Kept up after a tap, so the new state shows in place.
+            if (isOffline && !hasHeader) {
+                MenuRow(
+                    label = stringResource(R.string.like),
+                    icon = if (liked) MenuIcons.Star else MenuIcons.StarOutline,
+                    onClick = onToggleLike,
+                    modifier = Modifier.semantics { toggleableState = ToggleableState(liked) },
                 )
+            }
+            if (isOffline) {
+                MenuRow(stringResource(R.string.add_to_playlist), MenuIcons.AddToPlaylist, onAddToPlaylist)
             }
             onRemoveFromPlaylist?.let {
-                ActionRow(
-                    icon = SfIcons.RemoveFromPlaylist,
-                    label = stringResource(R.string.remove_from_playlist),
-                    accent = palette.accent,
-                    onClick = it,
-                )
+                MenuRow(stringResource(R.string.remove_from_playlist), MenuIcons.RemoveFromPlaylist, it)
             }
-        }
-
-        // Where the track goes next, and what is kept of it. The file rows
-        // ride in this group rather than one of their own because for a
-        // device file they can all be absent, and a group may not be empty —
-        // which it would be for a queue row with no file and no download.
-        if ((queueable || isOffline || onDownload != null || onRemoveFromCache != null) && startsGroup()) {
-            IosMenuSeparator()
-        }
-        if (queueable) {
-            ActionRow(
-                icon = SfIcons.PlayNext,
-                label = stringResource(R.string.play_next),
-                accent = palette.accent,
-                onClick = onPlayNext,
-            )
-            ActionRow(
-                icon = SfIcons.PlayLast,
-                label = stringResource(R.string.add_to_queue),
-                accent = palette.accent,
-                onClick = onAddToQueue,
-            )
-        }
-        DownloadRow(song, palette, isOffline, onDownload)
-        onRemoveFromCache?.let {
-            ActionRow(
-                icon = SfIcons.Trash,
-                label = stringResource(R.string.remove_from_cache),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        WebDavUploadRow(song, palette, isOffline, onUploadToWebDav)
-        onEditTags?.let {
-            ActionRow(
-                icon = SfIcons.Pencil,
-                label = stringResource(R.string.local_edit_tags),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onChangeArtwork?.let {
-            ActionRow(
-                icon = Icons.Rounded.Image,
-                label = stringResource(R.string.change_artwork),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onRemoveFromLibrary?.let {
-            ActionRow(
-                icon = SfIcons.Trash,
-                label = stringResource(R.string.local_remove_from_library),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onDeleteFromDevice?.let {
-            ActionRow(
-                icon = SfIcons.DeleteSweep,
-                label = stringResource(R.string.local_delete_from_device),
-                accent = com.music.bitchord.ui.theme.AccentRed,
-                onClick = it,
-            )
-        }
-
-        if (startsGroup()) IosMenuSeparator()
-        val isLocalFile = song.localUri != null &&
-            (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
-        val resolvedAlbumId = if (isLocalFile) {
-            song.albumName?.takeIf { it.isNotBlank() }?.let { album ->
-                com.music.bitchord.data.LocalGroups.albumPageId("local:all", album)
+            if (queueable) {
+                MenuRow(stringResource(R.string.play_next), MenuIcons.PlayNext, onPlayNext)
+                MenuRow(stringResource(R.string.add_to_queue), MenuIcons.AddToQueue, onAddToQueue)
             }
-        } else {
-            remember(song.albumName) { LocalPages.album(song.albumName, LocalLibraryIndex.songs.value) }
-        }
-        val resolvedArtistId = if (isLocalFile) {
-            song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }?.let { artist ->
-                com.music.bitchord.data.LocalGroups.artistPageId("local:all", artist)
-            }
-        } else {
-            remember(song.artist) { LocalPages.artist(song.artist, LocalLibraryIndex.songs.value) }
-        }
-        // Names where each one leads under it, as a menu's "Go to" does.
-        resolvedAlbumId?.let { id ->
-            ActionRow(
-                SfIcons.Album,
-                stringResource(R.string.open_album),
-                accent = palette.accent,
-                description = song.albumName,
-            ) { onOpenAlbum(id) }
-        }
-        resolvedArtistId?.let { id ->
-            ActionRow(
-                SfIcons.Artist,
-                stringResource(R.string.open_artist),
-                accent = palette.accent,
-                description = song.artist.takeIf { it.isNotBlank() },
-            ) { onOpenArtist(id) }
-        }
-        onOpenFolder?.let { openDir ->
-            val folderLabel = song.localPath?.replace('\\', '/')?.substringBeforeLast('/', "")
-                ?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }
-            ActionRow(
-                icon = androidx.compose.material.icons.Icons.Rounded.Folder,
-                label = stringResource(R.string.local_open_folder),
-                accent = palette.accent,
-                description = folderLabel,
-                onClick = openDir,
-            )
-        }
-        ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
-            showingSongInfo = true
-        }
-
-        // The player's own: about the track playing right now rather than
-        // about the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
-            if (startsGroup()) IosMenuSeparator()
-            if (showSleepTimer) {
-                ActionRow(
-                    icon = SfIcons.SleepTimer,
-                    label = stringResource(R.string.sleep_timer),
-                    value = sleepTimerStatus(),
-                    accent = palette.accent,
-                ) { pickingSleepTimer = true }
-            }
-            // The same popup "Mixing" opens mid-blend, on the transition
-            // still to come.
-            onAutomixOverview?.let {
-                ActionRow(
-                    icon = SfIcons.GraphicEq,
-                    label = stringResource(R.string.automix_overview),
-                    accent = palette.accent,
-                    onClick = it,
-                )
+            DownloadRow(song, isOffline, onDownload)
+            WebDavUploadRow(song, isOffline, onUploadToWebDav)
+            GoToRows(song, onOpenAlbum, onOpenArtist, onOpenFolder)
+            MenuRow(stringResource(R.string.song_info), MenuIcons.Info, { showingSongInfo = true })
+            // The player's own: about the track playing right now rather than
+            // about the song as a thing in a library.
+            onNowPlayingLayout?.let {
+                MenuRow(stringResource(R.string.now_playing_layout), MenuIcons.Layout, it)
             }
             // Local files and completed downloads use the same player lyric
             // clock (including embedded synced lyrics), so they need this
             // control just as much as streamed songs do.
-            onLyricsOffset?.let {
-                ActionRow(
-                    icon = SfIcons.Sliders,
-                    label = stringResource(R.string.lyrics_offset),
-                    accent = palette.accent,
+            onLyricsOffset?.let { MenuRow(stringResource(R.string.lyrics_offset), MenuIcons.Offset, it) }
+            onEditTags?.let { MenuRow(stringResource(R.string.local_edit_tags), MenuIcons.Edit, it) }
+            onChangeArtwork?.let { MenuRow(stringResource(R.string.change_artwork), MenuIcons.Image, it) }
+            onRemoveFromCache?.let { MenuRow(stringResource(R.string.remove_from_cache), MenuIcons.Delete, it) }
+            onRemoveFromLibrary?.let { MenuRow(stringResource(R.string.local_remove_from_library), MenuIcons.Hide, it) }
+            onDeleteFromDevice?.let {
+                MenuRow(
+                    label = stringResource(R.string.local_delete_from_device),
+                    icon = MenuIcons.DeleteForever,
                     onClick = it,
+                    iconTint = MaterialTheme.colorScheme.error,
                 )
             }
             // Last: the one row here nobody reaches for by accident.
-            onCopyLog?.let {
-                ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
-            }
-        }
-    }
-
-    CompositionLocalProvider(LocalActionRowStyle provides ActionRowStyle.Menu) {
-        Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            // The player's menu has the sleep timer, and swaps its rows for
-            // the picker in place.
-            if (pickingSleepTimer) {
-                SleepTimerPicker(palette = palette, onBack = { pickingSleepTimer = false })
-            } else {
-                rows()
-            }
+            onCopyLog?.let { MenuRow(stringResource(R.string.copy_log), MenuIcons.Log, it) }
         }
     }
 }
 
-/**
- * Row density and layout, set by whichever surface the rows are drawn on: the
- * playlist picker's sheet, or a menu panel.
- */
-internal enum class ActionRowStyle { Sheet, Menu }
-
-internal val LocalActionRowStyle = staticCompositionLocalOf { ActionRowStyle.Sheet }
-
-/**
- * The popup's colours: the iOS menu panel's own, so the menu reads the same in
- * light and dark whatever the artwork is. Shaped as an [ArtworkPalette] so every
- * row below takes it exactly as it takes a sleeve's.
- */
+/** The pages this song leads to, each named under the row that opens it. */
 @Composable
-private fun neutralMenuPalette(): ArtworkPalette {
-    val accent = MaterialTheme.colorScheme.primary
-    val colors = iosMenuColors()
-    return remember(accent, colors) {
-        ArtworkPalette(
-            background = colors.fill,
-            wash = colors.fill,
-            elevated = colors.fill,
-            accent = accent,
-            onBackground = colors.label,
-            onBackgroundVariant = colors.secondaryLabel,
-            divider = colors.separator,
+private fun GoToRows(
+    song: Song,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onOpenFolder: (() -> Unit)?,
+) {
+    val isLocalFile = song.localUri != null &&
+        (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
+    val albumId = if (isLocalFile) {
+        song.albumName?.takeIf { it.isNotBlank() }?.let { album ->
+            com.music.bitchord.data.LocalGroups.albumPageId("local:all", album)
+        }
+    } else {
+        remember(song.albumName) { LocalPages.album(song.albumName, LocalLibraryIndex.songs.value) }
+    }
+    val artistId = if (isLocalFile) {
+        song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }?.let { artist ->
+            com.music.bitchord.data.LocalGroups.artistPageId("local:all", artist)
+        }
+    } else {
+        remember(song.artist) { LocalPages.artist(song.artist, LocalLibraryIndex.songs.value) }
+    }
+    albumId?.let { id ->
+        MenuRow(
+            label = stringResource(R.string.open_album),
+            icon = MenuIcons.Album,
+            onClick = { onOpenAlbum(id) },
+            description = song.albumName,
+        )
+    }
+    artistId?.let { id ->
+        MenuRow(
+            label = stringResource(R.string.open_artist),
+            icon = MenuIcons.Artist,
+            onClick = { onOpenArtist(id) },
+            description = song.artist.takeIf { it.isNotBlank() },
+        )
+    }
+    onOpenFolder?.let { openFolder ->
+        MenuRow(
+            label = stringResource(R.string.local_open_folder),
+            icon = MenuIcons.Folder,
+            onClick = openFolder,
+            description = song.localPath?.replace('\\', '/')?.substringBeforeLast('/', "")
+                ?.substringAfterLast('/')?.takeIf { it.isNotEmpty() },
         )
     }
 }
@@ -440,7 +330,7 @@ private fun neutralMenuPalette(): ArtworkPalette {
  * arrangement the sleep timer row already uses.
  */
 @Composable
-private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean, onDownload: (() -> Unit)?) {
+private fun DownloadRow(song: Song, isOffline: Boolean, onDownload: (() -> Unit)?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val active by Downloads.active.collectAsStateWithLifecycle()
@@ -467,49 +357,41 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
     }
 
     when (val state = active[song.videoId]) {
-        is DownloadState.Queued -> ActionRow(
-            icon = SfIcons.Download,
+        is DownloadState.Queued -> MenuRow(
             label = stringResource(R.string.queued),
+            icon = MenuIcons.Download,
+            onClick = { Downloads.cancel(song.videoId) },
             value = stringResource(R.string.cancel),
-            accent = palette.accent,
-        ) { Downloads.cancel(song.videoId) }
+        )
 
-        is DownloadState.Running -> ActionRow(
-            icon = SfIcons.Download,
+        is DownloadState.Running -> MenuRow(
             label = stringResource(R.string.download_notification_title),
+            icon = MenuIcons.Download,
+            onClick = { Downloads.cancel(song.videoId) },
             // Indeterminate until the first response names a length; a
             // stuck "0%" reads as broken where a bare label reads as starting.
             value = if (state.fraction > 0f) "${(state.fraction * 100).toInt()}%" else null,
-            tint = palette.accent,
-            accent = palette.accent,
-        ) { Downloads.cancel(song.videoId) }
+        )
 
-        is DownloadState.Failed -> ActionRow(
-            icon = SfIcons.ErrorOutline,
+        is DownloadState.Failed -> MenuRow(
             label = state.reason,
+            icon = MenuIcons.Failed,
+            onClick = onDownload ?: {},
             value = stringResource(R.string.retry).takeIf { onDownload != null },
             // Not the artwork's colour: a failure has to stay legible as a
             // failure whatever the sleeve happens to be tinted.
-            tint = MaterialTheme.colorScheme.error,
-            accent = MaterialTheme.colorScheme.error,
-            onClick = onDownload ?: {},
+            iconTint = MaterialTheme.colorScheme.error,
         )
 
         null -> if (file != null) {
-            ActionRow(
-                icon = SfIcons.Downloaded,
+            MenuRow(
                 label = stringResource(R.string.saved_to_downloads),
+                icon = MenuIcons.Downloaded,
+                onClick = { scope.launch { Downloads.delete(context, song.videoId) } },
                 value = stringResource(R.string.delete),
-                tint = palette.accent,
-                accent = palette.accent,
-            ) { scope.launch { Downloads.delete(context, song.videoId) } }
-        } else if (!isOffline && onDownload != null) {
-            ActionRow(
-                icon = SfIcons.Download,
-                label = stringResource(R.string.download),
-                accent = palette.accent,
-                onClick = onDownload,
             )
+        } else if (!isOffline && onDownload != null) {
+            MenuRow(stringResource(R.string.download), MenuIcons.Download, onDownload)
         }
     }
 }
@@ -526,7 +408,6 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
 @Composable
 private fun WebDavUploadRow(
     song: Song,
-    palette: ArtworkPalette,
     isOffline: Boolean,
     onUpload: (() -> Unit)?,
 ) {
@@ -534,35 +415,27 @@ private fun WebDavUploadRow(
     if (!isOffline || !WebDavUploads.isUploadable(song)) return
     val active by WebDavUploads.active.collectAsStateWithLifecycle()
     when (val state = active[song.videoId]) {
-        is WebDavUploads.TrackState.Running -> ActionRow(
-            icon = SfIcons.Upload,
+        is WebDavUploads.TrackState.Running -> MenuRow(
             label = stringResource(R.string.upload_to_webdav),
-            value = "${(state.fraction * 100).toInt()}%",
-            tint = palette.accent,
-            accent = palette.accent,
+            icon = MenuIcons.Upload,
             // In flight already; there is no cancel, so the row only reports.
             onClick = {},
+            value = "${(state.fraction * 100).toInt()}%",
         )
-        is WebDavUploads.TrackState.Failed -> ActionRow(
-            icon = SfIcons.Upload,
+        is WebDavUploads.TrackState.Failed -> MenuRow(
             label = state.reason,
+            icon = MenuIcons.Upload,
+            onClick = onUpload,
             value = stringResource(R.string.try_again),
-            tint = MaterialTheme.colorScheme.error,
-            accent = MaterialTheme.colorScheme.error,
-            onClick = onUpload,
+            iconTint = MaterialTheme.colorScheme.error,
         )
-        else -> ActionRow(
-            icon = SfIcons.Upload,
-            label = stringResource(R.string.upload_to_webdav),
-            accent = palette.accent,
-            onClick = onUpload,
-        )
+        else -> MenuRow(stringResource(R.string.upload_to_webdav), MenuIcons.Upload, onUpload)
     }
 }
 
 /** End of track or a duration, plus a way out once one is running. */
 @Composable
-private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
+private fun SleepTimerPicker(onBack: () -> Unit) {
     val chosen by SleepTimer.minutes.collectAsStateWithLifecycle()
     val afterTrack by SleepTimer.afterTrack.collectAsStateWithLifecycle()
     val countdown = sleepTimerCountdown()
@@ -572,7 +445,6 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
 
     if (pickingCustom) {
         CustomSleepTimerPage(
-            palette = palette,
             initialMinutes = custom ?: 90,
             onBack = { pickingCustom = false },
             onStart = { minutes ->
@@ -584,7 +456,7 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxWidth()) {
-        SleepTimerHeader(
+        MenuPageHeader(
             title = stringResource(R.string.sleep_timer),
             subtitle = when {
                 countdown != null -> stringResource(R.string.pause_countdown, countdown)
@@ -593,96 +465,48 @@ private fun SleepTimerPicker(palette: ArtworkPalette, onBack: () -> Unit) {
             },
             onBack = onBack,
         )
-        HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-
-        // Finishing the song is the one people reach for at the end of a
-        // listen, so it leads rather than sitting under the durations.
-        SleepOption(
-            label = stringResource(R.string.after_this_song),
-            selected = afterTrack,
-            accent = palette.accent,
-        ) {
-            SleepTimer.startAfterTrack()
-            onBack()
-        }
-        SleepTimer.PRESETS.forEach { minutes ->
+        MenuGroup {
+            // Finishing the song is the one people reach for at the end of a
+            // listen, so it leads rather than sitting under the durations.
+            SleepOption(stringResource(R.string.after_this_song), selected = afterTrack) {
+                SleepTimer.startAfterTrack()
+                onBack()
+            }
+            SleepTimer.PRESETS.forEach { minutes ->
+                SleepOption(
+                    label = if (minutes == 60) {
+                        stringResource(R.string.one_hour)
+                    } else {
+                        pluralStringResource(R.plurals.minute_count, minutes, minutes)
+                    },
+                    selected = minutes == chosen,
+                ) {
+                    SleepTimer.start(minutes)
+                    onBack()
+                }
+            }
             SleepOption(
-                label = if (minutes == 60) {
-                    stringResource(R.string.one_hour)
-                } else {
-                    pluralStringResource(R.plurals.minute_count, minutes, minutes)
-                },
-                selected = minutes == chosen,
-                accent = palette.accent,
-            ) {
-                SleepTimer.start(minutes)
-                onBack()
+                label = custom?.let {
+                    stringResource(R.string.sleep_timer_custom) + " · " + sleepDuration(it)
+                } ?: stringResource(R.string.sleep_timer_custom),
+                selected = custom != null,
+            ) { pickingCustom = true }
+        }
+        MenuGroup(Modifier.padding(top = 10.dp)) {
+            val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
+            SleepOption(stringResource(R.string.sleep_timer_fade_out), selected = fadeOut) {
+                AppSettings.setSleepTimerFadeOut(!fadeOut)
             }
-        }
-        SleepOption(
-            label = custom?.let {
-                stringResource(R.string.sleep_timer_custom) + " · " + sleepDuration(it)
-            } ?: stringResource(R.string.sleep_timer_custom),
-            selected = custom != null,
-            accent = palette.accent,
-        ) { pickingCustom = true }
-
-        HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-        val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()
-        IosMenuRow(
-            label = stringResource(R.string.sleep_timer_fade_out),
-            icon = if (fadeOut) SfIcons.Check else null,
-            onClick = { AppSettings.setSleepTimerFadeOut(!fadeOut) },
-            iconTint = palette.accent,
-        )
-
-        if (chosen != null || afterTrack) {
-            ActionRow(SfIcons.Close, stringResource(R.string.turn_off_timer), accent = palette.accent) {
-                SleepTimer.cancel()
-                onBack()
+            if (chosen != null || afterTrack) {
+                MenuRow(
+                    label = stringResource(R.string.turn_off_timer),
+                    icon = MenuIcons.Close,
+                    onClick = {
+                        SleepTimer.cancel()
+                        onBack()
+                    },
+                )
             }
-        }
-    }
-}
-
-/**
- * Back arrow, title and a line under it — the top of both sleep timer pages.
- * The title at the size of a menu row's label, as the heading of a menu's own
- * sub-page, not a page's.
- */
-@Composable
-private fun SleepTimerHeader(title: String, subtitle: String, onBack: () -> Unit) {
-    val colors = iosMenuColors()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 22.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                SfIcons.ArrowBack,
-                contentDescription = stringResource(R.string.back),
-                tint = colors.label,
-            )
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 17.sp,
-                    lineHeight = 21.sp,
-                    letterSpacing = (-0.3).sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = colors.label,
-            )
-            Text(
-                text = subtitle,
-                fontSize = 14.sp,
-                lineHeight = 17.sp,
-                color = colors.secondaryLabel,
-            )
         }
     }
 }
@@ -695,63 +519,69 @@ private fun SleepTimerHeader(title: String, subtitle: String, onBack: () -> Unit
  */
 @Composable
 private fun CustomSleepTimerPage(
-    palette: ArtworkPalette,
     initialMinutes: Int,
     onBack: () -> Unit,
     onStart: (Int) -> Unit,
 ) {
     var minutes by remember { mutableIntStateOf(initialMinutes) }
-    val foreground = MaterialTheme.colorScheme.onBackground
-    val readout = iosMenuColors().label
+    val colors = menuColors().value
 
     Column(Modifier.fillMaxWidth()) {
-        SleepTimerHeader(
+        MenuPageHeader(
             title = stringResource(R.string.sleep_timer_custom),
             subtitle = stringResource(R.string.pause_after_a_while),
             onBack = onBack,
         )
-        HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-
-        Text(
-            text = sleepDuration(minutes),
-            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = readout,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 8.dp),
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            StepButton(
-                label = "−",
-                contentDescription = stringResource(R.string.less),
-                enabled = minutes > SleepTimer.STEP_MINUTES,
-            ) { minutes -= SleepTimer.STEP_MINUTES }
-            ThinSlider(
-                value = SleepTimer.fractionOf(minutes),
-                onValueChange = { minutes = SleepTimer.minutesAt(it) },
-                idleHeight = 6.dp,
-                activeHeight = 10.dp,
-                activeColor = foreground.copy(alpha = 0.92f),
-                inactiveColor = foreground.copy(alpha = 0.26f),
-                modifier = Modifier.weight(1f),
+        MenuGroup {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(GroupInner))
+                    .background(colors.raised)
+                    .padding(horizontal = 10.dp, vertical = 18.dp),
+            ) {
+                Text(
+                    text = sleepDuration(minutes),
+                    style = MaterialTheme.typography.displaySmallEmphasized,
+                    color = colors.content,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StepButton(
+                        label = "−",
+                        contentDescription = stringResource(R.string.less),
+                        color = colors.content,
+                        enabled = minutes > SleepTimer.STEP_MINUTES,
+                    ) { minutes -= SleepTimer.STEP_MINUTES }
+                    ThinSlider(
+                        value = SleepTimer.fractionOf(minutes),
+                        onValueChange = { minutes = SleepTimer.minutesAt(it) },
+                        idleHeight = 6.dp,
+                        activeHeight = 10.dp,
+                        activeColor = colors.progress,
+                        inactiveColor = colors.progressTrack,
+                        modifier = Modifier.weight(1f),
+                    )
+                    StepButton(
+                        label = "+",
+                        contentDescription = stringResource(R.string.more),
+                        color = colors.content,
+                        enabled = minutes < SleepTimer.MAX_MINUTES,
+                    ) { minutes += SleepTimer.STEP_MINUTES }
+                }
+            }
+            MenuRow(
+                label = stringResource(R.string.start_sleep_timer),
+                icon = MenuIcons.SleepTimer,
+                onClick = { onStart(minutes) },
             )
-            StepButton(
-                label = "+",
-                contentDescription = stringResource(R.string.more),
-                enabled = minutes < SleepTimer.MAX_MINUTES,
-            ) { minutes += SleepTimer.STEP_MINUTES }
-        }
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-        ActionRow(SfIcons.SleepTimer, stringResource(R.string.start_sleep_timer), accent = palette.accent) {
-            onStart(minutes)
         }
     }
 }
@@ -760,6 +590,7 @@ private fun CustomSleepTimerPage(
 private fun StepButton(
     label: String,
     contentDescription: String,
+    color: Color,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
@@ -771,7 +602,7 @@ private fun StepButton(
         Text(
             text = label,
             style = MaterialTheme.typography.titleLarge,
-            color = if (enabled) iosMenuColors().label else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.25f),
+            color = color.copy(alpha = if (enabled) 1f else 0.3f),
         )
     }
 }
@@ -784,27 +615,16 @@ private fun sleepDuration(minutes: Int): String = if (minutes >= 60) {
     stringResource(R.string.minutes_short, minutes)
 }
 
+/** A choice in the sleep timer's pages: the tick leads, in the glyph column. */
 @Composable
-private fun SleepOption(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    onClick: () -> Unit,
-) {
-    // The tick leads, in the glyph column, as a menu's picker marks its choice.
-    IosMenuRow(
+private fun SleepOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    MenuRow(
         label = label,
-        icon = if (selected) SfIcons.Check else null,
+        icon = if (selected) MenuIcons.Check else null,
         onClick = onClick,
-        iconTint = accent,
+        modifier = Modifier.semantics { this.selected = selected },
+        minHeight = 52.dp,
     )
-}
-
-/** What the sleep timer row shows on the right, or null when none is armed. */
-@Composable
-private fun sleepTimerStatus(): String? {
-    val afterTrack by SleepTimer.afterTrack.collectAsStateWithLifecycle()
-    return sleepTimerCountdown() ?: stringResource(R.string.after_this_song).takeIf { afterTrack }
 }
 
 /** Live "m:ss" until the sleep timer fires, or null when none is running. */
@@ -825,15 +645,10 @@ private fun sleepTimerCountdown(): String? {
 }
 
 /**
- * One line of an actions list: an iOS menu row on a menu panel, a full-width
- * row on the playlist picker's sheet — so the two read as the same control
- * rather than as two lists that happen to look alike.
+ * One line of the playlist picker's sheet, the full width of it.
  *
- * [tint] is for rows whose icon carries state — a filled heart on a liked
- * track — and is otherwise the ordinary foreground. [accent] colours the
- * trailing [value], and defaults to the app's own red; a surface with an
- * accent of its own passes that instead, so the row belongs to what it is
- * drawn on.
+ * [tint] is for rows whose icon carries state and is otherwise the ordinary
+ * foreground. [accent] colours the trailing [value].
  */
 @Composable
 internal fun ActionRow(
@@ -843,23 +658,8 @@ internal fun ActionRow(
     tint: Color? = null,
     accent: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
-    /** A dimmer second line — only the popup draws it, as iOS menus do. */
-    description: String? = null,
     onClick: () -> Unit,
 ) {
-    if (LocalActionRowStyle.current == ActionRowStyle.Menu) {
-        IosMenuRow(
-            label = label,
-            icon = icon,
-            onClick = onClick,
-            description = description,
-            value = value,
-            iconTint = tint,
-            valueColor = accent,
-            enabled = enabled,
-        )
-        return
-    }
     val foreground = MaterialTheme.colorScheme.onBackground
     val alpha = if (enabled) 1f else 0.4f
     Row(

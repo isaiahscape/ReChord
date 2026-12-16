@@ -1,22 +1,20 @@
 package com.music.bitchord.ui.components
 
-import com.music.bitchord.ui.icons.SfIcons
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.model.BrowseType
@@ -24,6 +22,12 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.download.DownloadState
 import com.music.bitchord.download.Downloads
+import com.music.bitchord.ui.expressive.ExpressiveMenuPopover
+import com.music.bitchord.ui.expressive.LocalMenuHasHeader
+import com.music.bitchord.ui.expressive.MenuGroup
+import com.music.bitchord.ui.expressive.MenuHeader
+import com.music.bitchord.ui.expressive.MenuIcons
+import com.music.bitchord.ui.expressive.MenuRow
 
 /**
  * The album or playlist a long-press is acting on.
@@ -80,8 +84,8 @@ data class BrowseTarget(
 
 /**
  * Long-press menu for an album or playlist — the collection-level counterpart
- * to [SongActionsMenu], and like it only the rows: the frame is the host's,
- * [IosMenuPopover] off a ⋯ or [HeldContextMenu] under a held card.
+ * to [SongActionsMenu], and like it only what is on the panel: the frame is the
+ * host's, [ExpressiveMenuPopover] off a ⋯ or [HeldContextMenu] under a held card.
  *
  * Every action is optional, and which ones a caller passes is how the same
  * menu serves a card on the home feed and the page that card opens. A card
@@ -148,8 +152,6 @@ fun BrowseActionsMenu(
     startRenaming: Boolean = false,
 ) {
     var renaming by remember { mutableStateOf(startRenaming) }
-    var confirmingDelete by remember { mutableStateOf(false) }
-    var confirmingDeleteDownload by remember { mutableStateOf(false) }
 
     val playlist = target.playlist
     if (renaming && playlist != null && onRename != null) {
@@ -162,42 +164,34 @@ fun BrowseActionsMenu(
         return
     }
 
-    CompositionLocalProvider(LocalActionRowStyle provides ActionRowStyle.Menu) {
-        Column(
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            if (!target.fromCard) {
+    Column(modifier.fillMaxWidth()) {
+        if (LocalMenuHasHeader.current) {
+            MenuHeader(
+                artworkUrl = target.thumbnailUrl,
+                subtitle = target.subtitle,
+                artworkShape = if (target.type == BrowseType.ARTIST) CircleShape else RoundedCornerShape(18.dp),
+            ) { colors ->
+                Text(
+                    text = target.title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = colors.content,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        MenuGroup {
+            val addToPlaylists: @Composable () -> Unit = {
                 onAddToPlaylists?.let {
-                    ActionRow(
-                        icon = SfIcons.AddToPlaylist,
-                        label = stringResource(R.string.add_to_playlist),
-                        onClick = it,
-                    )
+                    MenuRow(stringResource(R.string.add_to_playlist), MenuIcons.AddToPlaylist, it)
                 }
             }
-            onPlay?.let { ActionRow(SfIcons.Play, stringResource(R.string.play), onClick = it) }
-            onShuffle?.let { ActionRow(SfIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
-            if (target.fromCard) {
-                onAddToPlaylists?.let {
-                    ActionRow(
-                        icon = SfIcons.AddToPlaylist,
-                        label = stringResource(R.string.add_to_playlist),
-                        onClick = it,
-                    )
-                }
-            }
-            ActionRow(
-                SfIcons.PlayNext,
-                stringResource(R.string.play_next),
-                onClick = onPlayNext,
-            )
-            ActionRow(
-                SfIcons.PlayLast,
-                stringResource(R.string.add_to_queue),
-                onClick = onAddToQueue,
-            )
+            if (!target.fromCard) addToPlaylists()
+            onPlay?.let { MenuRow(stringResource(R.string.play), MenuIcons.Play, it) }
+            onShuffle?.let { MenuRow(stringResource(R.string.shuffle), MenuIcons.Shuffle, it) }
+            if (target.fromCard) addToPlaylists()
+            MenuRow(stringResource(R.string.play_next), MenuIcons.PlayNext, onPlayNext)
+            MenuRow(stringResource(R.string.add_to_queue), MenuIcons.AddToQueue, onAddToQueue)
             onDownloadAll?.let { download ->
                 // Saying which of the three it is, rather than offering the same row
                 // whatever the state — this is where a release is asked for now that
@@ -248,90 +242,73 @@ fun BrowseActionsMenu(
                         ) != null
                     }
                 }
-                ActionRow(
-                    icon = when {
-                        waiting -> SfIcons.Clock
-                        downloaded -> SfIcons.Downloaded
-                        else -> SfIcons.Download
-                    },
+                MenuRow(
                     label = stringResource(R.string.download_all),
+                    icon = when {
+                        waiting -> MenuIcons.Waiting
+                        downloaded -> MenuIcons.Downloaded
+                        else -> MenuIcons.Download
+                    },
+                    onClick = download,
                     value = when {
                         waiting -> stringResource(R.string.downloading)
                         downloaded -> stringResource(R.string.downloaded)
                         else -> null
                     },
-                    onClick = download,
                 )
             }
-            onOpen?.let {
-                ActionRow(
-                    SfIcons.Open,
-                    target.type.localizedOpenLabel(),
-                    onClick = it,
-                )
-            }
+            onOpen?.let { MenuRow(target.type.localizedOpenLabel(), target.type.menuIcon(), it) }
             onTogglePin?.let {
-                ActionRow(
-                    SfIcons.Pin,
-                    stringResource(if (isPinned) R.string.unpin else R.string.pin),
-                    onClick = it,
-                )
+                MenuRow(stringResource(if (isPinned) R.string.unpin else R.string.pin), MenuIcons.Pin, it)
             }
             if (onRename != null) {
-                ActionRow(SfIcons.Pencil, stringResource(R.string.rename)) {
-                    if (onRenameInSheet != null) {
-                        onRenameInSheet()
-                    } else {
-                        renaming = true
-                    }
-                }
+                MenuRow(
+                    label = stringResource(R.string.rename),
+                    icon = MenuIcons.Edit,
+                    onClick = { if (onRenameInSheet != null) onRenameInSheet() else renaming = true },
+                )
             }
-            onReorder?.let {
-                ActionRow(SfIcons.Reorder, stringResource(R.string.reorder_songs), onClick = it)
+            onReorder?.let { MenuRow(stringResource(R.string.reorder_songs), MenuIcons.Reorder, it) }
+            onExportPlaylist?.let { MenuRow(stringResource(R.string.export_playlist), MenuIcons.Share, it) }
+            onChangeAlbumArt?.let { MenuRow(stringResource(R.string.change_album_art), MenuIcons.Image, it) }
+            onChangeCover?.let { MenuRow(stringResource(R.string.change_cover), MenuIcons.Image, it) }
+            onResetCover?.let { MenuRow(stringResource(R.string.reset_cover), MenuIcons.Reset, it) }
+            onExcludeFolder?.let { MenuRow(stringResource(R.string.local_exclude_folder), MenuIcons.ExcludeFolder, it) }
+            onDelete?.let { delete ->
+                ConfirmedRow(
+                    label = stringResource(R.string.delete_playlist),
+                    question = stringResource(R.string.delete_playlist_confirmation, target.title),
+                    onConfirmed = delete,
+                )
             }
-            onExportPlaylist?.let {
-                ActionRow(SfIcons.Share, stringResource(R.string.export_playlist), onClick = it)
-            }
-            onChangeAlbumArt?.let {
-                ActionRow(Icons.Rounded.Image, stringResource(R.string.change_album_art), onClick = it)
-            }
-            onChangeCover?.let {
-                ActionRow(Icons.Rounded.Image, stringResource(R.string.change_cover), onClick = it)
-            }
-            onResetCover?.let {
-                ActionRow(Icons.Rounded.RestartAlt, stringResource(R.string.reset_cover), onClick = it)
-            }
-            onExcludeFolder?.let {
-                ActionRow(SfIcons.Close, stringResource(R.string.local_exclude_folder), onClick = it)
-            }
-            if (onDelete != null) {
-                if (confirmingDelete) {
-                    ActionRow(
-                        icon = SfIcons.Trash,
-                        label = stringResource(R.string.delete_playlist_confirmation, target.title),
-                        tint = MaterialTheme.colorScheme.error,
-                        onClick = onDelete,
-                    )
-                } else {
-                    ActionRow(SfIcons.Trash, stringResource(R.string.delete_playlist)) { confirmingDelete = true }
-                }
-            }
-            if (onDeleteDownload != null) {
-                if (confirmingDeleteDownload) {
-                    ActionRow(
-                        icon = SfIcons.Trash,
-                        label = stringResource(R.string.delete_download_confirmation, target.title),
-                        tint = MaterialTheme.colorScheme.error,
-                        onClick = onDeleteDownload,
-                    )
-                } else {
-                    ActionRow(SfIcons.Trash, stringResource(R.string.delete_download)) {
-                        confirmingDeleteDownload = true
-                    }
-                }
+            onDeleteDownload?.let { delete ->
+                ConfirmedRow(
+                    label = stringResource(R.string.delete_download),
+                    question = stringResource(R.string.delete_download_confirmation, target.title),
+                    onConfirmed = delete,
+                )
             }
         }
     }
+}
+
+/** A deletion: the first tap turns the row into the question, the second answers it. */
+@Composable
+private fun ConfirmedRow(label: String, question: String, onConfirmed: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    MenuRow(
+        label = if (asking) question else label,
+        icon = MenuIcons.Delete,
+        onClick = { if (asking) onConfirmed() else asking = true },
+        iconTint = MaterialTheme.colorScheme.error.takeIf { asking },
+    )
+}
+
+private fun BrowseType.menuIcon() = when (this) {
+    BrowseType.ALBUM -> MenuIcons.Album
+    BrowseType.ARTIST -> MenuIcons.Artist
+    BrowseType.PLAYLIST -> MenuIcons.Playlist
+    BrowseType.OTHER -> MenuIcons.Open
 }
 
 @Composable

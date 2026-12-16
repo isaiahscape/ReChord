@@ -33,14 +33,18 @@ import com.music.bitchord.ui.theme.towards
  * nothing above them recomposes while it fades.
  */
 @Composable
-internal fun rememberCoverColors(song: Song?): State<CoverColors> {
+internal fun rememberCoverColors(song: Song?): State<CoverColors> = rememberCoverColors(rememberRemoteArtworkUrl(song))
+
+/** The same for an album, artist or playlist, which has a picture and no song. */
+@Composable
+internal fun rememberCoverColors(artworkUrl: String?): State<CoverColors> {
     val scheme = MaterialTheme.colorScheme
     val match by AppSettings.matchAlbumArt.collectAsStateWithLifecycle()
     val accent by AppSettings.appAccent.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val dark = scheme.background.luminance() < 0.5f
-    val fromCover = match && accent != AppAccent.BLACK_AND_WHITE && song != null
-    val cover = rememberArtworkPlayerAnalysis(if (fromCover) rememberRemoteArtworkUrl(song) else null)
+    val fromCover = match && accent != AppAccent.BLACK_AND_WHITE && artworkUrl != null
+    val cover = rememberArtworkPlayerAnalysis(artworkUrl.takeIf { fromCover })
 
     val resting = remember(scheme) { coverColors(scheme) }
     val read = remember(cover.accent, dark) { cover.accent?.let { coverColors(it, dark) } }

@@ -63,8 +63,9 @@ fun coverColors(scheme: ColorScheme): CoverColors = CoverColors(
     raised = scheme.surfaceContainerHighest,
     content = scheme.onSurface,
     contentDim = scheme.onSurfaceVariant,
-    pill = scheme.secondaryContainer,
-    onPill = scheme.onSecondaryContainer,
+    // The accent itself: in Light its container is hardly darker than a row.
+    pill = scheme.primary,
+    onPill = scheme.onPrimary,
     progress = scheme.primary,
     progressTrack = scheme.outlineVariant,
 )
