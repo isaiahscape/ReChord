@@ -112,6 +112,7 @@ internal fun rememberPageBack(
 ): PageBack {
     val ids = details.map { it.browseId }
     val current = pageOnTop(navigator.entries, ids, tab)
+    val onTop by rememberUpdatedState(current)
     val under by rememberUpdatedState(pageUnder(navigator.entries, ids, tab, startTab))
     val goBack by rememberUpdatedState(onBack)
     val noMotion by rememberUpdatedState(still)
@@ -121,12 +122,12 @@ internal fun rememberPageBack(
     val transition = rememberTransition(state, label = "content")
 
     PredictiveBackHandler(enabled = enabled) { events ->
-        val target = under?.takeUnless { noMotion || it == state.currentState }
+        val target = under?.takeUnless { noMotion }
+        val from = onTop
         var followed = false
         try {
             coroutineScope {
-                // Never waited for: over pages still on the move a seek stands until they
-                // have come to rest, and the swipe would be stuck, or lost, behind it.
+                // Never waited for, or a swipe could be stuck behind one that is.
                 var seek: Job? = null
                 events.collect { event ->
                     // A button press comes with no distance: that one keeps the usual motion.
@@ -138,7 +139,13 @@ internal fun rememberPageBack(
                         hand.down = true
                     }
                     seek?.cancel()
-                    seek = launch { state.seekTo(event.progress.coerceAtMost(1f) * GESTURE_REACH, target) }
+                    seek = launch {
+                        // A page goes on settling after it looks to have arrived. Swiped back by
+                        // then, it is put in its place first: until it is, the one under it is
+                        // still the page these are moving from, and there is nothing to go back to.
+                        if (state.currentState != from) state.snapTo(from)
+                        state.seekTo(event.progress.coerceAtMost(1f) * GESTURE_REACH, target)
+                    }
                 }
                 seek?.cancel()
             }
