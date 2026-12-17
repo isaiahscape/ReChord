@@ -134,6 +134,11 @@ jobs:
           ./gradlew :app:testDevDebugUnitTest --tests "app.shift.player.DexRegisterBudgetTest" \
             --build-cache --max-workers=3
 
+      # Gradle's own log says only that the test failed, not which method is over.
+      - name: Say which method is over the budget
+        if: failure()
+        run: grep -hE "^regs=|regs=[0-9]+ \(budget" app/build/test-results/testDevDebugUnitTest/*DexRegisterBudgetTest.xml | sort -u | head -n 20 || true
+
       # Not a reason to fail anything: the servers are other people's.
       - name: Ask the real lyrics servers
         continue-on-error: true

@@ -50,7 +50,7 @@ import app.shift.player.ui.components.SHELF_CARD_WIDTH
 import app.shift.player.ui.components.libraryGrid
 
 /**
- * The Library: the way in to Replay, the device's folders and file servers,
+ * Home: the dashboard, then the way in to Replay, the device's folders and file servers,
  * this device's playlists, and what was downloaded whole.
  *
  * Deliberately only the collections. Liked is a playlist, and it is reached the
@@ -90,8 +90,10 @@ fun LibraryScreen(
      * whole. Left off the page entirely while there are none.
      */
     deviceItems: List<ShelfItem>,
-    /** The big "Library" heading; the desktop's pages carry none. */
-    showTitle: Boolean = true,
+    /** The big heading. */
+    title: String,
+    /** What the platform puts right under the heading. */
+    dashboard: @Composable () -> Unit = {},
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
@@ -100,16 +102,15 @@ fun LibraryScreen(
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
-        if (showTitle) {
-            item {
-                Text(
-                    text = stringResource(Res.string.library),
-                    style = MaterialTheme.typography.displayLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
-                )
-            }
+        item(key = "title") {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            )
         }
+        item(key = "dashboard") { dashboard() }
         item(key = "replay") { replay() }
         if (links.isNotEmpty()) {
             item(key = "links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }

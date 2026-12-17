@@ -22,7 +22,7 @@
     <string name="play">Phát</string>
     <string name="downloads">Tải xuống</string>
     <string name="downloaded_songs">Bài hát đã tải</string>
-    <string name="local_music">Nhạc trên thiết bị</string>
+    <string name="local_music">Thư viện</string>
     <string name="audio_files_on_device">Tệp âm thanh trên thiết bị</string>
     <string name="playlists">Danh sách phát</string>
     <string name="new_playlist">Danh sách phát mới</string>
@@ -40,23 +40,8 @@
     <plurals name="track_count_plural">
         <item quantity="other">%1$d bản nhạc</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d nghệ sĩ</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d thư mục</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d danh sách phát</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d thể loại</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d năm</item>
     </plurals>
     <string name="songs">Bài hát</string>
     <string name="artists">Nghệ sĩ</string>
@@ -130,7 +115,6 @@
     <string name="spatial_audio_atmos_subtitle">Tạm dừng ở bản nhạc này — Dolby Atmos vốn đã có âm thanh không gian</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Bài hát, nghệ sĩ, album và thể loại hàng đầu của bạn</string>
-    <string name="work_out_genres">Phân tích thể loại</string>
     <string name="export_data">Xuất dữ liệu</string>
     <string name="export_data_subtitle">Cài đặt và lịch sử nghe, dưới dạng một tệp JSON</string>
     <string name="import_data">Nhập dữ liệu</string>
@@ -139,7 +123,7 @@
     <string name="reset_listening_stats_subtitle">Xóa toàn bộ thống kê Replay được lưu trên thiết bị này</string>
     <string name="reset_listening_stats_title">Đặt lại thống kê nghe nhạc?</string>
     <string name="reset_listening_stats_warning">Thao tác này sẽ xóa vĩnh viễn mọi thống kê Shift Replay lưu trên thiết bị này. Bài hát, danh sách phát và cài đặt của bạn vẫn được giữ nguyên.</string>
-    <string name="reset_listening_stats_include_local">Đặt lại cả lịch sử phát Nhạc cục bộ</string>
+    <string name="reset_listening_stats_include_local">Đặt lại cả lịch sử phát Thư viện</string>
     <string name="reset_listening_stats_confirm">Đặt lại</string>
     <string name="reset_listening_stats_done">Đã đặt lại thống kê nghe nhạc</string>
     <string name="import_backup_title">Nhập bản sao lưu?</string>
@@ -204,12 +188,9 @@
     <string name="reduce_animation">Giảm hiệu ứng chuyển động</string>
     <string name="reduce_animation_subtitle">Cố định dải màu của trình phát thay vì chuyển động</string>
     <string name="reduce_dynamic_blur">Giảm độ mờ động</string>
-    <string name="reduce_dynamic_blur_subtitle">Dùng màu nền đặc thay cho hiệu ứng kính mờ trong toàn bộ ứng dụng</string>
+    <string name="reduce_dynamic_blur_subtitle">Dùng màu nền đặc thay cho hiệu ứng kính mờ trong trình phát</string>
     <string name="disable_blend_effects">Tắt hiệu ứng hòa màu</string>
     <string name="disable_blend_effects_subtitle">Hiển thị biểu tượng, chữ và menu tối của trình phát bằng màu trắng thay vì nhuộm theo ảnh bìa</string>
-    <string name="liquid_glass">Kính lỏng (Liquid Glass)</string>
-    <string name="liquid_glass_subtitle">Hiệu ứng kính khúc xạ trên thanh điều hướng nổi. Chỉ dành cho Android 12+; sử dụng nhiều GPU hơn.</string>
-    <string name="liquid_glass_unavailable">Yêu cầu Android 12 trở lên</string>
     <string name="full_screen_cover_art">Ảnh bìa toàn màn hình</string>
     <string name="player_theme">Giao diện trình phát</string>
     <string name="player_theme_default">Mặc định</string>
@@ -571,8 +552,6 @@
     <string name="no_lyrics_sources_enabled">Không có. Sẽ không tải lời bài hát.</string>
     <string name="song_cache_large_subtitle">Lưu tối đa %1$s âm thanh đã tải trên ổ đĩa. Tùy chọn này có thể chiếm dung lượng đáng kể trong bộ nhớ trống của bạn.</string>
     <string name="song_cache_limit_subtitle">Lưu trữ âm thanh đã tải trên đĩa để tua nhanh và phát lại tức thì</string>
-    <string name="replay_genres_enabled_subtitle">Hỏi Last.fm về thể loại của nghệ sĩ. Chỉ tên nghệ sĩ được gửi đi.</string>
-    <string name="replay_genres_disabled_subtitle">Biểu đồ thể loại Replay sẽ ẩn khi tắt tùy chọn này</string>
     <string name="swipe_plays_next">Vuốt bài hát để phát tiếp theo</string>
     <string name="swipe_adds_to_queue">Khi tắt, vuốt sẽ thêm bài hát vào cuối hàng đợi</string>
     <string name="import_backup_warning">Thao tác này sẽ thay thế cài đặt và lịch sử nghe trên thiết bị bằng nội dung của tệp sao lưu. Hãy xuất dữ liệu hiện tại trước nếu bạn muốn giữ lại.</string>
@@ -982,7 +961,7 @@
     <string name="cached_song_remove">Xóa</string>
     <string name="removed_from_cache">Đã xóa khỏi bộ nhớ đệm bài hát</string>
     <string name="show_cache_folder">Hiện thư mục bài hát trong bộ nhớ đệm</string>
-    <string name="show_cache_folder_subtitle">Thêm vào Thư viện một thư mục chứa các bài hát từ tiện ích mở rộng được lưu trong bộ nhớ đệm</string>
+    <string name="show_cache_folder_subtitle">Thêm vào Trang chủ một thư mục chứa các bài hát từ tiện ích mở rộng được lưu trong bộ nhớ đệm</string>
     <string name="song_cache_unlimited">Không giới hạn</string>
     <string name="song_cache_unlimited_subtitle">Không giới hạn. Âm thanh trong bộ nhớ đệm có thể tăng cho đến khi đầy bộ nhớ.</string>
     <string name="clear_song_cache_title">Xóa bộ nhớ đệm bài hát?</string>
@@ -1063,8 +1042,6 @@
     <string name="saved_on_this_device">Đã lưu trên thiết bị này</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong bữa tiệc Listen Together</string>
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
-    <string name="progressive_blur">Làm mờ dần</string>
-    <string name="glass_performance">Hiệu năng kính tốt hơn</string>
     <string name="download_addon_left_out_title">Đang tải xuống không dùng %1$s</string>
     <string name="download_addon_not_allowed">%1$s không cho phép tải xuống, nên bài hát của bạn được lưu từ các nguồn khác.</string>
     <string name="download_addon_needs_lossless_output">%1$s chỉ phát nhạc khi có tai nghe có dây, USB hoặc chuẩn LDAC được kết nối. Lượt tải xuống sẽ bỏ qua nó cho đến khi có tai nghe như vậy, nên bài hát của bạn được lưu từ các nguồn khác.</string>
@@ -1232,7 +1209,7 @@
     <string name="local_setup_subtitle">Chọn quét tất cả thư mục âm thanh hoặc chỉ định các thư mục cụ thể.</string>
     <string name="local_search_all_folders">Tìm trong tất cả thư mục</string>
     <string name="local_search_specific_folders">Tìm trong thư mục cụ thể</string>
-    <string name="local_not_scanned_yet">Nhạc trên thiết bị chưa được quét. Mở Nhạc trên thiết bị để quét.</string>
+    <string name="local_not_scanned_yet">Thư viện chưa được quét. Mở Thư viện để quét thư mục của bạn.</string>
     <string name="local_scan_discovering">Đang quét thư mục… (tìm thấy %1$d)</string>
     <string name="local_scan_adding_progress">Đang thêm nhạc %1$d / %2$d</string>
     <string name="local_scan_cancel">Hủy</string>
@@ -1442,12 +1419,12 @@
     <string name="import_playlist_success">Đã nhập %1$s (%2$d/%3$d bài hát)</string>
     <string name="import_playlist_empty">Không tìm thấy bài hát cục bộ phù hợp trong %1$s</string>
     <string name="import_playlist_failed">Không thể đọc tệp danh sách phát</string>
-    <string name="local_music_layout">Bố cục Nhạc cục bộ</string>
-    <string name="local_music_layout_subtitle">Chọn giữa lưới menu danh mục hoặc các tab ngang cổ điển</string>
+    <string name="local_music_layout">Bố cục Thư viện</string>
+    <string name="local_music_layout_subtitle">Chọn giữa danh sách danh mục hoặc các tab ngang cổ điển</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Tùy chỉnh danh mục</string>
-    <string name="local_customize_categories_subtitle">Chọn các danh mục hiển thị trong Nhạc cục bộ</string>
+    <string name="local_customize_categories_subtitle">Chọn các danh mục hiển thị trong Thư viện</string>
     <string name="local_recently_played_empty">Chưa có bài hát nào được phát gần đây</string>
     <string name="local_most_played_empty">Chưa có lịch sử phát</string>
     <string name="local_scan_up_to_date">Thư viện đã cập nhật (%1$d bài hát)</string>
@@ -1557,4 +1534,12 @@
     <string name="fluid_background_subtitle">Màu bìa chảy phía sau lời bài hát, do ứng dụng Diffuse vẽ</string>
     <string name="fluid_background_missing">Cần ứng dụng Diffuse miễn phí. Chạm để tải</string>
     <string name="fluid_background_update">Cần phiên bản Diffuse mới hơn. Chạm để tải</string>
+    <string name="home">Trang chủ</string>
+    <string name="greeting_morning">Chào buổi sáng</string>
+    <string name="greeting_afternoon">Chào buổi chiều</string>
+    <string name="greeting_evening">Chào buổi tối</string>
+    <string name="home_usb_dac">Đầu ra Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="other">%1$d bài hát đã thích</item>
+    </plurals>
 </resources>

@@ -185,7 +185,7 @@ fun SongRowSkeleton(index: Int = 0, circular: Boolean = false, modifier: Modifie
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            .padding(horizontal = PAGE_GUTTER, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ShimmerBox(Modifier.size(52.dp), if (circular) CircleShape else RoundedCornerShape(8.dp))
@@ -206,7 +206,11 @@ fun LazyListScope.songListSkeleton(
     alpha: Float = 1f,
 ) {
     items(count, key = { "$keyPrefix:$it" }, contentType = { "skeleton:song" }) { index ->
-        Box(Modifier.graphicsLayer { this.alpha = alpha }) {
+        Box(
+            Modifier
+                .graphicsLayer { this.alpha = alpha }
+                .listCard(index, count, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f)),
+        ) {
             SongRowSkeleton(index = index, circular = circular)
         }
     }

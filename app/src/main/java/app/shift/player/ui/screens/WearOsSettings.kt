@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.icons.SfIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -126,7 +127,7 @@ fun WearOsScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
                     subtitle = stringResource(R.string.wear_os_no_watch_subtitle),
                 )
                 else -> list.forEachIndexed { index, watch ->
-                    if (index > 0) RowDivider()
+                    if (index > 0) CardGap()
                     WatchRow(
                         watch = watch,
                         update = update,

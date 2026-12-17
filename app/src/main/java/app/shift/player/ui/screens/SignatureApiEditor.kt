@@ -12,7 +12,6 @@ import app.shift.player.R
 import app.shift.player.data.canvas.ArtistSignatureRepository
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.components.AddonEditorAlert
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 
 /**
@@ -26,7 +25,7 @@ import kotlinx.coroutines.launch
  * the provider.
  */
 @Composable
-fun SignatureApiEditor(hazeState: HazeState, onDismiss: () -> Unit) {
+fun SignatureApiEditor(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val stored by AppSettings.signatureApiUrl.collectAsStateWithLifecycle()
 
@@ -62,7 +61,6 @@ fun SignatureApiEditor(hazeState: HazeState, onDismiss: () -> Unit) {
     }
 
     AddonEditorAlert(
-        hazeState = hazeState,
         title = stringResource(R.string.artist_signatures_url),
         description = stringResource(R.string.artist_signatures_subtitle),
         urlValue = input,

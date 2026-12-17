@@ -15,7 +15,6 @@ import app.shift.player.data.listentogether.ListenTogether
 import app.shift.player.data.listentogether.ServerConnectionState
 import app.shift.player.data.listentogether.ServerUrlValidationResult
 import app.shift.player.ui.components.AddonEditorAlert
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 
 /**
@@ -35,7 +34,7 @@ import kotlinx.coroutines.launch
  * hoisting it cost one callback rather than half the screen's state.
  */
 @Composable
-fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
+fun PartyServerEditor(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val customServer by ListenTogether.customServerUrl.collectAsStateWithLifecycle()
@@ -105,7 +104,6 @@ fun PartyServerEditor(hazeState: HazeState, onDismiss: () -> Unit) {
     }
 
     AddonEditorAlert(
-        hazeState = hazeState,
         title = stringResource(R.string.listen_together_custom_server),
         description = stringResource(R.string.listen_together_custom_server_footer),
         urlValue = input,

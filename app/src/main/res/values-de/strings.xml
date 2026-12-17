@@ -22,7 +22,7 @@
     <string name="play">Wiedergabe</string>
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Heruntergeladene Songs</string>
-    <string name="local_music">Lokale Musik</string>
+    <string name="local_music">Bibliothek</string>
     <string name="audio_files_on_device">Audiodateien auf dem Gerät</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">Neue Playlist</string>
@@ -38,29 +38,9 @@
         <item quantity="one">%1$d Song</item>
         <item quantity="other">%1$d Songs</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d Künstler</item>
-        <item quantity="other">%1$d Künstler</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d Album</item>
-        <item quantity="other">%1$d Alben</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d Ordner</item>
-        <item quantity="other">%1$d Ordner</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d Playlist</item>
         <item quantity="other">%1$d Playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d Genre</item>
-        <item quantity="other">%1$d Genres</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d Jahr</item>
-        <item quantity="other">%1$d Jahre</item>
     </plurals>
     <string name="songs">Songs</string>
     <string name="artists">Künstler</string>
@@ -130,7 +110,6 @@
     <string name="spatial_audio_atmos_subtitle">Für diesen Titel pausiert – Dolby Atmos ist bereits räumlich</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Deine meistgehörten Songs, Künstler, Alben und Genres</string>
-    <string name="work_out_genres">Genres ermitteln</string>
     <string name="export_data">Daten exportieren</string>
     <string name="export_data_subtitle">Einstellungen und Hörverlauf als eine JSON-Datei</string>
     <string name="import_data">Daten importieren</string>
@@ -139,7 +118,7 @@
     <string name="reset_listening_stats_subtitle">Löscht alle auf diesem Gerät gespeicherten Replay-Statistiken</string>
     <string name="reset_listening_stats_title">Hörstatistiken zurücksetzen?</string>
     <string name="reset_listening_stats_warning">Dadurch werden alle auf diesem Gerät gespeicherten Shift-Replay-Statistiken dauerhaft gelöscht. Deine Titel, Playlists und Einstellungen bleiben unverändert.</string>
-    <string name="reset_listening_stats_include_local">Auch Wiedergabeverlauf der lokalen Musik zurücksetzen</string>
+    <string name="reset_listening_stats_include_local">Auch den Wiedergabeverlauf der Bibliothek zurücksetzen</string>
     <string name="reset_listening_stats_confirm">Zurücksetzen</string>
     <string name="reset_listening_stats_done">Hörstatistiken zurückgesetzt</string>
     <string name="import_backup_title">Backup importieren?</string>
@@ -195,7 +174,7 @@
     <string name="reduce_animation">Animationen reduzieren</string>
     <string name="reduce_animation_subtitle">Friert den Farbverlauf des Hauptplayers ein, statt ihn treiben zu lassen</string>
     <string name="reduce_dynamic_blur">Dynamische Unschärfe reduzieren</string>
-    <string name="reduce_dynamic_blur_subtitle">Ersetzt Milchglas-Effekte durch einfarbige Flächen in der ganzen App</string>
+    <string name="reduce_dynamic_blur_subtitle">Ersetzt Milchglas-Effekte im Player durch einfarbige Flächen</string>
     <string name="disable_blend_effects">Mischeffekte deaktivieren</string>
     <string name="disable_blend_effects_subtitle">Zeigt Player-Symbole, Text und dunkle Menüs in reinem Weiß, statt sie mit dem Cover einzufärben</string>
     <string name="full_screen_cover_art">Vollbild-Cover</string>
@@ -553,8 +532,6 @@
     <string name="no_lyrics_sources_enabled">Keine. Songtexte werden nicht abgerufen.</string>
     <string name="song_cache_large_subtitle">Behält bis zu %1$s heruntergeladenes Audio auf dem Speicher. Das kann einen spürbaren Teil deines freien Speicherplatzes beanspruchen.</string>
     <string name="song_cache_limit_subtitle">Behält heruntergeladenes Audio auf dem Speicher für sofortiges Springen und Wiederholen</string>
-    <string name="replay_genres_enabled_subtitle">Fragt Last.fm nach den Genres eines Künstlers. Nur der Künstlername wird gesendet.</string>
-    <string name="replay_genres_disabled_subtitle">Das Replay-Genre-Diagramm bleibt ausgeblendet, solange dies deaktiviert ist</string>
     <string name="swipe_plays_next">Ein gewischter Song wird als Nächstes gespielt</string>
     <string name="swipe_adds_to_queue">Wenn deaktiviert, fügt Wischen den Song ans Ende der Warteschlange hinzu</string>
     <string name="import_backup_warning">Dies ersetzt die Einstellungen und den Hörverlauf dieses Geräts durch den Inhalt der Datei. Exportiere zuerst die aktuellen Daten, wenn du sie behalten möchtest.</string>
@@ -729,11 +706,8 @@
 
     <string name="player_theme_legacy_subtitle">Bringt die sanft fließenden Farbflecken aus v1.5 zurück</string>
 
-    <string name="liquid_glass">Flüssiges Glas</string>
 
-    <string name="liquid_glass_subtitle">Echtes brechendes Glas auf der Navigationsleiste. Nur Android 12+.</string>
 
-    <string name="liquid_glass_unavailable">Erfordert Android 12 oder neuer</string>
 
 
 
@@ -1068,7 +1042,7 @@
     <string name="cached_song_remove">Entfernen</string>
     <string name="removed_from_cache">Aus dem Song-Cache entfernt</string>
     <string name="show_cache_folder">Ordner für zwischengespeicherte Songs anzeigen</string>
-    <string name="show_cache_folder_subtitle">Fügt der Mediathek einen Ordner mit den Add-on-Songs im Song-Cache hinzu</string>
+    <string name="show_cache_folder_subtitle">Fügt dem Start-Tab einen Ordner mit den Add-on-Songs im Song-Cache hinzu</string>
     <string name="song_cache_unlimited">Unbegrenzt</string>
     <string name="song_cache_unlimited_subtitle">Kein Limit. Zwischengespeicherte Audiodaten können wachsen, bis dein Speicher voll ist.</string>
     <string name="clear_song_cache_title">Song-Cache leeren?</string>
@@ -1149,8 +1123,6 @@
     <string name="saved_on_this_device">Auf diesem Gerät gespeichert</string>
     <string name="direct_source_stream_in_party">Während einer Listen Together-Party deaktiviert</string>
     <string name="direct_source_stream">Direkter Quell-Stream</string>
-    <string name="progressive_blur">Progressive Unschärfe</string>
-    <string name="glass_performance">Bessere Leistung für Glas</string>
     <string name="download_addon_left_out_title">Download ohne %1$s</string>
     <string name="download_addon_not_allowed">%1$s erlaubt keine Downloads, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
     <string name="download_addon_needs_lossless_output">%1$s liefert Musik nur, solange kabelgebundene, USB- oder LDAC-Kopfhörer verbunden sind. Downloads überspringen es, bis welche verbunden sind, deshalb werden deine Songs aus deinen anderen Quellen gespeichert.</string>
@@ -1324,7 +1296,7 @@
     <string name="local_setup_subtitle">Wähle aus, ob alle Audioordner oder bestimmte Ordner durchsucht werden sollen.</string>
     <string name="local_search_all_folders">Alle Ordner durchsuchen</string>
     <string name="local_search_specific_folders">Bestimmte Ordner durchsuchen</string>
-    <string name="local_not_scanned_yet">Lokale Musik wurde noch nicht gescannt. Öffne Lokale Musik zum Scannen.</string>
+    <string name="local_not_scanned_yet">Deine Bibliothek wurde noch nicht gescannt. Öffne Bibliothek, um deine Ordner zu scannen.</string>
     <string name="local_scan_discovering">Ordner werden gescannt… (%1$d gefunden)</string>
     <string name="local_scan_adding_progress">Musik wird hinzugefügt: %1$d von %2$d</string>
     <string name="local_scan_cancel">Abbrechen</string>
@@ -1534,12 +1506,12 @@
     <string name="import_playlist_success">%1$s importiert (%2$d von %3$d Titeln)</string>
     <string name="import_playlist_empty">Keine passenden lokalen Titel in %1$s gefunden</string>
     <string name="import_playlist_failed">Playlist-Datei konnte nicht gelesen werden</string>
-    <string name="local_music_layout">Layout für lokale Musik</string>
-    <string name="local_music_layout_subtitle">Wähle zwischen dem Kategorie-Menüraster oder den klassischen horizontalen Tabs</string>
+    <string name="local_music_layout">Layout der Bibliothek</string>
+    <string name="local_music_layout_subtitle">Wähle zwischen der Kategorienliste oder den klassischen horizontalen Tabs</string>
     <string name="local_music_layout_hub">Menü</string>
     <string name="local_music_layout_tabs">Tabs</string>
     <string name="local_customize_categories">Kategorien anpassen</string>
-    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in „Lokale Musik“ angezeigt werden</string>
+    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in „Bibliothek“ angezeigt werden</string>
     <string name="local_recently_played_empty">Noch keine kürzlich gespielten Titel</string>
     <string name="local_most_played_empty">Noch kein Wiedergabeverlauf</string>
     <string name="local_scan_up_to_date">Mediathek aktuell (%1$d Titel)</string>
@@ -1649,4 +1621,13 @@
     <string name="fluid_background_subtitle">Die Farben des Covers fließen hinter dem Songtext, gezeichnet von der Diffuse-App</string>
     <string name="fluid_background_missing">Benötigt die kostenlose Diffuse-App. Zum Herunterladen tippen</string>
     <string name="fluid_background_update">Benötigt eine neuere Version der Diffuse-App. Zum Herunterladen tippen</string>
+    <string name="home">Start</string>
+    <string name="greeting_morning">Guten Morgen</string>
+    <string name="greeting_afternoon">Guten Nachmittag</string>
+    <string name="greeting_evening">Guten Abend</string>
+    <string name="home_usb_dac">Bit-perfekte Ausgabe (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d Lieblingssong</item>
+        <item quantity="other">%1$d Lieblingssongs</item>
+    </plurals>
 </resources>

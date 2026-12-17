@@ -12,7 +12,6 @@ import android.content.Intent
 import android.media.AudioFormat
 import android.media.audiofx.AudioEffect
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -83,7 +82,6 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.MotionPhotosOff
 import androidx.compose.material.icons.rounded.Extension
@@ -107,13 +105,17 @@ import app.shift.player.data.lyrics.translationLanguageName
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import app.shift.player.ui.components.LIST_CARD_OUTER
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.expressive.ExpressiveSwitch
+import app.shift.player.ui.expressive.JoinedCards
+import app.shift.player.ui.expressive.LocalJoinedCards
+import app.shift.player.ui.expressive.joinedCards
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -137,7 +139,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -174,7 +175,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.SingletonImageLoader
 import app.shift.player.ui.components.PillSegmentedControl
-import app.shift.player.ui.components.isGlassSupported
 import app.shift.player.ui.components.languageDisplayNameRes
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.SearchField
@@ -263,7 +263,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = rememberSettingsPrefs()
     with(prefs) {
-    val liquidGlassSupported = isGlassSupported()
     val playingDolbyAtmos = playingFormat?.isDolbyAtmos == true
     var showLocalFolderPicker by remember { mutableStateOf(false) }
     var confirmClearLocalLibrary by remember { mutableStateOf(false) }
@@ -620,19 +619,9 @@ fun SettingsScreen(
                     SettingsRow(
                         icon = SfIcons.Usb,
                         title = bitPerfectTitle,
-                        subtitle = when {
-                            !bitPerfectEnabled -> stringResource(R.string.bit_perfect_off_summary)
-                            softwareVolume != null && bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label ->
-                                stringResource(R.string.usb_volume_software_inexact)
-                            bitPerfectStatus.dacOutputVerified || bitPerfectStatus.exclusiveOutputVerified ||
-                                bitPerfectStatus.androidMixerOutputVerified ->
-                                bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-                            bitPerfectStatus.fallbackReason != null ->
-                                bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-                            outputStatus.deviceName.isNotBlank() ->
-                                "${stringResource(R.string.bit_perfect_standard_output)} · ${outputStatus.deviceName}"
-                            else -> bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-                        },
+                        subtitle = bitPerfectSummary(
+                            bitPerfectMode, bitPerfectStatus, softwareVolume != null, outputStatus.deviceName,
+                        ),
                         trailing = {
                             ExpressiveSwitch(
                                 checked = bitPerfectEnabled,
@@ -1153,53 +1142,6 @@ fun SettingsScreen(
                         },
                         onClick = { AppSettings.setDisableBlendEffects(!disableBlendEffects) },
                     )
-                }
-                val liquidGlassTitle = stringResource(R.string.liquid_glass)
-                row(liquidGlassTitle, "glass", "blur") {
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = liquidGlassTitle,
-                        subtitle = stringResource(
-                            if (liquidGlassSupported) {
-                                R.string.liquid_glass_subtitle
-                            } else {
-                                R.string.liquid_glass_unavailable
-                            },
-                        ),
-                        enabled = liquidGlassSupported,
-                        trailing = {
-                            ExpressiveSwitch(
-                                checked = liquidGlass,
-                                onCheckedChange = AppSettings::setLiquidGlass,
-                                enabled = liquidGlassSupported,
-                            )
-                        },
-                        onClick = { AppSettings.setLiquidGlass(!liquidGlass) },
-                    )
-                }
-                // One line each, like Direct Source Stream under Sources, and only
-                // while Liquid Glass is on: they qualify the glass rather than standing
-                // on their own. Progressive Blur has its own switch because it costs
-                // frames of its own. Reduce dynamic blur turns it off.
-                if (liquidGlass && liquidGlassSupported) {
-                    val glassPerformanceTitle = stringResource(R.string.glass_performance)
-                    row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
-                        SettingsSubRow(
-                            icon = SfIcons.Performance,
-                            title = glassPerformanceTitle,
-                            checked = glassPerformance,
-                            onCheckedChange = AppSettings::setGlassPerformance,
-                        )
-                    }
-                    val progressiveBlurTitle = stringResource(R.string.progressive_blur)
-                    row(progressiveBlurTitle, "blur", "status bar", "top", divided = false) {
-                        SettingsSubRow(
-                            icon = SfIcons.BlurOn,
-                            title = progressiveBlurTitle,
-                            checked = progressiveBlur,
-                            onCheckedChange = AppSettings::setProgressiveBlur,
-                        )
-                    }
                 }
                 // Listed at every width: the page itself keeps the framed sleeve
                 // wherever a square the window's width wouldn't fit — see
@@ -1827,25 +1769,6 @@ fun SettingsScreen(
                     onClick = onOpenReplay,
                 )
             }
-            val workOutGenresTitle = stringResource(R.string.work_out_genres)
-            row(workOutGenresTitle, "genre", "replay") {
-                SettingsRow(
-                    icon = SfIcons.LocalOffer,
-                    title = workOutGenresTitle,
-                    subtitle = if (replayGenres) {
-                        stringResource(R.string.replay_genres_enabled_subtitle)
-                    } else {
-                        stringResource(R.string.replay_genres_disabled_subtitle)
-                    },
-                    trailing = {
-                        ExpressiveSwitch(
-                            checked = replayGenres,
-                            onCheckedChange = AppSettings::setReplayGenres,
-                        )
-                    },
-                    onClick = { AppSettings.setReplayGenres(!replayGenres) },
-                )
-            }
             val exportDataTitle = stringResource(R.string.export_data)
             row(exportDataTitle, "backup") {
                 SettingsRow(
@@ -2298,9 +2221,6 @@ private class SettingsPrefs(
     val reduceAnimation: Boolean,
     val reduceDynamicBlur: Boolean,
     val disableBlendEffects: Boolean,
-    val liquidGlass: Boolean,
-    val glassPerformance: Boolean,
-    val progressiveBlur: Boolean,
     val lyricsBlur: Boolean,
     val signatureApiEnabled: Boolean,
     val signatureApiUrl: String,
@@ -2360,7 +2280,6 @@ private class SettingsPrefs(
     val performanceRefreshRate: Int,
     val listenBrainzEnabled: Boolean,
     val listenBrainzToken: String,
-    val replayGenres: Boolean,
     val partyState: androidx.compose.runtime.State<ListenTogether.State>,
 ) {
     val bitPerfectStatus by bitPerfectStatusState
@@ -2390,9 +2309,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
-    val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-    val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
-    val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
     val signatureApiEnabled by AppSettings.signatureApiEnabled.collectAsStateWithLifecycle()
     val signatureApiUrl by AppSettings.signatureApiUrl.collectAsStateWithLifecycle()
@@ -2452,7 +2368,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
     val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
     val listenBrainzEnabled by AppSettings.listenBrainzEnabled.collectAsStateWithLifecycle()
     val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
-    val replayGenres by AppSettings.replayGenres.collectAsStateWithLifecycle()
     val partyState = ListenTogether.state.collectAsStateWithLifecycle()
     return SettingsPrefs(
         wifiQuality = wifiQuality,
@@ -2472,9 +2387,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
         reduceAnimation = reduceAnimation,
         reduceDynamicBlur = reduceDynamicBlur,
         disableBlendEffects = disableBlendEffects,
-        liquidGlass = liquidGlass,
-        glassPerformance = glassPerformance,
-        progressiveBlur = progressiveBlur,
         lyricsBlur = lyricsBlur,
         signatureApiEnabled = signatureApiEnabled,
         signatureApiUrl = signatureApiUrl,
@@ -2534,7 +2446,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
         performanceRefreshRate = performanceRefreshRate,
         listenBrainzEnabled = listenBrainzEnabled,
         listenBrainzToken = listenBrainzToken,
-        replayGenres = replayGenres,
         partyState = partyState,
     )
 }
@@ -2961,76 +2872,9 @@ private fun BypassedByBitPerfect(bypassed: Boolean, content: @Composable () -> U
     }
 }
 
-@Composable
-private fun BitPerfectMode.localizedLabel(): String = stringResource(
-    when (this) {
-        BitPerfectMode.OFF -> R.string.off
-        BitPerfectMode.USB_ANDROID -> R.string.bit_perfect_mode_usb_android
-        BitPerfectMode.DAP_EXCLUSIVE -> R.string.bit_perfect_mode_dap_exclusive
-        BitPerfectMode.USB_DIRECT -> R.string.bit_perfect_mode_usb_direct
-    },
-)
-
-/** Whether this phone can use [this] at all, independent of what is plugged in. */
-private val BitPerfectMode.isSupported: Boolean
-    get() = when (this) {
-        BitPerfectMode.OFF -> true
-        BitPerfectMode.USB_ANDROID -> Build.VERSION.SDK_INT >= 34
-        BitPerfectMode.DAP_EXCLUSIVE -> Build.VERSION.SDK_INT >= 27
-        BitPerfectMode.USB_DIRECT -> true
-    }
-
-@Composable
-private fun BitPerfectMode.description(): String = stringResource(
-    when {
-        this == BitPerfectMode.USB_ANDROID && !isSupported -> R.string.bit_perfect_requires_android_14
-        this == BitPerfectMode.DAP_EXCLUSIVE && !isSupported -> R.string.bit_perfect_requires_android_8_1
-        this == BitPerfectMode.OFF -> R.string.bit_perfect_mode_off_subtitle
-        this == BitPerfectMode.USB_ANDROID -> R.string.bit_perfect_mode_usb_android_request
-        this == BitPerfectMode.USB_DIRECT -> R.string.bit_perfect_mode_usb_direct_subtitle
-        else -> R.string.bit_perfect_mode_dap_exclusive_subtitle
-    },
-)
-
-/**
- * What the exclusive output is doing now, rather than what was asked of it:
- * a mode can be on while the playing track still goes through the mixer.
- */
-@Composable
-private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.Status): String = when {
-    mode == BitPerfectMode.OFF || !mode.isSupported -> mode.description()
-    status.active && status.dacLimited -> stringResource(
-        R.string.bit_perfect_status_dac_limited,
-        status.deviceName.orEmpty(),
-        "%.1f".format(status.sampleRateHz / 1000.0),
-        status.outputBits,
-    )
-    status.active && !status.exact -> stringResource(
-        if (mode == BitPerfectMode.USB_ANDROID) R.string.bit_perfect_status_usb_pcm_changed
-        else R.string.bit_perfect_status_inexact,
-        status.deviceName.orEmpty(),
-    )
-    status.active -> stringResource(
-        R.string.bit_perfect_status_active,
-        status.deviceName.orEmpty(),
-        "%.1f".format(status.sampleRateHz / 1000.0),
-        status.outputBits,
-    )
-    mode == BitPerfectMode.USB_ANDROID && status.fallbackReason == BitPerfectOutput.NO_ANDROID_MIXER_PROFILE ->
-        stringResource(R.string.bit_perfect_usb_no_profiles)
-    mode == BitPerfectMode.USB_ANDROID && status.fallbackReason == BitPerfectOutput.ANDROID_MIXER_FORMAT_MISMATCH ->
-        stringResource(R.string.bit_perfect_usb_format_mismatch)
-    mode == BitPerfectMode.USB_ANDROID && status.fallbackReason == BitPerfectOutput.ANDROID_MIXER_REJECTED ->
-        stringResource(R.string.bit_perfect_usb_request_failed)
-    status.fallbackReason == "exclusive_unavailable" -> stringResource(R.string.bit_perfect_standard_output)
-    status.fallbackReason != null -> stringResource(R.string.bit_perfect_status_unavailable, status.fallbackReason)
-    mode == BitPerfectMode.USB_ANDROID -> stringResource(R.string.bit_perfect_status_usb_waiting)
-    else -> stringResource(R.string.bit_perfect_status_waiting)
-}
-
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(28.dp)
+internal val GroupShape = RoundedCornerShape(LIST_CARD_OUTER)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 24.dp
@@ -3039,7 +2883,7 @@ internal val ICON_GAP = 16.dp
 /** The disc behind the glyph of the few rows that are about something connected. */
 private val ICON_DISC = 44.dp
 
-/** Where a row's text starts — dividers are inset to match. */
+/** Where a row's text starts. */
 internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
 
 /**
@@ -3105,7 +2949,7 @@ private class SettingsGroupScope(
 
 /**
  * A [SettingsGroup] whose rows are filtered by the search field, and which
- * takes itself off the screen when none of them are left. Dividers fall
+ * takes itself off the screen when none of them are left. Gaps fall
  * between the rows that survived rather than around the gaps left by the ones
  * that didn't, so a filtered card is indistinguishable from a hand-written one.
  *
@@ -3137,7 +2981,7 @@ private inline fun SearchableSettingsGroup(
     ) {
         scope.entries.forEachIndexed { index, entry ->
             when {
-                index > 0 && entry.divided -> RowDivider()
+                index > 0 && entry.divided -> CardGap()
                 // An undivided row is drawn tight to the top because something
                 // it belongs to is usually above it. Filtered down to itself it
                 // has nothing to sit under, so it is given that room back.
@@ -3165,8 +3009,8 @@ internal fun SettingsPageTitle(text: String) {
 }
 
 /**
- * One inset card of rows, with a header above and an optional
- * plain-language [footer] below. Rows are separated by [RowDivider].
+ * One inset group of joined cards, with a header above and an optional
+ * plain-language [footer] below. Every [CardGap] between its rows starts a new card.
  */
 @Composable
 internal fun SettingsGroup(
@@ -3176,6 +3020,7 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
+    val cards = remember { JoinedCards() }
     if (header != null) {
         Text(
             text = header,
@@ -3195,10 +3040,9 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .joinedCards(cards, MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        content()
+        CompositionLocalProvider(LocalJoinedCards provides cards, content = content)
     }
     if (footer != null) {
         Text(
@@ -3212,15 +3056,6 @@ internal fun SettingsGroup(
             ),
         )
     }
-}
-
-@Composable
-internal fun RowDivider(startInset: Dp = TEXT_INSET) {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = startInset, end = ROW_INSET),
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
 }
 
 /**
@@ -3267,14 +3102,14 @@ internal fun SettingsRow(
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
         } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
         }
@@ -3359,18 +3194,18 @@ private fun IconOnDisc(icon: ImageVector) {
 
 /**
  * Whether the [SettingsSubRow] being drawn is a row of its own, under a
- * divider or at the top of its card, rather than hanging off the row above.
+ * gap or at the top of its card, rather than hanging off the row above.
  * Set per row by [SearchableSettingsGroup], which knows which rows are divided.
  */
 private val LocalSubRowStandalone = staticCompositionLocalOf { false }
 
 /**
  * A toggle that reads as part of the option above it rather than a setting
- * of its own: no icon, no divider, and pulled up close against its parent
+ * of its own: no icon, no card of its own, and pulled up close against its parent
  * instead of getting the same breathing room a full [SettingsRow] gets.
  *
- * Also drawn as a plain toggle row of its own, under a divider. There it gets
- * the same gap above its title as below it, or the title sits on the line.
+ * Also drawn as a plain toggle row of its own, under a gap. There it gets
+ * the same gap above its title as below it, or the title sits on its edge.
  */
 @Composable
 internal fun SettingsSubRow(
@@ -3404,7 +3239,7 @@ internal fun SettingsSubRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3490,7 +3325,7 @@ internal fun SliderRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3660,7 +3495,7 @@ private fun SettingsCategoryList(
 ) {
     SettingsGroup(header = stringResource(R.string.settings_group_this_phone)) {
         SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
+            if (index > 0) CardGap()
             SettingsRow(
                 icon = category.icon,
                 title = stringResource(category.title),
@@ -3670,7 +3505,7 @@ private fun SettingsCategoryList(
             )
         }
         if (onWearOs != null) {
-            RowDivider()
+            CardGap()
             WearOsSettingsRow(onClick = onWearOs)
         }
     }
@@ -4276,7 +4111,7 @@ internal fun <T> ChoiceGroup(
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
             if (index > 0) {
-                RowDivider(startInset = ROW_INSET)
+                CardGap()
             }
             val available = enabled(option)
             Row(

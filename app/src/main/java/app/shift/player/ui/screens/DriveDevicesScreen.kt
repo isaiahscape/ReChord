@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.R
 import app.shift.player.data.backup.DriveBackup
 import app.shift.player.data.backup.RemoteDevice
@@ -89,7 +90,7 @@ fun DriveDevicesScreen(
                         SettingsRow(icon = SfIcons.Cloud, title = stringResource(R.string.drive_devices_none_other))
                     } else {
                         others.forEachIndexed { index, device ->
-                            if (index > 0) RowDivider()
+                            if (index > 0) CardGap()
                             SettingsRow(
                                 icon = SfIcons.Phone,
                                 title = device.name,

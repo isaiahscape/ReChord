@@ -21,7 +21,7 @@
     <string name="play">เล่น</string>
     <string name="downloads">การดาวน์โหลด</string>
     <string name="downloaded_songs">เพลงที่ดาวน์โหลดไว้</string>
-    <string name="local_music">เพลงในเครื่อง</string>
+    <string name="local_music">คลังเพลง</string>
     <string name="audio_files_on_device">ไฟล์เสียงในอุปกรณ์</string>
     <string name="playlists">เพลย์ลิสต์</string>
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
@@ -39,23 +39,8 @@
     <plurals name="track_count_plural">
         <item quantity="other">%1$d แทร็ก</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d ศิลปิน</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d อัลบั้ม</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d โฟลเดอร์</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d เพลย์ลิสต์</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d แนวเพลง</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d ปี</item>
     </plurals>
     <string name="songs">เพลง</string>
     <string name="artists">ศิลปิน</string>
@@ -125,7 +110,6 @@
     <string name="spatial_audio_atmos_subtitle">หยุดไว้สำหรับแทร็กนี้ — Dolby Atmos เป็นเสียงรอบทิศทางอยู่แล้ว</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">เพลง ศิลปิน อัลบั้ม และแนวเพลงยอดนิยมของคุณ</string>
-    <string name="work_out_genres">คำนวณแนวเพลง</string>
     <string name="export_data">ส่งออกข้อมูล</string>
     <string name="export_data_subtitle">การตั้งค่าและประวัติการฟัง เป็นไฟล์ JSON เดียว</string>
     <string name="import_data">นำเข้าข้อมูล</string>
@@ -134,7 +118,7 @@
     <string name="reset_listening_stats_subtitle">ล้างสถิติ Replay ทั้งหมดที่บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="reset_listening_stats_title">รีเซ็ตสถิติการฟังหรือไม่?</string>
     <string name="reset_listening_stats_warning">การดำเนินการนี้จะลบสถิติการฟัง Shift Replay ที่บันทึกไว้ในอุปกรณ์นี้อย่างถาวร เพลง เพลย์ลิสต์ และการตั้งค่าของคุณจะไม่เปลี่ยนแปลง</string>
-    <string name="reset_listening_stats_include_local">รีเซ็ตประวัติการเล่นเพลงในเครื่องด้วย</string>
+    <string name="reset_listening_stats_include_local">รีเซ็ตประวัติการเล่นคลังเพลงด้วย</string>
     <string name="reset_listening_stats_confirm">รีเซ็ต</string>
     <string name="reset_listening_stats_done">รีเซ็ตสถิติการฟังแล้ว</string>
     <string name="import_backup_title">นำเข้าข้อมูลสำรองหรือไม่</string>
@@ -199,12 +183,9 @@
     <string name="reduce_animation">ลดแอนิเมชัน</string>
     <string name="reduce_animation_subtitle">หยุดเกรเดียนต์ของเครื่องเล่นหลักแทนการเคลื่อนไหว</string>
     <string name="reduce_dynamic_blur">ลดเบลอแบบไดนามิก</string>
-    <string name="reduce_dynamic_blur_subtitle">เปลี่ยนกระจกฝ้าเป็นพื้นทึบทั่วทั้งแอป</string>
+    <string name="reduce_dynamic_blur_subtitle">เปลี่ยนกระจกฝ้าในเครื่องเล่นเป็นพื้นทึบ</string>
     <string name="disable_blend_effects">ปิดเอฟเฟกต์ผสมสี</string>
     <string name="disable_blend_effects_subtitle">แสดงไอคอน ข้อความ และเมนูสีเข้มของเครื่องเล่นเป็นสีขาวล้วน แทนการย้อมด้วยสีจากปกอัลบั้ม</string>
-    <string name="liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_subtitle">กระจกหักเหแสงจริงบนแถบนำทางแบบลอย ใช้ได้เฉพาะ Android 12 ขึ้นไป และใช้ GPU มากขึ้น</string>
-    <string name="liquid_glass_unavailable">ต้องใช้ Android 12 ขึ้นไป</string>
     <string name="full_screen_cover_art">ปกอัลบั้มเต็มจอ</string>
     <string name="synced_lyrics">เนื้อเพลงซิงค์</string>
     <string name="synced_lyrics_subtitle">ไฮไลต์คำร้องบนหน้าเครื่องเล่นตามจังหวะที่ร้อง</string>
@@ -549,8 +530,6 @@
     <string name="no_lyrics_sources_enabled">ไม่มี จะไม่มีการดึงเนื้อเพลง</string>
     <string name="song_cache_large_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์สูงสุด %1$s ซึ่งอาจใช้พื้นที่ว่างของคุณไปมาก</string>
     <string name="song_cache_limit_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์เพื่อการเลื่อนฟังและฟังซ้ำได้ทันที</string>
-    <string name="replay_genres_enabled_subtitle">ขอข้อมูลแนวเพลงของศิลปินจาก Last.fm โดยส่งเฉพาะชื่อศิลปินเท่านั้น</string>
-    <string name="replay_genres_disabled_subtitle">กราฟแนวเพลงใน Replay จะซ่อนอยู่ตราบใดที่ปิดอยู่</string>
     <string name="swipe_plays_next">การปัดเพลงจะเล่นเพลงนั้นต่อไป</string>
     <string name="swipe_adds_to_queue">เมื่อปิด การปัดจะเพิ่มเพลงไปที่ท้ายคิวแทน</string>
     <string name="import_backup_warning">การดำเนินการนี้จะแทนที่การตั้งค่าและประวัติการฟังของอุปกรณ์นี้ด้วยเนื้อหาในไฟล์ ส่งออกข้อมูลปัจจุบันก่อนหากต้องการเก็บไว้</string>
@@ -1048,7 +1027,7 @@
     <string name="cached_song_remove">นำออก</string>
     <string name="removed_from_cache">นำออกจากแคชเพลงแล้ว</string>
     <string name="show_cache_folder">แสดงโฟลเดอร์เพลงในแคช</string>
-    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในคลังเพลงที่มีเพลงจากแอดออนที่เก็บไว้ในแคช</string>
+    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในหน้าหลักที่มีเพลงจากแอดออนที่เก็บไว้ในแคช</string>
     <string name="song_cache_unlimited">ไม่จำกัด</string>
     <string name="song_cache_unlimited_subtitle">ไม่มีขีดจำกัด เสียงในแคชอาจเพิ่มขึ้นจนพื้นที่จัดเก็บเต็ม</string>
     <string name="clear_song_cache_title">ล้างแคชเพลงใช่ไหม</string>
@@ -1129,8 +1108,6 @@
     <string name="saved_on_this_device">บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ Listen Together</string>
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
-    <string name="progressive_blur">เบลอแบบไล่ระดับ</string>
-    <string name="glass_performance">ประสิทธิภาพกระจกที่ดีขึ้น</string>
     <string name="download_addon_left_out_title">กำลังดาวน์โหลดโดยไม่ใช้ %1$s</string>
     <string name="download_addon_not_allowed">%1$s ไม่อนุญาตให้ดาวน์โหลด เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
     <string name="download_addon_needs_lossless_output">%1$s ให้บริการเพลงเฉพาะเมื่อเชื่อมต่อหูฟังแบบมีสาย USB หรือระดับ LDAC เท่านั้น การดาวน์โหลดจะข้ามไปจนกว่าจะเชื่อมต่อ เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
@@ -1298,7 +1275,7 @@
     <string name="local_setup_subtitle">เลือกสแกนทุกโฟลเดอร์เสียงหรือเลือกเฉพาะโฟลเดอร์ที่ต้องการ</string>
     <string name="local_search_all_folders">ค้นหาทุกโฟลเดอร์</string>
     <string name="local_search_specific_folders">ค้นหาเฉพาะโฟลเดอร์</string>
-    <string name="local_not_scanned_yet">ยังไม่ได้สแกนเพลงในเครื่อง เปิดเพลงในเครื่องเพื่อสแกน</string>
+    <string name="local_not_scanned_yet">ยังไม่ได้สแกนคลังเพลง เปิดคลังเพลงเพื่อสแกนโฟลเดอร์ของคุณ</string>
     <string name="local_scan_discovering">กำลังสแกนโฟลเดอร์… (พบ %1$d)</string>
     <string name="local_scan_adding_progress">กำลังเพิ่มเพลง %1$d จาก %2$d</string>
     <string name="local_scan_cancel">ยกเลิก</string>
@@ -1508,12 +1485,12 @@
     <string name="import_playlist_success">นำเข้า %1$s แล้ว (%2$d จาก %3$d เพลง)</string>
     <string name="import_playlist_empty">ไม่พบเพลงในเครื่องที่ตรงกันใน %1$s</string>
     <string name="import_playlist_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้</string>
-    <string name="local_music_layout">เลย์เอาต์เพลงในเครื่อง</string>
-    <string name="local_music_layout_subtitle">เลือกระหว่างกริดเมนูหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
+    <string name="local_music_layout">เลย์เอาต์คลังเพลง</string>
+    <string name="local_music_layout_subtitle">เลือกระหว่างรายการหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
     <string name="local_music_layout_hub">เมนู</string>
     <string name="local_music_layout_tabs">แท็บ</string>
     <string name="local_customize_categories">ปรับแต่งหมวดหมู่</string>
-    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในเพลงในเครื่อง</string>
+    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในคลังเพลง</string>
     <string name="local_recently_played_empty">ยังไม่มีเพลงที่เล่นล่าสุด</string>
     <string name="local_most_played_empty">ยังไม่มีประวัติการเล่น</string>
     <string name="local_scan_up_to_date">คลังเพลงเป็นปัจจุบันแล้ว (%1$d เพลง)</string>
@@ -1623,4 +1600,12 @@
     <string name="fluid_background_subtitle">สีจากปกไหลอยู่หลังเนื้อเพลง วาดโดยแอป Diffuse</string>
     <string name="fluid_background_missing">ต้องใช้แอป Diffuse ฟรี แตะเพื่อรับ</string>
     <string name="fluid_background_update">ต้องใช้แอป Diffuse เวอร์ชันใหม่กว่า แตะเพื่อรับ</string>
+    <string name="home">หน้าหลัก</string>
+    <string name="greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="home_usb_dac">เอาต์พุต Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="other">เพลงที่ถูกใจ %1$d เพลง</item>
+    </plurals>
 </resources>

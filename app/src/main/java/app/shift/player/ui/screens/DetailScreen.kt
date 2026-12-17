@@ -27,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import app.shift.player.ui.components.horizontalSafeInsets
-import app.shift.player.ui.components.liquidGlassRim
 import app.shift.player.ui.components.continuous
 import app.shift.player.ui.components.FadingText
 import app.shift.player.ui.components.longPressMenuClickable
@@ -159,9 +158,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.material3.Surface
 import app.shift.player.data.LocalAlphabet
 import app.shift.player.data.LocalGroups
 import app.shift.player.data.LocalLibraryIndex
@@ -203,20 +200,13 @@ import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.LIBRARY_GRID_SPACING
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
-import app.shift.player.ui.components.NUMBERED_ROW_DIVIDER_INSET
 import app.shift.player.ui.components.RowMoreButton
-import app.shift.player.ui.components.ROW_DIVIDER_INSET
+import app.shift.player.ui.components.listCard
+import app.shift.player.ui.components.runsOf
 import app.shift.player.ui.components.SHELF_CARD_WIDTH
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.SearchPlayingBars
 import app.shift.player.ui.components.libraryGrid
-import app.shift.player.ui.components.LocalAppBackdrop
-import app.shift.player.ui.components.LocalLiquidGlassEnabled
-import app.shift.player.ui.components.backdrop.backdrops.layerBackdrop
-import app.shift.player.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import app.shift.player.ui.components.glassIndicatorColor
-import app.shift.player.ui.components.isGlassSupported
-import app.shift.player.ui.components.liquidGlass
 import app.shift.player.ui.components.thinEdge
 import app.shift.player.ui.components.thumbnailBorder
 import app.shift.player.ui.components.detailSkeleton
@@ -521,47 +511,6 @@ fun DetailScreen(
             else -> filteredRawSongs
         }
     }
-    val playlistCount = folder?.playlists?.size ?: 0
-    val initialStaticHubCounts = remember(rawSongs, playlistCount, isLocalHub) {
-        if (isLocalHub && rawSongs.size <= 400) computeStaticHubCounts(rawSongs, playlistCount) else LocalHubCounts()
-    }
-    val staticHubCounts by produceState(
-        initialValue = initialStaticHubCounts,
-        key1 = rawSongs,
-        key2 = playlistCount,
-        key3 = isLocalHub,
-    ) {
-        value = if (!isLocalHub) {
-            LocalHubCounts()
-        } else if (rawSongs.size <= 400) {
-            initialStaticHubCounts
-        } else {
-            withContext(Dispatchers.Default) { computeStaticHubCounts(rawSongs, playlistCount) }
-        }
-    }
-    val initialHubCounts = remember(staticHubCounts, rawSongs, recentPlayedKeys, localPlayCounts, isLocalHub) {
-        if (isLocalHub && rawSongs.size <= 400) {
-            staticHubCounts.withPlayHistory(rawSongs, recentPlayedKeys, localPlayCounts)
-        } else {
-            staticHubCounts
-        }
-    }
-    val hubCounts by produceState(
-        initialValue = initialHubCounts,
-        key1 = staticHubCounts,
-        key2 = rawSongs,
-        key3 = Triple(recentPlayedKeys, localPlayCounts, isLocalHub),
-    ) {
-        value = if (!isLocalHub) {
-            LocalHubCounts()
-        } else if (rawSongs.size <= 400) {
-            initialHubCounts
-        } else {
-            withContext(Dispatchers.Default) {
-                staticHubCounts.withPlayHistory(rawSongs, recentPlayedKeys, localPlayCounts)
-            }
-        }
-    }
     val sortCacheKey = "${page.browseId}|${folderSort?.name}|${songSort.name}|${activeTab?.name}|$hiResActive|${locale.toLanguageTag()}"
     fun computeSorted(source: List<Song>): List<Song> =
         if (preservePlayedOrder) source
@@ -678,6 +627,7 @@ fun DetailScreen(
     val paletteState = rememberDetailPalette(
         imageUrl = detailArtworkUrl,
         canUseMesh = !isLocalHub && (localArtistPage || page.type == BrowseType.ALBUM || isLocalAlbum),
+        page = page,
     )
     val palette = paletteState.palette
 
@@ -963,28 +913,11 @@ fun DetailScreen(
                 var letterPreview by remember(page.browseId, tab) { mutableStateOf<String?>(null) }
                 // Guarantee zero dead-zones on scrollable lists and playlists, while keeping
                 // immersive Artist, Album Artist, and Album screens
-                // completely clean with zero vertical scroll bar, A–Z rail, or 32dp gutter overlap.
+                // completely clean with no vertical scroll bar or A–Z rail.
                 val showAlphabetRail = !suppressFastScroll && !useScrollBar && alphabetic && sections > 1
                 val showContinuousBar = !suppressFastScroll && !showAlphabetRail && (totalScrollItems >= 12 || listScrollable)
                 val hasFastScroll = !suppressFastScroll && (showAlphabetRail || showContinuousBar)
-                // Keep the 32.dp right gutter strictly deterministic before layout so rows and
-                // grid column counts never jump sideways after the first frame.
-                val reserveGutter = !suppressFastScroll && reorder == null && (
-                    showAlphabetRail || totalScrollItems >= 12
-                    )
-                val wantedGutter = if (reserveGutter) 32.dp else 0.dp
-                // Kept as it was while a search is open: the letters come from the
-                // matches, so a few of them leave one section and the gutter would
-                // switch off, widening every row sideways as the text is typed.
-                // Per tab, and while searching it only grows: a search restored already
-                // open (a rotation) or a list still loading starts from what is wanted
-                // then, and widens to it once it is known, never the other way round.
-                var keptGutter by remember(page.browseId, tab) { mutableStateOf(wantedGutter) }
-                if (keptGutter != wantedGutter && (!searching || wantedGutter > keptGutter)) {
-                    SideEffect { keptGutter = wantedGutter }
-                }
-                val gutter = if (searching) keptGutter else wantedGutter
-                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2 - gutter).columns
+                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2).columns
                 val tabFadeAlpha = remember(page.browseId) { Animatable(1f) }
                 val tabSlideOffset = remember(page.browseId) { Animatable(0f) }
                 var previousFolderTab by remember(page.browseId) { mutableStateOf(folderState?.tab) }
@@ -1170,23 +1103,6 @@ fun DetailScreen(
                         }
                     }
                 }
-                val reduceDynamicBlurTabs by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-                val progressiveBlurTabs by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-                val glassTabsActive = LocalLiquidGlassEnabled.current &&
-                    isGlassSupported() &&
-                    !reduceDynamicBlurTabs
-                val stickyTabsBackdrop = if (canPinTabs && glassTabsActive) {
-                    val backdropDraw = remember(pageColor) {
-                        val draw: androidx.compose.ui.graphics.drawscope.ContentDrawScope.() -> Unit = {
-                            drawRect(pageColor)
-                            drawContent()
-                        }
-                        draw
-                    }
-                    rememberLayerBackdrop(onDraw = backdropDraw)
-                } else {
-                    null
-                }
                 if (reorder != null) {
                     Box(
                         modifier = Modifier
@@ -1203,16 +1119,6 @@ fun DetailScreen(
                             state = effectiveListState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(
-                                    if (stickyTabsBackdrop != null) {
-                                        Modifier.layerBackdrop(
-                                            backdrop = stickyTabsBackdrop,
-                                            frozen = { !showStickyTabs },
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
                                 .windowInsetsPadding(horizontalSafeInsets),
                             // The artist photo runs edge-to-edge up under the glass bar;
                             // a release header clears the bar itself, see [ReleaseHeader].
@@ -1295,7 +1201,6 @@ fun DetailScreen(
                     localMusicHubItems(
                         folder = folder,
                         allSongs = emptyList(),
-                        counts = hubCounts,
                         query = query,
                         searching = searching,
                         searchResult = LocalHubSearchResult(),
@@ -1304,9 +1209,7 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
@@ -1320,7 +1223,6 @@ fun DetailScreen(
                     localMusicHubItems(
                         folder = folder,
                         allSongs = emptyList(),
-                        counts = hubCounts,
                         query = query,
                         searching = searching,
                         searchResult = LocalHubSearchResult(),
@@ -1329,21 +1231,19 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
                     )
                 } else {
                     item { MessageState(state.message) }
+                    if (isLocalHub) downloadsRowItem(folder)
                 }
                 is UiState.Success -> if (isLocalHub && folder != null && folderState != null) {
                     localMusicHubItems(
                         folder = folder,
                         allSongs = rawSongs,
-                        counts = hubCounts,
                         query = effectiveQuery,
                         searching = searching,
                         searchResult = hubSearchResult,
@@ -1352,9 +1252,7 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
@@ -1368,7 +1266,6 @@ fun DetailScreen(
                         query = effectiveQuery,
                         searching = searching,
                         columns = gridColumns,
-                        indexGutter = gutter,
                         scanProgress = scanProgress,
                         palette = palette,
                         currentSong = currentSong,
@@ -1398,16 +1295,15 @@ fun DetailScreen(
                                 { showAllLocalArtistSongs = true }
                             } else null,
                             horizontalPadding = ARTIST_CONTENT_GUTTER,
-                            modifier = Modifier.padding(end = gutter),
                         )
                         BoxWithConstraints {
-                            val columnWidth = trackColumnWidth(maxWidth - gutter)
+                            val columnWidth = trackColumnWidth(maxWidth)
                             val topSongsState = rememberLazyListState()
                             LazyRow(
                                 state = topSongsState,
                                 contentPadding = PaddingValues(
                                     start = ARTIST_CONTENT_GUTTER,
-                                    end = ARTIST_CONTENT_GUTTER + gutter,
+                                    end = ARTIST_CONTENT_GUTTER,
                                 ),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 flingBehavior = rememberSnapFlingBehavior(lazyListState = topSongsState),
@@ -1469,18 +1365,20 @@ fun DetailScreen(
                             }
                         }
                         if (activeTree.childFolders.isNotEmpty()) {
-                            items(activeTree.childFolders, key = { "child-dir:${it.browseId}" }) { child ->
-                                LocalChildFolderRow(
-                                    group = child,
-                                    palette = palette,
-                                    onClick = { onOpenLocalGroup(child) },
-                                    onMore = onLocalGroupLongPress?.let { { it(child) } },
-                                )
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                                    thickness = 0.5.dp,
-                                    color = palette.divider,
-                                )
+                            itemsIndexed(activeTree.childFolders, key = { _, it -> "child-dir:${it.browseId}" }) { index, child ->
+                                val last = index == activeTree.childFolders.lastIndex
+                                Box(
+                                    Modifier
+                                        .padding(bottom = if (last) 12.dp else 0.dp)
+                                        .listCard(index, activeTree.childFolders.size, palette.cardFill()),
+                                ) {
+                                    LocalChildFolderRow(
+                                        group = child,
+                                        palette = palette,
+                                        onClick = { onOpenLocalGroup(child) },
+                                        onMore = onLocalGroupLongPress?.let { { it(child) } },
+                                    )
+                                }
                             }
                         }
                     }
@@ -1498,6 +1396,8 @@ fun DetailScreen(
                     } else queue
                     val showDiscHeaders = numbered && localPage && songSort == SongSort.DEFAULT && effectiveQuery.isBlank() &&
                         displayedMatches.map { it.value.localDiscNumber ?: 1 }.distinct().size >= 2
+                    // A heading over a disc ends one set of cards and starts the next.
+                    val cardPlaces = if (showDiscHeaders) runsOf(displayedMatches.map { it.value.localDiscNumber ?: 1 }) else null
                     val isCurrentRow = currentQueueRow
                     if (displayedMatches.isEmpty() && state.data.isNotEmpty() && (activeTree == null || activeTree.childFolders.isEmpty())) {
                         item(key = "no-matches") {
@@ -1535,9 +1435,10 @@ fun DetailScreen(
                             if (numbered || song.thumbnailUrl != null || page.thumbnailUrl == null) song
                             else song.copy(thumbnailUrl = page.thumbnailUrl)
                         }
+                        val (cardIndex, cardCount) = cardPlaces?.get(position) ?: (position to displayedMatches.size)
                         SongRow(
                             song = displaySong,
-                            modifier = Modifier.padding(end = gutter),
+                            modifier = Modifier.listCard(cardIndex, cardCount, palette.cardFill()),
                             onClick = {
                                 playFromLibrary(displayedQueue, position)
                             },
@@ -1555,15 +1456,6 @@ fun DetailScreen(
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
                         )
-                        if (position < displayedMatches.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(
-                                    start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
-                                ),
-                                thickness = 0.5.dp,
-                                color = palette.divider,
-                            )
-                        }
                     }
                 }
             }
@@ -1582,14 +1474,13 @@ fun DetailScreen(
                         palette = palette,
                         onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
                         horizontalPadding = ARTIST_CONTENT_GUTTER,
-                        modifier = Modifier.padding(end = gutter),
                     )
                     val carouselState = rememberLazyListState()
                     LazyRow(
                         state = carouselState,
                         contentPadding = PaddingValues(
                             start = ARTIST_CONTENT_GUTTER,
-                            end = ARTIST_CONTENT_GUTTER + gutter,
+                            end = ARTIST_CONTENT_GUTTER,
                         ),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
@@ -1690,7 +1581,7 @@ fun DetailScreen(
                 }
 
                 // Render the rail/bar whenever the view is scrollable (even if fewer than 12
-                // items overflow on a compact or landscape screen where gutter stayed 0.dp).
+                // items overflow on a compact or landscape screen).
                 if (hasFastScroll && reorder == null) {
                     val hasTabNote = (folder?.tabs?.size ?: 0) <= 1 && !searching && queue.isNotEmpty() &&
                         tab in setOf(LocalFolderTab.RECENTLY_ADDED, LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED)
@@ -1747,8 +1638,7 @@ fun DetailScreen(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .windowInsetsPadding(horizontalSafeInsets)
-                                .padding(end = if (maxWidth > maxHeight) 8.dp else 6.dp)
-                                .width(24.dp),
+                                .width(FAST_SCROLL_WIDTH),
                         )
                     } else {
                         LocalLetterIndex(
@@ -1764,8 +1654,7 @@ fun DetailScreen(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .windowInsetsPadding(horizontalSafeInsets)
-                                .padding(end = if (maxWidth > maxHeight) 8.dp else 6.dp)
-                                .width(24.dp),
+                                .width(FAST_SCROLL_WIDTH),
                         )
                     }
                 }
@@ -1775,7 +1664,7 @@ fun DetailScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .windowInsetsPadding(horizontalSafeInsets)
-                            .padding(end = (if (gutter > 0.dp) gutter else 32.dp) + 12.dp),
+                            .padding(end = 44.dp),
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.inverseSurface,
                         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
@@ -1786,13 +1675,8 @@ fun DetailScreen(
                 }
 
                 // Continuous top-bar backdrop shield fades in gradually as the pill bar approaches
-                // its sticky resting position. Under Liquid Glass + Progressive Blur (when not
-                // searching), TopFadeBlur provides real progressive blur so we skip the opaque shield.
-                val floatingGlassTabs = glassTabsActive && stickyTabsBackdrop != null && !showPinnedSearch
-                if (folderState?.selecting != true &&
-                    (canPinTabs || showPinnedSearch) &&
-                    !(floatingGlassTabs && progressiveBlurTabs)
-                ) {
+                // its sticky resting position.
+                if (folderState?.selecting != true && (canPinTabs || showPinnedSearch)) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -1807,8 +1691,6 @@ fun DetailScreen(
 
                 // Sticky tab pill bar: header (title + Play/Shuffle) scrolls away naturally while
                 // the pill strip pins right below the top bar sharing the same horizontal ScrollState.
-                // Under Liquid Glass (when not searching), the pinned pill floats directly over the
-                // scrolling content using a dedicated sibling LayerBackdrop instead of an opaque slab.
                 val pinTabs = showStickyTabs && folder != null && folderState != null
                 if (pinTabs || showPinnedSearch) {
                     Column(
@@ -1816,7 +1698,7 @@ fun DetailScreen(
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
                             .padding(top = topBarContentPadding())
-                            .then(if (floatingGlassTabs) Modifier else Modifier.background(pageColor))
+                            .background(pageColor)
                             .windowInsetsPadding(horizontalSafeInsets),
                     ) {
                         // The local search's filter field stays on screen with the tabs: a
@@ -1836,35 +1718,18 @@ fun DetailScreen(
                             )
                         }
                         if (pinTabs && folder != null && folderState != null) {
-                            val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-                            val pillContent: @Composable () -> Unit = {
-                                SegmentedControl(
-                                    options = folder.tabs.map { it.label() },
-                                    selectedIndex = folder.tabs.indexOf(folderState.tab).coerceAtLeast(0),
-                                    onSelect = { onSelectFolderTab(folder.tabs[it]) },
-                                    onReselect = { onReselectFolderTab(folder.tabs[it]) },
-                                    scrollState = folderTabsScroll,
-                                    pillColor = if (floatingGlassTabs) {
-                                        if (isLightSurface) Color.White else glassIndicatorColor()
-                                    } else {
-                                        null
-                                    },
-                                    trackModifier = if (floatingGlassTabs) Modifier.liquidGlass(CircleShape) else Modifier,
-                                    modifier = Modifier.padding(
-                                        horizontal = PAGE_GUTTER,
-                                        vertical = if (isCompactLandscape) 4.dp else 8.dp,
-                                    ),
-                                )
-                            }
-                            if (floatingGlassTabs && stickyTabsBackdrop != null) {
-                                androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalAppBackdrop provides stickyTabsBackdrop,
-                                    content = pillContent,
-                                )
-                            } else {
-                                pillContent()
-                                HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-                            }
+                            SegmentedControl(
+                                options = folder.tabs.map { it.label() },
+                                selectedIndex = folder.tabs.indexOf(folderState.tab).coerceAtLeast(0),
+                                onSelect = { onSelectFolderTab(folder.tabs[it]) },
+                                onReselect = { onReselectFolderTab(folder.tabs[it]) },
+                                scrollState = folderTabsScroll,
+                                modifier = Modifier.padding(
+                                    horizontal = PAGE_GUTTER,
+                                    vertical = if (isCompactLandscape) 4.dp else 8.dp,
+                                ),
+                            )
+                            HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
                         }
                     }
                 }
@@ -2592,17 +2457,36 @@ private class DetailPaletteState(
     val useMesh: Boolean,
 )
 
+/**
+ * Whether [page] is painted in its cover's colour. A black and white background
+ * is one everywhere but on an album: its cover would only fade out into black,
+ * so the album keeps one flat colour of the cover from top to bottom.
+ */
+internal fun coverTintsPage(background: AppBackground, page: DetailPage): Boolean =
+    background == AppBackground.COLOURFUL || page.type == BrowseType.ALBUM || LocalGroups.isAlbum(page.browseId)
+
+/** The colours the bars over [page] fade into: the page's own, or the theme's where no cover tints it. */
+@Composable
+internal fun rememberDetailChromePalette(page: DetailPage?): ArtworkPalette {
+    val background by AppSettings.appBackground.collectAsStateWithLifecycle()
+    val art = remember(page?.browseId, page?.thumbnailUrl, page?.songs) {
+        page?.thumbnailUrl?.takeIf(String::isNotBlank)
+            ?: (page?.songs as? UiState.Success)?.data?.let(LocalGroups::bestCover)
+    }
+    return rememberArtworkPalette(imageUrl = art.takeIf { page != null && coverTintsPage(background, page) })
+}
+
 @Composable
 private fun rememberDetailPalette(
     imageUrl: String?,
     canUseMesh: Boolean,
+    page: DetailPage,
 ): DetailPaletteState {
     val meshEnabled by AppSettings.detailMeshBackground.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    // A black and white background is one everywhere: no page is washed in its cover.
     val background by AppSettings.appBackground.collectAsStateWithLifecycle()
-    val tinted = background == AppBackground.COLOURFUL
-    val useMesh = tinted && canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
+    val tinted = coverTintsPage(background, page)
+    val useMesh = background == AppBackground.COLOURFUL && canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
     val darkScheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = rememberArtworkPalette(
         imageUrl = imageUrl.takeIf { tinted },
@@ -2954,9 +2838,6 @@ private fun CircleIconButton(
             .size(size)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
-            // The glass rim the floating bars wear, with Liquid Glass on. Rim
-            // only: over the page's flat tint a blurred fill would look the same.
-            .liquidGlassRim(CircleShape)
             .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
             .clickable {
                 haptics.play(haptic)
@@ -3145,6 +3026,9 @@ private fun FolderBreadcrumbsRow(
         }
     }
 }
+
+/** A card on a page that may be tinted from its artwork: its own text colour, thinned. */
+internal fun ArtworkPalette.cardFill(): Color = onBackground.copy(alpha = 0.08f)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

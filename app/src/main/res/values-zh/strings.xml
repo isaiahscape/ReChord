@@ -21,7 +21,7 @@
     <string name="play">播放</string>
     <string name="downloads">下载内容</string>
     <string name="downloaded_songs">已下载的歌曲</string>
-    <string name="local_music">本地音乐</string>
+    <string name="local_music">资料库</string>
     <string name="audio_files_on_device">设备上的音频文件</string>
     <string name="playlists">播放列表</string>
     <string name="new_playlist">新建播放列表</string>
@@ -36,23 +36,8 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d 位艺人</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d 张专辑</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d 个文件夹</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d 个播放列表</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d 种流派</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d 个年份</item>
     </plurals>
     <string name="songs">歌曲</string>
     <string name="artists">艺人</string>
@@ -121,7 +106,6 @@
     <string name="spatial_audio_atmos_subtitle">此曲目已暂停 — Dolby Atmos 本身就是空间音频</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">你的热门歌曲、艺人、专辑和流派</string>
-    <string name="work_out_genres">推算流派</string>
     <string name="export_data">导出数据</string>
     <string name="export_data_subtitle">将设置和收听记录导出为一个 JSON 文件</string>
     <string name="import_data">导入数据</string>
@@ -130,7 +114,7 @@
     <string name="reset_listening_stats_subtitle">清除此设备上保存的所有 Replay 统计数据</string>
     <string name="reset_listening_stats_title">重置听歌统计？</string>
     <string name="reset_listening_stats_warning">这将永久清除此设备上保存的所有 Shift Replay 听歌统计与偏好记录。您的歌曲、歌单和设置不受影响。</string>
-    <string name="reset_listening_stats_include_local">同时重置本地音乐播放记录</string>
+    <string name="reset_listening_stats_include_local">同时重置资料库播放记录</string>
     <string name="reset_listening_stats_confirm">重置</string>
     <string name="reset_listening_stats_done">听歌统计已重置</string>
     <string name="import_backup_title">要导入备份吗？</string>
@@ -186,7 +170,7 @@
     <string name="reduce_animation">减少动画</string>
     <string name="reduce_animation_subtitle">让主播放器的渐变保持静止，而不是流动</string>
     <string name="reduce_dynamic_blur">减少动态模糊</string>
-    <string name="reduce_dynamic_blur_subtitle">在整个应用中用纯色填充替代磨砂玻璃效果</string>
+    <string name="reduce_dynamic_blur_subtitle">在播放界面中用纯色填充替代磨砂玻璃效果</string>
     <string name="disable_blend_effects">关闭混合效果</string>
     <string name="disable_blend_effects_subtitle">播放器图标、文字和深色菜单以纯白显示，不再混入封面颜色</string>
     <string name="full_screen_cover_art">全屏封面</string>
@@ -531,8 +515,6 @@
     <string name="no_lyrics_sources_enabled">无。将不会获取歌词。</string>
     <string name="song_cache_large_subtitle">最多在磁盘上保留 %1$s 的已下载音频，这可能会占用较多可用空间。</string>
     <string name="song_cache_limit_subtitle">将已下载的音频保留在磁盘上，以便即时跳转和重播</string>
-    <string name="replay_genres_enabled_subtitle">向 Last.fm 请求艺人的流派信息，仅会发送艺人名称。</string>
-    <string name="replay_genres_disabled_subtitle">关闭此项时，Replay 的流派图表将保持隐藏</string>
     <string name="swipe_plays_next">滑动歌曲后将其设为下一首播放</string>
     <string name="swipe_adds_to_queue">关闭后，滑动会将歌曲添加到播放队列末尾</string>
     <string name="import_backup_warning">这将用文件中的内容替换此设备上的设置和收听记录。如果想保留当前数据，请先将其导出。</string>
@@ -705,11 +687,8 @@
 
     <string name="player_theme_legacy_subtitle">恢复 v1.5 中播放器背后的流动色块效果</string>
 
-    <string name="liquid_glass">液态玻璃 （Liquid Glass）</string>
 
-    <string name="liquid_glass_subtitle">浮动导航栏上的折射玻璃效果。仅限 Android 12+；会占用更多 GPU。</string>
 
-    <string name="liquid_glass_unavailable">需要 Android 12 或更高版本</string>
 
 
 
@@ -1042,7 +1021,7 @@
     <string name="cached_song_remove">移除</string>
     <string name="removed_from_cache">已从歌曲缓存中移除</string>
     <string name="show_cache_folder">显示已缓存歌曲文件夹</string>
-    <string name="show_cache_folder_subtitle">在资料库中添加一个文件夹，列出歌曲缓存中保存的插件歌曲</string>
+    <string name="show_cache_folder_subtitle">在首页添加一个文件夹，列出歌曲缓存中保存的插件歌曲</string>
     <string name="song_cache_unlimited">无限制</string>
     <string name="song_cache_unlimited_subtitle">无上限。缓存的音频会一直增长，直到存储空间用完。</string>
     <string name="clear_song_cache_title">清除歌曲缓存？</string>
@@ -1123,8 +1102,6 @@
     <string name="saved_on_this_device">已保存在此设备上</string>
     <string name="direct_source_stream_in_party">在 Listen Together 派对中时关闭</string>
     <string name="direct_source_stream">直接从来源串流</string>
-    <string name="progressive_blur">渐进模糊</string>
-    <string name="glass_performance">提升玻璃性能</string>
     <string name="download_addon_left_out_title">正在下载（不使用 %1$s）</string>
     <string name="download_addon_not_allowed">%1$s 不允许下载，因此你的歌曲将从其他来源保存。</string>
     <string name="download_addon_needs_lossless_output">%1$s 仅在连接有线、USB 或 LDAC 级耳机时提供音乐。在连接此类耳机前，下载会跳过它，因此你的歌曲将从其他来源保存。</string>
@@ -1292,7 +1269,7 @@
     <string name="local_setup_subtitle">选择扫描设备上的所有音频文件夹，或指定要扫描的文件夹。</string>
     <string name="local_search_all_folders">搜索所有文件夹</string>
     <string name="local_search_specific_folders">搜索指定文件夹</string>
-    <string name="local_not_scanned_yet">尚未扫描本地音乐。请打开本地音乐进行扫描。</string>
+    <string name="local_not_scanned_yet">你的资料库尚未扫描。请打开资料库进行扫描。</string>
     <string name="local_scan_discovering">正在扫描文件夹…（已找到 %1$d 首）</string>
     <string name="local_scan_adding_progress">正在添加音乐 %1$d / %2$d</string>
     <string name="local_scan_cancel">取消</string>
@@ -1502,12 +1479,12 @@
     <string name="import_playlist_success">已导入 %1$s（%2$d / %3$d 首）</string>
     <string name="import_playlist_empty">在 %1$s 中未找到匹配的本地歌曲</string>
     <string name="import_playlist_failed">无法读取歌单文件</string>
-    <string name="local_music_layout">本地音乐布局</string>
-    <string name="local_music_layout_subtitle">在分类菜单网格或经典横向标签页之间选择</string>
+    <string name="local_music_layout">资料库布局</string>
+    <string name="local_music_layout_subtitle">在分类列表或经典横向标签页之间选择</string>
     <string name="local_music_layout_hub">菜单</string>
     <string name="local_music_layout_tabs">标签页</string>
     <string name="local_customize_categories">自定义分类</string>
-    <string name="local_customize_categories_subtitle">选择在本地音乐中显示的分类</string>
+    <string name="local_customize_categories_subtitle">选择在资料库中显示的分类</string>
     <string name="local_recently_played_empty">暂无最近播放的歌曲</string>
     <string name="local_most_played_empty">暂无播放记录</string>
     <string name="local_scan_up_to_date">曲库已是最新（%1$d 首歌曲）</string>
@@ -1617,4 +1594,12 @@
     <string name="fluid_background_subtitle">封面的颜色在歌词后流动，由 Diffuse 应用绘制</string>
     <string name="fluid_background_missing">需要免费的 Diffuse 应用。点按获取</string>
     <string name="fluid_background_update">需要更新版本的 Diffuse 应用。点按获取</string>
+    <string name="home">首页</string>
+    <string name="greeting_morning">早上好</string>
+    <string name="greeting_afternoon">下午好</string>
+    <string name="greeting_evening">晚上好</string>
+    <string name="home_usb_dac">比特完美输出（USB DAC）</string>
+    <plurals name="liked_count">
+        <item quantity="other">%1$d 首喜欢的歌曲</item>
+    </plurals>
 </resources>

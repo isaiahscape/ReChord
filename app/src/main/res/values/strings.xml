@@ -22,7 +22,7 @@
     <string name="play">Play</string>
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Downloaded songs</string>
-    <string name="local_music">Local Music</string>
+    <string name="local_music">Library</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
     <string name="download_addon_left_out_title">Downloading without %1$s</string>
@@ -60,29 +60,9 @@
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artists</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="other">%1$d folders</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d year</item>
-        <item quantity="other">%1$d years</item>
     </plurals>
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
@@ -164,7 +144,6 @@
     <string name="auto_romanize_lyrics_subtitle">Automatically show romanized pronunciation for non-Latin lyrics</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Your top songs, artists, albums and genres</string>
-    <string name="work_out_genres">Work out genres</string>
     <string name="export_data">Export data</string>
     <string name="export_data_subtitle">Settings and listening history, as one JSON file</string>
     <string name="import_data">Import data</string>
@@ -173,7 +152,7 @@
     <string name="reset_listening_stats_subtitle">Clears all Replay stats stored on this device</string>
     <string name="reset_listening_stats_title">Reset listening stats?</string>
     <string name="reset_listening_stats_warning">This permanently clears all Shift Replay listening stats and taste history stored on this device. Your songs, playlists, and settings stay untouched.</string>
-    <string name="reset_listening_stats_include_local">Also reset Local Music play history</string>
+    <string name="reset_listening_stats_include_local">Also reset Library play history</string>
     <string name="reset_listening_stats_confirm">Reset</string>
     <string name="reset_listening_stats_done">Listening stats reset</string>
     <string name="import_backup_title">Import a backup?</string>
@@ -312,14 +291,9 @@
     <string name="keep_screen_on_now_playing">Now Playing</string>
     <string name="keep_screen_on_always">Always</string>
     <string name="reduce_dynamic_blur">Reduce dynamic blur</string>
-    <string name="reduce_dynamic_blur_subtitle">Swaps frosted glass for solid fills across the app</string>
+    <string name="reduce_dynamic_blur_subtitle">Swaps the frosted glass in Now Playing for solid fills</string>
     <string name="disable_blend_effects">Disable blend effects</string>
     <string name="disable_blend_effects_subtitle">Shows player icons, text and dark menus in plain white instead of tinting them with the artwork</string>
-    <string name="liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_subtitle">Real refracting glass on the floating nav bar. Android 12+ only; uses more GPU.</string>
-    <string name="progressive_blur">Progressive Blur</string>
-    <string name="glass_performance">Better Performance for Glass</string>
-    <string name="liquid_glass_unavailable">Requires Android 12 or newer</string>
     <string name="full_screen_cover_art">Full-screen cover art</string>
     <string name="player_theme">Player theme</string>
     <string name="player_theme_default">Default</string>
@@ -771,8 +745,6 @@
     <string name="no_lyrics_sources_enabled">None. Lyrics will not be fetched.</string>
     <string name="song_cache_large_subtitle">Keeps up to %1$s of downloaded audio on disk. This can take a noticeable share of your free space.</string>
     <string name="song_cache_limit_subtitle">Keeps downloaded audio on disk for instant seeking and replays</string>
-    <string name="replay_genres_enabled_subtitle">Asks Last.fm for an artist’s genres. Only the artist name is sent.</string>
-    <string name="replay_genres_disabled_subtitle">The Replay genre chart stays hidden while this is off</string>
     <string name="swipe_plays_next">Swiping a song plays it next</string>
     <string name="swipe_adds_to_queue">When disabled, swiping adds the song to the end of the queue</string>
     <string name="import_backup_warning">This replaces this device’s settings and listening history with the contents of the file. Export the current data first if you want to keep it.</string>
@@ -1022,7 +994,7 @@
     <string name="cached_song_remove">Remove</string>
     <string name="removed_from_cache">Removed from the song cache</string>
     <string name="show_cache_folder">Show cached songs folder</string>
-    <string name="show_cache_folder_subtitle">Adds a Cached songs folder to Library with the add-on songs kept in the song cache</string>
+    <string name="show_cache_folder_subtitle">Adds a Cached songs folder to Home with the add-on songs kept in the song cache</string>
     <string name="song_cache_unlimited">Unlimited</string>
     <string name="song_cache_unlimited_subtitle">No limit. Cached audio can keep growing until your storage is full.</string>
     <string name="clear_song_cache_title">Clear song cache?</string>
@@ -1197,7 +1169,7 @@
     <string name="local_setup_subtitle">Choose whether to scan all audio folders on this device or pick specific folders.</string>
     <string name="local_search_all_folders">Search all folders</string>
     <string name="local_search_specific_folders">Search specific folders</string>
-    <string name="local_not_scanned_yet">Local Music hasn\'t been scanned yet. Open Local Music to scan your folders.</string>
+    <string name="local_not_scanned_yet">Your Library hasn\'t been scanned yet. Open Library to scan your folders.</string>
     <string name="local_scan_discovering">Scanning folders… (%1$d found)</string>
     <string name="local_scan_adding_progress">Adding music %1$d out of %2$d</string>
     <string name="local_scan_cancel">Cancel</string>
@@ -1387,12 +1359,12 @@
     <string name="import_playlist_success">Imported %1$s (%2$d of %3$d tracks)</string>
     <string name="import_playlist_empty">No matching local tracks found in %1$s</string>
     <string name="import_playlist_failed">Could not read playlist file</string>
-    <string name="local_music_layout">Local Music layout</string>
-    <string name="local_music_layout_subtitle">Choose between the category menu grid or classic horizontal tabs</string>
+    <string name="local_music_layout">Library layout</string>
+    <string name="local_music_layout_subtitle">Choose between the category list or classic horizontal tabs</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tabs</string>
     <string name="local_customize_categories">Customize categories</string>
-    <string name="local_customize_categories_subtitle">Choose which categories appear in Local Music</string>
+    <string name="local_customize_categories_subtitle">Choose which categories appear in Library</string>
     <string name="local_recently_played_empty">No recently played songs yet</string>
     <string name="local_most_played_empty">No play history yet</string>
     <string name="local_scan_up_to_date">Library up to date (%1$d songs)</string>
@@ -1494,4 +1466,13 @@
     <string name="fluid_background_subtitle">The cover’s colours flow behind the lyrics, drawn by the Diffuse app</string>
     <string name="fluid_background_missing">Needs the free Diffuse app. Tap to get it</string>
     <string name="fluid_background_update">Needs a newer version of the Diffuse app. Tap to get it</string>
+    <string name="home">Home</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="home_usb_dac">Bit-perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d liked song</item>
+        <item quantity="other">%1$d liked songs</item>
+    </plurals>
 </resources>

@@ -18,10 +18,8 @@ import dev.chrisbanes.haze.hazeEffect
  *
  * A third rather than [HazeInputScale.Auto]. Auto only steps the resolution down
  * once the blur radius is large enough for it to be confident, which left the
- * mini player and the nav bar sampling at full resolution on every frame of
- * every scroll. A third is what the liquid glass surfaces already sample at, and
- * what [app.shift.player.ui.components.TopFadeBlur] was moved to for the same
- * reason: the blur is what hides the upscale, so the pixels that were being paid
+ * player's panels sampling at full resolution on every frame of every scroll. At
+ * a third the blur is what hides the upscale, so the pixels that were being paid
  * for could not be seen either way. [block] can still override it per call site.
  */
 @OptIn(ExperimentalHazeApi::class)

@@ -1,7 +1,6 @@
 package app.shift.player.ui.components
 
 import android.app.Activity
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -60,7 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.ui.expressive.SoftTextField
 import app.shift.player.R
 import app.shift.player.data.FastAudioTagReader
@@ -86,8 +84,6 @@ internal fun LocalTagEditorDialog(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
     val directWrite = remember(song.videoId) { LocalTagWriter.supportsDirectFileWrite(song) }
 
     var title by remember(song.videoId) { mutableStateOf(song.title) }
@@ -205,10 +201,9 @@ internal fun LocalTagEditorDialog(
             Surface(
                 modifier = Modifier
                     .width(dialogWidth)
-                    .heightIn(max = dialogMaxHeight)
-                    .then(if (useGlass) Modifier.liquidGlassRim(dialogShape) else Modifier),
+                    .heightIn(max = dialogMaxHeight),
                 shape = dialogShape,
-                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surfaceContainerHigh,
+                color = scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
                 tonalElevation = 0.dp,
             ) {
@@ -311,16 +306,8 @@ internal fun LocalTagEditorDialog(
                                     modifier = Modifier
                                         .heightIn(min = 38.dp)
                                         .clip(artworkPillShape)
-                                        .background(
-                                            if (useGlass) glassIndicatorColor() else scheme.onSurface.copy(alpha = 0.08f)
-                                        )
-                                        .then(
-                                            if (useGlass) {
-                                                Modifier.liquidGlassRim(artworkPillShape)
-                                            } else {
-                                                Modifier.thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), artworkPillShape)
-                                            }
-                                        )
+                                        .background(scheme.onSurface.copy(alpha = 0.08f))
+                                        .thinEdge(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), artworkPillShape)
                                         .clickable(enabled = !saving, onClick = onChangeArtwork)
                                         .padding(horizontal = 14.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center,

@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.icons.SfIcons
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -69,7 +70,6 @@ import app.shift.player.ui.components.DiscordTokenAlert
 import app.shift.player.ui.components.TextValueAlert
 import app.shift.player.ui.components.thumbnailBorder
 import com.my.kizzy.rpc.KizzyRPC
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -289,7 +289,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordRpcEnabled(!rpcEnabled) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Label,
                 title = stringResource(R.string.lead_with_song),
@@ -304,7 +304,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordUseDetails(!useDetails) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.GraphicEq,
                 title = stringResource(R.string.discord_show_audio_quality),
@@ -319,7 +319,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordShowAudioQuality(!showAudioQuality) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Album,
                 title = stringResource(R.string.discord_artwork_source),
@@ -328,7 +328,7 @@ fun DiscordScreen(
                 enabled = connected && rpcEnabled,
                 onClick = { onOpenDialog(DiscordDialog.ARTWORK_SOURCE) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Tune,
                 title = stringResource(R.string.customize_card),
@@ -354,14 +354,14 @@ fun DiscordScreen(
                         value = statusOf(status).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.STATUS) },
                     )
-                    RowDivider()
+                    CardGap()
                     SettingsRow(
                         icon = SfIcons.Tune,
                         title = stringResource(R.string.activity),
                         value = kindOf(activityType).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.ACTIVITY_TYPE) },
                     )
-                    RowDivider()
+                    CardGap()
                     SettingsRow(
                         icon = SfIcons.Label,
                         title = stringResource(R.string.name),
@@ -736,7 +736,6 @@ private fun formatClock(ms: Long): String {
 @Composable
 fun DiscordDialogHost(
     which: DiscordDialog,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
 ) {
     val rejectedToken = stringResource(R.string.discord_token_rejected)
@@ -747,7 +746,6 @@ fun DiscordDialogHost(
             var error by remember { mutableStateOf<String?>(null) }
             var checking by remember { mutableStateOf(false) }
             DiscordTokenAlert(
-                hazeState = hazeState,
                 tokenInput = input,
                 onTokenInputChange = { input = it },
                 error = error,
@@ -785,7 +783,6 @@ fun DiscordDialogHost(
             val current by AppSettings.discordStatus.collectAsStateWithLifecycle()
             val copy = localizedStatusCopy()
             ChoiceAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.status),
                 message = stringResource(R.string.status_dialog_message),
                 options = DiscordPresenceStatus.entries,
@@ -807,7 +804,6 @@ fun DiscordDialogHost(
             val name = AppSettings.discordActivityName.value.ifEmpty { appName() }
             val copy = localizedActivityCopy()
             ChoiceAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.activity),
                 message = stringResource(R.string.activity_dialog_message),
                 options = DiscordActivityKind.entries,
@@ -826,7 +822,6 @@ fun DiscordDialogHost(
             val current by AppSettings.discordActivityName.collectAsStateWithLifecycle()
             var input by remember { mutableStateOf(current) }
             TextValueAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.name),
                 message = stringResource(R.string.activity_name_message, appName()),
                 placeholder = appName(),
@@ -844,7 +839,6 @@ fun DiscordDialogHost(
             val current by AppSettings.discordButtonText.collectAsStateWithLifecycle()
             var input by remember { mutableStateOf(current) }
             TextValueAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.buttons),
                 message = stringResource(R.string.discord_button_variables),
                 placeholder = DiscordRPC.DEFAULT_BUTTON,
@@ -862,7 +856,6 @@ fun DiscordDialogHost(
             val current by AppSettings.discordArtworkSource.collectAsStateWithLifecycle()
             val copy = localizedArtworkSourceCopy()
             ChoiceAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.discord_artwork_source),
                 message = stringResource(R.string.discord_artwork_source_dialog_message),
                 options = DiscordArtworkSource.entries,

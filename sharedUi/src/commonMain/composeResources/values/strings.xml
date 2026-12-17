@@ -116,7 +116,6 @@
     <string name="card_views_format">%1$s views</string>
     <string name="clear_search">Clear search</string>
     <string name="downloaded">Downloaded</string>
-    <string name="library">Library</string>
     <string name="new_playlist">New playlist</string>
     <string name="on_device">On Device</string>
     <string name="pinned">Pinned</string>
@@ -126,12 +125,12 @@
     <string name="recent_searches">Recent searches</string>
     <string name="search">Search</string>
     <string name="search_hint">Artists, Songs, Lyrics and More</string>
-    <string name="search_library_empty">Search the songs in your Local Music folder.</string>
+    <string name="search_library_empty">Search the songs in your Library.</string>
     <string name="search_library_hint">Songs, Artists and Albums</string>
     <string name="search_addons_hint">Search your addons</string>
     <string name="search_addons_empty">Search every enabled addon at once. Tracks play straight from the addon.</string>
     <string name="search_addons_no_results">No addon has “%1$s”.</string>
-    <string name="search_library_no_results">Nothing in Local Music matches “%1$s”.</string>
+    <string name="search_library_no_results">Nothing in Library matches “%1$s”.</string>
     <string name="selected">Selected</string>
     <string name="share">Share</string>
     <string name="shelf_chart">Chart</string>

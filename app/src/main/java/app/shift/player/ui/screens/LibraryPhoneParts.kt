@@ -21,6 +21,7 @@ import app.shift.player.R
 import app.shift.player.data.OfflinePlaylist
 import app.shift.player.data.model.ShelfItem
 import app.shift.player.data.settings.AppSettings
+import app.shift.player.data.settings.LocalMusicLayout
 import app.shift.player.data.spotify.LocalPlaylist
 import app.shift.player.download.Downloads
 import app.shift.player.download.SavedCollection
@@ -34,8 +35,7 @@ import app.shift.player.ui.replay.ReplayStoryPage
 // sits on its "On device" shelf, and the way in to Replay at its head.
 
 /**
- * The phone's folders, drawn as a list under the Replay cards: Downloads and
- * Local Music, the song cache when Settings has it shown, and the two remote
+ * The phone's folders, drawn as a list under the Replay cards: the song cache when Settings has it shown, and the two remote
  * libraries it can reach.
  */
 @Composable
@@ -44,6 +44,7 @@ fun libraryLinks(): List<LibraryLink> {
     val smbHost by AppSettings.smbHost.collectAsStateWithLifecycle()
     val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
+    val libraryLayout by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
     fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
         item = ShelfItem(
             title = title,
@@ -55,11 +56,12 @@ fun libraryLinks(): List<LibraryLink> {
         icon = icon,
     )
     return listOfNotNull(
+        // A row of Library's own list, so here only while Library is laid out in tabs.
         link(
             stringResource(R.string.downloads),
             stringResource(R.string.downloaded_songs),
             "local:downloads",
-        ),
+        ).takeIf { libraryLayout == LocalMusicLayout.TABS },
         // Opt-in from Settings → Storage: what the song cache is holding from
         // addons. See [app.shift.player.playback.AudioCache.cachedSongs].
         link(
@@ -80,6 +82,15 @@ fun libraryLinks(): List<LibraryLink> {
         ).takeIf { smbHost.isNotBlank() && smbShare.isNotBlank() },
     )
 }
+
+/** The Downloads folder, as Library's row opens it. */
+internal fun downloadsItem(context: Context) = ShelfItem(
+    title = context.getString(R.string.downloads),
+    subtitle = context.getString(R.string.downloaded_songs),
+    thumbnailUrl = null,
+    videoId = null,
+    browseId = "local:downloads",
+)
 
 /**
  * This device's playlists as Library cards: the app's own with Liked first,

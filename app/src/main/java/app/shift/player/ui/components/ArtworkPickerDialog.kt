@@ -43,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,7 +68,6 @@ import app.shift.player.data.LocalFileOps
 import app.shift.player.data.LocalTagWriter
 import app.shift.player.data.NormalizedJpeg
 import app.shift.player.data.model.Song
-import app.shift.player.data.settings.AppSettings
 import kotlinx.coroutines.launch
 
 /** Target payload for [ArtworkPickerDialog] — either a single local song or a whole local album. */
@@ -90,8 +88,6 @@ internal fun ArtworkPickerDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
 
     var preview by remember(request) { mutableStateOf<Uri?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -230,10 +226,9 @@ internal fun ArtworkPickerDialog(
             Surface(
                 modifier = Modifier
                     .width(dialogWidth)
-                    .heightIn(max = dialogMaxHeight)
-                    .then(if (useGlass) Modifier.liquidGlassRim(dialogShape) else Modifier),
+                    .heightIn(max = dialogMaxHeight),
                 shape = dialogShape,
-                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surfaceContainerHigh,
+                color = scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
                 tonalElevation = 0.dp,
             ) {
@@ -392,15 +387,14 @@ internal fun ArtworkPickerDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val pillBg = if (useGlass) glassIndicatorColor() else scheme.onSurface.copy(alpha = 0.09f)
-                            val pillBorder = if (useGlass) GLASS_EDGE_COLOR else scheme.outlineVariant
+                            val pillBg = scheme.onSurface.copy(alpha = 0.09f)
+                            val pillBorder = scheme.outlineVariant
                             Row(
                                 modifier = Modifier
                                     .heightIn(min = 40.dp)
                                     .clip(CircleShape)
                                     .background(pillBg)
-                                    .then(if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier)
-                                    .thinEdge(if (useGlass) GLASS_EDGE_WIDTH else 1.dp, pillBorder, CircleShape)
+                                    .thinEdge(1.dp, pillBorder, CircleShape)
                                     .clickable(enabled = !saving, onClick = ::launchPhotoPicker)
                                     .padding(horizontal = 14.dp, vertical = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,

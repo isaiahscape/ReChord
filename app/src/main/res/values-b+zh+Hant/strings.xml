@@ -21,7 +21,7 @@
     <string name="play">播放</string>
     <string name="downloads">下載內容</string>
     <string name="downloaded_songs">已下載的歌曲</string>
-    <string name="local_music">本地音樂</string>
+    <string name="local_music">資料庫</string>
     <string name="audio_files_on_device">裝置上的音訊檔案</string>
     <string name="playlists">播放列表</string>
     <string name="new_playlist">新建播放列表</string>
@@ -36,23 +36,8 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d 位藝人</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d 張專輯</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d 個資料夾</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d 個播放清單</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d 種曲風</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d 個年份</item>
     </plurals>
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
@@ -121,7 +106,6 @@
     <string name="spatial_audio_atmos_subtitle">此曲目已暫停 — Dolby Atmos 本身就是空間音訊</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">你的熱門歌曲、藝人、專輯和流派</string>
-    <string name="work_out_genres">推算流派</string>
     <string name="export_data">匯出資料</string>
     <string name="export_data_subtitle">將設定和收聽記錄匯出為一個 JSON 檔案</string>
     <string name="import_data">匯入資料</string>
@@ -130,7 +114,7 @@
     <string name="reset_listening_stats_subtitle">清除此裝置上儲存的所有 Replay 統計資料</string>
     <string name="reset_listening_stats_title">重設聽歌統計？</string>
     <string name="reset_listening_stats_warning">這會永久清除此裝置上儲存的所有 Shift Replay 聽歌統計與偏好記錄。您的歌曲、播放清單和設定不受影響。</string>
-    <string name="reset_listening_stats_include_local">同時重設本地音樂播放記錄</string>
+    <string name="reset_listening_stats_include_local">同時重設資料庫播放記錄</string>
     <string name="reset_listening_stats_confirm">重設</string>
     <string name="reset_listening_stats_done">已重設聽歌統計</string>
     <string name="import_backup_title">要匯入備份嗎？</string>
@@ -185,7 +169,7 @@
     <string name="reduce_animation">減少動畫</string>
     <string name="reduce_animation_subtitle">讓主播放器的漸變保持靜止，而不是流動</string>
     <string name="reduce_dynamic_blur">減少動態模糊</string>
-    <string name="reduce_dynamic_blur_subtitle">在整個應用中用純色填充替代磨砂玻璃效果</string>
+    <string name="reduce_dynamic_blur_subtitle">在播放介面中用純色填充替代磨砂玻璃效果</string>
     <string name="disable_blend_effects">關閉混合效果</string>
     <string name="disable_blend_effects_subtitle">播放器圖示、文字和深色選單以純白顯示，不再混入封面顏色</string>
     <string name="full_screen_cover_art">全屏封面</string>
@@ -530,8 +514,6 @@
     <string name="no_lyrics_sources_enabled">無。將不會獲取歌詞。</string>
     <string name="song_cache_large_subtitle">最多在磁碟上保留 %1$s 的已下載音訊，這可能會佔用較多可用空間。</string>
     <string name="song_cache_limit_subtitle">將已下載的音訊保留在磁碟上，以便即時跳轉和重播</string>
-    <string name="replay_genres_enabled_subtitle">向 Last.fm 請求藝人的流派資訊，僅會傳送藝人名稱。</string>
-    <string name="replay_genres_disabled_subtitle">關閉此項時，Replay 的流派圖表將保持隱藏</string>
     <string name="swipe_plays_next">滑動歌曲後將其設為下一首播放</string>
     <string name="swipe_adds_to_queue">關閉後，滑動會將歌曲新增到播放佇列末尾</string>
     <string name="import_backup_warning">這將用檔案中的內容替換此裝置上的設定和收聽記錄。如果想保留當前資料，請先將其匯出。</string>
@@ -704,11 +686,8 @@
 
     <string name="player_theme_legacy_subtitle">恢復 v1.5 中播放器背後的流動色塊效果</string>
 
-    <string name="liquid_glass">液態玻璃 （Liquid Glass）</string>
 
-    <string name="liquid_glass_subtitle">浮動導航欄上的折射玻璃效果。僅限 Android 12+；會佔用更多 GPU。</string>
 
-    <string name="liquid_glass_unavailable">需要 Android 12 或更高版本</string>
 
 
 
@@ -1040,7 +1019,7 @@
     <string name="cached_song_remove">移除</string>
     <string name="removed_from_cache">已從歌曲快取中移除</string>
     <string name="show_cache_folder">顯示已快取歌曲資料夾</string>
-    <string name="show_cache_folder_subtitle">在資料庫中新增一個資料夾，列出歌曲快取中儲存的外掛歌曲</string>
+    <string name="show_cache_folder_subtitle">在首頁新增一個資料夾，列出歌曲快取中儲存的外掛歌曲</string>
     <string name="song_cache_unlimited">無限制</string>
     <string name="song_cache_unlimited_subtitle">無上限。快取的音訊會一直增長，直到儲存空間用完。</string>
     <string name="clear_song_cache_title">清除歌曲快取？</string>
@@ -1062,8 +1041,6 @@
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
     <string name="direct_source_stream">直接從來源串流</string>
     <string name="korean">韓語</string>
-    <string name="progressive_blur">漸進模糊</string>
-    <string name="glass_performance">提升玻璃效能</string>
     <string name="artist_signatures">演出者簽名</string>
     <string name="artist_signatures_subtitle">當你的簽名 API 有該藝人的簽名時，顯示手寫簽名</string>
     <string name="artist_signatures_url">簽名 API URL</string>
@@ -1291,7 +1268,7 @@
     <string name="local_setup_subtitle">選擇掃描裝置上的所有音訊資料夾，或指定要掃描的資料夾。</string>
     <string name="local_search_all_folders">搜尋所有資料夾</string>
     <string name="local_search_specific_folders">搜尋指定資料夾</string>
-    <string name="local_not_scanned_yet">尚未掃描本地音樂。請開啟本地音樂進行掃描。</string>
+    <string name="local_not_scanned_yet">你的資料庫尚未掃描。請開啟資料庫進行掃描。</string>
     <string name="local_scan_discovering">正在掃描資料夾…（已找到 %1$d 首）</string>
     <string name="local_scan_adding_progress">正在新增音樂 %1$d / %2$d</string>
     <string name="local_scan_cancel">取消</string>
@@ -1501,12 +1478,12 @@
     <string name="import_playlist_success">已匯入 %1$s（%2$d / %3$d 首）</string>
     <string name="import_playlist_empty">在 %1$s 中找不到相符的本機歌曲</string>
     <string name="import_playlist_failed">無法讀取播放清單檔案</string>
-    <string name="local_music_layout">本機音樂版面</string>
-    <string name="local_music_layout_subtitle">在分類選單格線或經典橫向分頁之間選擇</string>
+    <string name="local_music_layout">資料庫版面</string>
+    <string name="local_music_layout_subtitle">在分類清單或經典橫向分頁之間選擇</string>
     <string name="local_music_layout_hub">選單</string>
     <string name="local_music_layout_tabs">分頁</string>
     <string name="local_customize_categories">自訂分類</string>
-    <string name="local_customize_categories_subtitle">選擇在本機音樂中顯示的分類</string>
+    <string name="local_customize_categories_subtitle">選擇在資料庫中顯示的分類</string>
     <string name="local_recently_played_empty">尚無最近播放的歌曲</string>
     <string name="local_most_played_empty">尚無播放記錄</string>
     <string name="local_scan_up_to_date">資料庫已是最新（%1$d 首歌曲）</string>
@@ -1616,4 +1593,12 @@
     <string name="fluid_background_subtitle">封面的顏色在歌詞後流動，由 Diffuse 應用程式繪製</string>
     <string name="fluid_background_missing">需要免費的 Diffuse 應用程式。輕觸以取得</string>
     <string name="fluid_background_update">需要較新版本的 Diffuse 應用程式。輕觸以取得</string>
+    <string name="home">首頁</string>
+    <string name="greeting_morning">早安</string>
+    <string name="greeting_afternoon">午安</string>
+    <string name="greeting_evening">晚上好</string>
+    <string name="home_usb_dac">位元完美輸出（USB DAC）</string>
+    <plurals name="liked_count">
+        <item quantity="other">%1$d 首喜歡的歌曲</item>
+    </plurals>
 </resources>

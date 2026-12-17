@@ -23,7 +23,7 @@
     <string name="play">Lecture</string>
     <string name="downloads">Téléchargements</string>
     <string name="downloaded_songs">Chansons téléchargées</string>
-    <string name="local_music">Musique locale</string>
+    <string name="local_music">Bibliothèque</string>
     <string name="audio_files_on_device">Fichiers audio sur l\'appareil</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">Nouvelle playlist</string>
@@ -39,29 +39,9 @@
         <item quantity="one">%1$d chanson</item>
         <item quantity="other">%1$d chansons</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artiste</item>
-        <item quantity="other">%1$d artistes</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d dossier</item>
-        <item quantity="other">%1$d dossiers</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d année</item>
-        <item quantity="other">%1$d années</item>
     </plurals>
     <string name="songs">Chansons</string>
     <string name="artists">Artistes</string>
@@ -131,7 +111,6 @@
     <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Vos meilleures chansons, artistes, albums et genres</string>
-    <string name="work_out_genres">Déterminer les genres</string>
     <string name="export_data">Exporter les données</string>
     <string name="export_data_subtitle">Paramètres et historique d\'écoute, en un fichier JSON</string>
     <string name="import_data">Importer des données</string>
@@ -140,7 +119,7 @@
     <string name="reset_listening_stats_subtitle">Efface toutes les statistiques Replay stockées sur cet appareil</string>
     <string name="reset_listening_stats_title">Réinitialiser les statistiques d\'écoute ?</string>
     <string name="reset_listening_stats_warning">Cela efface définitivement toutes les statistiques Replay Shift stockées sur cet appareil. Vos titres, playlists et paramètres restent intacts.</string>
-    <string name="reset_listening_stats_include_local">Réinitialiser aussi l\'historique de la musique locale</string>
+    <string name="reset_listening_stats_include_local">Réinitialiser aussi l\'historique de la Bibliothèque</string>
     <string name="reset_listening_stats_confirm">Réinitialiser</string>
     <string name="reset_listening_stats_done">Statistiques d\'écoute réinitialisées</string>
     <string name="import_backup_title">Importer une sauvegarde ?</string>
@@ -196,7 +175,7 @@
     <string name="reduce_animation">Réduire les animations</string>
     <string name="reduce_animation_subtitle">Fige le dégradé du lecteur principal au lieu de le faire dériver</string>
     <string name="reduce_dynamic_blur">Réduire le flou dynamique</string>
-    <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l\'application</string>
+    <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli du lecteur par des couleurs unies</string>
     <string name="disable_blend_effects">Désactiver les effets de fusion</string>
     <string name="disable_blend_effects_subtitle">Affiche les icônes, le texte et les menus sombres du lecteur en blanc pur, sans les teinter avec la pochette</string>
     <string name="full_screen_cover_art">Pochette plein écran</string>
@@ -554,8 +533,6 @@
     <string name="no_lyrics_sources_enabled">Aucune. Les paroles ne seront pas récupérées.</string>
     <string name="song_cache_large_subtitle">Conserve jusqu\'à %1$s d\'audio téléchargé sur le disque. Cela peut occuper une part importante de votre espace libre.</string>
     <string name="song_cache_limit_subtitle">Conserve l\'audio téléchargé sur le disque pour une recherche instantanée et de nouvelles écoutes</string>
-    <string name="replay_genres_enabled_subtitle">Demande à Last.fm les genres d\'un artiste. Seul le nom de l\'artiste est envoyé.</string>
-    <string name="replay_genres_disabled_subtitle">Le graphique des genres de Replay reste masqué tant que cette option est désactivée</string>
     <string name="swipe_plays_next">Glisser une chanson la fait jouer ensuite</string>
     <string name="swipe_adds_to_queue">Lorsque c\'est désactivé, glisser ajoute la chanson à la fin de la file d\'attente</string>
     <string name="import_backup_warning">Cela remplace les paramètres et l\'historique d\'écoute de cet appareil par le contenu du fichier. Exportez d\'abord les données actuelles si vous voulez les conserver.</string>
@@ -730,11 +707,8 @@
 
     <string name="player_theme_legacy_subtitle">Restaure les formes colorées animées de la v1.5</string>
 
-    <string name="liquid_glass">Verre liquide</string>
 
-    <string name="liquid_glass_subtitle">Effet de verre réfracté sur la barre flottante. Android 12+ uniquement.</string>
 
-    <string name="liquid_glass_unavailable">Nécessite Android 12 ou plus récent</string>
 
 
 
@@ -1069,7 +1043,7 @@
     <string name="cached_song_remove">Retirer</string>
     <string name="removed_from_cache">Retiré du cache des titres</string>
     <string name="show_cache_folder">Afficher le dossier des titres en cache</string>
-    <string name="show_cache_folder_subtitle">Ajoute à la Bibliothèque un dossier avec les titres d\'extensions conservés dans le cache</string>
+    <string name="show_cache_folder_subtitle">Ajoute à l\'accueil un dossier avec les titres d\'extensions conservés dans le cache</string>
     <string name="song_cache_unlimited">Illimité</string>
     <string name="song_cache_unlimited_subtitle">Aucune limite. L\'audio en cache peut grandir jusqu\'à remplir votre stockage.</string>
     <string name="clear_song_cache_title">Vider le cache audio ?</string>
@@ -1150,8 +1124,6 @@
     <string name="saved_on_this_device">Enregistrée sur cet appareil</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une fête Listen Together</string>
     <string name="direct_source_stream">Flux direct depuis la source</string>
-    <string name="progressive_blur">Flou progressif</string>
-    <string name="glass_performance">Meilleures performances du verre</string>
     <string name="download_addon_left_out_title">Téléchargement sans %1$s</string>
     <string name="download_addon_not_allowed">%1$s n\'autorise pas les téléchargements : vos titres sont donc enregistrés depuis vos autres sources.</string>
     <string name="download_addon_needs_lossless_output">%1$s ne diffuse de la musique que lorsqu\'un casque filaire, USB ou de classe LDAC est connecté. Les téléchargements l\'ignorent tant qu\'aucun ne l\'est : vos titres sont donc enregistrés depuis vos autres sources.</string>
@@ -1325,7 +1297,7 @@
     <string name="local_setup_subtitle">Choisissez d\'analyser tous les dossiers audio ou de sélectionner des dossiers spécifiques.</string>
     <string name="local_search_all_folders">Rechercher dans tous les dossiers</string>
     <string name="local_search_specific_folders">Rechercher dans des dossiers spécifiques</string>
-    <string name="local_not_scanned_yet">La musique locale n\'a pas encore été analysée. Ouvrez Musique locale pour scanner vos dossiers.</string>
+    <string name="local_not_scanned_yet">Votre Bibliothèque n\'a pas encore été analysée. Ouvrez Bibliothèque pour scanner vos dossiers.</string>
     <string name="local_scan_discovering">Analyse des dossiers… (%1$d trouvés)</string>
     <string name="local_scan_adding_progress">Ajout de musique %1$d sur %2$d</string>
     <string name="local_scan_cancel">Annuler</string>
@@ -1535,12 +1507,12 @@
     <string name="import_playlist_success">%1$s importée (%2$d sur %3$d titres)</string>
     <string name="import_playlist_empty">Aucun titre local correspondant trouvé dans %1$s</string>
     <string name="import_playlist_failed">Impossible de lire le fichier de playlist</string>
-    <string name="local_music_layout">Disposition de Musique locale</string>
-    <string name="local_music_layout_subtitle">Choisissez entre la grille de catégories ou les onglets horizontaux classiques</string>
+    <string name="local_music_layout">Disposition de la Bibliothèque</string>
+    <string name="local_music_layout_subtitle">Choisissez entre la liste des catégories ou les onglets horizontaux classiques</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Onglets</string>
     <string name="local_customize_categories">Personnaliser les catégories</string>
-    <string name="local_customize_categories_subtitle">Choisissez les catégories affichées dans Musique locale</string>
+    <string name="local_customize_categories_subtitle">Choisissez les catégories affichées dans Bibliothèque</string>
     <string name="local_recently_played_empty">Aucun titre écouté récemment</string>
     <string name="local_most_played_empty">Aucun historique d\'écoute</string>
     <string name="local_scan_up_to_date">Bibliothèque à jour (%1$d titres)</string>
@@ -1650,4 +1622,13 @@
     <string name="fluid_background_subtitle">Les couleurs de la pochette ondulent derrière les paroles, dessinées par l’application Diffuse</string>
     <string name="fluid_background_missing">Nécessite l’application gratuite Diffuse. Touchez pour l’obtenir</string>
     <string name="fluid_background_update">Nécessite une version plus récente de l’application Diffuse. Touchez pour l’obtenir</string>
+    <string name="home">Accueil</string>
+    <string name="greeting_morning">Bonjour</string>
+    <string name="greeting_afternoon">Bon après-midi</string>
+    <string name="greeting_evening">Bonsoir</string>
+    <string name="home_usb_dac">Sortie Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d chanson aimée</item>
+        <item quantity="other">%1$d chansons aimées</item>
+    </plurals>
 </resources>

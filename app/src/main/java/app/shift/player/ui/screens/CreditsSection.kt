@@ -3,6 +3,7 @@ package app.shift.player.ui.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.data.ProjectLinks
 
 private data class CreditEntry(
@@ -11,8 +12,6 @@ private data class CreditEntry(
     val description: String,
     val url: String? = null,
 )
-
-private val CREDIT_DIVIDER_INSET = ROW_INSET
 
 private val FOUNDATION_CREDITS = listOf(
     CreditEntry(
@@ -61,6 +60,12 @@ private val INSPIRATION_CREDITS = listOf(
         url = ProjectLinks.DIFFUSE_RELEASES,
     ),
     CreditEntry(
+        title = "Flick",
+        license = "MIT",
+        description = "By @ultraelectronica and contributors. Design inspiration for the Home dashboard.",
+        url = "https://github.com/moss-apps/Flick",
+    ),
+    CreditEntry(
         title = "Auris",
         license = "GPL-3.0",
         description = "By @OreoMuncher45. Behavioral inspiration and adapted utilities for the Audio Fidelity UI & score, skeleton loading, and startup optimization.",
@@ -78,13 +83,13 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
     CreditEntry(
         title = "Echo Music",
         license = "GPL-3.0",
-        description = "Liquid Glass integration. Earlier versions also used its floating navigation bar.",
+        description = "Used in earlier versions. Liquid Glass integration and floating navigation bar.",
         url = "https://github.com/EchoMusicApp/Echo-Music",
     ),
     CreditEntry(
         title = "Kyant0/backdrop",
         license = "Apache-2.0",
-        description = "© 2025 Kyant0. Liquid Glass AGSL backdrop engine.",
+        description = "© 2025 Kyant0. Backdrop engine behind the frosted menus in Now Playing.",
         url = "https://github.com/Kyant0/backdrop",
     ),
     CreditEntry(
@@ -206,7 +211,7 @@ private fun CreditGroup(
 ) {
     SettingsGroup(header = header, footer = footer, topSpacing = topSpacing) {
         entries.forEachIndexed { index, entry ->
-            if (index > 0) RowDivider(startInset = CREDIT_DIVIDER_INSET)
+            if (index > 0) CardGap()
             val displayTitle = if (entry.license != null) "${entry.title} (${entry.license})" else entry.title
             SettingsRow(
                 title = displayTitle,

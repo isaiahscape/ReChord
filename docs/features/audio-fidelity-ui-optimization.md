@@ -1,5 +1,7 @@
 # Audio Fidelity + Navigation Glass Freeze (preview)
 
+> The glass half of this page is history: Liquid Glass and its freeze clock were removed in 1.1.0.
+
 This record describes the original `feature/audio-fidelity-ui-optimization` preview. For current UI, playback, and delivery guidance, see the [Shift engineering standards](../STANDARDS.md).
 
 ## Scope
@@ -22,7 +24,7 @@ This record describes the original `feature/audio-fidelity-ui-optimization` prev
 4. Open/close Now Playing and menus, and scroll while navigating; ensure mini-player controls and artwork remain live.
 5. Switch between reduced dynamic blur, progressive blur, and high-performance settings; confirm the glass still appears correctly.
 6. Verify Audio Pipeline scoring with built-in speaker, Bluetooth, USB DAC, direct/bit-perfect output, DSP enabled, DSP bypassed, and resampled audio.
-7. Run unit tests `AudioFidelityTest` and `GlassMotionClockTest`; run the Android assemble task in CI.
+7. Run unit tests `AudioFidelityTest`; run the Android assemble task in CI.
 
 ## Measure before/after
 On the *same phone* and same refresh rate, compare the existing main/release build with the preview branch after a warm-up. Repeat the same Local → Library → playlist → Back route several times with Liquid Glass enabled and compare janky frames, 90th/95th percentile frame durations, and CPU/GPU traces. On a connected Android device use:

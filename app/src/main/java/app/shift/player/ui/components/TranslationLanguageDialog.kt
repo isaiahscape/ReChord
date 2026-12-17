@@ -49,9 +49,6 @@ import app.shift.player.data.lyrics.TRANSLATION_LANGUAGES
 import app.shift.player.data.lyrics.translationLanguageName
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.theme.PlayerTheme
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 import java.util.Locale
 
 /** How much of the screen the list may take before it scrolls inside the card. */
@@ -73,21 +70,17 @@ private val LIST_MAX_HEIGHT = 340.dp
  */
 @Composable
 fun TranslationLanguageDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) = PlayerTheme {
-    TranslationLanguageDialogContent(hazeState, onDismiss, modifier)
+    TranslationLanguageDialogContent(onDismiss, modifier)
 }
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun TranslationLanguageDialogContent(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier,
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val selected by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val shape = RoundedCornerShape(ALERT_CORNER)
     val appLocale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
@@ -128,16 +121,7 @@ private fun TranslationLanguageDialogContent(
             modifier = Modifier
                 .width(ALERT_WIDTH)
                 .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.regular(MaterialTheme.colorScheme.surface),
-                        )
-                    },
-                )
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },

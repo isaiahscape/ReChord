@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.expressive.SoftTextField
 import app.shift.player.ui.icons.SfIcons
 import androidx.compose.animation.core.Spring
@@ -198,14 +199,14 @@ fun EqualizerScreen(
                             enabled = enabled,
                         )
                         ToneReadout(x = toneX, y = toneY)
-                        RowDivider()
+                        CardGap()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_broad),
                             selected = !focused,
                             onClick = { AppSettings.setEqualizerFocused(false) },
                             enabled = enabled,
                         )
-                        RowDivider()
+                        CardGap()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_focused),
                             selected = focused,
@@ -236,14 +237,14 @@ fun EqualizerScreen(
                             onChange = { AppSettings.setEqualizerBands(it) },
                             enabled = enabled,
                         )
-                        RowDivider()
+                        CardGap()
                         SettingsRow(
                             icon = Icons.Rounded.BookmarkAdd,
                             title = stringResource(R.string.equalizer_save_preset),
                             onClick = { showSavePresetDialog = true },
                             enabled = enabled,
                         )
-                        RowDivider()
+                        CardGap()
                         DestructiveRow(
                             label = stringResource(R.string.equalizer_reset),
                             enabled = enabled,
@@ -267,7 +268,7 @@ fun EqualizerScreen(
                             },
                             onClick = { AppSettings.setEqualizerAutoPreamp(!autoPreamp) },
                         )
-                        RowDivider()
+                        CardGap()
                         SettingsRow(
                             icon = SfIcons.Waves,
                             title = stringResource(R.string.equalizer_limiter),
@@ -984,7 +985,7 @@ fun EqualizerPresetPage(
         if (customPresets.isNotEmpty()) {
             SettingsGroup(header = stringResource(R.string.equalizer_custom_presets)) {
                 customPresets.forEachIndexed { idx, custom ->
-                    if (idx > 0) RowDivider()
+                    if (idx > 0) CardGap()
                     val isSelected = custom.matches(bands, preampDb)
                     Row(
                         modifier = Modifier
@@ -1047,7 +1048,7 @@ fun EqualizerPresetPage(
                 it != EqualizerPreset.CUSTOM || (selected == EqualizerPreset.CUSTOM && !activeCustom)
             }
             builtIns.forEachIndexed { idx, preset ->
-                if (idx > 0) RowDivider()
+                if (idx > 0) CardGap()
                 ChoiceRow(
                     label = preset.localizedLabel(),
                     selected = !activeCustom && preset == selected,

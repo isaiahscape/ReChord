@@ -101,9 +101,6 @@ val PAGE_GUTTER = 16.dp
  */
 val BAR_GUTTER = PAGE_GUTTER
 
-/** Where a divider under a track row starts: clear of the 52dp of artwork. */
-val ROW_DIVIDER_INSET = PAGE_GUTTER + 68.dp
-
 /**
  * A numbered row's track-number column, the number centred in it: room for
  * three digits. It sits between two page gutters — the row's own on the left,
@@ -111,9 +108,6 @@ val ROW_DIVIDER_INSET = PAGE_GUTTER + 68.dp
  * space either side of it, counted from the screen edge.
  */
 val TRACK_NUMBER_WIDTH = 24.dp
-
-/** Where a divider under a numbered row starts: at its title, past the number. */
-val NUMBERED_ROW_DIVIDER_INSET = PAGE_GUTTER + TRACK_NUMBER_WIDTH + PAGE_GUTTER
 
 /**
  * How wide the floating bars at the foot of the page — the tab bar and the mini
@@ -497,7 +491,7 @@ private fun SongRowContent(
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
             .contextClick(onMore ?: onLongPress)
-            .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
+            .padding(horizontal = PAGE_GUTTER, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (trackNumber != null) {

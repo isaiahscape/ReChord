@@ -115,7 +115,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             else -> state
         }
     }.flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        // Kept going once Search has been open: only that page reads it, and stopped it would
+        // come back with the last search's rows under an empty field.
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** Synced lyrics for whatever is playing; null while unknown or absent. */
     private val _lyrics = MutableStateFlow<List<LyricLine>?>(null)

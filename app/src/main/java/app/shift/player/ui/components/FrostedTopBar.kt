@@ -51,9 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.R
-import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.theme.stableStatusBarInsets
 import kotlin.math.roundToInt
 
@@ -122,10 +120,8 @@ fun topBarContentPadding(): Dp = topBarHeight() + TopBarContentGap
  * own.
  *
  * The app mounts it with [transparentBackdrop] and [artworkPageChrome] on every
- * page, in either material: no full-width pane, just floating circles over the
- * shared top gradient — liquid glass when that is on, the navbar's blur when it
- * is not. The bounded-pane path ([TopBarBlur] underneath, lower hairline, solid
- * fill under Reduce dynamic blur) is kept for previews only.
+ * page: no full-width pane, just floating circles over the page's top fade. The
+ * bounded-pane path (solid fill, lower hairline) is kept for previews only.
  *
  * Apple Music behaviour: the big in-list header owns the title at rest;
  * once the list scrolls, the small centered title fades in.
@@ -152,9 +148,7 @@ fun FrostedTopBar(
     accessory: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useFloatingChrome = artworkPageChrome ||
-        (LocalLiquidGlassEnabled.current && isGlassSupported())
+    val useFloatingChrome = artworkPageChrome
     val titleAlpha by animateFloatAsState(
         targetValue = if (scrolled() || trailingTitle != null) 1f else 0f,
         animationSpec = tween(220),
@@ -177,7 +171,7 @@ fun FrostedTopBar(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (reduceDynamicBlur && !transparentBackdrop) {
+                if (!transparentBackdrop) {
                     Modifier.background(MaterialTheme.colorScheme.surface)
                 } else Modifier,
             ),
@@ -397,10 +391,7 @@ private fun ActionsRow(modifier: Modifier, content: @Composable () -> Unit) {
  * The bar's accessory — the Search tab's field — as a squircle pill at the
  * height of the controls beside it, in the field's own solid fill.
  *
- * Deliberately the same with Liquid Glass on as off: the field is somewhere
- * to type, and on glass its hint and text took the glass's content colour
- * over whatever page was scrolling under it. The controls beside it still
- * follow the glass setting.
+ * Solid, since it is somewhere to type.
  */
 @Composable
 private fun AccessoryPill(content: @Composable () -> Unit) {

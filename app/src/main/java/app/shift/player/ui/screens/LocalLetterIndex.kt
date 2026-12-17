@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.shift.player.data.LocalAlphabet
+import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.haptics.Haptic
 import app.shift.player.ui.haptics.rememberHaptics
 import java.util.Locale
@@ -85,6 +87,14 @@ private fun buildVisibleLetterSlots(letters: List<String>, maxSlots: Int): List<
         VisibleLetterSlot(letters[letterIdx], letterIdx)
     }
 }
+
+/**
+ * The letters and the scroll bar stand in the page's own right margin, so the
+ * list beside them keeps its full width. A touch counts a little way in over
+ * the list too, short of the ⋮ at the end of a row.
+ */
+internal val FAST_SCROLL_WIDTH = PAGE_GUTTER + 2.dp
+private val FAST_SCROLL_REACH = FAST_SCROLL_WIDTH - PAGE_GUTTER
 
 @Composable
 internal fun LocalLetterIndex(
@@ -212,7 +222,8 @@ internal fun LocalLetterIndex(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val compactFont = visibleSlots.size > 22
-                val fontSize = if (compactFont) 9.5.sp else 10.5.sp
+                // Large text stops where the widest letter would leave the margin.
+                val fontSize = with(density) { minOf((if (compactFont) 9.5.sp else 10.5.sp).toPx(), 14.dp.toPx()).toSp() }
                 visibleSlots.forEach { slot ->
                     val isSelected = preview == slot.display
                     Box(
@@ -222,7 +233,8 @@ internal fun LocalLetterIndex(
                             .clickable(enabled = isShown) {
                                 haptics.play(Haptic.Tap)
                                 jump(slot.letterIndex)
-                            },
+                            }
+                            .padding(start = FAST_SCROLL_REACH),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -396,7 +408,8 @@ internal fun LocalFastScrollBar(
                             dragFraction = f
                             jumpTo(f)
                         }
-                    },
+                    }
+                    .padding(start = FAST_SCROLL_REACH),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 // Slim vertical track

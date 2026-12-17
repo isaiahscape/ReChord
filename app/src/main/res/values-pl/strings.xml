@@ -25,7 +25,7 @@
     <string name="play">Odtwórz</string>
     <string name="downloads">Pobrane</string>
     <string name="downloaded_songs">Pobrane piosenki</string>
-    <string name="local_music">Muzyka lokalna</string>
+    <string name="local_music">Biblioteka</string>
     <string name="audio_files_on_device">Pliki audio na urządzeniu</string>
     <string name="playlists">Playlisty</string>
     <string name="new_playlist">Nowa playlista</string>
@@ -41,37 +41,11 @@
         <item quantity="one">%1$d piosenka</item>
         <item quantity="other">%1$d piosenki</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artysta</item>
-        <item quantity="other">%1$d artystów</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albumów</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="few">%1$d foldery</item>
-        <item quantity="many">%1$d folderów</item>
-        <item quantity="other">%1$d folderu</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlista</item>
         <item quantity="few">%1$d playlisty</item>
         <item quantity="many">%1$d playlist</item>
         <item quantity="other">%1$d playlisty</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d gatunek</item>
-        <item quantity="few">%1$d gatunki</item>
-        <item quantity="many">%1$d gatunków</item>
-        <item quantity="other">%1$d gatunku</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d rok</item>
-        <item quantity="few">%1$d lata</item>
-        <item quantity="many">%1$d lat</item>
-        <item quantity="other">%1$d roku</item>
     </plurals>
     <string name="songs">Piosenki</string>
     <string name="artists">Artyści</string>
@@ -141,7 +115,6 @@
     <string name="spatial_audio_atmos_subtitle">Wstrzymane dla tego utworu – Dolby Atmos już jest przestrzenny</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Twoje top utwory, artyści, albumy i gatunki</string>
-    <string name="work_out_genres">Gatunki do ćwiczeń</string>
     <string name="export_data">Wyeksportuj dane</string>
     <string name="export_data_subtitle">Ustawienia i historia słuchania jako jeden plik JSON</string>
     <string name="import_data">Importuj dane</string>
@@ -150,7 +123,7 @@
     <string name="reset_listening_stats_subtitle">Usuwa wszystkie statystyki Replay zapisane na tym urządzeniu</string>
     <string name="reset_listening_stats_title">Zresetować statystyki słuchania?</string>
     <string name="reset_listening_stats_warning">Spowoduje to trwałe usunięcie wszystkich statystyk Shift Replay zapisanych na tym urządzeniu. Twoje utwory, playlisty i ustawienia pozostaną nienaruszone.</string>
-    <string name="reset_listening_stats_include_local">Zresetuj także historię odtwarzania muzyki lokalnej</string>
+    <string name="reset_listening_stats_include_local">Zresetuj także historię odtwarzania Biblioteki</string>
     <string name="reset_listening_stats_confirm">Zresetuj</string>
     <string name="reset_listening_stats_done">Statystyki słuchania zostały zresetowane</string>
     <string name="import_backup_title">Import a backup?</string>
@@ -203,7 +176,7 @@
     <string name="reduce_animation">Zmniejsz animację</string>
     <string name="reduce_animation_subtitle">Zatrzymuje gradient głównego odtwarzacza zamiast dryfowania</string>
     <string name="reduce_dynamic_blur">Zmniejsz rozmycie dynamiczne</string>
-    <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło jednolitymi wypełnieniami w całej aplikacji</string>
+    <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło w odtwarzaczu jednolitymi wypełnieniami</string>
     <string name="disable_blend_effects">Wyłącz efekty mieszania</string>
     <string name="disable_blend_effects_subtitle">Pokazuje ikony, tekst i ciemne menu odtwarzacza w czystej bieli zamiast barwić je kolorem okładki</string>
     <string name="full_screen_cover_art">Pełnoekranowa okładka</string>
@@ -515,8 +488,6 @@
     <string name="no_lyrics_sources_enabled">Brak. Teksty nie zostaną pobrane.</string>
     <string name="song_cache_large_subtitle">Zachowuje maksymalnie %1$s pobranego dźwięku na dysku. To może zająć znaczną część wolnego miejsca.</string>
     <string name="song_cache_limit_subtitle">Trzyma pobrany dźwięk na dysku do natychmiastowego przeglądania i odtwarzania</string>
-    <string name="replay_genres_enabled_subtitle">Pobiera z Last.fm gatunki artysty. Wysłane zostaje tylko imię/nazwa artysty.</string>
-    <string name="replay_genres_disabled_subtitle">Wykres gatunków Replay pozostaje ukryty z powodu wyłączonej funkcji</string>
     <string name="swipe_plays_next">Przeciągnięcie utworu doda do odtworzenia na następnym miejscu</string>
     <string name="swipe_adds_to_queue">Jeżeli jest wyłączone, przeciągnięcie powoduje dodanie go na sam koniec kolejki</string>
     <string name="import_backup_warning">To zamieni te dane z danymi na tym urządzeniu. Wyeksportuj istniejące, jeżeli nie chcesz ich stracić.</string>
@@ -770,11 +741,8 @@
 
     <string name="player_theme_legacy_subtitle">Przywraca płynne plamy kolorów z wersji v1.5</string>
 
-    <string name="liquid_glass">Płynne szkło</string>
 
-    <string name="liquid_glass_subtitle">Efekt szkła na pasku nawigacyjnym. Tylko Android 12+.</string>
 
-    <string name="liquid_glass_unavailable">Wymaga systemu Android 12 lub nowszego</string>
 
 
 
@@ -1111,7 +1079,7 @@
     <string name="cached_song_remove">Usuń</string>
     <string name="removed_from_cache">Usunięto z pamięci podręcznej utworów</string>
     <string name="show_cache_folder">Pokaż folder utworów w pamięci podręcznej</string>
-    <string name="show_cache_folder_subtitle">Dodaje do Biblioteki folder z utworami z wtyczek przechowywanymi w pamięci podręcznej</string>
+    <string name="show_cache_folder_subtitle">Dodaje do Startu folder z utworami z wtyczek przechowywanymi w pamięci podręcznej</string>
     <string name="song_cache_unlimited">Bez limitu</string>
     <string name="song_cache_unlimited_subtitle">Bez limitu. Dźwięk w pamięci podręcznej może rosnąć, aż zapełni się pamięć.</string>
     <string name="clear_song_cache_title">Wyczyścić pamięć podręczną utworów?</string>
@@ -1192,8 +1160,6 @@
     <string name="saved_on_this_device">Zapisano na tym urządzeniu</string>
     <string name="direct_source_stream_in_party">Wyłączone podczas imprezy Listen Together</string>
     <string name="direct_source_stream">Bezpośredni strumień ze źródła</string>
-    <string name="progressive_blur">Stopniowe rozmycie</string>
-    <string name="glass_performance">Lepsza wydajność szkła</string>
     <string name="download_addon_left_out_title">Pobieranie bez %1$s</string>
     <string name="download_addon_not_allowed">%1$s nie pozwala na pobieranie, więc utwory są zapisywane z innych źródeł.</string>
     <string name="download_addon_needs_lossless_output">%1$s udostępnia muzykę tylko przy podłączonych słuchawkach przewodowych, USB lub klasy LDAC. Pobieranie je pomija, dopóki takich nie podłączysz, więc utwory są zapisywane z innych źródeł.</string>
@@ -1377,7 +1343,7 @@
     <string name="local_setup_subtitle">Wybierz skanowanie wszystkich folderów audio lub wskaż konkretne foldery.</string>
     <string name="local_search_all_folders">Szukaj we wszystkich folderach</string>
     <string name="local_search_specific_folders">Szukaj w wybranych folderach</string>
-    <string name="local_not_scanned_yet">Muzyka lokalna nie została jeszcze zeskanowana.</string>
+    <string name="local_not_scanned_yet">Biblioteka nie została jeszcze zeskanowana. Otwórz Bibliotekę, aby zeskanować foldery.</string>
     <string name="local_scan_discovering">Skanowanie folderów… (znaleziono %1$d)</string>
     <string name="local_scan_adding_progress">Dodawanie muzyki %1$d z %2$d</string>
     <string name="local_scan_cancel">Anuluj</string>
@@ -1587,12 +1553,12 @@
     <string name="import_playlist_success">Zaimportowano %1$s (%2$d z %3$d utworów)</string>
     <string name="import_playlist_empty">Nie znaleziono pasujących lokalnych utworów w %1$s</string>
     <string name="import_playlist_failed">Nie można odczytać pliku playlisty</string>
-    <string name="local_music_layout">Układ Muzyki lokalnej</string>
-    <string name="local_music_layout_subtitle">Wybierz siatkę menu kategorii lub klasyczne poziome karty</string>
+    <string name="local_music_layout">Układ Biblioteki</string>
+    <string name="local_music_layout_subtitle">Wybierz listę kategorii lub klasyczne poziome karty</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Karty</string>
     <string name="local_customize_categories">Dostosuj kategorie</string>
-    <string name="local_customize_categories_subtitle">Wybierz, które kategorie mają być widoczne w Muzyce lokalnej</string>
+    <string name="local_customize_categories_subtitle">Wybierz, które kategorie mają być widoczne w Bibliotece</string>
     <string name="local_recently_played_empty">Brak ostatnio odtwarzanych utworów</string>
     <string name="local_most_played_empty">Brak historii odtwarzania</string>
     <string name="local_scan_up_to_date">Biblioteka aktualna (%1$d utworów)</string>
@@ -1702,4 +1668,15 @@
     <string name="fluid_background_subtitle">Kolory okładki płyną za tekstem, rysuje je aplikacja Diffuse</string>
     <string name="fluid_background_missing">Wymaga bezpłatnej aplikacji Diffuse. Dotknij, aby ją pobrać</string>
     <string name="fluid_background_update">Wymaga nowszej wersji aplikacji Diffuse. Dotknij, aby ją pobrać</string>
+    <string name="home">Start</string>
+    <string name="greeting_morning">Dzień dobry</string>
+    <string name="greeting_afternoon">Dzień dobry</string>
+    <string name="greeting_evening">Dobry wieczór</string>
+    <string name="home_usb_dac">Wyjście Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d polubiony utwór</item>
+        <item quantity="few">%1$d polubione utwory</item>
+        <item quantity="many">%1$d polubionych utworów</item>
+        <item quantity="other">%1$d polubionego utworu</item>
+    </plurals>
 </resources>

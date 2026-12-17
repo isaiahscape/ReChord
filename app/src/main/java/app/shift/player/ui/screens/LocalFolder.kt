@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
@@ -51,7 +49,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -60,15 +57,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.LocalLibraryIndex
-import app.shift.player.ui.components.GLASS_EDGE_COLOR
-import app.shift.player.ui.components.GLASS_EDGE_WIDTH
-import app.shift.player.ui.components.LocalLiquidGlassEnabled
-import app.shift.player.ui.components.glassIndicatorColor
-import app.shift.player.ui.components.isGlassSupported
-import app.shift.player.ui.components.liquidGlassRim
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -91,11 +81,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
 import app.shift.player.data.LocalArtwork
 import app.shift.player.ui.graphics.rememberCompactArtworkRequest
 import kotlinx.coroutines.Dispatchers
@@ -111,12 +98,9 @@ import app.shift.player.data.LocalGroups
 import app.shift.player.data.LocalStorageVolumes
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.model.BrowseType
-import app.shift.player.data.model.CARD_ART_PX
-import app.shift.player.data.model.ROW_ART_PX
 import app.shift.player.data.model.Song
 import app.shift.player.data.model.artworkAt
 import app.shift.player.data.model.playingRowMatcher
-import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.LibraryViewType
 import app.shift.player.data.settings.LocalMusicSort
 import app.shift.player.download.DownloadState
@@ -124,19 +108,15 @@ import app.shift.player.download.DownloadedCollection
 import app.shift.player.download.Downloads
 import app.shift.player.ui.components.CoverPlaceholder
 import app.shift.player.ui.components.ExplicitSongTitle
-import app.shift.player.ui.components.GLASS_EDGE_WIDTH
 import app.shift.player.ui.components.LIBRARY_GRID_SPACING
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
-import app.shift.player.ui.components.ROW_DIVIDER_INSET
+import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SearchPlayingBars
 import app.shift.player.ui.components.SongRow
-import app.shift.player.ui.components.lightweightLiquidGlass
-import app.shift.player.ui.components.liquidGlassRim
 import app.shift.player.ui.components.longPressMenuClickable
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.components.rememberRemoteArtworkUrl
-import app.shift.player.ui.components.thinEdge
 import app.shift.player.ui.components.thumbnailBorder
 import app.shift.player.ui.icons.ShiftIcons
 import app.shift.player.ui.theme.ArtworkPalette
@@ -173,8 +153,12 @@ class LocalFolder(
      */
     val selectable: Boolean = false,
     val onOpenGroup: (LocalGroup) -> Unit,
-    /** Opens a Walkman Hub category (`local:cat:<TAB>`) from the Local Music Hub (`local:all`). */
-    val onOpenCategory: ((LocalFolderTab, String) -> Unit)? = null,
+    /**
+     * Library only: opens the page of a category (`local:cat:<TAB>`), or Downloads
+     * for no tab. One callback for both, as the call that builds this is near the
+     * register ceiling.
+     */
+    val onOpenCategory: ((LocalFolderTab?, String) -> Unit)? = null,
     /** An album or artist held — its menu, with the rows it covers in hand. */
     val onGroupLongPress: (LocalGroup) -> Unit,
     val onDelete: ((List<Song>) -> Unit)? = null,
@@ -609,7 +593,6 @@ internal fun LazyListScope.localFolderItems(
      */
     searching: Boolean = false,
     columns: Int,
-    indexGutter: Dp,
     scanProgress: LocalLibraryIndex.ScanProgress,
     palette: ArtworkPalette,
     currentSong: Song?,
@@ -650,32 +633,6 @@ internal fun LazyListScope.localFolderItems(
     if (tabs.size > 1) item(key = "folder-tabs") {
         // The note is part of this row, not a row of its own: the A-Z rail and
         // the tab jumps count the rows above the list, and one more would shift them.
-        val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-        val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
-        val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-        val glassRim = if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier
-        val glassEdge = Modifier.thinEdge(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, CircleShape)
-        val restingGlassModifier = remember(useGlass, isLight, glassRim, glassEdge) {
-            if (useGlass) {
-                val trackBg = if (isLight) {
-                    Color(0xFF767680).copy(alpha = 0.14f)
-                } else {
-                    Color(0xFF141414).copy(alpha = 0.58f)
-                }
-                Modifier
-                    .clip(CircleShape)
-                    .background(trackBg, CircleShape)
-                    .then(glassRim)
-                    .then(glassEdge)
-            } else {
-                Modifier
-            }
-        }
-        val restingPillColor = when {
-            !useGlass -> null
-            isLight -> Color.White
-            else -> glassIndicatorColor()
-        }
         Column {
             SegmentedControl(
                 options = tabs.map { it.label() },
@@ -683,8 +640,6 @@ internal fun LazyListScope.localFolderItems(
                 onSelect = { onTabSelected(tabs[it]) },
                 onReselect = { onTabReselected(tabs[it]) },
                 scrollState = tabsScrollState ?: rememberScrollState(),
-                pillColor = restingPillColor,
-                trackModifier = restingGlassModifier,
                 modifier = Modifier
                     .padding(horizontal = PAGE_GUTTER, vertical = if (compactTabs) 4.dp else 8.dp),
             )
@@ -730,24 +685,33 @@ internal fun LazyListScope.localFolderItems(
         }
     }
 
+    val grid = (state.viewTypes[state.tab] ?: folder.viewType) == LibraryViewType.GRID
+    // The rows that stand over the playlists are the first cards of their list.
+    val lead = if (state.tab == LocalFolderTab.PLAYLISTS && !searching) {
+        listOfNotNull(folder.onCreatePlaylist, folder.onImportPlaylist).size
+    } else {
+        0
+    }
+    val leadCount = if (grid) lead else lead + groups.size
     // Ahead of the list rather than in the top bar: making a playlist is the
     // one thing this tab is for before there is anything on it.
     if (state.tab == LocalFolderTab.PLAYLISTS && !searching) {
         folder.onCreatePlaylist?.let { create ->
             item(key = "folder-new-playlist") {
-                NewPlaylistRow(palette, onClick = create)
-                FolderDivider(palette)
+                Box(Modifier.padding(bottom = if (grid && lead == 1) 12.dp else 0.dp).listCard(0, leadCount, folderCardFill(palette))) {
+                    NewPlaylistRow(palette, onClick = create)
+                }
             }
         }
         folder.onImportPlaylist?.let { importFile ->
             item(key = "folder-import-playlist") {
-                ImportPlaylistRow(palette, onClick = importFile)
-                FolderDivider(palette)
+                Box(Modifier.padding(bottom = if (grid) 12.dp else 0.dp).listCard(lead - 1, leadCount, folderCardFill(palette))) {
+                    ImportPlaylistRow(palette, onClick = importFile)
+                }
             }
         }
     }
 
-    val grid = (state.viewTypes[state.tab] ?: folder.viewType) == LibraryViewType.GRID
     val empty = when {
         state.tab.isTrackList -> songs.isEmpty()
         else -> groups.isEmpty()
@@ -803,7 +767,7 @@ internal fun LazyListScope.localFolderItems(
         LocalFolderTab.SONGS, LocalFolderTab.HI_RES, LocalFolderTab.RECENTLY_ADDED,
         LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED -> if (grid) {
             val keys = if (songKeys.size == songs.size) songKeys else app.shift.player.ui.components.uniqueKeys(songs) { "local-song:${it.videoId}" }
-            gridRowsIndexed(songs.size, columns, indexGutter, key = { keys[it] }) { index ->
+            gridRowsIndexed(songs.size, columns, key = { keys[it] }) { index ->
                 val song = songs[index]
                 val isSelected = state.selecting && song.videoId in state.selectedIds
                 SongGridCard(
@@ -824,7 +788,12 @@ internal fun LazyListScope.localFolderItems(
             items(songs.size, key = { keys[it] }, contentType = { "local-song" }) { index ->
                 val song = songs[index]
                 val isSelected = state.selecting && song.videoId in state.selectedIds
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(itemTransitionModifier)
+                        .listCard(index, songs.size, folderCardFill(palette)),
+                ) {
                     SongRow(
                         song = song,
                         selected = isSelected,
@@ -847,13 +816,12 @@ internal fun LazyListScope.localFolderItems(
                             { RowDownloadButton(song, palette) { download(listOf(song)) } }
                         },
                     )
-                    if (index < songs.lastIndex) FolderDivider(palette)
                 }
             }
         }
 
         LocalFolderTab.ARTISTS, LocalFolderTab.ALBUM_ARTISTS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+            gridRows(groups, columns, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 ArtistGridCard(
                     group = group,
@@ -867,9 +835,14 @@ internal fun LazyListScope.localFolderItems(
                 )
             }
         } else {
-            items(groups, key = { it.browseId }, contentType = { "local-artist" }) { group ->
+            itemsIndexed(groups, key = { _, it -> it.browseId }, contentType = { _, _ -> "local-artist" }) { index, group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(itemTransitionModifier)
+                        .listCard(lead + index, lead + groups.size, folderCardFill(palette)),
+                ) {
                     ArtistRow(
                         group = group,
                         palette = palette,
@@ -879,14 +852,13 @@ internal fun LazyListScope.localFolderItems(
                         onLongPress = { groupHold(group) },
                         onMore = { folder.onGroupLongPress(group) },
                     )
-                    FolderDivider(palette)
                 }
             }
         }
 
         LocalFolderTab.ALBUMS, LocalFolderTab.PLAYLISTS, LocalFolderTab.FOLDERS,
         LocalFolderTab.GENRES, LocalFolderTab.YEARS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+            gridRows(groups, columns, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 AlbumGridCard(
                     group = group,
@@ -900,9 +872,14 @@ internal fun LazyListScope.localFolderItems(
                 )
             }
         } else {
-            items(groups, key = { it.browseId }, contentType = { "local-album" }) { group ->
+            itemsIndexed(groups, key = { _, it -> it.browseId }, contentType = { _, _ -> "local-album" }) { index, group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(itemTransitionModifier)
+                        .listCard(lead + index, lead + groups.size, folderCardFill(palette)),
+                ) {
                     AlbumRow(
                         group = group,
                         palette = palette,
@@ -912,7 +889,6 @@ internal fun LazyListScope.localFolderItems(
                         onLongPress = { groupHold(group) },
                         onMore = { folder.onGroupLongPress(group) },
                     )
-                    FolderDivider(palette)
                 }
             }
         }
@@ -964,8 +940,7 @@ internal fun LocalMusicSetupView(
         ) {
             Surface(
                 modifier = Modifier
-                    .size(if (compactLandscape) 64.dp else 80.dp)
-                    .liquidGlassRim(CircleShape),
+                    .size(if (compactLandscape) 64.dp else 80.dp),
                 shape = CircleShape,
                 color = palette.onBackground.copy(alpha = 0.09f),
             ) {
@@ -1040,8 +1015,7 @@ internal fun LocalMusicSetupView(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .liquidGlassRim(CircleShape),
+                        .heightIn(min = 50.dp),
                 ) {
                     Icon(
                         Icons.Rounded.FolderOpen,
@@ -1080,8 +1054,7 @@ internal fun LocalScanProgressBanner(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-            .liquidGlassRim(cardShape),
+            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
         shape = cardShape,
         color = palette.onBackground.copy(alpha = 0.08f),
         contentColor = palette.onBackground,
@@ -1299,9 +1272,7 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(shape)
-                .background(palette.accent.copy(alpha = 0.16f), shape)
-                .liquidGlassRim(shape)
-                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .background(palette.accent.copy(alpha = 0.16f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1335,9 +1306,7 @@ private fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(shape)
-                .background(palette.accent.copy(alpha = 0.16f), shape)
-                .liquidGlassRim(shape)
-                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .background(palette.accent.copy(alpha = 0.16f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1452,7 +1421,6 @@ internal fun rememberLocalPlaylistExportLauncher(): (String, String, List<Song>)
 private fun LazyListScope.gridRowsIndexed(
     count: Int,
     columns: Int,
-    indexGutter: Dp,
     key: (Int) -> Any,
     card: @Composable (Int) -> Unit,
 ) {
@@ -1465,7 +1433,7 @@ private fun LazyListScope.gridRowsIndexed(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
         ) {
             for (idx in start until end) {
@@ -1483,7 +1451,6 @@ private fun LazyListScope.gridRowsIndexed(
 private fun <T> LazyListScope.gridRows(
     items: List<T>,
     columns: Int,
-    indexGutter: Dp,
     key: (T) -> Any,
     card: @Composable (T) -> Unit,
 ) {
@@ -1492,7 +1459,7 @@ private fun <T> LazyListScope.gridRows(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
         ) {
             rows[row].forEach { entry ->
@@ -1505,14 +1472,10 @@ private fun <T> LazyListScope.gridRows(
     }
 }
 
+/** Library's own card colour, or one that goes with the page where that is tinted from its artwork. */
 @Composable
-private fun FolderDivider(palette: ArtworkPalette) {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-        thickness = 0.5.dp,
-        color = palette.divider,
-    )
-}
+private fun folderCardFill(palette: ArtworkPalette): Color =
+    if (palette.background == MaterialTheme.colorScheme.background) MaterialTheme.colorScheme.surfaceContainerHigh else palette.cardFill()
 
 /** Tinted behind a card that is part of the Downloads selection. */
 @Composable
@@ -2053,20 +2016,12 @@ internal fun LocalFolderSelectionBar(
         folder.onRemoveFromLibrary != null ||
         folder.onDeleteFromDevice != null
 
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
             .shadow(10.dp, shape)
-            .then(
-                if (reduceDynamicBlur) {
-                    Modifier
-                        .background(scheme.surfaceContainerHigh, shape)
-                } else {
-                    Modifier.lightweightLiquidGlass(shape, fallbackColor = scheme.surfaceContainerHigh)
-                },
-            )
+            .background(scheme.surfaceContainerHigh, shape)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

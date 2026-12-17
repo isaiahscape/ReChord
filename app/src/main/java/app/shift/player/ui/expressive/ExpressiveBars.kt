@@ -77,6 +77,7 @@ import app.shift.player.playback.PlaybackPosition
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.FadingLine
+import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.MiniPlayerArtwork
 import app.shift.player.ui.components.MiniPlayerNextGlyph
 import app.shift.player.ui.components.MiniPlayerPull
@@ -332,10 +333,11 @@ private fun NavigationTab(
     }
 }
 
-private val MINI_CORNER = 34.dp
+/** The same corner as a list of cards; the cover inside runs parallel to it. */
+private val MINI_CORNER = LIST_CARD_OUTER
 private val MINI_SHAPE = RoundedCornerShape(MINI_CORNER)
 private val MINI_ART = 46.dp
-private val MINI_ART_CORNER = 14.dp
+private val MINI_ART_CORNER = 10.dp
 
 /**
  * The mini player as what the player grows out of and shrinks back into: says

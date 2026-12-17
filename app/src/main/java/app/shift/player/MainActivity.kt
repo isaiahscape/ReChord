@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -34,13 +33,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -54,22 +49,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -78,12 +68,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Upgrade
@@ -120,10 +107,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -166,7 +150,6 @@ import app.shift.player.data.model.durationMillis
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.DownloadSaveMode
 import app.shift.player.data.settings.BitPerfectMode
-import app.shift.player.data.settings.LibrarySort
 import app.shift.player.data.settings.NowPlayingLayout
 import app.shift.player.data.settings.ThemeMode
 import app.shift.player.playback.audio.bitperfect.BitPerfectOutput
@@ -177,6 +160,8 @@ import app.shift.player.ui.components.handleDacVolumeKey
 import app.shift.player.ui.components.VolumeHud
 import app.shift.player.ui.navigation.AppDestination
 import app.shift.player.ui.navigation.AppRoute
+import app.shift.player.ui.navigation.rememberPageBack
+import app.shift.player.ui.player.PlayerBackGesture
 import app.shift.player.ui.screens.EqualizerPresetPage
 import app.shift.player.ui.screens.SettingsChoicePage
 import app.shift.player.ui.screens.WearOsScreen
@@ -192,6 +177,7 @@ import app.shift.player.ui.screens.EqualizerScreen
 import app.shift.player.ui.screens.HistoryScreen
 import app.shift.player.ui.screens.LibraryReplayEntry
 import app.shift.player.ui.screens.libraryDeviceItems
+import app.shift.player.ui.screens.downloadsItem
 import app.shift.player.ui.screens.libraryLinks
 import app.shift.player.ui.screens.libraryPlaylistItems
 import app.shift.player.ui.screens.CACHE_FOLDER_BROWSE_ID
@@ -255,18 +241,14 @@ import app.shift.player.ui.playableOrAll
 import app.shift.player.ui.withFileUri
 import app.shift.player.ui.SearchSource
 import app.shift.player.ui.components.BottomFadeScrim
-import app.shift.player.ui.components.TopFadeBlur
 import app.shift.player.ui.components.FloatingBarsTapGuard
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.FLOATING_BAR_MAX_WIDTH
+import app.shift.player.ui.components.FolderMenu
+import app.shift.player.ui.components.FolderViews
 import app.shift.player.ui.components.FrostedTopBar
-import app.shift.player.ui.components.GlassMotion
-import app.shift.player.ui.components.LocalAppBackdrop
-import app.shift.player.ui.components.LocalLiquidGlassEnabled
-import app.shift.player.ui.components.backdrop.backdrops.LayerBackdrop
-import app.shift.player.ui.components.backdrop.backdrops.layerBackdrop
-import app.shift.player.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import app.shift.player.ui.components.isGlassSupported
+import app.shift.player.ui.components.LibrarySortMenu
+import app.shift.player.ui.components.SongSortMenu
 import app.shift.player.data.sources.SourceConfig
 import app.shift.player.data.sources.SourceRegistry
 import app.shift.player.ui.components.ChoiceAlert
@@ -281,7 +263,6 @@ import app.shift.player.sharedui.resources.Res as SharedRes
 import app.shift.player.sharedui.resources.search_addons_hint
 import app.shift.player.sharedui.resources.search_library_hint
 import app.shift.player.ui.components.TopBarDownloadButton
-import app.shift.player.ui.components.optimizedHazeEffect
 import app.shift.player.ui.components.topBarContentPadding
 import app.shift.player.ui.components.topBarHeight
 import app.shift.player.ui.components.AppLanguageDialog
@@ -333,10 +314,9 @@ import app.shift.player.ui.screens.sortedForDetail
 import app.shift.player.ui.screens.songSortForBrowseId
 import app.shift.player.ui.screens.LocalFolder
 import app.shift.player.ui.screens.LocalFolderState
+import app.shift.player.ui.screens.HomeDashboard
+import app.shift.player.ui.screens.homeGreeting
 import app.shift.player.ui.screens.LocalFolderTab
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.graphics.vector.ImageVector
 import app.shift.player.data.LocalGroups
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.toGroup
@@ -355,15 +335,11 @@ import app.shift.player.ui.replay.ReplayStoryPage
 import app.shift.player.ui.replay.rememberReplayState
 import app.shift.player.ui.theme.ShiftTheme
 import app.shift.player.ui.theme.PlayerTheme
-import app.shift.player.ui.theme.rememberArtworkPalette
+import app.shift.player.ui.screens.rememberDetailChromePalette
 import app.shift.player.ui.theme.SystemBarIcons
 import app.shift.player.ui.utils.guardSheetFromContentTouches
 import app.shift.player.ui.utils.rememberIosOverscrollFactory
 import app.shift.player.ui.performance.resolvePerformanceRefreshRate
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
@@ -413,7 +389,6 @@ class MainActivity : AppCompatActivity() {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
-            val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
             val composeView = LocalView.current
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
@@ -425,27 +400,7 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.DARK -> true
             }
             ShiftTheme(darkTheme = darkTheme, font = appFont) {
-                // The glass surfaces sample this layer, and a layer records only
-                // what is drawn into it — which, for Shift, is a page that
-                // paints no background of its own. Everywhere a page is not
-                // showing artwork the recording is transparent, so the glass had
-                // nothing to blur there and you saw straight through it to the
-                // sharp page underneath: album art came through the bar blurred
-                // and text came through it untouched. The window's background is
-                // the floor the pages have always been drawn against, so it is
-                // laid down here too and the recording is opaque like the screen.
                 val windowBackground = MaterialTheme.colorScheme.background
-                val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
-                    {
-                        drawRect(windowBackground)
-                        drawContent()
-                    }
-                }
-                val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
-                CompositionLocalProvider(
-                    LocalLiquidGlassEnabled provides liquidGlassEnabled,
-                    LocalAppBackdrop provides appBackdrop,
-                ) {
                 // The window's width, measured rather than asked for.
                 //
                 // `Configuration.screenWidthDp` is the wrong question here: in a
@@ -467,10 +422,8 @@ class MainActivity : AppCompatActivity() {
                             darkTheme = darkTheme,
                             windowWidth = maxWidth,
                             windowHeight = maxHeight,
-                            appBackdrop = appBackdrop,
                         )
                     }
-                }
                 }
             }
         }
@@ -538,24 +491,10 @@ private fun ShiftApp(
      * would fire in portrait too if it only ever asked about width.
      */
     windowHeight: Dp,
-    appBackdrop: LayerBackdrop,
     viewModel: MainViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val hazeState = remember { HazeState() }
-    // Recording the backdrop layer costs a draw pass, so it only runs when a
-    // liquid-glass surface (the nav bar or artwork-page back button) can sample it.
-    val glassActive = LocalLiquidGlassEnabled.current && isGlassSupported()
-    // "Reduce dynamic blur" keeps the glass bar's *shape* — the folding
-    // now-playing-and-tabs component is a layout, not an effect, and dropping
-    // back to the two stacked bars would be answering a question about material
-    // with a different screen. What it drops is the sampling: the surfaces fill
-    // solid (see [Modifier.liquidGlass]) and the whole-page layer recording
-    // below goes with them, which is the part that costs a draw pass.
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-    val glassSamplesBackdrop = glassActive && !reduceDynamicBlur
     val artworkScroll = remember {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -610,7 +549,7 @@ private fun ShiftApp(
     // Whether a portrait player fully up has the page covered. Derived, so the
     // page's draw below hears when that flips rather than on every frame of the
     // sheet's travel: read straight off the fraction, each of those frames
-    // redrew the page's whole window behind the player, glass and blurs and all.
+    // redrew the page's whole window behind the player.
     val coveredByPlayer by remember {
         derivedStateOf { showNowPlaying && playerDock.attached && playerDock.openFraction() >= 1f }
     }
@@ -651,39 +590,13 @@ private fun ShiftApp(
     var showReplayShare by rememberSaveable { mutableStateOf(false) }
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
-    // The Replay year story, opened from its button on Library, and the card of it
+    // The Replay year story, opened from its button on Home, and the card of it
     // the share sheet is up for. Apart from the ordinary Replay's, because the
     // year story is drawn from a calendar year rather than the page's period.
     var yearStoryOpen by rememberSaveable { mutableStateOf(false) }
     val pendingFixedVolumeApproval by BitPerfectOutput.fixedVolumeApprovalRequest.collectAsStateWithLifecycle()
     val chromeModals = remember { AppChromeModals() }
     with(chromeModals) {
-    /**
-     * Whether the track menu that is up was opened from the player.
-     *
-     * Its copy of the menu carries rows nothing else offers — a sleep timer,
-     * the track log, share — and until now "opened from the player" and "the
-     * player is on screen" were the same sentence, because the player was a
-     * sheet and nothing else could be up behind it. On a tablet the player is
-     * never *the* thing on screen: it is always beside whatever is, so the
-     * question has to be answered by whoever opened the menu.
-     */
-    var menuFromPlayer by remember { mutableStateOf(false) }
-    /** Whether the track menu was opened from a row in the player's queue. */
-    var menuFromQueue by remember { mutableStateOf(false) }
-    /** Timeline index of the queue row that opened the menu, for "Select songs". */
-    var menuQueueIndex by remember { mutableIntStateOf(-1) }
-    /** Pending queue multi-select entry requested from the queue song menu. */
-    var queueSelectTarget by remember { mutableStateOf<Pair<Int, Song>?>(null) }
-    /**
-     * The row or card that was held to open the track menu, or null when it
-     * was opened any other way. Non-null lifts that item into
-     * [HeldContextMenu]; null hangs the menu off [songMenuAnchor] instead —
-     * which is what the ⋮ on the very same row opens.
-     */
-    var songMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
-    /** The ⋮ or ⋯ the track menu was opened from, for [ExpressiveMenuPopover] to hang off. */
-    var songMenuAnchor by remember { mutableStateOf<Rect?>(null) }
     /** Holding a row anywhere but the player — the menu without the player's rows. */
     val openSongMenu: (Song) -> Unit = { song ->
         menuFromPlayer = false
@@ -692,31 +605,8 @@ private fun ShiftApp(
         songMenuAnchor = MenuAnchor.consume()
         songActions = song
     }
-    var queuePlaylistSongs by remember { mutableStateOf<List<Song>?>(null) }
-    var queuePlaylistCompletion by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
-    // The playlist picker: the tracks it is adding, and whether it was opened to
-    // make a playlist instead. Apart from [songActions] so the menu can close
-    // behind it — the picker is the next step, not a second sheet on the first.
-    var offlinePlaylistTarget by remember { mutableStateOf<List<Song>>(emptyList()) }
-    var creatingOfflinePlaylist by remember { mutableStateOf(false) }
     val importLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistImportLauncher()
     val exportLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistExportLauncher()
-    // Which album or playlist the collection menu is open on, or null when it
-    // is shut. One slot for every surface that can open it — the shelves on
-    // three tabs, the search rows, the artist page's carousels, the release
-    // page's own overflow — because only one of them can be held at a time.
-    var browseActions by remember { mutableStateOf<BrowseTarget?>(null) }
-    /** The card held to open [browseActions] — see [songMenuOrigin]. */
-    var browseMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
-    /** The ⋯ [browseActions] was opened from — see [songMenuAnchor]. */
-    var browseMenuAnchor by remember { mutableStateOf<Rect?>(null) }
-    /** Rename asked for from the menu, which hands it on to a sheet holding only the form. */
-    var browseRenameInSheet by remember { mutableStateOf(false) }
-    /** The playlist being rearranged, or null when the reorder page is shut. */
-    var reorderTarget by remember { mutableStateOf<UserPlaylist?>(null) }
-    /** Its songs when that page opened. */
-    var reorderEntries by remember { mutableStateOf<List<Song>>(emptyList()) }
-    var reorderSaving by remember { mutableStateOf(false) }
     /** An album or playlist: lifted when it was a hold, else hung off the ⋯ that was tapped. */
     val openBrowseMenu: (BrowseTarget) -> Unit = { target ->
         browseMenuOrigin = LongPressOrigin.consume()
@@ -725,8 +615,6 @@ private fun ShiftApp(
         browseActions = target
     }
     val partyState by ListenTogether.state.collectAsStateWithLifecycle()
-    val partyServerStatus by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
-    val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
     // Set each time the search tab is tapped, which the search field in
     // the top bar takes as its signal to focus.
     var searchFocusRequested by remember { mutableStateOf(false) }
@@ -805,8 +693,6 @@ private fun ShiftApp(
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
-    val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
-    val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val incomingJamInvite by JamInviteLink.pending.collectAsStateWithLifecycle()
     var activeJamInviteCode by rememberSaveable { mutableStateOf<String?>(null) }
     var activeJamInviteServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -836,13 +722,7 @@ private fun ShiftApp(
             app.shift.player.data.LocalLibraryIndex.refreshIfConfigured(context, change.reason, change.uri)
         }
     }
-    val historyState by viewModel.history.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
-    val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
-    val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
-    val lyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
-    val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
-    val searchScrollReset by viewModel.searchScrollReset.collectAsStateWithLifecycle()
     // Local Music, Downloads and the other device folders draw as release
     // pages, but they have no artwork to wash the top inset in, so they keep
     // the plain bar; their top bar trades the overflow for a sort-and-view menu.
@@ -866,25 +746,6 @@ private fun ShiftApp(
     // across visits.
     val detailSongSorts by AppSettings.detailSongSorts.collectAsStateWithLifecycle()
     val songSort = topDetail?.browseId?.let { songSortForBrowseId(it, detailSongSorts) } ?: SongSort.DEFAULT
-    var songSortMenuOpen by remember { mutableStateOf(false) }
-    // A device folder's equivalents — its sort and whether it is a grid —
-    // kept apart for Downloads and shared by every other folder, as they
-    // always were. Up here because both the page and the top bar's menu read
-    // them.
-    val downloadedMusicSort by AppSettings.downloadedMusicSort.collectAsStateWithLifecycle()
-    val localMusicSort by AppSettings.localMusicSort.collectAsStateWithLifecycle()
-    val downloadedMusicViewType by AppSettings.downloadedMusicViewType.collectAsStateWithLifecycle()
-    val localMusicViewType by AppSettings.localMusicViewType.collectAsStateWithLifecycle()
-    val folderSortOf: (String) -> LocalMusicSort = { id ->
-        if (id == "local:downloads") downloadedMusicSort else localMusicSort
-    }
-    val localFolderStates = remember { mutableMapOf<String, LocalFolderState>() }
-    val folderViewTypeOf: (String) -> LibraryViewType = { id ->
-        val st = localFolderStates[id]
-        st?.viewTypes?.get(st.tab)
-            ?: if (id == "local:downloads") downloadedMusicViewType else localMusicViewType
-    }
-    var folderMenuOpen by remember { mutableStateOf(false) }
     // Whether the open release page's filter box is up. Held out here with the
     // sort control because the button that opens it sits in the top bar beside
     // it, and reset with the page so a filter never follows you to the next one.
@@ -906,18 +767,15 @@ private fun ShiftApp(
     // taken again whenever the record of what's on disk changes.
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
     val localMusicScanMode by AppSettings.localMusicScanMode.collectAsStateWithLifecycle()
-    var showLocalFolderPicker by remember { mutableStateOf(false) }
-    var showClearLocalConfirm by remember { mutableStateOf(false) }
     var pendingLocalScan by remember {
         mutableStateOf<Triple<app.shift.player.data.settings.LocalMusicScanMode, List<app.shift.player.data.settings.LocalScanFolder>, List<app.shift.player.data.settings.LocalScanFolder>>?>(null)
     }
     val webdavUrl by AppSettings.webdavUrl.collectAsStateWithLifecycle()
-    val librarySort by AppSettings.librarySort.collectAsStateWithLifecycle()
     // The releases those files were asked for as — read here rather than in the
     // page so the Downloads folder recomposes when one is added, the same way it
     // does when a file is.
     val savedCollections by Downloads.collections.collectAsStateWithLifecycle()
-    // The playlists and albums among them, for the Library page's On Device
+    // The playlists and albums among them, for Home's On Device
     // shelf. Read off both records: the collection record is what says a
     // release was downloaded whole, and what is on disk is what says it still
     // has anything left to open.
@@ -971,7 +829,7 @@ private fun ShiftApp(
         derivedStateOf { player.isLoading || awaitingPartyStart }
     }
     // Listening in a party whose host has taken the controls. Read once here
-    // and handed to every surface, so the player, the mini player and the glass
+    // and handed to every surface, so the player, the mini player and the bars
     // bar can never disagree about whether this device may drive the music.
     val controlsLocked = partyState.controlsLocked
     var queueNotice by remember { mutableStateOf<QueueActionNotice?>(null) }
@@ -995,8 +853,7 @@ private fun ShiftApp(
     // Why a control did nothing, on the same strip above the mini player that
     // already answers "added to queue". Reached from every surface that had a
     // control taken away — see [ListenTogether.State.controlsLocked].
-    val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
-    val showHostOnlyNotice: () -> Unit = { showQueueNotice(hostOnlyMessage) }
+    val showHostOnlyNotice: () -> Unit = { showQueueNotice(context.getString(R.string.listen_together_host_only_notice)) }
 
     /**
      * Whether the host has taken the music, and say so if they have.
@@ -1065,15 +922,11 @@ private fun ShiftApp(
         }
     }
 
-    val libraryListState = rememberLazyListState()
-    val localTabListState = rememberLazyListState()
-    val historyListState = rememberLazyListState()
-    val libraryShowAllGridState = rememberLazyGridState()
-    val searchListState = rememberLazyListState()
+    val pageLists = rememberPageLists()
     val currentListState = when {
-        selectedTab == TAB_LIBRARY -> libraryListState
-        selectedTab == TAB_LOCAL -> localTabListState
-        else -> searchListState
+        selectedTab == TAB_HOME -> pageLists.home
+        selectedTab == TAB_LOCAL -> pageLists.library
+        else -> pageLists.search
     }
 
     val detailTitleDrop = with(LocalDensity.current) { DETAIL_TITLE_DROP.toPx() }
@@ -1122,7 +975,7 @@ private fun ShiftApp(
         val open = detailStack.mapTo(HashSet()) { it.browseId }
         open.add("local:all")
         detailListStates.keys.retainAll(open)
-        localFolderStates.keys.retainAll(open)
+        folderViews.states.keys.retainAll(open)
     }
     // Each pushed page's saved state (see the page switcher below), held while
     // the page is on the stack and dropped as it leaves it, so the next visit
@@ -1148,18 +1001,15 @@ private fun ShiftApp(
     // the bar this is handed to compares it by identity, never matches, and so
     // can never skip. This composable re-runs on every frame of a scroll — it
     // reads [scrolled] — which made the whole floating bar, both of its states
-    // and every glass surface on them recompose once per frame for the length of
+    // and everything on them recompose once per frame for the length of
     // a fold. Keyed on the labels so a locale change still rebuilds it.
-    val libraryLabel = stringResource(R.string.library)
+    val homeLabel = stringResource(R.string.home)
     val localMusicLabel = stringResource(R.string.local_music)
     val searchLabel = stringResource(R.string.search)
-    val historyLabel = stringResource(R.string.history)
-    val replayLabel = stringResource(R.string.replay)
     val queueLabel = stringResource(R.string.queue)
-    val openedFileLabel = stringResource(R.string.opened_file)
     val selectedBarIndex = TAB_ORDER.indexOf(selectedTab).coerceAtLeast(0)
-    val tabs = remember(libraryLabel, localMusicLabel, searchLabel) {
-        buildBottomTabs(libraryLabel, localMusicLabel, searchLabel)
+    val tabs = remember(homeLabel, localMusicLabel, searchLabel) {
+        buildBottomTabs(homeLabel, localMusicLabel, searchLabel)
     }
 
     val scope = rememberCoroutineScope()
@@ -1506,7 +1356,7 @@ private fun ShiftApp(
                     playFrom(
                         listOf(song),
                         0,
-                        QueueSource(openedFileLabel, PlaybackSourceType.SHARED_LINK, song.localUri),
+                        QueueSource(context.getString(R.string.opened_file), PlaybackSourceType.SHARED_LINK, song.localUri),
                     )
                     showNowPlaying = true
                 }
@@ -1646,7 +1496,7 @@ private fun ShiftApp(
         }
         viewModel.setSearchSource(source)
     }
-    // Shared by the Library tab itself and by a shelf's "Show all" page, so a
+    // Shared by the Home tab itself and by a shelf's "Show all" page, so a
     // card opens the same way from either.
     val onLibraryItemClick: (ShelfItem) -> Unit = { item ->
         item.browseId?.let { id ->
@@ -1662,7 +1512,7 @@ private fun ShiftApp(
                 mediaPermissionLauncher.launch(mediaPermission)
             }
             // Opened from a shelf's "Show all" page, it stacks over the grid
-            // exactly as one opened from the Library tab stacks over that, so
+            // exactly as one opened from the Home tab stacks over that, so
             // back from the release lands on the grid rather than skipping
             // past it.
             viewModel.openDetail(
@@ -1689,13 +1539,12 @@ private fun ShiftApp(
             startDownload(cleaned)
         }
     }
-    val removedFromCacheMessage = stringResource(R.string.removed_from_cache)
     // Takes tracks out of the song cache — the folder's selection, or one
     // song's menu. The open folder re-reads itself off [AudioCache.contentsChanged].
     val removeFromCache: (List<Song>) -> Unit = { songs ->
         scope.launch {
             val removed = songs.sumOf { AudioCache.remove(it.videoId) }
-            if (removed > 0) showQueueNotice(removedFromCacheMessage)
+            if (removed > 0) showQueueNotice(context.getString(R.string.removed_from_cache))
         }
     }
     /**
@@ -1750,7 +1599,7 @@ private fun ShiftApp(
     }
 
     // Content padding leaves room for the frosted bar above and the tab bar
-    // (plus mini player) below, so nothing is ever trapped under the glass.
+    // (plus mini player) below, so nothing is ever trapped under them.
     //
     // The top is measured off the bar rather than guessed at: the bar is pinned
     // under the status bar inset, and that inset varies by device and by window,
@@ -1766,22 +1615,18 @@ private fun ShiftApp(
     // handing them the theme's background puts a black band on a page that is
     // washed in an artwork's colour instead. Off a detail page this resolves
     // to the theme's background anyway, which is exactly right there.
-    val detailFallbackArt = remember(topDetail?.browseId, topDetail?.thumbnailUrl, topDetail?.songs) {
-        topDetail?.thumbnailUrl?.takeIf(String::isNotBlank)
-            ?: (topDetail?.songs as? UiState.Success)?.data?.let(LocalGroups::bestCover)
-    }
-    val detailPalette = rememberArtworkPalette(imageUrl = detailFallbackArt)
+    val detailPalette = rememberDetailChromePalette(topDetail)
     // One set of numbers for the cards, the page, the stories and the shared
     // picture, so they cannot disagree. Read while any of them is on screen —
-    // which includes the Library tab, since the cards live at the top of it.
+    // which includes the Home tab, since the cards live at the top of it.
     // See [rememberReplayState].
     val replayOpen = route == AppRoute.Replay || replayStory != null || showReplayShare ||
-        (selectedTab == TAB_LIBRARY && detail == null && route == null)
+        (selectedTab == TAB_HOME && detail == null && route == null)
     val replayPageOpen = replayEntryId != null || replayStory != null || showReplayShare
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
-    // The year Library's button offers. Read only while Library or the story is up.
+    // The year Home's button offers. Read only while Home or the story is up.
     val replayYear = app.shift.player.ui.replay.year.rememberReplayYear(
-        active = selectedTab == TAB_LIBRARY || yearStoryOpen,
+        active = selectedTab == TAB_HOME || yearStoryOpen,
     )
     val replayYearDescription = replayYear?.let {
         stringResource(R.string.replay_year_open, it.year.toString())
@@ -2045,10 +1890,10 @@ private fun ShiftApp(
             },
             // The player can receive the next item one frame before the lyric request changes.
             lyrics = lyrics?.takeIf { it == viewModel.lyricsOf(song.videoId) },
-            lyricsSource = lyricsSource,
-            lyricsProviderStates = lyricsProviderStates,
+            lyricsSource = viewModel.lyricsSource.collectAsStateWithLifecycle().value,
+            lyricsProviderStates = viewModel.lyricsProviderStates.collectAsStateWithLifecycle().value,
             onSelectLyricsProvider = viewModel::selectLyricsProvider,
-            lyricsUnavailable = lyricsChecked && lyrics.isNullOrEmpty(),
+            lyricsUnavailable = viewModel.lyricsChecked.collectAsStateWithLifecycle().value && lyrics.isNullOrEmpty(),
             lyricsOffsetOpen = showLyricsOffset,
             onDismissLyricsOffset = { showLyricsOffset = false },
             onListenTogether = {
@@ -2077,7 +1922,7 @@ private fun ShiftApp(
             .background(MaterialTheme.colorScheme.background)
             // Nothing of the page under a portrait player that is fully up:
             // that player is its own window, opaque from edge to edge, and
-            // this one drawing on behind it — the page, the glass bar and the
+            // this one drawing on behind it — the page, the bar and the
             // blurs that sample it, a now-playing row's bars — is GPU time
             // taken from the player on every frame for nothing anyone can see.
             // The same test the player's own dim skips itself on. Composition
@@ -2095,7 +1940,15 @@ private fun ShiftApp(
         // drawn over a page, then the alerts drawn over everything. Each sheet
         // and dialog further down registers its own handler as it opens, and
         // so outranks all of these while it is up.
-        BackHandler(enabled = canGoBack, onBack = goBack)
+        val pages = rememberPageBack(
+            navigator = navigator,
+            details = detailStack,
+            tab = selectedTab,
+            startTab = TAB_START,
+            enabled = canGoBack,
+            still = reducePlayerMotion,
+            onBack = goBack,
+        )
         // Replay's stories and its share sheet are drawn over everything, and
         // unwind in the order they were opened. Only while there is a summary
         // to draw them from — otherwise back would spend a step closing
@@ -2119,32 +1972,15 @@ private fun ShiftApp(
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 val floatingBarsHeight = remember { mutableIntStateOf(0) }
-                // Reuse the captured nav glass while the destination crossfades.
-                // Only the glass surface is frozen; navigation and playback remain live.
-                LaunchedEffect(visibleEntry?.id, detail?.browseId, detailActiveShelf, selectedTab) {
-                    GlassMotion.nav.moved()
-                }
-                val stackDepth = navigator.entries.count { it.route !is AppRoute.ArtistShelf } + detailStack.size
-                AnimatedContent(
-                    // Whatever is on top of the back stack — see [AppNavigator].
-                    targetState = when {
-                        visibleEntry != null -> AppDestination.Route(visibleEntry, depth = stackDepth)
-                        detail != null -> AppDestination.Release(detail.browseId, depth = stackDepth)
-                        else -> AppDestination.Tab(selectedTab)
-                    },
+                // Whatever is on top of the back stack — see [AppNavigator] and [rememberPageBack].
+                pages.transition.AnimatedContent(
                     // A route's entry is copied when the release pages under it
                     // change, which is not a different page.
                     contentKey = { it.key },
-                    transitionSpec = { pageTransitionSpec(reducePlayerMotion) },
-                    modifier = mainContentModifier(
-                        artworkScroll = artworkScroll,
-                        reduceDynamicBlur = reduceDynamicBlur,
-                        hazeState = hazeState,
-                        glassActive = glassActive,
-                        glassSamplesBackdrop = glassSamplesBackdrop,
-                        appBackdrop = appBackdrop,
-                    ),
-                    label = "content",
+                    transitionSpec = {
+                        with(pages) { gestureSpec() } ?: pageTransitionSpec(reducePlayerMotion)
+                    },
+                    modifier = Modifier.clipToBounds().nestedScroll(artworkScroll),
                 ) { destination ->
                     // Every branch below reads `destination` rather than the
                     // stack that produced it. The two are the same thing only
@@ -2156,7 +1992,8 @@ private fun ShiftApp(
                     val pageRoute = (destination as? AppDestination.Route)?.entry?.route
                     val live = when {
                         destination is AppDestination.Release ->
-                            detailStack.lastOrNull()?.takeIf { it.browseId == destination.browseId }
+                            // Not only the top one: a back gesture shows the page under it.
+                            detailStack.lastOrNull { it.browseId == destination.browseId }
                         (destination as? AppDestination.Tab)?.index == TAB_LOCAL ->
                             localRootPage
                         else -> null
@@ -2173,7 +2010,7 @@ private fun ShiftApp(
                     // whichever detail happens to be at the top of the stack
                     // while the slot is fading out.
                     val pageDetailListState = if ((destination as? AppDestination.Tab)?.index == TAB_LOCAL) {
-                        localTabListState
+                        pageLists.library
                     } else {
                         remember(key) {
                             detailListStates.getOrPut(key) { LazyListState() }
@@ -2182,12 +2019,12 @@ private fun ShiftApp(
                     val pageContent: @Composable () -> Unit = {
                         if (pageRoute == AppRoute.History) {
                             HistoryScreen(
-                                state = historyState,
-                                listState = historyListState,
+                                state = viewModel.history.collectAsStateWithLifecycle().value,
+                                listState = pageLists.history,
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
                                 onSongClick = { songs, index ->
-                                    playFrom(songs, index, QueueSource(historyLabel, PlaybackSourceType.HISTORY))
+                                    playFrom(songs, index, QueueSource(context.getString(R.string.history), PlaybackSourceType.HISTORY))
                                 },
                                 onSongLongPress = openSongMenu,
                                 onSongSwipe = onSongSwipe,
@@ -2199,7 +2036,7 @@ private fun ShiftApp(
                             (if (pageRoute.playlists) playlistShelf else pageRoute.shelf).let { shelf ->
                                 LibraryGridPage(
                                     shelf = shelf,
-                                    gridState = libraryShowAllGridState,
+                                    gridState = pageLists.showAll,
                                     onItemClick = onLibraryItemClick,
                                     onItemLongPress = onBrowseLongPress,
                                     onNewPlaylist = if (pageRoute.playlists) ({ creatingOfflinePlaylist = true }) else null,
@@ -2214,7 +2051,7 @@ private fun ShiftApp(
                                 onPeriodChange = setReplayPeriod,
                                 onOpenStory = { replayStory = it },
                                 onPlaySong = { song ->
-                                    playAlone(song.withFileUri(), QueueSource(replayLabel, PlaybackSourceType.REPLAY))
+                                    playAlone(song.withFileUri(), QueueSource(context.getString(R.string.replay), PlaybackSourceType.REPLAY))
                                 },
                                 // Pushed over Replay, so back returns to it.
                                 onOpenArtist = { name -> openLocalPage(name, null, BrowseType.ARTIST) },
@@ -2267,7 +2104,7 @@ private fun ShiftApp(
                                     if (isDownloads) Downloads.collectionsAmong(folderSongs) else emptyList()
                                 }
                                 val folderTabs = localFolderTabsFor(isDeviceHub, localCategory)
-                                val resolvedState = localFolderStates.getOrPut(page.browseId) {
+                                val resolvedState = folderViews.states.getOrPut(page.browseId) {
                                     LocalFolderState().apply {
                                         val preferences = context.getSharedPreferences("local_music_view", 0)
                                         hiResOnly = preferences.getBoolean("hires:${page.browseId}", false)
@@ -2303,12 +2140,15 @@ private fun ShiftApp(
                                 }
                                 LocalFolder(
                                     state = resolvedState,
-                                    sort = folderSortOf(page.browseId),
-                                    viewType = folderViewTypeOf(page.browseId),
+                                    sort = folderViews.sortOf(page.browseId),
+                                    viewType = folderViews.viewTypeOf(page.browseId),
                                     collections = downloadCollections,
                                     selectable = isDownloads || isCache || isDevice,
                                     onOpenGroup = viewModel::openLocalGroup,
-                                    onOpenCategory = if (isDeviceHub) viewModel::openLocalCategory else null,
+                                    onOpenCategory = if (isDeviceHub) ({ tab, title ->
+                                        if (tab != null) viewModel.openLocalCategory(tab, title)
+                                        else onLibraryItemClick(downloadsItem(context))
+                                    }) else null,
                                     onGroupLongPress = { group ->
                                         openBrowseMenu(
                                             BrowseTarget(
@@ -2503,10 +2343,11 @@ private fun ShiftApp(
                                 query = query,
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
-                                listState = searchListState,
-                                scrollResetTrigger = searchScrollReset,
+                                listState = pageLists.search,
+                                scrollResetTrigger = viewModel.searchScrollReset.collectAsStateWithLifecycle().value,
                                 searchingAddons = searchSource == SearchSource.ADDONS,
-                                results = if (searchSource == SearchSource.ADDONS) addonResults else libraryResults,
+                                results = (if (searchSource == SearchSource.ADDONS) viewModel.addonResults else viewModel.libraryResults)
+                                    .collectAsStateWithLifecycle().value,
                                 onSongClick = { songs, index ->
                                     if (searchSource == SearchSource.ADDONS) {
                                         // Hits are alternatives to each other, not a running
@@ -2536,7 +2377,7 @@ private fun ShiftApp(
                                 },
                                 onSongLongPress = openSongMenu,
                                 onSongSwipe = onSongSwipe,
-                                history = searchHistory,
+                                history = viewModel.searchHistory.collectAsStateWithLifecycle().value,
                                 onHistoryClick = viewModel::searchFor,
                                 onHistoryRemove = viewModel::removeSearch,
                                 onHistoryClear = viewModel::clearSearchHistory,
@@ -2559,7 +2400,14 @@ private fun ShiftApp(
                                 },
                             )
                             else -> LibraryScreen(
-                                listState = libraryListState,
+                                title = homeGreeting(),
+                                dashboard = {
+                                    HomeDashboard(
+                                        viewModel = viewModel,
+                                        onOpenLibrary = { selectedTab = TAB_LOCAL },
+                                    )
+                                },
+                                listState = pageLists.home,
                                 onShelfItemClick = onLibraryItemClick,
                                 onShelfItemLongPress = onBrowseLongPress,
                                 onNewPlaylist = { creatingOfflinePlaylist = true },
@@ -2594,7 +2442,7 @@ private fun ShiftApp(
                     //
                     // The playing bars hold still with the player up, the app in
                     // the background, or this page on its way out: each frame of
-                    // them redraws the page under the glass, for nobody.
+                    // them redraws the page, for nobody.
                     PageDestinationSlot(
                         barsMotion = artworkMotion && transition.targetState == EnterExitState.Visible,
                         destination = destination,
@@ -2608,7 +2456,7 @@ private fun ShiftApp(
 
                 // The top-bar footprint is transparent on every page so the
                 // shared app-level gradient is continuous; its controls float
-                // as separate circles in both the glass and blur materials.
+                // as separate circles on it.
                 val isDetailVisible = detail != null &&
                     (detail.type == BrowseType.ALBUM ||
                         detail.type == BrowseType.PLAYLIST ||
@@ -2620,13 +2468,9 @@ private fun ShiftApp(
                 } else {
                     MaterialTheme.colorScheme.background
                 }
-                // Apple's scroll edge: what passes up under the status bar and the
-                // controls is blurred — hardest at the top, none just below the
-                // controls — rather than faded out to the page colour. It is a
-                // Liquid Glass option: with glass off, the Progressive Blur setting
-                // off, or under reduce dynamic blur, the bottom floor's own fade
-                // stands in, turned upside down, so both edges share its curve
-                // and colour.
+                // What passes up under the status bar and the controls fades to the
+                // page colour: the bottom floor's own fade turned upside down, so
+                // both edges share its curve.
                 // On an artist page the photograph and logo run up under the status
                 // bar, and either across them would only muddy them. It comes in as
                 // the page scrolls past that header, when content starts passing
@@ -2645,23 +2489,13 @@ private fun ShiftApp(
                             (header * TOP_FADE_RAMP)).coerceIn(0f, 1f)
                     }
                 }
-                if (reduceDynamicBlur || !glassActive || !progressiveBlur) {
-                    BottomFadeScrim(
-                        pageColor = chromePageColor,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .rotate(180f)
-                            .graphicsLayer { alpha = topFadeAlpha },
-                    )
-                } else {
-                    TopFadeBlur(
-                        hazeState = hazeState,
-                        pageColor = chromePageColor,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .graphicsLayer { alpha = topFadeAlpha },
-                    )
-                }
+                BottomFadeScrim(
+                    pageColor = chromePageColor,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .rotate(180f)
+                        .graphicsLayer { alpha = topFadeAlpha },
+                )
 
                 if (reorderTarget == null) FrostedTopBar(
                     title = when (route) {
@@ -2688,7 +2522,7 @@ private fun ShiftApp(
                             else -> tabs[selectedBarIndex].label
                         }
                     },
-                    // Every page, in either material, uses separated floating
+                    // Every page uses separated floating
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
                     artworkPageChrome = true,
@@ -2753,7 +2587,7 @@ private fun ShiftApp(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             ) {
-                                when (val state = partyServerStatus) {
+                                when (val state = ListenTogether.serverConnectionState.collectAsStateWithLifecycle().value) {
                                     is ServerConnectionState.CustomFallback -> {
                                         Icon(
                                             Icons.Rounded.CloudOff,
@@ -2805,8 +2639,8 @@ private fun ShiftApp(
                             }
                         }
                         // Only worth surfacing where there's room for it and it won't
-                        // be mistaken for a per-page action — Library, at rest.
-                        if (route == null && detail == null && selectedTab == TAB_LIBRARY) {
+                        // be mistaken for a per-page action — Home, at rest.
+                        if (route == null && detail == null && selectedTab == TAB_HOME) {
                             updateNotice?.let { update ->
                                 IconButton(onClick = { showUpdateDialog = true }) {
                                     Icon(
@@ -2825,10 +2659,10 @@ private fun ShiftApp(
                         // None on Settings or the pages opened from it, which the
                         // button would only reopen.
                         if (!(route != null && AppRoute.Settings in navigator)) {
-                            // Only on Library itself: a history is a record of what
+                            // Only on Home itself: a history is a record of what
                             // was played, which reads as that tab's business rather
                             // than every tab's.
-                            if (route == null && detail == null && selectedTab == TAB_LIBRARY) {
+                            if (route == null && detail == null && selectedTab == TAB_HOME) {
                                 IconButton(
                                     onClick = {
                                         navigator.push(AppRoute.History)
@@ -2847,7 +2681,10 @@ private fun ShiftApp(
                             // the one thing a playlist or album card carries: a
                             // title.
                             if (route is AppRoute.LibraryShowAll) {
-                                IconButton(onClick = { librarySortMenuOpen = true }) {
+                                IconButton(
+                                    modifier = Modifier.menuAnchor(),
+                                    onClick = { librarySortMenuOpen = true },
+                                ) {
                                     Icon(
                                         Icons.Rounded.Sort,
                                         contentDescription = stringResource(R.string.sort_library),
@@ -2877,11 +2714,8 @@ private fun ShiftApp(
                                         )
                                     }
                                 }
-                                // The menu itself is [FrostedSortMenu], composed
-                                // with the app's other frosted overlays further
-                                // down — in the main hierarchy, where the haze
-                                // can see the content it blurs.
                                 IconButton(
+                                    modifier = Modifier.menuAnchor(),
                                     onClick = { if (isLocalDetail) folderMenuOpen = true else songSortMenuOpen = true },
                                 ) {
                                     Icon(
@@ -2947,7 +2781,7 @@ private fun ShiftApp(
                     },
                 )
 
-                // Drawn before the bars so their own glass reads on top of it.
+                // Drawn before the bars so they lie on top of it.
                 BottomFadeScrim(
                     withMiniPlayer = player.song != null,
                     sideBySide = landscapeChrome(windowWidth, windowHeight),
@@ -3359,7 +3193,7 @@ private fun ShiftApp(
                 // Composed ahead of the player, so the player's own handlers —
                 // the lyrics and the queue putting themselves away first — are
                 // newer and are asked before this one.
-                BackHandler(enabled = !reducePlayerMotion) { playerSheetMotion.close() }
+                PlayerBackGesture(playerSheetMotion, enabled = !reducePlayerMotion)
                 // Keeps a sheet still "settling" after a lyrics or queue
                 // scroll from taking the next touch meant for that list.
                 // See [PlayerSheetMotion.attachWindow].
@@ -3411,7 +3245,6 @@ private fun ShiftApp(
                         }
                     }
                 }
-                val playerMenuHaze = remember { HazeState() }
                 Box(
                     Modifier
                         // Where the app is holding the player, if it is — see
@@ -3439,15 +3272,13 @@ private fun ShiftApp(
                         .onPlayerSheetLaidOut(playerDock, playerSheetMotion)
                         .growFromMiniBar(activeDock),
                 ) {
-                    Box(if (reduceDynamicBlur) Modifier else Modifier.hazeSource(playerMenuHaze)) {
-                        CompositionLocalProvider(
-                            LocalPlayerDock provides activeDock,
-                            // The player's lists keep their rubber band. Everywhere else a
-                            // list ends the way Android's do, in a slight stretch.
-                            LocalOverscrollFactory provides rememberIosOverscrollFactory(),
-                        ) {
-                            nowPlaying(playerSong)
-                        }
+                    CompositionLocalProvider(
+                        LocalPlayerDock provides activeDock,
+                        // The player's lists keep their rubber band. Everywhere else a
+                        // list ends the way Android's do, in a slight stretch.
+                        LocalOverscrollFactory provides rememberIosOverscrollFactory(),
+                    ) {
+                        nowPlaying(playerSong)
                     }
                     ExpressiveMenuPopover(
                         item = songActions?.takeIf { songMenuOrigin == null && menuFromPlayer },
@@ -3460,7 +3291,6 @@ private fun ShiftApp(
                     HeldContextMenu(
                         item = songActions?.takeIf { menuFromPlayer },
                         held = songMenuOrigin,
-                        hazeState = playerMenuHaze,
                         inPlayerSheet = true,
                         colors = { song -> rememberCoverColors(song) },
                         preview = if (menuFromQueue) {
@@ -3543,7 +3373,6 @@ private fun ShiftApp(
             HeldContextMenu(
                 item = songActions?.takeUnless { menuFromPlayer && playerRaised },
                 held = songMenuOrigin,
-                hazeState = hazeState,
                 colors = { song -> rememberCoverColors(song) },
                 onDismiss = { songActions = null },
                 preview = if (menuFromQueue) {
@@ -3663,7 +3492,7 @@ private fun ShiftApp(
                 }
             }
             val pinnedPlaylists by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
-            // Only what sits on Library's Playlists shelf can lead it.
+            // Only what sits on Home's Playlists shelf can lead it.
             val pinnableId = target.browseId?.takeIf { id -> playlistShelf.items.any { it.browseId == id } }
             // One of the offline player's own playlists, which are the user's
             // to rename and delete — all but Liked, which is the app's.
@@ -3855,7 +3684,6 @@ private fun ShiftApp(
             HeldContextMenu(
                 item = browseActions,
                 held = browseMenuOrigin,
-                hazeState = hazeState,
                 colors = { target -> rememberCoverColors(target.thumbnailUrl) },
                 onDismiss = { browseActions = null },
                 // Tapping the lifted card opens it, as a tap on it in the list
@@ -3930,7 +3758,6 @@ private fun ShiftApp(
                 UpdateAvailableDialog(
                     version = update.version,
                     notes = update.notes,
-                    hazeState = hazeState,
                     // A download in progress keeps running behind the closed
                     // sheet — only the sheet itself goes away. The top bar's
                     // update icon reopens it onto whatever state it reached.
@@ -3962,67 +3789,22 @@ private fun ShiftApp(
         if (showLyricsSources) {
             BackHandler { showLyricsSources = false }
             LyricsSourcesDialog(
-                hazeState = hazeState,
                 onDismiss = { showLyricsSources = false },
             )
         }
 
-        if (librarySortMenuOpen) {
-            BackHandler { librarySortMenuOpen = false }
-            FrostedLibrarySortMenu(
-                hazeState = hazeState,
-                selected = librarySort,
-                onSelect = { option, dismiss ->
-                    AppSettings.setLibrarySort(option)
-                    if (dismiss) librarySortMenuOpen = false
-                },
-                onDismiss = { librarySortMenuOpen = false },
-            )
-        }
-
-        if (songSortMenuOpen) {
-            BackHandler { songSortMenuOpen = false }
-            FrostedSortMenu(
-                hazeState = hazeState,
-                selected = songSort,
-                isLocalRelease = detail?.browseId?.startsWith("local:") == true,
-                isAlbum = detail?.type == BrowseType.ALBUM,
-                isLocalArtist = isLocalArtistDetail,
-                isLocalAlbumArtist = LocalGroups.isAlbumArtist(detail?.browseId),
-                // Offer track-number sort whenever the page's tracks carry track tags,
-                // including Album Artist and Artist views.
-                offerTrackNumber = (detail?.songs as? UiState.Success)?.data
-                    .orEmpty()
-                    .any { it.trackNumber != null },
-                onSelect = { option, dismiss ->
-                    detail?.browseId?.let { AppSettings.setDetailSongSort(it, option) }
-                    if (dismiss) songSortMenuOpen = false
-                },
-                onDismiss = { songSortMenuOpen = false },
-            )
-        }
-
-        val menuFolder = activeLocalPage?.browseId?.takeIf { it.isDeviceFolder() }
-        if (folderMenuOpen && menuFolder != null) {
-            FolderMenuOverlay(
-                menuFolder = menuFolder,
-                hazeState = hazeState,
-                viewType = folderViewTypeOf(menuFolder),
-                folderSort = folderSortOf(menuFolder),
-                folderState = localFolderStates[menuFolder],
-                localMusicScanMode = localMusicScanMode,
-                viewModel = viewModel,
-                onOpenFolderPicker = { showLocalFolderPicker = true },
-                onOpenClearConfirm = { showClearLocalConfirm = true },
-                onCreatePlaylist = { creatingOfflinePlaylist = true },
-                onImportPlaylist = importLocalPlaylist,
-                onSortApplied = {
-                    val activeList = if (detail == null && selectedTab == TAB_LOCAL) localTabListState else detailListState
-                    activeList.requestScrollToItem(0)
-                },
-                onDismiss = { folderMenuOpen = false },
-            )
-        }
+        TopBarMenus(
+            modals = chromeModals,
+            page = detail,
+            songSort = songSort,
+            folder = activeLocalPage?.browseId,
+            viewModel = viewModel,
+            onImportPlaylist = importLocalPlaylist,
+            onSortApplied = {
+                val activeList = if (detail == null && selectedTab == TAB_LOCAL) pageLists.library else detailListState
+                activeList.requestScrollToItem(0)
+            },
+        )
 
         app.shift.player.ui.screens.LocalMusicEffectsAndDialogs(
             viewModel = viewModel,
@@ -4048,7 +3830,6 @@ private fun ShiftApp(
         if (showAppLanguage) {
             BackHandler { showAppLanguage = false }
             AppLanguageDialog(
-                hazeState = hazeState,
                 onDismiss = { showAppLanguage = false },
             )
         }
@@ -4056,15 +3837,13 @@ private fun ShiftApp(
         if (showTranslationLanguage) {
             BackHandler { showTranslationLanguage = false }
             TranslationLanguageDialog(
-                hazeState = hazeState,
                 onDismiss = { showTranslationLanguage = false },
             )
         }
 
         if (showListenBrainzLogin) {
-            var tokenInput by remember { mutableStateOf(listenBrainzToken) }
+            var tokenInput by remember { mutableStateOf(AppSettings.listenBrainzToken.value) }
             ListenBrainzTokenAlert(
-                hazeState = hazeState,
                 tokenInput = tokenInput,
                 onTokenInputChange = { tokenInput = it },
                 onSave = {
@@ -4078,7 +3857,6 @@ private fun ShiftApp(
         if (showWebDavEditor) {
             BackHandler { showWebDavEditor = false }
             ServerEditorHost(
-                hazeState = hazeState,
                 title = stringResource(R.string.webdav),
                 description = stringResource(R.string.webdav_description),
                 fields = listOf(
@@ -4120,7 +3898,6 @@ private fun ShiftApp(
         if (showSmbEditor) {
             BackHandler { showSmbEditor = false }
             ServerEditorHost(
-                hazeState = hazeState,
                 title = stringResource(R.string.smb),
                 description = stringResource(R.string.smb_description),
                 fields = listOf(
@@ -4185,7 +3962,6 @@ private fun ShiftApp(
             }
             BackHandler { answer(app.shift.player.data.webdav.WebDavUploads.Choice.SKIP) }
             WebDavConflictAlert(
-                hazeState = hazeState,
                 fileName = req.fileName,
                 showApplyToAll = req.remaining > 0,
                 applyToAll = applyToAll,
@@ -4235,7 +4011,6 @@ private fun ShiftApp(
         discordDialog?.let { which ->
             DiscordDialogHost(
                 which = which,
-                hazeState = hazeState,
                 onDismiss = { discordDialog = null },
             )
         }
@@ -4245,14 +4020,12 @@ private fun ShiftApp(
         // and a full-window scrim that has to be full-window.
         if (editingPartyServer) {
             PartyServerEditor(
-                hazeState = hazeState,
                 onDismiss = { editingPartyServer = false },
             )
         }
 
         if (editingSignatureApi) {
             SignatureApiEditor(
-                hazeState = hazeState,
                 onDismiss = { editingSignatureApi = false },
             )
         }
@@ -4263,7 +4036,6 @@ private fun ShiftApp(
 
         editingSource?.let { config ->
             SourceEditorAlert(
-                hazeState = hazeState,
                 config = config,
                 onDismiss = { editingSource = null },
                 onSaved = { editingSource = null },
@@ -4277,7 +4049,6 @@ private fun ShiftApp(
 
         choosingSourceQuality?.let { config ->
             ChoiceAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.audio_quality),
                 message = null,
                 options = config.qualityOptions,
@@ -4297,7 +4068,6 @@ private fun ShiftApp(
 
         confirmBitPerfect?.let { mode ->
             ConfirmationAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.bit_perfect_confirm_title),
                 description = stringResource(R.string.bit_perfect_confirm_message),
                 confirmLabel = stringResource(R.string.enable),
@@ -4314,14 +4084,12 @@ private fun ShiftApp(
 
         DriveBackupAlertsHost(
             alerts = driveAlerts,
-            hazeState = hazeState,
             // Back to the backup page, where the bar shows the restore running.
             onRestoreStarted = { if (navigator.visibleRoute() == AppRoute.DriveDevices) navigator.pop() },
         )
 
         if (confirmFixedVolume || pendingFixedVolumeApproval != null) {
             ConfirmationAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.usb_allow_fixed_volume_confirm_title),
                 description = buildString {
                     pendingFixedVolumeApproval?.label?.let { append("$it: ") }
@@ -4341,11 +4109,10 @@ private fun ShiftApp(
         }
 
         // Over the page and its frosted bars, under nothing but the alerts.
-        DacVolumeHud(hazeState)
+        DacVolumeHud()
 
         addonLeftOutOfDownload?.let { (addon, why) ->
             InfoAlert(
-                hazeState = hazeState,
                 title = stringResource(R.string.download_addon_left_out_title, addon),
                 description = when (why) {
                     SourceRegistry.DownloadExclusion.DOWNLOADS_NOT_ALLOWED ->
@@ -4365,11 +4132,24 @@ private fun ShiftApp(
     }
 }
 
+/**
+ * What is open over the pages, and where it was opened from. Here and not in
+ * [ShiftApp], where every value takes a register for the whole of it: what that
+ * function holds and what it hands the pages in one go have to fit in 240.
+ */
 private class AppChromeModals {
     var addonLeftOutOfDownload by mutableStateOf<Pair<String, SourceRegistry.DownloadExclusion>?>(null)
     var editingPartyServer by mutableStateOf(false)
     var editingSignatureApi by mutableStateOf(false)
     var librarySortMenuOpen by mutableStateOf(false)
+    var songSortMenuOpen by mutableStateOf(false)
+    var folderMenuOpen by mutableStateOf(false)
+    var showLocalFolderPicker by mutableStateOf(false)
+    var showClearLocalConfirm by mutableStateOf(false)
+    var creatingOfflinePlaylist by mutableStateOf(false)
+
+    /** How each device folder is sorted and laid out: the page and the top bar's menu both read it. */
+    val folderViews = FolderViews()
     var showLyricsSources by mutableStateOf(false)
     var showAppLanguage by mutableStateOf(false)
     var showTranslationLanguage by mutableStateOf(false)
@@ -4379,6 +4159,70 @@ private class AppChromeModals {
     var showDiscordLogin by mutableStateOf(false)
     var discordDialog by mutableStateOf<DiscordDialog?>(null)
     var songActions by mutableStateOf<Song?>(null)
+
+    /**
+     * Whether the track menu that is up was opened from the player.
+     *
+     * Its copy of the menu carries rows nothing else offers — a sleep timer,
+     * the track log, share — and until now "opened from the player" and "the
+     * player is on screen" were the same sentence, because the player was a
+     * sheet and nothing else could be up behind it. On a tablet the player is
+     * never *the* thing on screen: it is always beside whatever is, so the
+     * question has to be answered by whoever opened the menu.
+     */
+    var menuFromPlayer by mutableStateOf(false)
+
+    /** Whether the track menu was opened from a row in the player's queue. */
+    var menuFromQueue by mutableStateOf(false)
+
+    /** Timeline index of the queue row that opened the menu, for "Select songs". */
+    var menuQueueIndex by mutableIntStateOf(-1)
+
+    /** Pending queue multi-select entry requested from the queue song menu. */
+    var queueSelectTarget by mutableStateOf<Pair<Int, Song>?>(null)
+
+    /**
+     * The row or card that was held to open the track menu, or null when it
+     * was opened any other way. Non-null lifts that item into
+     * [HeldContextMenu]; null hangs the menu off [songMenuAnchor] instead —
+     * which is what the ⋮ on the very same row opens.
+     */
+    var songMenuOrigin by mutableStateOf<HeldItem?>(null)
+
+    /** The ⋮ or ⋯ the track menu was opened from, for [ExpressiveMenuPopover] to hang off. */
+    var songMenuAnchor by mutableStateOf<Rect?>(null)
+    var queuePlaylistSongs by mutableStateOf<List<Song>?>(null)
+    var queuePlaylistCompletion by mutableStateOf<CompletableDeferred<Boolean>?>(null)
+
+    /**
+     * The playlist picker: the tracks it is adding. Apart from [songActions] so the
+     * menu can close behind it: the picker is the next step, not a second sheet.
+     */
+    var offlinePlaylistTarget by mutableStateOf<List<Song>>(emptyList())
+
+    /**
+     * The album or playlist the collection menu is open on, or null when it is
+     * shut. One slot for every surface that can open it, as only one can be held
+     * at a time.
+     */
+    var browseActions by mutableStateOf<BrowseTarget?>(null)
+
+    /** The card held to open [browseActions] — see [songMenuOrigin]. */
+    var browseMenuOrigin by mutableStateOf<HeldItem?>(null)
+
+    /** The ⋯ [browseActions] was opened from — see [songMenuAnchor]. */
+    var browseMenuAnchor by mutableStateOf<Rect?>(null)
+
+    /** Rename asked for from the menu, which hands it on to a sheet holding only the form. */
+    var browseRenameInSheet by mutableStateOf(false)
+
+    /** The playlist being rearranged, or null when the reorder page is shut. */
+    var reorderTarget by mutableStateOf<UserPlaylist?>(null)
+
+    /** Its songs when that page opened. */
+    var reorderEntries by mutableStateOf<List<Song>>(emptyList())
+    var reorderSaving by mutableStateOf(false)
+
     var showLyricsOffset by mutableStateOf(false)
     var editingSource by mutableStateOf<SourceConfig?>(null)
     var importingSources by mutableStateOf(false)
@@ -4386,6 +4230,67 @@ private class AppChromeModals {
     var confirmBitPerfect by mutableStateOf<BitPerfectMode?>(null)
     var confirmFixedVolume by mutableStateOf(false)
     val driveAlerts = DriveBackupAlerts()
+}
+
+/** Where each page that is not a release page has been scrolled to. */
+@androidx.compose.runtime.Stable
+private class PageLists(
+    val home: LazyListState,
+    val library: LazyListState,
+    val history: LazyListState,
+    val search: LazyListState,
+    val showAll: androidx.compose.foundation.lazy.grid.LazyGridState,
+)
+
+@Composable
+private fun rememberPageLists(): PageLists {
+    val home = rememberLazyListState()
+    val library = rememberLazyListState()
+    val history = rememberLazyListState()
+    val search = rememberLazyListState()
+    val showAll = rememberLazyGridState()
+    return remember(home, library, history, search, showAll) { PageLists(home, library, history, search, showAll) }
+}
+
+/**
+ * The menus behind the top bar's sort button. Kept composed while closed, as a
+ * menu goes back into its button on its way out, and apart from [ShiftApp],
+ * which has no register to spare for them.
+ */
+@Composable
+private fun TopBarMenus(
+    modals: AppChromeModals,
+    page: app.shift.player.data.model.DetailPage?,
+    songSort: SongSort,
+    folder: String?,
+    viewModel: MainViewModel,
+    onImportPlaylist: () -> Unit,
+    onSortApplied: () -> Unit,
+) {
+    LibrarySortMenu(
+        open = modals.librarySortMenuOpen,
+        onDismiss = { modals.librarySortMenuOpen = false },
+    )
+    SongSortMenu(
+        page = page?.takeIf { modals.songSortMenuOpen },
+        selected = songSort,
+        onSelect = { id, option, dismiss ->
+            AppSettings.setDetailSongSort(id, option)
+            if (dismiss) modals.songSortMenuOpen = false
+        },
+        onDismiss = { modals.songSortMenuOpen = false },
+    )
+    FolderMenu(
+        folder = folder?.takeIf { modals.folderMenuOpen && it.isDeviceFolder() },
+        views = modals.folderViews,
+        viewModel = viewModel,
+        onOpenFolderPicker = { modals.showLocalFolderPicker = true },
+        onOpenClearConfirm = { modals.showClearLocalConfirm = true },
+        onCreatePlaylist = { modals.creatingOfflinePlaylist = true },
+        onImportPlaylist = onImportPlaylist,
+        onSortApplied = onSortApplied,
+        onDismiss = { modals.folderMenuOpen = false },
+    )
 }
 
 private fun isSettingsOrIntegrationRoute(route: AppRoute?): Boolean = when (route) {
@@ -4524,600 +4429,6 @@ private val OnboardingDismissEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 private fun tween(durationMillis: Int) =
     androidx.compose.animation.core.tween<Float>(durationMillis)
 
-@Composable
-private fun FrostedLibrarySortMenu(
-    hazeState: HazeState,
-    selected: LibrarySort,
-    onSelect: (LibrarySort, Boolean) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    FrostedMenuPanel(hazeState = hazeState, onDismiss = onDismiss) {
-        FrostedMenuRow(
-            label = stringResource(R.string.sort_default),
-            checked = selected == LibrarySort.DEFAULT,
-            onClick = { onSelect(LibrarySort.DEFAULT, true) },
-        )
-        val titleActive = selected == LibrarySort.TITLE_ASC || selected == LibrarySort.TITLE_DESC
-        FrostedSortRow(
-            label = stringResource(R.string.sort_title),
-            active = titleActive,
-            ascending = selected != LibrarySort.TITLE_DESC,
-            onClick = {
-                val next = if (selected == LibrarySort.TITLE_ASC) LibrarySort.TITLE_DESC else LibrarySort.TITLE_ASC
-                onSelect(next, false)
-            },
-        )
-    }
-}
-
-/**
- * The track-list sort menu, styled after the account switcher: a full-screen
- * scrim to catch the dismissal tap, and the options on a frosted panel that
- * blurs the page behind it. Composed here in the main hierarchy rather than
- * as a popup window — which is exactly what lets the haze see the content it
- * is blurring.
- */
-@Composable
-private fun FrostedSortMenu(
-    hazeState: HazeState,
-    selected: SongSort,
-    isLocalRelease: Boolean,
-    isAlbum: Boolean,
-    isLocalArtist: Boolean = false,
-    isLocalAlbumArtist: Boolean = false,
-    offerTrackNumber: Boolean,
-    onSelect: (SongSort, Boolean) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val baseSpecs = when {
-        isLocalAlbumArtist -> LOCAL_ALBUM_ARTIST_SORT_SPECS
-        isLocalArtist -> LOCAL_ARTIST_SORT_SPECS
-        isLocalRelease && isAlbum -> LOCAL_ALBUM_SORT_SPECS
-        isLocalRelease -> LOCAL_PLAYLIST_SORT_SPECS
-        isAlbum -> ONLINE_ALBUM_SORT_SPECS
-        else -> ONLINE_PLAYLIST_SORT_SPECS
-    }
-    // Preserve visibility of any previously saved sort option that is outside this page's default set.
-    val extraSpec = ALL_SONG_SORT_SPECS.firstOrNull { spec ->
-        (selected == spec.asc || selected == spec.desc) && spec !in baseSpecs
-    }
-    val specs = if (extraSpec != null) baseSpecs + extraSpec else baseSpecs
-    FrostedMenuPanel(hazeState = hazeState, onDismiss = onDismiss) {
-        FrostedMenuRow(
-            label = stringResource(R.string.sort_default),
-            checked = selected == SongSort.DEFAULT,
-            onClick = { onSelect(SongSort.DEFAULT, true) },
-        )
-        if (offerTrackNumber) {
-            FrostedMenuRow(
-                label = stringResource(R.string.sort_track_number),
-                checked = selected == SongSort.TRACK_NUMBER,
-                onClick = { onSelect(SongSort.TRACK_NUMBER, true) },
-            )
-        }
-        specs.forEach { row ->
-            val isActive = selected == row.asc || selected == row.desc
-            val isAsc = if (isActive) selected == row.asc else row.defaultOption == row.asc
-            FrostedSortRow(
-                label = stringResource(row.labelRes),
-                active = isActive,
-                ascending = isAsc,
-                onClick = {
-                    val next = if (!isActive) {
-                        row.defaultOption
-                    } else if (isAsc) {
-                        row.desc
-                    } else {
-                        row.asc
-                    }
-                    onSelect(next, false)
-                },
-            )
-        }
-    }
-}
-
-/**
- * A device folder's menu, off the same button: list or grid for its tabs, then
- * its sort orders — the Files app's arrangement, view first and order under it.
- */
-@Composable
-private fun FolderMenuOverlay(
-    menuFolder: String,
-    hazeState: HazeState,
-    viewType: LibraryViewType,
-    folderSort: LocalMusicSort,
-    folderState: LocalFolderState?,
-    localMusicScanMode: app.shift.player.data.settings.LocalMusicScanMode,
-    viewModel: MainViewModel,
-    onOpenFolderPicker: () -> Unit,
-    onOpenClearConfirm: () -> Unit,
-    onCreatePlaylist: () -> Unit,
-    onImportPlaylist: () -> Unit,
-    onSortApplied: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val localMusicLayout by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
-    BackHandler { onDismiss() }
-    val downloadsFolder = menuFolder == "local:downloads"
-    val isLocalRoot = menuFolder == "local:all"
-    val isHub = isLocalRoot && localMusicLayout == app.shift.player.data.settings.LocalMusicLayout.HUB
-    val catTab = LocalFolderTab.fromCategoryBrowseId(menuFolder)
-    val tab = catTab ?: folderState?.tab ?: LocalFolderTab.SONGS
-    val isConfiguredLocal = isLocalRoot &&
-        localMusicScanMode != app.shift.player.data.settings.LocalMusicScanMode.NOT_CONFIGURED
-    val canFilterHiRes = !isHub && folderState != null &&
-        tab != LocalFolderTab.HI_RES && tab != LocalFolderTab.PLAYLISTS &&
-        (isLocalRoot || catTab != null || app.shift.player.data.LocalGroups.folderOf(menuFolder) == "local:all")
-    val activeSorts = if (isHub) emptyList() else tab.sortOptions
-    FrostedFolderMenu(
-        hazeState = hazeState,
-        sort = folderState?.sortFor(tab, folderSort) ?: folderSort,
-        sorts = activeSorts,
-        hiResOnly = folderState?.hiResOnly == true,
-        onToggleHiResOnly = if (canFilterHiRes) ({
-            val next = !folderState.hiResOnly
-            folderState.hiResOnly = next
-            context.getSharedPreferences("local_music_view", 0).edit()
-                .putBoolean("hires:$menuFolder", next).apply()
-            onDismiss()
-        }) else null,
-        onCustomizeCategories = if (isLocalRoot) ({
-            onDismiss()
-            app.shift.player.ui.screens.LocalMusicDialogRequests.customizeHubCategories.value = true
-        }) else null,
-        onCreatePlaylist = if (catTab == LocalFolderTab.PLAYLISTS || (isLocalRoot && !isHub && tab == LocalFolderTab.PLAYLISTS)) ({
-            onDismiss()
-            onCreatePlaylist()
-        }) else null,
-        onImportPlaylist = if (catTab == LocalFolderTab.PLAYLISTS || (isLocalRoot && !isHub && tab == LocalFolderTab.PLAYLISTS)) ({
-            onDismiss()
-            onImportPlaylist()
-        }) else null,
-        onRefresh = if (isConfiguredLocal) ({
-            onDismiss()
-            viewModel.refreshLocalLibrary()
-        }) else null,
-        onFullRescan = if (isConfiguredLocal) ({
-            onDismiss()
-            viewModel.forceFullLocalRescan()
-        }) else null,
-        onManageFolders = if (isLocalRoot || catTab == LocalFolderTab.FOLDERS) ({
-            onDismiss()
-            onOpenFolderPicker()
-        }) else null,
-        onClearLibrary = if (isConfiguredLocal) ({
-            onDismiss()
-            onOpenClearConfirm()
-        }) else null,
-        viewType = viewType,
-        onSort = { option ->
-            if (folderState != null) {
-                folderState.groupSorts = folderState.groupSorts + (tab to option)
-                folderState.savedScrollByTab = folderState.savedScrollByTab - tab
-                context.getSharedPreferences("local_music_view", 0).edit()
-                    .putString("sort:$menuFolder:${tab.name}", option.name).apply()
-            } else if (downloadsFolder) AppSettings.setDownloadedMusicSort(option)
-            else AppSettings.setLocalMusicSort(option)
-            onSortApplied()
-        },
-        isHubLayout = isHub,
-        onToggleLocalLayout = if (isLocalRoot) ({
-            AppSettings.setLocalMusicLayout(
-                if (isHub) app.shift.player.data.settings.LocalMusicLayout.TABS
-                else app.shift.player.data.settings.LocalMusicLayout.HUB,
-            )
-            onDismiss()
-        }) else null,
-        onToggleViewType = if (isHub) null else ({
-            val next = if (viewType == LibraryViewType.GRID) LibraryViewType.LIST else LibraryViewType.GRID
-            if (folderState != null) {
-                folderState.viewTypes = folderState.viewTypes + (tab to next)
-                context.getSharedPreferences("local_music_view", 0).edit()
-                    .putString("view:$menuFolder:${tab.name}", next.name).apply()
-            } else if (downloadsFolder) AppSettings.setDownloadedMusicViewType(next)
-            else AppSettings.setLocalMusicViewType(next)
-            onDismiss()
-        }),
-        onDismiss = onDismiss,
-    )
-}
-
-@Composable
-private fun FrostedFolderMenu(
-    hazeState: HazeState,
-    sort: LocalMusicSort,
-    viewType: LibraryViewType,
-    sorts: List<LocalMusicSort>,
-    hiResOnly: Boolean = false,
-    onToggleHiResOnly: (() -> Unit)? = null,
-    onCustomizeCategories: (() -> Unit)? = null,
-    onCreatePlaylist: (() -> Unit)? = null,
-    onImportPlaylist: (() -> Unit)? = null,
-    onRefresh: (() -> Unit)?,
-    onFullRescan: (() -> Unit)? = null,
-    onManageFolders: (() -> Unit)? = null,
-    onClearLibrary: (() -> Unit)? = null,
-    onSort: (LocalMusicSort) -> Unit,
-    isHubLayout: Boolean = false,
-    onToggleLocalLayout: (() -> Unit)? = null,
-    onToggleViewType: (() -> Unit)?,
-    onDismiss: () -> Unit,
-) {
-    FrostedMenuPanel(hazeState = hazeState, onDismiss = onDismiss) {
-        val grid = viewType == LibraryViewType.GRID
-        val hasViewSection = onToggleLocalLayout != null || onToggleViewType != null || onToggleHiResOnly != null
-        val hasSortSection = sorts.isNotEmpty()
-        val hasActionsSection = onCustomizeCategories != null || onCreatePlaylist != null || onImportPlaylist != null ||
-            onRefresh != null || onFullRescan != null || onManageFolders != null || onClearLibrary != null
-        onToggleLocalLayout?.let { toggleLayout ->
-            FrostedMenuRow(
-                label = stringResource(if (isHubLayout) R.string.local_switch_to_tabs else R.string.local_switch_to_hub),
-                checked = false,
-                onClick = toggleLayout,
-                icon = if (isHubLayout) ShiftIcons.ListView else ShiftIcons.GridView,
-            )
-        }
-        onToggleViewType?.let { toggleView ->
-            FrostedMenuRow(
-                label = stringResource(if (grid) R.string.switch_to_list_view else R.string.switch_to_grid_view),
-                checked = false,
-                onClick = toggleView,
-                icon = if (grid) ShiftIcons.ListView else ShiftIcons.GridView,
-            )
-        }
-        onToggleHiResOnly?.let { toggleHiRes ->
-            FrostedMenuRow(
-                label = stringResource(R.string.local_filter_hi_res_only),
-                checked = hiResOnly,
-                onClick = toggleHiRes,
-            )
-        }
-        if (hasViewSection && hasSortSection) {
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-            )
-        }
-        compactLocalSortRows(sorts).forEach { row ->
-            val isActive = sort == row.asc || sort == row.desc
-            val isAsc = if (isActive) sort == row.asc else row.defaultOption == row.asc
-            FrostedSortRow(
-                label = stringResource(row.labelRes),
-                active = isActive,
-                ascending = isAsc,
-                onClick = {
-                    val next = if (!isActive) {
-                        row.defaultOption
-                    } else if (isAsc) {
-                        row.desc
-                    } else {
-                        row.asc
-                    }
-                    onSort(next)
-                },
-            )
-        }
-        if (hasActionsSection) {
-            if (hasViewSection || hasSortSection) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                )
-            }
-            onCustomizeCategories?.let { customize ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.local_customize_categories),
-                    checked = false,
-                    onClick = customize,
-                )
-            }
-            onCreatePlaylist?.let { create ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.new_playlist),
-                    checked = false,
-                    onClick = create,
-                )
-            }
-            onImportPlaylist?.let { importFile ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.import_playlist),
-                    checked = false,
-                    onClick = importFile,
-                )
-            }
-            onRefresh?.let { refresh ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.local_refresh_index),
-                    checked = false,
-                    onClick = refresh,
-                )
-            }
-            onFullRescan?.let { rescan ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.local_full_rescan),
-                    checked = false,
-                    onClick = rescan,
-                )
-            }
-            onManageFolders?.let { manage ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.local_manage_folders),
-                    checked = false,
-                    onClick = manage,
-                )
-            }
-            onClearLibrary?.let { clear ->
-                FrostedMenuRow(
-                    label = stringResource(R.string.local_clear_library),
-                    checked = false,
-                    onClick = clear,
-                )
-            }
-        }
-    }
-}
-
-/** The scrim and frosted panel both top-bar menus are drawn on. */
-@OptIn(ExperimentalHazeMaterialsApi::class)
-@Composable
-private fun FrostedMenuPanel(
-    hazeState: HazeState,
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val shape = MaterialTheme.shapes.extraLarge
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = .48f))
-            .clickable(onClick = onDismiss),
-        contentAlignment = Alignment.TopEnd,
-    ) {
-        Surface(
-            color = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = shape,
-            modifier = Modifier
-                .windowInsetsPadding(
-                    androidx.compose.foundation.layout.WindowInsets.navigationBars.union(
-                        androidx.compose.foundation.layout.WindowInsets.displayCutout,
-                    ),
-                )
-                .padding(top = 56.dp, end = 20.dp)
-                .width(IntrinsicSize.Max)
-                .widthIn(max = 280.dp)
-                .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
-                        )
-                    },
-                )
-                .clickable(onClick = {}),
-        ) {
-            Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp),
-                content = content,
-            )
-        }
-    }
-}
-
-private data class CompactLocalSortSpec(
-    val labelRes: Int,
-    val asc: LocalMusicSort,
-    val desc: LocalMusicSort,
-    val defaultOption: LocalMusicSort,
-)
-
-private data class CompactSongSortSpec(
-    val labelRes: Int,
-    val asc: SongSort,
-    val desc: SongSort,
-    val defaultOption: SongSort,
-)
-
-private val SONG_SORT_TITLE = CompactSongSortSpec(R.string.sort_title, SongSort.TITLE_ASC, SongSort.TITLE_DESC, SongSort.TITLE_ASC)
-private val SONG_SORT_ARTIST = CompactSongSortSpec(R.string.sort_artist, SongSort.ARTIST_ASC, SongSort.ARTIST_DESC, SongSort.ARTIST_ASC)
-private val SONG_SORT_ALBUM = CompactSongSortSpec(R.string.sort_album, SongSort.ALBUM_ASC, SongSort.ALBUM_DESC, SongSort.ALBUM_ASC)
-private val SONG_SORT_GENRE = CompactSongSortSpec(R.string.sort_genre, SongSort.GENRE_ASC, SongSort.GENRE_DESC, SongSort.GENRE_ASC)
-private val SONG_SORT_YEAR = CompactSongSortSpec(R.string.sort_year, SongSort.YEAR_ASC, SongSort.YEAR_DESC, SongSort.YEAR_DESC)
-private val SONG_SORT_DATE_ADDED = CompactSongSortSpec(R.string.sort_date_added_toggle, SongSort.DATE_ADDED_ASC, SongSort.DATE_ADDED_DESC, SongSort.DATE_ADDED_DESC)
-private val SONG_SORT_DATE_MODIFIED = CompactSongSortSpec(R.string.sort_date_modified_toggle, SongSort.DATE_MODIFIED_ASC, SongSort.DATE_MODIFIED_DESC, SongSort.DATE_MODIFIED_DESC)
-private val SONG_SORT_DURATION = CompactSongSortSpec(R.string.sort_duration, SongSort.DURATION_ASC, SongSort.DURATION_DESC, SongSort.DURATION_DESC)
-private val SONG_SORT_FILENAME = CompactSongSortSpec(R.string.sort_filename, SongSort.FILENAME_ASC, SongSort.FILENAME_DESC, SongSort.FILENAME_ASC)
-private val SONG_SORT_SAMPLE_RATE = CompactSongSortSpec(R.string.sort_sample_rate_label, SongSort.SAMPLE_RATE_ASC, SongSort.SAMPLE_RATE_DESC, SongSort.SAMPLE_RATE_DESC)
-
-private val ALL_SONG_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_ARTIST,
-    SONG_SORT_ALBUM,
-    SONG_SORT_GENRE,
-    SONG_SORT_YEAR,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DATE_MODIFIED,
-    SONG_SORT_DURATION,
-    SONG_SORT_FILENAME,
-    SONG_SORT_SAMPLE_RATE,
-)
-private val LOCAL_ARTIST_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_ALBUM,
-    SONG_SORT_GENRE,
-    SONG_SORT_YEAR,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DATE_MODIFIED,
-    SONG_SORT_DURATION,
-    SONG_SORT_FILENAME,
-    SONG_SORT_SAMPLE_RATE,
-)
-private val LOCAL_ALBUM_ARTIST_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_ARTIST,
-    SONG_SORT_ALBUM,
-    SONG_SORT_GENRE,
-    SONG_SORT_YEAR,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DATE_MODIFIED,
-    SONG_SORT_DURATION,
-    SONG_SORT_FILENAME,
-    SONG_SORT_SAMPLE_RATE,
-)
-private val LOCAL_ALBUM_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_GENRE,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DATE_MODIFIED,
-    SONG_SORT_DURATION,
-    SONG_SORT_FILENAME,
-    SONG_SORT_SAMPLE_RATE,
-)
-private val LOCAL_PLAYLIST_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_ARTIST,
-    SONG_SORT_ALBUM,
-    SONG_SORT_GENRE,
-    SONG_SORT_YEAR,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DATE_MODIFIED,
-    SONG_SORT_DURATION,
-    SONG_SORT_FILENAME,
-    SONG_SORT_SAMPLE_RATE,
-)
-private val ONLINE_ALBUM_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_DURATION,
-)
-private val ONLINE_PLAYLIST_SORT_SPECS = listOf(
-    SONG_SORT_TITLE,
-    SONG_SORT_ARTIST,
-    SONG_SORT_ALBUM,
-    SONG_SORT_DATE_ADDED,
-    SONG_SORT_DURATION,
-)
-
-private val LOCAL_SORT_SPECS = listOf(
-    CompactLocalSortSpec(R.string.sort_title, LocalMusicSort.TITLE_ASC, LocalMusicSort.TITLE_DESC, LocalMusicSort.TITLE_ASC),
-    CompactLocalSortSpec(R.string.sort_artist, LocalMusicSort.ARTIST_ASC, LocalMusicSort.ARTIST_DESC, LocalMusicSort.ARTIST_ASC),
-    CompactLocalSortSpec(R.string.sort_album, LocalMusicSort.ALBUM_ASC, LocalMusicSort.ALBUM_DESC, LocalMusicSort.ALBUM_ASC),
-    CompactLocalSortSpec(R.string.sort_genre, LocalMusicSort.GENRE_ASC, LocalMusicSort.GENRE_DESC, LocalMusicSort.GENRE_ASC),
-    CompactLocalSortSpec(R.string.sort_year, LocalMusicSort.YEAR_ASC, LocalMusicSort.YEAR_DESC, LocalMusicSort.YEAR_DESC),
-    CompactLocalSortSpec(R.string.sort_date_added_toggle, LocalMusicSort.DATE_ADDED_OLDEST, LocalMusicSort.DATE_ADDED, LocalMusicSort.DATE_ADDED),
-    CompactLocalSortSpec(R.string.sort_date_modified_toggle, LocalMusicSort.DATE_MODIFIED_OLDEST, LocalMusicSort.DATE_MODIFIED, LocalMusicSort.DATE_MODIFIED),
-    CompactLocalSortSpec(R.string.sort_duration, LocalMusicSort.DURATION_ASC, LocalMusicSort.DURATION_DESC, LocalMusicSort.DURATION_DESC),
-    CompactLocalSortSpec(R.string.sort_filename, LocalMusicSort.FILENAME_ASC, LocalMusicSort.FILENAME_DESC, LocalMusicSort.FILENAME_ASC),
-    CompactLocalSortSpec(R.string.sort_sample_rate_label, LocalMusicSort.SAMPLE_RATE_ASC, LocalMusicSort.SAMPLE_RATE_DESC, LocalMusicSort.SAMPLE_RATE_DESC),
-    CompactLocalSortSpec(R.string.sort_track_number, LocalMusicSort.TRACK_NUMBER_ASC, LocalMusicSort.TRACK_NUMBER_DESC, LocalMusicSort.TRACK_NUMBER_ASC),
-    CompactLocalSortSpec(R.string.sort_track_count, LocalMusicSort.TRACK_COUNT_ASC, LocalMusicSort.TRACK_COUNT_DESC, LocalMusicSort.TRACK_COUNT_DESC),
-)
-
-/** Collapses ascending/descending [LocalMusicSort] pairs into one compact row per field. */
-private fun compactLocalSortRows(sorts: List<LocalMusicSort>): List<CompactLocalSortSpec> {
-    if (sorts.isEmpty()) return emptyList()
-    val seen = LinkedHashSet<CompactLocalSortSpec>()
-    for (option in sorts) {
-        val spec = LOCAL_SORT_SPECS.firstOrNull { option == it.asc || option == it.desc }
-        if (spec != null) seen += spec
-    }
-    return seen.toList()
-}
-
-/** One compact toggleable sort row: field label plus an animated up/down arrow when active. */
-@Composable
-private fun FrostedSortRow(
-    label: String,
-    active: Boolean,
-    ascending: Boolean,
-    onClick: () -> Unit,
-) {
-    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (ascending) 180f else 0f,
-        animationSpec = tween(durationMillis = if (reduceAnimation) 0 else 200),
-        label = "sortDirectionArrow",
-    )
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .semantics { selected = active }
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            softWrap = false,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        // Always reserve the arrow slot so activating the widest row never shifts the panel width.
-        Spacer(Modifier.width(16.dp))
-        Icon(
-            Icons.Rounded.ArrowDownward,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .size(20.dp)
-                .alpha(if (active) 1f else 0f)
-                .rotate(arrowRotation),
-        )
-    }
-}
-
-/** One option on a frosted menu: its label, and a tick or [icon] at the end. */
-@Composable
-private fun FrostedMenuRow(
-    label: String,
-    checked: Boolean,
-    onClick: () -> Unit,
-    icon: ImageVector? = null,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        if (checked) {
-            Icon(
-                Icons.Rounded.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        } else if (icon != null) {
-            Spacer(Modifier.width(16.dp))
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
 /**
  * Whether this page id is one of the device folders — `local:downloads`,
  * `local:all` and the rest, the pages with Songs / Artists / Albums tabs.
@@ -5255,15 +4566,15 @@ private object PlayerSheetShape : Shape {
 
 // Numbered from one: an earlier version's Home was zero, and a tab saved by it
 // must not come back as a different one.
-internal const val TAB_LIBRARY = 1
+internal const val TAB_HOME = 1
 internal const val TAB_LOCAL = 2
 internal const val TAB_SEARCH = 3
 
 /** Where the app opens, and where Back ends up before it leaves. */
-internal const val TAB_START = TAB_LIBRARY
+internal const val TAB_START = TAB_HOME
 
 /** The tabs as the bar shows them. */
-private val TAB_ORDER = listOf(TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
+private val TAB_ORDER = listOf(TAB_HOME, TAB_LOCAL, TAB_SEARCH)
 
 /** [saved], or the start tab when it names one that is gone. */
 internal fun tabOrStart(saved: Int): Int = if (saved in TAB_ORDER) saved else TAB_START
@@ -5272,12 +4583,12 @@ private val TabSaver = Saver<Int, Int>(save = { it }, restore = ::tabOrStart)
 
 /** In [TAB_ORDER]. */
 private fun buildBottomTabs(
-    libraryLabel: String,
+    homeLabel: String,
     localMusicLabel: String,
     searchLabel: String,
 ): List<BottomTab> = listOf(
-    BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic),
-    BottomTab(libraryLabel, ShiftIcons.TabLibrary),
+    BottomTab(homeLabel, ShiftIcons.Home),
+    BottomTab(localMusicLabel, ShiftIcons.TabLibrary),
     BottomTab(searchLabel, ShiftIcons.TabSearch),
 )
 
@@ -5600,35 +4911,6 @@ private fun rememberDownloadStarter(
     }
 }
 
-private fun mainContentModifier(
-    artworkScroll: androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
-    reduceDynamicBlur: Boolean,
-    hazeState: dev.chrisbanes.haze.HazeState,
-    glassActive: Boolean,
-    glassSamplesBackdrop: Boolean,
-    appBackdrop: app.shift.player.ui.components.backdrop.backdrops.LayerBackdrop,
-): Modifier = Modifier
-    .clipToBounds()
-    .nestedScroll(artworkScroll)
-    .then(if (reduceDynamicBlur) Modifier else Modifier.hazeSource(hazeState))
-    .then(
-        if (glassActive) {
-            Modifier
-                .then(
-                    if (glassSamplesBackdrop) {
-                        Modifier.layerBackdrop(
-                            backdrop = appBackdrop,
-                            frozen = GLASS_BACKDROP_FROZEN,
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
-        } else {
-            Modifier
-        },
-    )
-
 @Composable
 private fun PageDestinationSlot(
     barsMotion: Boolean,
@@ -5683,10 +4965,6 @@ private fun PageDestinationSlot(
             }
         }
     }
-}
-
-private val GLASS_BACKDROP_FROZEN: () -> Boolean = {
-    GlassMotion.nav.frozen() || GlassMotion.scroll.frozen()
 }
 
 /** The springs a page arrives on: the expressive scheme's, with its slight overshoot. */

@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.icons.SfIcons
 import android.content.Intent
 import android.text.format.DateFormat
@@ -811,13 +812,13 @@ private fun InAParty(
                 .fillMaxWidth()
                 .padding(top = 18.dp, bottom = 14.dp),
         )
-        RowDivider()
+        CardGap()
         SettingsRow(
             icon = SfIcons.ContentCopy,
             title = stringResource(R.string.copy_code),
             onClick = onCopy,
         )
-        RowDivider()
+        CardGap()
         SettingsRow(
             icon = SfIcons.Share,
             title = stringResource(R.string.share),
@@ -852,7 +853,7 @@ private fun InAParty(
                 Text("${state.maxMembers}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                 TextButton(onClick = { onSetCapacity(state.maxMembers + 1) }, enabled = state.maxMembers < 10) { Text("+", color = MaterialTheme.colorScheme.onSurface) }
             }
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Lock,
                 title = stringResource(R.string.listen_together_host_only),
@@ -865,10 +866,10 @@ private fun InAParty(
                 },
                 onClick = { onSetHostOnlyControl(!state.hostOnlyControl) },
             )
-            RowDivider()
+            CardGap()
         }
         state.members.forEachIndexed { index, member ->
-            if (index > 0) RowDivider()
+            if (index > 0) CardGap()
             MemberRow(member = member, isYou = member.memberId == state.you?.memberId, canKick = state.you?.isHost == true && !member.isHost, onKick = { onKick(member.memberId) })
         }
     }

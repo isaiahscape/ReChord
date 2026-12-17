@@ -113,7 +113,6 @@
     <string name="card_views_format">%1$s बार देखा गया</string>
     <string name="clear_search">खोज साफ़ करें</string>
     <string name="downloaded">डाउनलोड किया गया</string>
-    <string name="library">लाइब्रेरी</string>
     <string name="new_playlist">नई प्लेलिस्ट</string>
     <string name="on_device">डिवाइस पर</string>
     <string name="pinned">पिन किया गया</string>
@@ -132,9 +131,9 @@
     <string name="your_listening_experience">आपका सुनने का अनुभव</string>
     <string name="default_replay_holder">Shift श्रोता</string>
     <string name="member_since">सदस्य बने</string>
-    <string name="search_library_empty">आपके लोकल म्यूज़िक फ़ोल्डर के गाने खोजें.</string>
+    <string name="search_library_empty">आपकी लाइब्रेरी के गाने खोजें.</string>
     <string name="search_library_hint">गाने, कलाकार और एल्बम</string>
-    <string name="search_library_no_results">लोकल म्यूज़िक में “%1$s” से मेल खाता कुछ नहीं.</string>
+    <string name="search_library_no_results">लाइब्रेरी में “%1$s” से मेल खाता कुछ नहीं.</string>
     <string name="listen_together_subtitle">एक कोड शेयर करें और एक ही म्यूज़िक, एक साथ सुनें</string>
     <string name="now_playing_layout">प्लेयर का लेआउट</string>
     <string name="layout_default">डिफ़ॉल्ट</string>

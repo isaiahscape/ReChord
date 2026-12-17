@@ -1,5 +1,8 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
+import app.shift.player.ui.components.LIST_CARD_INNER
+import app.shift.player.ui.expressive.LocalJoinedCards
 import app.shift.player.ui.expressive.SoftTextField
 import app.shift.player.ui.icons.SfIcons
 import android.content.Intent
@@ -45,6 +48,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.material3.Text
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -80,7 +88,6 @@ import app.shift.player.data.sources.SourceHealth
 import app.shift.player.data.sources.SourceKind
 import app.shift.player.data.sources.SourceRegistry
 import app.shift.player.ui.components.AddonEditorAlert
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -228,7 +235,6 @@ fun SourcesScreen(
             val waiting = configs.any { it.enabled && it.awaitsLosslessOutput }
             if (waiting && losslessOutput.bluetoothCodecUnknown) {
                 BluetoothCodecPermissionRow()
-                RowDivider()
             }
 
             AddSourceRow(
@@ -236,7 +242,7 @@ fun SourcesScreen(
                 title = stringResource(R.string.add_addon),
                 detail = stringResource(R.string.add_addon_detail),
             )
-            RowDivider()
+            CardGap()
             AddSourceRow(
                 onClick = onImportSources,
                 title = "Import addons in bulk",
@@ -335,7 +341,7 @@ private fun RemoteLibrarySection(
     SettingsGroup(header = title, footer = description) {
         SettingsRow(icon = icon, title = title, subtitle = subtitle, onClick = onEdit)
         if (configured) {
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Dns,
                 title = if (testing) {
@@ -364,7 +370,7 @@ private fun RemoteLibrarySection(
                     }
                 },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.DeleteSweep,
                 title = disconnectTitle,
@@ -410,7 +416,7 @@ private fun ReorderableAddons(
         row(1, addons.first(), null)
         // The same trailing rule the reorderable rows below emit, so the row
         // that follows this block is separated whichever branch drew it.
-        RowDivider()
+        CardGap()
         return
     }
 
@@ -423,7 +429,7 @@ private fun ReorderableAddons(
     /** Which slot of [liveOrder] it began on. */
     var startIndex by remember { mutableIntStateOf(0) }
 
-    // Each row's height — the row plus its trailing hairline, measured off the
+    // Each row's height — the row plus its trailing gap, measured off the
     // wrapper holding both — by addon id. Per row rather than one shared pitch,
     // because a row's status line wraps to as many lines as its message needs,
     // so an addon with an error stands taller than its neighbours. Frozen for
@@ -434,6 +440,10 @@ private fun ReorderableAddons(
 
     /** How far the dragged row's slot has moved since the gesture began: the heights of the rows it has passed. */
     var slotShift by remember { mutableFloatStateOf(0f) }
+
+    val cards = LocalJoinedCards.current
+    SideEffect { cards?.lifted = dragged != null }
+    DisposableEffect(cards) { onDispose { cards?.lifted = false } }
 
     liveOrder.forEachIndexed { index, config ->
         // Keyed on the config's id so this composable — gesture and all —
@@ -447,8 +457,12 @@ private fun ReorderableAddons(
                 modifier = Modifier
                     .fillMaxWidth()
                     .zIndex(if (isDragging) 1f else 0f)
-                    .onSizeChanged { heights[config.id] = it.height.toFloat() }
-                    .graphicsLayer {
+                    .onSizeChanged { heights[config.id] = it.height.toFloat() },
+            ) {
+                // The row alone is carried, with a card of its own under it: the
+                // gap after it belongs to the slot and stays there.
+                Column(
+                    modifier = Modifier.graphicsLayer {
                         // Read in the draw phase, so a drag moves the row
                         // without recomposing the list at all. The row sits
                         // wherever the finger has carried it from where it was
@@ -456,94 +470,102 @@ private fun ReorderableAddons(
                         // its slot — so a swap relocates the slot and shortens
                         // this by exactly as much, and the row does not budge.
                         translationY = if (isDragging) totalDrag - slotShift else 0f
-                    },
-            ) {
-                row(index + 1, config) {
-                    Icon(
-                        imageVector = SfIcons.DragHandle,
-                        contentDescription = stringResource(R.string.drag_to_reorder),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-                        modifier = Modifier
-                            .size(20.dp)
-                            // A constant key on purpose: the row is pinned by
-                            // [key] above, so nothing about a reorder should
-                            // restart this coroutine.
-                            .pointerInput(Unit) {
-                                detectDragGestures(
-                                    onDragStart = {
-                                        dragged = config.id
-                                        totalDrag = 0f
-                                        slotShift = 0f
-                                        startIndex = liveOrder.indexOfFirst { it.id == config.id }
-                                        lockedHeights = heights.toMap()
-                                    },
-                                    onDrag = { change, delta ->
-                                        change.consume()
-                                        val height = { id: String -> lockedHeights[id] ?: 0f }
-                                        var at = liveOrder.indexOfFirst { it.id == config.id }
-                                        if (at < 0 || lockedHeights.isEmpty()) return@detectDragGestures
+                    }.then(
+                        if (isDragging) {
+                            Modifier
+                                .clip(RoundedCornerShape(LIST_CARD_INNER))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        } else {
+                            Modifier
+                        },
+                    ),
+                ) {
+                    row(index + 1, config) {
+                        Icon(
+                            imageVector = SfIcons.DragHandle,
+                            contentDescription = stringResource(R.string.drag_to_reorder),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                            modifier = Modifier
+                                .size(20.dp)
+                                // A constant key on purpose: the row is pinned by
+                                // [key] above, so nothing about a reorder should
+                                // restart this coroutine.
+                                .pointerInput(Unit) {
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            dragged = config.id
+                                            totalDrag = 0f
+                                            slotShift = 0f
+                                            startIndex = liveOrder.indexOfFirst { it.id == config.id }
+                                            lockedHeights = heights.toMap()
+                                        },
+                                        onDrag = { change, delta ->
+                                            change.consume()
+                                            val height = { id: String -> lockedHeights[id] ?: 0f }
+                                            var at = liveOrder.indexOfFirst { it.id == config.id }
+                                            if (at < 0 || lockedHeights.isEmpty()) return@detectDragGestures
 
-                                        // Held past either end the row stops
-                                        // there under the finger, rather than
-                                        // running off the list and having to be
-                                        // dragged all the way back. The ends are
-                                        // the rows above and below the slot it
-                                        // started in, taken from the current
-                                        // order with the swaps undone.
-                                        val others = liveOrder.filterNot { it.id == config.id }
-                                        totalDrag = (totalDrag + delta.y).coerceIn(
-                                            -others.take(startIndex).sumOf { height(it.id).toDouble() }.toFloat(),
-                                            others.drop(startIndex).sumOf { height(it.id).toDouble() }.toFloat(),
-                                        )
+                                            // Held past either end the row stops
+                                            // there under the finger, rather than
+                                            // running off the list and having to be
+                                            // dragged all the way back. The ends are
+                                            // the rows above and below the slot it
+                                            // started in, taken from the current
+                                            // order with the swaps undone.
+                                            val others = liveOrder.filterNot { it.id == config.id }
+                                            totalDrag = (totalDrag + delta.y).coerceIn(
+                                                -others.take(startIndex).sumOf { height(it.id).toDouble() }.toFloat(),
+                                                others.drop(startIndex).sumOf { height(it.id).toDouble() }.toFloat(),
+                                            )
 
-                                        // A loop, not an `if`: one pointer event
-                                        // can cover several rows when the finger
-                                        // is quick, and settling one row per
-                                        // event would leave the list trailing.
-                                        // A swap with a neighbour moves the slot
-                                        // by that neighbour's height, so the
-                                        // threshold is a share of the row being
-                                        // passed, whatever height either row is.
-                                        while (true) {
-                                            val offset = totalDrag - slotShift
-                                            val below = liveOrder.getOrNull(at + 1)?.let { height(it.id) }
-                                            val above = liveOrder.getOrNull(at - 1)?.let { height(it.id) }
-                                            if (below != null && below > 0f && offset > below * SWAP_THRESHOLD) {
-                                                liveOrder = liveOrder.toMutableList()
-                                                    .apply { add(at + 1, removeAt(at)) }
-                                                slotShift += below
-                                                at++
-                                            } else if (above != null && above > 0f && offset < -above * SWAP_THRESHOLD) {
-                                                liveOrder = liveOrder.toMutableList()
-                                                    .apply { add(at - 1, removeAt(at)) }
-                                                slotShift -= above
-                                                at--
-                                            } else {
-                                                break
+                                            // A loop, not an `if`: one pointer event
+                                            // can cover several rows when the finger
+                                            // is quick, and settling one row per
+                                            // event would leave the list trailing.
+                                            // A swap with a neighbour moves the slot
+                                            // by that neighbour's height, so the
+                                            // threshold is a share of the row being
+                                            // passed, whatever height either row is.
+                                            while (true) {
+                                                val offset = totalDrag - slotShift
+                                                val below = liveOrder.getOrNull(at + 1)?.let { height(it.id) }
+                                                val above = liveOrder.getOrNull(at - 1)?.let { height(it.id) }
+                                                if (below != null && below > 0f && offset > below * SWAP_THRESHOLD) {
+                                                    liveOrder = liveOrder.toMutableList()
+                                                        .apply { add(at + 1, removeAt(at)) }
+                                                    slotShift += below
+                                                    at++
+                                                } else if (above != null && above > 0f && offset < -above * SWAP_THRESHOLD) {
+                                                    liveOrder = liveOrder.toMutableList()
+                                                        .apply { add(at - 1, removeAt(at)) }
+                                                    slotShift -= above
+                                                    at--
+                                                } else {
+                                                    break
+                                                }
                                             }
-                                        }
-                                    },
-                                    onDragEnd = {
-                                        dragged = null
-                                        totalDrag = 0f
-                                        slotShift = 0f
-                                        onReorder(liveOrder)
-                                    },
-                                    onDragCancel = {
-                                        dragged = null
-                                        totalDrag = 0f
-                                        slotShift = 0f
-                                        liveOrder = addons
-                                    },
-                                )
-                            },
-                    )
+                                        },
+                                        onDragEnd = {
+                                            dragged = null
+                                            totalDrag = 0f
+                                            slotShift = 0f
+                                            onReorder(liveOrder)
+                                        },
+                                        onDragCancel = {
+                                            dragged = null
+                                            totalDrag = 0f
+                                            slotShift = 0f
+                                            liveOrder = addons
+                                        },
+                                    )
+                                },
+                        )
+                    }
                 }
                 // After the row, not before it, so every wrapper is exactly one
-                // row plus one hairline — the height the drag measures it by.
-                // With the divider leading, the first wrapper was short by a
-                // rule.
-                RowDivider()
+                // row plus one gap — the height the drag measures it by.
+                // With the gap leading, the first wrapper would be short by it.
+                CardGap()
             }
         }
     }
@@ -683,6 +705,7 @@ private fun BluetoothCodecPermissionRow() {
             )
         }
     }
+    CardGap()
 }
 
 @Composable
@@ -726,7 +749,7 @@ private fun SourceRow(
         Icon(
             imageVector = SfIcons.Extension,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onBackground,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(ICON_SIZE)
                 .alpha(if (dimmed) 0.4f else 1f),
@@ -888,7 +911,6 @@ private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
  */
 @Composable
 internal fun SourceEditorAlert(
-    hazeState: HazeState,
     config: SourceConfig,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
@@ -975,7 +997,6 @@ internal fun SourceEditorAlert(
     }
 
     AddonEditorAlert(
-        hazeState = hazeState,
         title = if (isNew) {
             stringResource(R.string.add_addon)
         } else {
