@@ -1210,7 +1210,6 @@ fun DetailScreen(
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
@@ -1233,14 +1232,13 @@ fun DetailScreen(
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
                     )
                 } else {
                     item { MessageState(state.message) }
-                    if (isLocalHub) downloadsRowItem(folder?.onOpenDownloads)
+                    if (isLocalHub) downloadsRowItem(folder)
                 }
                 is UiState.Success -> if (isLocalHub && folder != null && folderState != null) {
                     localMusicHubItems(
@@ -1255,7 +1253,6 @@ fun DetailScreen(
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
                         availableWidth = safeWidth,
-                        onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,

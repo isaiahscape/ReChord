@@ -145,7 +145,6 @@ internal fun LazyListScope.localMusicHubItems(
     isPlaying: Boolean,
     hiddenCategories: Set<String> = emptySet(),
     availableWidth: Dp = 360.dp,
-    onOpenCategory: (LocalFolderTab, String) -> Unit,
     onSongClick: (List<Song>, Int) -> Unit,
     onSongLongPress: (Song) -> Unit,
     onSongSwipe: (Song) -> Unit,
@@ -159,7 +158,7 @@ internal fun LazyListScope.localMusicHubItems(
             )
         }
         // Add-on songs may be saved long before the phone's own files are scanned.
-        downloadsRowItem(folder.onOpenDownloads)
+        downloadsRowItem(folder)
         return
     }
 
@@ -293,7 +292,7 @@ internal fun LazyListScope.localMusicHubItems(
     item(key = "hub-categories") {
         val categories = ALL_LOCAL_HUB_CATEGORIES.filter { it.tab.name !in hiddenCategories }
             .ifEmpty { ALL_LOCAL_HUB_CATEGORIES.filter { it.tab == LocalFolderTab.SONGS } }
-        val rows = hubRows(categories, hasDownloads = folder.onOpenDownloads != null)
+        val rows = hubRows(categories, hasDownloads = folder.onOpenCategory != null)
         val columns = if (availableWidth >= TWO_COLUMNS_FROM) 2 else 1
         Column(
             modifier = Modifier
@@ -319,9 +318,7 @@ internal fun LazyListScope.localMusicHubItems(
                                 outer = LIST_CARD_OUTER,
                                 inner = LIST_CARD_INNER,
                             ),
-                            onClick = {
-                                if (category != null) onOpenCategory(category.tab, title) else folder.onOpenDownloads?.invoke()
-                            },
+                            onClick = { folder.onOpenCategory?.invoke(category?.tab, title) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -350,14 +347,15 @@ private val LEADING_TABS = setOf(
 )
 
 /** Downloads on its own, where Library has no list to put it in. */
-internal fun LazyListScope.downloadsRowItem(onOpen: (() -> Unit)?) {
-    if (onOpen == null) return
+internal fun LazyListScope.downloadsRowItem(folder: LocalFolder?) {
+    val onOpen = folder?.onOpenCategory ?: return
     item(key = "hub-downloads") {
+        val title = stringResource(R.string.downloads)
         HubCategoryRow(
             icon = Icons.Rounded.Download,
-            title = stringResource(R.string.downloads),
+            title = title,
             corners = Corners(LIST_CARD_OUTER),
-            onClick = onOpen,
+            onClick = { onOpen(null, title) },
             modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 12.dp).fillMaxWidth(),
         )
     }

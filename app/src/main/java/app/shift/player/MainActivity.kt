@@ -2228,8 +2228,10 @@ private fun ShiftApp(
                                     collections = downloadCollections,
                                     selectable = isDownloads || isCache || isDevice,
                                     onOpenGroup = viewModel::openLocalGroup,
-                                    onOpenCategory = if (isDeviceHub) viewModel::openLocalCategory else null,
-                                    onOpenDownloads = if (isDeviceHub) ({ onLibraryItemClick(downloadsItem(context)) }) else null,
+                                    onOpenCategory = if (isDeviceHub) ({ tab, title ->
+                                        if (tab != null) viewModel.openLocalCategory(tab, title)
+                                        else onLibraryItemClick(downloadsItem(context))
+                                    }) else null,
                                     onGroupLongPress = { group ->
                                         openBrowseMenu(
                                             BrowseTarget(

@@ -153,10 +153,12 @@ class LocalFolder(
      */
     val selectable: Boolean = false,
     val onOpenGroup: (LocalGroup) -> Unit,
-    /** Opens a Walkman Hub category (`local:cat:<TAB>`) from the Local Music Hub (`local:all`). */
-    val onOpenCategory: ((LocalFolderTab, String) -> Unit)? = null,
-    /** Library only: the Downloads folder, a row among the categories. */
-    val onOpenDownloads: (() -> Unit)? = null,
+    /**
+     * Library only: opens the page of a category (`local:cat:<TAB>`), or Downloads
+     * for no tab. One callback for both, as the call that builds this is near the
+     * register ceiling.
+     */
+    val onOpenCategory: ((LocalFolderTab?, String) -> Unit)? = null,
     /** An album or artist held — its menu, with the rows it covers in hand. */
     val onGroupLongPress: (LocalGroup) -> Unit,
     val onDelete: ((List<Song>) -> Unit)? = null,
