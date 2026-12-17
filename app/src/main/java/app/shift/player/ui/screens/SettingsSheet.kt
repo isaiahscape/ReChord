@@ -3687,7 +3687,7 @@ private fun SettingsColophon(version: String, onOpenCredits: () -> Unit) {
 private fun CreditsSearchGroup(search: SettingsSearch, onOpenSection: (SettingsCategory) -> Unit) {
     SearchableSettingsGroup(search) {
         val creditsTitle = stringResource(R.string.credits)
-        row(creditsTitle, "license", "gpl", "open source", "notice", "attribution", "bitchord", "rechord", "mochy", "auris") {
+        row(creditsTitle, "license", "gpl", "open source", "notice", "attribution", "bitchord", "rechord", "mochy", "auris", "cider") {
             SettingsRow(
                 icon = SfIcons.Groups,
                 title = creditsTitle,

@@ -66,6 +66,12 @@ private val INSPIRATION_CREDITS = listOf(
         url = "https://github.com/moss-apps/Flick",
     ),
     CreditEntry(
+        title = "Cider",
+        license = null,
+        description = "By the Cider Collective. UI design inspiration for the player bar and queue. Shift uses no Cider code or assets.",
+        url = "https://cider.sh",
+    ),
+    CreditEntry(
         title = "Auris",
         license = "GPL-3.0",
         description = "By @OreoMuncher45. Behavioral inspiration and adapted utilities for the Audio Fidelity UI & score, skeleton loading, and startup optimization.",

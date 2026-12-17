@@ -546,7 +546,7 @@ fun TvAboutDialog(onDismiss: () -> Unit) {
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Free software under GNU GPL-3.0 (no warranty). Credits: Mochy Music, Auris. Not affiliated with YouTube or Google.",
+                    text = "Free software under GNU GPL-3.0 (no warranty). Credits: Mochy Music, Auris, Cider. Not affiliated with YouTube or Google.",
                     style = TvType.Caption,
                     color = TvGlass.TextTertiary,
                     textAlign = TextAlign.Center,
