@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      replace_assets:
+        description: Replace the APKs and packages of the existing release for this version with this build
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -180,6 +185,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          REPLACE_ASSETS: ${{ inputs.replace_assets }}
         run: |
           set -euo pipefail
           notes="docs/releases/$SHIFT_TAG.md"
@@ -195,11 +201,19 @@ jobs:
               "$SHIFT_TAG" "$GITHUB_REPOSITORY" "$SHIFT_TAG" "$GITHUB_REPOSITORY" "$SHIFT_TAG" >> "$release_notes"
           fi
           if gh release view "$SHIFT_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # A previously published build is immutable, but its release notes
-            # can be clarified without changing the APKs or tag.
+            # A push leaves a published build's APKs and tag alone and only
+            # refreshes its notes; a manual run with replace_assets swaps the files.
             gh release edit "$SHIFT_TAG" --repo "$GITHUB_REPOSITORY" \
               --title "$SHIFT_RELEASE_TITLE" --notes-file "$release_notes"
-            echo "Updated existing release notes; APK assets unchanged."
+            if [ "${REPLACE_ASSETS:-false}" = "true" ]; then
+              # Run by hand with replace_assets: same file names, so each one
+              # is overwritten in place and SHA256SUMS.txt stays matched.
+              gh release upload "$SHIFT_TAG" release-assets/* \
+                --repo "$GITHUB_REPOSITORY" --clobber
+              echo "Replaced the release's APKs and packages with this build."
+            else
+              echo "Updated existing release notes; APK assets unchanged."
+            fi
             exit 0
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$SHIFT_TAG" >/dev/null 2>&1; then
