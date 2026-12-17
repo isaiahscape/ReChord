@@ -38,29 +38,9 @@
         <item quantity="one">%1$d गाना</item>
         <item quantity="other">%1$d गाने</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d कलाकार</item>
-        <item quantity="other">%1$d कलाकार</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d एल्बम</item>
-        <item quantity="other">%1$d एल्बम</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d फ़ोल्डर</item>
-        <item quantity="other">%1$d फ़ोल्डर</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d प्लेलिस्ट</item>
         <item quantity="other">%1$d प्लेलिस्ट</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d शैली</item>
-        <item quantity="other">%1$d शैलियाँ</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d वर्ष</item>
-        <item quantity="other">%1$d वर्ष</item>
     </plurals>
     <string name="songs">गाने</string>
     <string name="artists">कलाकार</string>
@@ -1535,7 +1515,7 @@
     <string name="import_playlist_empty">%1$s में कोई मेल खाने वाला स्थानीय ट्रैक नहीं मिला</string>
     <string name="import_playlist_failed">प्लेलिस्ट फ़ाइल नहीं पढ़ी जा सकी</string>
     <string name="local_music_layout">लाइब्रेरी लेआउट</string>
-    <string name="local_music_layout_subtitle">श्रेणी मेनू ग्रिड या क्लासिक क्षैतिज टैब में से चुनें</string>
+    <string name="local_music_layout_subtitle">श्रेणी सूची या क्लासिक क्षैतिज टैब में से चुनें</string>
     <string name="local_music_layout_hub">मेनू</string>
     <string name="local_music_layout_tabs">टैब</string>
     <string name="local_customize_categories">श्रेणियां कस्टमाइज़ करें</string>
@@ -1653,7 +1633,6 @@
     <string name="greeting_morning">सुप्रभात</string>
     <string name="greeting_afternoon">शुभ दोपहर</string>
     <string name="greeting_evening">शुभ संध्या</string>
-    <string name="open_player">प्लेयर खोलें</string>
     <string name="home_usb_dac">बिट-परफ़ेक्ट आउटपुट (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d पसंदीदा गाना</item>

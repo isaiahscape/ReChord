@@ -2,12 +2,14 @@ package app.shift.player.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.CalendarToday
@@ -45,8 +48,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +60,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,38 +71,20 @@ import app.shift.player.data.LocalGroup
 import app.shift.player.data.LocalGroups
 import app.shift.player.data.matchesSearch
 import app.shift.player.data.LocalLibraryIndex
-import app.shift.player.data.LocalPlayHistory
-import app.shift.player.data.RECENT_LIMIT
 import app.shift.player.data.model.Song
 import app.shift.player.data.model.artworkAt
 import app.shift.player.data.model.playingRowMatcher
-import app.shift.player.data.settings.AppSettings
-import app.shift.player.ui.expressive.ExpressiveTile
+import app.shift.player.ui.expressive.Corners
 import app.shift.player.ui.expressive.GroupGap
-import app.shift.player.ui.expressive.TileTone
+import app.shift.player.ui.expressive.GroupOuter
 import app.shift.player.ui.expressive.gridCorners
+import app.shift.player.ui.expressive.pressShape
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.components.thumbnailBorder
 import androidx.compose.runtime.getValue
 import app.shift.player.ui.theme.ArtworkPalette
-
-@Immutable
-internal data class LocalHubCounts(
-    val songs: Int = 0,
-    val hiRes: Int = 0,
-    val albums: Int = 0,
-    val artists: Int = 0,
-    val albumArtists: Int = 0,
-    val genres: Int = 0,
-    val years: Int = 0,
-    val folders: Int = 0,
-    val playlists: Int = 0,
-    val recentlyAdded: Int = 0,
-    val recentlyPlayed: Int = 0,
-    val mostPlayed: Int = 0,
-)
 
 internal data class LocalHubSearchResult(
     val artists: List<LocalGroup> = emptyList(),
@@ -137,71 +123,15 @@ internal fun computeLocalHubSearch(
     )
 }
 
-internal fun computeStaticHubCounts(
-    songs: List<Song>,
-    playlistsCount: Int,
-): LocalHubCounts {
-    var hiRes = 0
-    val artists = HashSet<String>(minOf(songs.size, 256))
-    val genres = HashSet<String>(64)
-    val years = HashSet<Int>(64)
-    var hasUnknownGenre = false
-    var hasUnknownYear = false
-    for (s in songs) {
-        if (s.sourceHiRes) hiRes++
-        if (s.artist.isNotBlank()) artists += s.artist
-        val g = s.localGenre?.trim()?.takeIf { it.isNotEmpty() }
-        if (g != null) genres += g.lowercase(java.util.Locale.ROOT) else hasUnknownGenre = true
-        val y = s.localYear?.takeIf { it > 0 }
-        if (y != null) years += y else hasUnknownYear = true
-    }
-    val (albumsCount, albumArtistsCount) = LocalGroups.hubAlbumCountsOf(songs)
-    return LocalHubCounts(
-        songs = songs.size,
-        hiRes = hiRes,
-        albums = albumsCount,
-        artists = artists.size,
-        albumArtists = albumArtistsCount,
-        genres = genres.size + if (hasUnknownGenre) 1 else 0,
-        years = years.size + if (hasUnknownYear) 1 else 0,
-        folders = LocalGroups.folderRootsOf("local:all", songs).size,
-        playlists = playlistsCount,
-        recentlyAdded = minOf(songs.size, RECENT_LIMIT),
-    )
-}
-
-internal fun LocalHubCounts.withPlayHistory(
-    songs: List<Song>,
-    recentKeys: List<String>,
-    playCounts: Map<String, Int>,
-): LocalHubCounts = copy(
-    recentlyPlayed = LocalPlayHistory.resolveRecentlyPlayed(songs, recentKeys, RECENT_LIMIT).size,
-    mostPlayed = LocalPlayHistory.resolveMostPlayed(songs, playCounts, recentKeys, RECENT_LIMIT).size,
-)
-
-internal fun computeLocalHubCounts(
-    songs: List<Song>,
-    playlistsCount: Int,
-    recentKeys: List<String>,
-    playCounts: Map<String, Int>,
-): LocalHubCounts = computeStaticHubCounts(songs, playlistsCount).withPlayHistory(songs, recentKeys, playCounts)
-
-private data class HubTileSpec(
-    val tab: LocalFolderTab,
-    val icon: ImageVector,
-    val subtitle: @Composable () -> String,
-)
-
 /**
- * Sony Walkman-inspired 2-column category tile grid for Local Music (`local:all`),
- * adapting to 3 columns on landscape/medium screens and 4 columns on wide tablets.
- * When [searching] is true and [query] is non-blank, renders live grouped search
- * results across local Artists, Albums, and Songs.
+ * Library's front page (`local:all`): its categories as one joined list, in two
+ * columns where there is room. When [searching] is true and [query] is
+ * non-blank, renders live grouped search results across local Artists, Albums,
+ * and Songs instead.
  */
 internal fun LazyListScope.localMusicHubItems(
     folder: LocalFolder,
     allSongs: List<Song>,
-    counts: LocalHubCounts,
     query: String,
     searching: Boolean,
     searchResult: LocalHubSearchResult,
@@ -210,7 +140,6 @@ internal fun LazyListScope.localMusicHubItems(
     currentSong: Song?,
     isPlaying: Boolean,
     hiddenCategories: Set<String> = emptySet(),
-    compactHeight: Boolean = false,
     availableWidth: Dp = 360.dp,
     onOpenCategory: (LocalFolderTab, String) -> Unit,
     onSongClick: (List<Song>, Int) -> Unit,
@@ -350,91 +279,88 @@ internal fun LazyListScope.localMusicHubItems(
         return
     }
 
-    item(key = "hub-tile-grid") {
-        val allTiles = listOf(
-            HubTileSpec(LocalFolderTab.SONGS, Icons.Rounded.MusicNote) {
-                pluralStringResource(R.plurals.song_count_plural, counts.songs, counts.songs)
-            },
-            HubTileSpec(LocalFolderTab.HI_RES, Icons.Rounded.GraphicEq) {
-                pluralStringResource(R.plurals.song_count_plural, counts.hiRes, counts.hiRes)
-            },
-            HubTileSpec(LocalFolderTab.ALBUMS, Icons.Rounded.Album) {
-                pluralStringResource(R.plurals.album_count, counts.albums, counts.albums)
-            },
-            HubTileSpec(LocalFolderTab.ARTISTS, Icons.Rounded.Person) {
-                pluralStringResource(R.plurals.artist_count, counts.artists, counts.artists)
-            },
-            HubTileSpec(LocalFolderTab.ALBUM_ARTISTS, Icons.Rounded.RecentActors) {
-                pluralStringResource(R.plurals.artist_count, counts.albumArtists, counts.albumArtists)
-            },
-            HubTileSpec(LocalFolderTab.GENRES, Icons.Rounded.Category) {
-                pluralStringResource(R.plurals.genre_count_plural, counts.genres, counts.genres)
-            },
-            HubTileSpec(LocalFolderTab.YEARS, Icons.Rounded.CalendarToday) {
-                pluralStringResource(R.plurals.year_count_plural, counts.years, counts.years)
-            },
-            HubTileSpec(LocalFolderTab.FOLDERS, Icons.Rounded.Folder) {
-                pluralStringResource(R.plurals.folder_count_plural, counts.folders, counts.folders)
-            },
-            HubTileSpec(LocalFolderTab.PLAYLISTS, Icons.AutoMirrored.Rounded.QueueMusic) {
-                pluralStringResource(R.plurals.playlist_count_plural, counts.playlists, counts.playlists)
-            },
-            HubTileSpec(LocalFolderTab.RECENTLY_ADDED, Icons.Rounded.NewReleases) {
-                pluralStringResource(R.plurals.song_count_plural, counts.recentlyAdded, counts.recentlyAdded)
-            },
-            HubTileSpec(LocalFolderTab.RECENTLY_PLAYED, Icons.Rounded.History) {
-                pluralStringResource(R.plurals.song_count_plural, counts.recentlyPlayed, counts.recentlyPlayed)
-            },
-            HubTileSpec(LocalFolderTab.MOST_PLAYED, Icons.Rounded.TrendingUp) {
-                pluralStringResource(R.plurals.song_count_plural, counts.mostPlayed, counts.mostPlayed)
-            },
-        )
-        val tiles = allTiles.filter { it.tab.name !in hiddenCategories }.ifEmpty { listOf(allTiles.first()) }
-        val innerWidth = (availableWidth - PAGE_GUTTER * 2).coerceAtLeast(240.dp)
-        val cols = when {
-            innerWidth >= 840.dp -> 4
-            innerWidth >= 560.dp -> 3
-            else -> 2
-        }
-        val tightPadding = compactHeight || innerWidth < 360.dp
-        val rows = tiles.chunked(cols)
+    item(key = "hub-categories") {
+        val categories = ALL_LOCAL_HUB_CATEGORIES.filter { it.tab.name !in hiddenCategories }
+            .ifEmpty { ALL_LOCAL_HUB_CATEGORIES.filter { it.tab == LocalFolderTab.SONGS } }
+        val columns = if (availableWidth >= TWO_COLUMNS_FROM) 2 else 1
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
-            rows.forEachIndexed { rowIndex, row ->
+            categories.chunked(columns).forEachIndexed { rowIndex, row ->
+                // As tall as the taller of two, where one name takes a second line.
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(GroupGap),
                 ) {
-                    row.forEachIndexed { column, tile ->
-                        val index = rowIndex * cols + column
-                        val title = tile.tab.label()
-                        ExpressiveTile(
-                            icon = tile.icon,
+                    row.forEachIndexed { column, category ->
+                        val title = category.tab.label()
+                        HubCategoryRow(
+                            icon = category.icon,
                             title = title,
-                            subtitle = tile.subtitle(),
-                            corners = gridCorners(index, tiles.size, cols),
-                            // The first leads; the rest take turns, so the page is a set and not a wall.
-                            tone = when {
-                                index == 0 -> TileTone.PRIMARY
-                                index % 3 == 1 -> TileTone.SECONDARY
-                                index % 3 == 2 -> TileTone.TERTIARY
-                                else -> TileTone.PLAIN
-                            },
-                            compact = tightPadding,
-                            onClick = { onOpenCategory(tile.tab, title) },
-                            modifier = Modifier.weight(1f),
+                            corners = gridCorners(rowIndex * columns + column, categories.size, columns),
+                            onClick = { onOpenCategory(category.tab, title) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
-                    repeat(cols - row.size) {
-                        Spacer(Modifier.weight(1f))
-                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
+    }
+}
+
+/** From this width on the categories stand in two columns. */
+private val TWO_COLUMNS_FROM = 600.dp
+
+/** One category: its glyph, its name and the way in, as one piece of the list. */
+@Composable
+private fun HubCategoryRow(
+    icon: ImageVector,
+    title: String,
+    corners: Corners,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .clip(pressShape(interaction, corners, pressed = GroupOuter))
+            .background(scheme.surfaceContainerHigh)
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = scheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = scheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = scheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
@@ -570,16 +496,17 @@ internal data class CustomizableHubCategory(
     val icon: ImageVector,
 )
 
+/** Every category there is, in the order Library lists them. */
 internal val ALL_LOCAL_HUB_CATEGORIES = listOf(
+    CustomizableHubCategory(LocalFolderTab.PLAYLISTS, Icons.AutoMirrored.Rounded.QueueMusic),
+    CustomizableHubCategory(LocalFolderTab.ARTISTS, Icons.Rounded.Person),
+    CustomizableHubCategory(LocalFolderTab.ALBUMS, Icons.Rounded.Album),
     CustomizableHubCategory(LocalFolderTab.SONGS, Icons.Rounded.MusicNote),
     CustomizableHubCategory(LocalFolderTab.HI_RES, Icons.Rounded.GraphicEq),
-    CustomizableHubCategory(LocalFolderTab.ALBUMS, Icons.Rounded.Album),
-    CustomizableHubCategory(LocalFolderTab.ARTISTS, Icons.Rounded.Person),
     CustomizableHubCategory(LocalFolderTab.ALBUM_ARTISTS, Icons.Rounded.RecentActors),
     CustomizableHubCategory(LocalFolderTab.GENRES, Icons.Rounded.Category),
     CustomizableHubCategory(LocalFolderTab.YEARS, Icons.Rounded.CalendarToday),
     CustomizableHubCategory(LocalFolderTab.FOLDERS, Icons.Rounded.Folder),
-    CustomizableHubCategory(LocalFolderTab.PLAYLISTS, Icons.AutoMirrored.Rounded.QueueMusic),
     CustomizableHubCategory(LocalFolderTab.RECENTLY_ADDED, Icons.Rounded.NewReleases),
     CustomizableHubCategory(LocalFolderTab.RECENTLY_PLAYED, Icons.Rounded.History),
     CustomizableHubCategory(LocalFolderTab.MOST_PLAYED, Icons.Rounded.TrendingUp),
@@ -587,7 +514,7 @@ internal val ALL_LOCAL_HUB_CATEGORIES = listOf(
 
 /**
  * Scrollable dialog for hiding/showing any of the 12 Local Music categories in both the
- * 2-column Hub menu and the classic horizontal Tabs layout (always keeps at least 1 visible).
+ * menu list and the classic horizontal Tabs layout (always keeps at least 1 visible).
  */
 @Composable
 fun LocalHubCustomizeDialog(

@@ -39,23 +39,8 @@
     <plurals name="track_count_plural">
         <item quantity="other">%1$d แทร็ก</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d ศิลปิน</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d อัลบั้ม</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d โฟลเดอร์</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d เพลย์ลิสต์</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d แนวเพลง</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d ปี</item>
     </plurals>
     <string name="songs">เพลง</string>
     <string name="artists">ศิลปิน</string>
@@ -1509,7 +1494,7 @@
     <string name="import_playlist_empty">ไม่พบเพลงในเครื่องที่ตรงกันใน %1$s</string>
     <string name="import_playlist_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้</string>
     <string name="local_music_layout">เลย์เอาต์คลังเพลง</string>
-    <string name="local_music_layout_subtitle">เลือกระหว่างกริดเมนูหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
+    <string name="local_music_layout_subtitle">เลือกระหว่างรายการหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
     <string name="local_music_layout_hub">เมนู</string>
     <string name="local_music_layout_tabs">แท็บ</string>
     <string name="local_customize_categories">ปรับแต่งหมวดหมู่</string>
@@ -1627,7 +1612,6 @@
     <string name="greeting_morning">สวัสดีตอนเช้า</string>
     <string name="greeting_afternoon">สวัสดีตอนบ่าย</string>
     <string name="greeting_evening">สวัสดีตอนเย็น</string>
-    <string name="open_player">เปิดเครื่องเล่น</string>
     <string name="home_usb_dac">เอาต์พุต Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="other">เพลงที่ถูกใจ %1$d เพลง</item>

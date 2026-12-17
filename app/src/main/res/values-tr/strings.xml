@@ -42,29 +42,9 @@
         <item quantity="one">%1$d parça</item>
         <item quantity="other">%1$d parça</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d sanatçı</item>
-        <item quantity="other">%1$d sanatçı</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d albüm</item>
-        <item quantity="other">%1$d albüm</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d klasör</item>
-        <item quantity="other">%1$d klasör</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d çalma listesi</item>
         <item quantity="other">%1$d çalma listesi</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d tür</item>
-        <item quantity="other">%1$d tür</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d yıl</item>
-        <item quantity="other">%1$d yıl</item>
     </plurals>
     <string name="songs">Şarkılar</string>
     <string name="artists">Sanatçılar</string>
@@ -1492,7 +1472,7 @@
     <string name="import_playlist_empty">%1$s içinde eşleşen yerel parça bulunamadı</string>
     <string name="import_playlist_failed">Çalma listesi dosyası okunamadı</string>
     <string name="local_music_layout">Kitaplık düzeni</string>
-    <string name="local_music_layout_subtitle">Kategori menü ızgarası veya klasik yatay sekmeler arasında seçim yapın</string>
+    <string name="local_music_layout_subtitle">Kategori listesi veya klasik yatay sekmeler arasında seçim yapın</string>
     <string name="local_music_layout_hub">Menü</string>
     <string name="local_music_layout_tabs">Sekmeler</string>
     <string name="local_customize_categories">Kategorileri özelleştir</string>
@@ -1610,7 +1590,6 @@
     <string name="greeting_morning">Günaydın</string>
     <string name="greeting_afternoon">İyi günler</string>
     <string name="greeting_evening">İyi akşamlar</string>
-    <string name="open_player">Oynatıcıyı aç</string>
     <string name="home_usb_dac">Bit-Perfect çıkış (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d beğenilen şarkı</item>

@@ -39,29 +39,9 @@
         <item quantity="one">%1$d chanson</item>
         <item quantity="other">%1$d chansons</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artiste</item>
-        <item quantity="other">%1$d artistes</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d dossier</item>
-        <item quantity="other">%1$d dossiers</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d année</item>
-        <item quantity="other">%1$d années</item>
     </plurals>
     <string name="songs">Chansons</string>
     <string name="artists">Artistes</string>
@@ -1536,7 +1516,7 @@
     <string name="import_playlist_empty">Aucun titre local correspondant trouvé dans %1$s</string>
     <string name="import_playlist_failed">Impossible de lire le fichier de playlist</string>
     <string name="local_music_layout">Disposition de la Bibliothèque</string>
-    <string name="local_music_layout_subtitle">Choisissez entre la grille de catégories ou les onglets horizontaux classiques</string>
+    <string name="local_music_layout_subtitle">Choisissez entre la liste des catégories ou les onglets horizontaux classiques</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Onglets</string>
     <string name="local_customize_categories">Personnaliser les catégories</string>
@@ -1654,7 +1634,6 @@
     <string name="greeting_morning">Bonjour</string>
     <string name="greeting_afternoon">Bon après-midi</string>
     <string name="greeting_evening">Bonsoir</string>
-    <string name="open_player">Ouvrir le lecteur</string>
     <string name="home_usb_dac">Sortie Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d chanson aimée</item>

@@ -40,23 +40,8 @@
     <plurals name="track_count_plural">
         <item quantity="other">%1$d bản nhạc</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d nghệ sĩ</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d thư mục</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d danh sách phát</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d thể loại</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d năm</item>
     </plurals>
     <string name="songs">Bài hát</string>
     <string name="artists">Nghệ sĩ</string>
@@ -1443,7 +1428,7 @@
     <string name="import_playlist_empty">Không tìm thấy bài hát cục bộ phù hợp trong %1$s</string>
     <string name="import_playlist_failed">Không thể đọc tệp danh sách phát</string>
     <string name="local_music_layout">Bố cục Thư viện</string>
-    <string name="local_music_layout_subtitle">Chọn giữa lưới menu danh mục hoặc các tab ngang cổ điển</string>
+    <string name="local_music_layout_subtitle">Chọn giữa danh sách danh mục hoặc các tab ngang cổ điển</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Tùy chỉnh danh mục</string>
@@ -1561,7 +1546,6 @@
     <string name="greeting_morning">Chào buổi sáng</string>
     <string name="greeting_afternoon">Chào buổi chiều</string>
     <string name="greeting_evening">Chào buổi tối</string>
-    <string name="open_player">Mở trình phát</string>
     <string name="home_usb_dac">Đầu ra Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="other">%1$d bài hát đã thích</item>

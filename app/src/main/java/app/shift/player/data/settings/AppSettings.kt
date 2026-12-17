@@ -240,7 +240,7 @@ enum class LibraryScrollStyle {
     SCROLL_BAR,
 }
 
-/** Whether Local Music's root view shows the 2-column category menu or classic horizontal tab pills. */
+/** Whether Local Music's root view shows the category list or classic horizontal tab pills. */
 enum class LocalMusicLayout {
     HUB,
     TABS,

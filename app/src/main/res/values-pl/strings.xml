@@ -41,37 +41,11 @@
         <item quantity="one">%1$d piosenka</item>
         <item quantity="other">%1$d piosenki</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artysta</item>
-        <item quantity="other">%1$d artystów</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albumów</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="few">%1$d foldery</item>
-        <item quantity="many">%1$d folderów</item>
-        <item quantity="other">%1$d folderu</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlista</item>
         <item quantity="few">%1$d playlisty</item>
         <item quantity="many">%1$d playlist</item>
         <item quantity="other">%1$d playlisty</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d gatunek</item>
-        <item quantity="few">%1$d gatunki</item>
-        <item quantity="many">%1$d gatunków</item>
-        <item quantity="other">%1$d gatunku</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d rok</item>
-        <item quantity="few">%1$d lata</item>
-        <item quantity="many">%1$d lat</item>
-        <item quantity="other">%1$d roku</item>
     </plurals>
     <string name="songs">Piosenki</string>
     <string name="artists">Artyści</string>
@@ -1588,7 +1562,7 @@
     <string name="import_playlist_empty">Nie znaleziono pasujących lokalnych utworów w %1$s</string>
     <string name="import_playlist_failed">Nie można odczytać pliku playlisty</string>
     <string name="local_music_layout">Układ Biblioteki</string>
-    <string name="local_music_layout_subtitle">Wybierz siatkę menu kategorii lub klasyczne poziome karty</string>
+    <string name="local_music_layout_subtitle">Wybierz listę kategorii lub klasyczne poziome karty</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Karty</string>
     <string name="local_customize_categories">Dostosuj kategorie</string>
@@ -1706,7 +1680,6 @@
     <string name="greeting_morning">Dzień dobry</string>
     <string name="greeting_afternoon">Dzień dobry</string>
     <string name="greeting_evening">Dobry wieczór</string>
-    <string name="open_player">Otwórz odtwarzacz</string>
     <string name="home_usb_dac">Wyjście Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d polubiony utwór</item>

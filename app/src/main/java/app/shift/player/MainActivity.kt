@@ -2563,11 +2563,7 @@ private fun ShiftApp(
                                 title = homeGreeting(),
                                 dashboard = {
                                     HomeDashboard(
-                                        player = player,
                                         viewModel = viewModel,
-                                        onOpenPlayer = {
-                                            if (reducePlayerMotion) showNowPlaying = true else playerSheetMotion.open()
-                                        },
                                         onOpenLibrary = { selectedTab = TAB_LOCAL },
                                     )
                                 },
@@ -4768,7 +4764,7 @@ private fun FrostedFolderMenu(
                 label = stringResource(if (isHubLayout) R.string.local_switch_to_tabs else R.string.local_switch_to_hub),
                 checked = false,
                 onClick = toggleLayout,
-                icon = if (isHubLayout) ShiftIcons.ListView else ShiftIcons.GridView,
+                icon = if (isHubLayout) ShiftIcons.GridView else ShiftIcons.ListView,
             )
         }
         onToggleViewType?.let { toggleView ->

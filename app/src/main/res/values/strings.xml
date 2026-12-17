@@ -60,29 +60,9 @@
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artists</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albums</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="other">%1$d folders</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d genre</item>
-        <item quantity="other">%1$d genres</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d year</item>
-        <item quantity="other">%1$d years</item>
     </plurals>
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
@@ -1388,7 +1368,7 @@
     <string name="import_playlist_empty">No matching local tracks found in %1$s</string>
     <string name="import_playlist_failed">Could not read playlist file</string>
     <string name="local_music_layout">Library layout</string>
-    <string name="local_music_layout_subtitle">Choose between the category menu grid or classic horizontal tabs</string>
+    <string name="local_music_layout_subtitle">Choose between the category list or classic horizontal tabs</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tabs</string>
     <string name="local_customize_categories">Customize categories</string>
@@ -1498,7 +1478,6 @@
     <string name="greeting_morning">Good morning</string>
     <string name="greeting_afternoon">Good afternoon</string>
     <string name="greeting_evening">Good evening</string>
-    <string name="open_player">Open player</string>
     <string name="home_usb_dac">Bit-perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d liked song</item>

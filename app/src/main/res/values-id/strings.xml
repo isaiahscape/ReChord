@@ -36,23 +36,8 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d lagu</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d artis</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d folder</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d playlist</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d genre</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d tahun</item>
     </plurals>
     <string name="songs">Lagu</string>
     <string name="artists">Artis</string>
@@ -1503,7 +1488,7 @@
     <string name="import_playlist_empty">Tidak ada lagu lokal yang cocok di %1$s</string>
     <string name="import_playlist_failed">Tidak dapat membaca file playlist</string>
     <string name="local_music_layout">Tata letak Perpustakaan</string>
-    <string name="local_music_layout_subtitle">Pilih antara menu kategori atau tab horizontal klasik</string>
+    <string name="local_music_layout_subtitle">Pilih antara daftar kategori atau tab horizontal klasik</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Sesuaikan kategori</string>
@@ -1621,7 +1606,6 @@
     <string name="greeting_morning">Selamat pagi</string>
     <string name="greeting_afternoon">Selamat siang</string>
     <string name="greeting_evening">Selamat malam</string>
-    <string name="open_player">Buka pemutar</string>
     <string name="home_usb_dac">Output Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="other">%1$d lagu disukai</item>

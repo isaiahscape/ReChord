@@ -56,29 +56,9 @@
         <item quantity="one">트랙 %1$d개</item>
         <item quantity="other">트랙 %1$d개</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">아티스트 %1$d명</item>
-        <item quantity="other">아티스트 %1$d명</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">앨범 %1$d개</item>
-        <item quantity="other">앨범 %1$d개</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">폴더 %1$d개</item>
-        <item quantity="other">폴더 %1$d개</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">재생목록 %1$d개</item>
         <item quantity="other">재생목록 %1$d개</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">장르 %1$d개</item>
-        <item quantity="other">장르 %1$d개</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">연도 %1$d개</item>
-        <item quantity="other">연도 %1$d개</item>
     </plurals>
     <string name="songs">음악</string>
     <string name="artists">아티스트</string>
@@ -1369,7 +1349,7 @@
     <string name="import_playlist_empty">%1$s에서 일치하는 로컬 트랙을 찾지 못했습니다</string>
     <string name="import_playlist_failed">재생목록 파일을 읽을 수 없습니다</string>
     <string name="local_music_layout">라이브러리 레이아웃</string>
-    <string name="local_music_layout_subtitle">카테고리 메뉴 그리드 또는 기본 가로 탭 중에서 선택하세요</string>
+    <string name="local_music_layout_subtitle">카테고리 목록 또는 기본 가로 탭 중에서 선택하세요</string>
     <string name="local_music_layout_hub">메뉴</string>
     <string name="local_music_layout_tabs">탭</string>
     <string name="local_customize_categories">카테고리 사용자 지정</string>
@@ -1487,7 +1467,6 @@
     <string name="greeting_morning">좋은 아침입니다</string>
     <string name="greeting_afternoon">좋은 오후입니다</string>
     <string name="greeting_evening">좋은 저녁입니다</string>
-    <string name="open_player">플레이어 열기</string>
     <string name="home_usb_dac">비트 퍼펙트 출력 (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">좋아요 표시한 음악 %1$d곡</item>

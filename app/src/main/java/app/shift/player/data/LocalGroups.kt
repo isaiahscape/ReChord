@@ -291,33 +291,6 @@ object LocalGroups {
     }
 
     /**
-     * Fast `(albumsCount, albumArtistsCount)` for the Local Music hub, matching [albumsOf]
-     * (`local:all`) and [artistsOf] (`albumArtists = true`) in a single release-key pass without
-     * allocating [LocalGroup] objects, sorting tracks, or resolving covers.
-     */
-    fun hubAlbumCountsOf(songs: List<Song>): Pair<Int, Int> {
-        if (songs.isEmpty()) return 0 to 0
-        val releaseKeys = releaseKeysFor(songs)
-        val albums = HashSet<String>(minOf(songs.size, 256))
-        for (song in songs) {
-            if (song.albumName.isNullOrBlank()) continue
-            val key = releaseKeys[song] ?: continue
-            if (key != "untagged") albums.add(key)
-        }
-        val credits = effectiveAlbumArtistsFor(songs, releaseKeys)
-        val albumArtists = HashSet<String>(minOf(songs.size, 256))
-        for (song in songs) {
-            val credit = (credits[song] ?: song.albumCredit()).trim()
-            if (credit.isNotEmpty()) albumArtists.add(credit.lowercase(Locale.ROOT))
-        }
-        return albums.size to albumArtists.size
-    }
-
-    fun albumCountOf(songs: List<Song>): Int = hubAlbumCountsOf(songs).first
-
-    fun albumArtistCountOf(songs: List<Song>): Int = hubAlbumCountsOf(songs).second
-
-    /**
      * The Folders tab: every directory on the device holding any of [songs],
      * the way a file manager would name it, with where it sits under it.
      *

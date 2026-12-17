@@ -36,23 +36,8 @@
     <plurals name="song_count_plural">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="other">%1$d 位藝人</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="other">%1$d 張專輯</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="other">%1$d 個資料夾</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="other">%1$d 個播放清單</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="other">%1$d 種曲風</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="other">%1$d 個年份</item>
     </plurals>
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
@@ -1502,7 +1487,7 @@
     <string name="import_playlist_empty">在 %1$s 中找不到相符的本機歌曲</string>
     <string name="import_playlist_failed">無法讀取播放清單檔案</string>
     <string name="local_music_layout">資料庫版面</string>
-    <string name="local_music_layout_subtitle">選擇分類選單格線或經典橫向分頁</string>
+    <string name="local_music_layout_subtitle">選擇分類清單或經典橫向分頁</string>
     <string name="local_music_layout_hub">選單</string>
     <string name="local_music_layout_tabs">分頁</string>
     <string name="local_customize_categories">自訂分類</string>
@@ -1620,7 +1605,6 @@
     <string name="greeting_morning">早安</string>
     <string name="greeting_afternoon">午安</string>
     <string name="greeting_evening">晚上好</string>
-    <string name="open_player">開啟播放器</string>
     <string name="home_usb_dac">位元完美輸出（USB DAC）</string>
     <plurals name="liked_count">
         <item quantity="other">%1$d 首喜歡的歌曲</item>

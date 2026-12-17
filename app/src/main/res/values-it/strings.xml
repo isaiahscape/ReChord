@@ -54,29 +54,9 @@
         <item quantity="one">%1$d traccia</item>
         <item quantity="other">%1$d tracce</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="other">%1$d artisti</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d cartella</item>
-        <item quantity="other">%1$d cartelle</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlist</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d genere</item>
-        <item quantity="other">%1$d generi</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d anno</item>
-        <item quantity="other">%1$d anni</item>
     </plurals>
     <string name="songs">Brani</string>
     <string name="artists">Artisti</string>
@@ -1474,7 +1454,7 @@
     <string name="import_playlist_empty">Nessun brano locale corrispondente in %1$s</string>
     <string name="import_playlist_failed">Impossibile leggere il file della playlist</string>
     <string name="local_music_layout">Layout Libreria</string>
-    <string name="local_music_layout_subtitle">Scegli tra la griglia del menu categorie o le classiche schede orizzontali</string>
+    <string name="local_music_layout_subtitle">Scegli tra l\'elenco delle categorie o le classiche schede orizzontali</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Schede</string>
     <string name="local_customize_categories">Personalizza categorie</string>
@@ -1592,7 +1572,6 @@
     <string name="greeting_morning">Buongiorno</string>
     <string name="greeting_afternoon">Buon pomeriggio</string>
     <string name="greeting_evening">Buonasera</string>
-    <string name="open_player">Apri player</string>
     <string name="home_usb_dac">Uscita Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d brano che ti piace</item>

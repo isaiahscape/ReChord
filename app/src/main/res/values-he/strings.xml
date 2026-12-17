@@ -40,29 +40,9 @@
         <item quantity="one">%1$d שיר</item>
         <item quantity="other">%1$d שירים</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d אמן</item>
-        <item quantity="other">%1$d אמנים</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d אלבום</item>
-        <item quantity="other">%1$d אלבומים</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d תיקייה</item>
-        <item quantity="other">%1$d תיקיות</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d פלייליסט</item>
         <item quantity="other">%1$d פלייליסטים</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d ז\'אנר</item>
-        <item quantity="other">%1$d ז\'אנרים</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d שנה</item>
-        <item quantity="other">%1$d שנים</item>
     </plurals>
     <string name="songs">שירים</string>
     <string name="artists">אמנים</string>
@@ -1537,7 +1517,7 @@
     <string name="import_playlist_empty">לא נמצאו רצועות מקומיות תואמות ב-%1$s</string>
     <string name="import_playlist_failed">לא ניתן לקרוא את קובץ הפלייליסט</string>
     <string name="local_music_layout">פריסת הספרייה</string>
-    <string name="local_music_layout_subtitle">בחר בין תפריט הקטגוריות לבין הלשוניות האופקיות הקלאסיות</string>
+    <string name="local_music_layout_subtitle">בחר בין רשימת הקטגוריות לבין הלשוניות האופקיות הקלאסיות</string>
     <string name="local_music_layout_hub">תפריט</string>
     <string name="local_music_layout_tabs">לשוניות</string>
     <string name="local_customize_categories">התאמה אישית של קטגוריות</string>
@@ -1655,7 +1635,6 @@
     <string name="greeting_morning">בוקר טוב</string>
     <string name="greeting_afternoon">צהריים טובים</string>
     <string name="greeting_evening">ערב טוב</string>
-    <string name="open_player">פתח נגן</string>
     <string name="home_usb_dac">פלט Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d שיר שאהבת</item>

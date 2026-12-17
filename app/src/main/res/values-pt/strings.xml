@@ -40,29 +40,9 @@
         <item quantity="one">%1$d música</item>
         <item quantity="other">%1$d músicas</item>
     </plurals>
-    <plurals name="artist_count">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="other">%1$d artistas</item>
-    </plurals>
-    <plurals name="album_count">
-        <item quantity="one">%1$d álbum</item>
-        <item quantity="other">%1$d álbuns</item>
-    </plurals>
-    <plurals name="folder_count_plural">
-        <item quantity="one">%1$d pasta</item>
-        <item quantity="other">%1$d pastas</item>
-    </plurals>
     <plurals name="playlist_count_plural">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="genre_count_plural">
-        <item quantity="one">%1$d gênero</item>
-        <item quantity="other">%1$d gêneros</item>
-    </plurals>
-    <plurals name="year_count_plural">
-        <item quantity="one">%1$d ano</item>
-        <item quantity="other">%1$d anos</item>
     </plurals>
     <string name="songs">Músicas</string>
     <string name="artists">Artistas</string>
@@ -1537,7 +1517,7 @@
     <string name="import_playlist_empty">Nenhuma faixa local correspondente encontrada em %1$s</string>
     <string name="import_playlist_failed">Não foi possível ler o arquivo da playlist</string>
     <string name="local_music_layout">Layout da Biblioteca</string>
-    <string name="local_music_layout_subtitle">Escolha entre a grade do menu de categorias ou as abas horizontais clássicas</string>
+    <string name="local_music_layout_subtitle">Escolha entre a lista de categorias ou as abas horizontais clássicas</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Abas</string>
     <string name="local_customize_categories">Personalizar categorias</string>
@@ -1655,7 +1635,6 @@
     <string name="greeting_morning">Bom dia</string>
     <string name="greeting_afternoon">Boa tarde</string>
     <string name="greeting_evening">Boa noite</string>
-    <string name="open_player">Abrir player</string>
     <string name="home_usb_dac">Saída Bit-Perfect (USB DAC)</string>
     <plurals name="liked_count">
         <item quantity="one">%1$d música curtida</item>

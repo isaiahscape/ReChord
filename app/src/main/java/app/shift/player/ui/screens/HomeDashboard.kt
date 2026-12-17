@@ -7,15 +7,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,12 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
@@ -59,30 +53,21 @@ import app.shift.player.R
 import app.shift.player.data.LocalLibraryIndex
 import app.shift.player.data.OfflinePlaylist
 import app.shift.player.data.OfflinePlaylists
-import app.shift.player.data.model.Song
-import app.shift.player.data.model.artworkAt
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.BitPerfectMode
 import app.shift.player.data.settings.LocalMusicScanMode
 import app.shift.player.data.spotify.LocalPlaylistStore
 import app.shift.player.playback.AudioOutputStatus
-import app.shift.player.playback.PlayerReads
 import app.shift.player.playback.audio.bitperfect.BitPerfectOutput
 import app.shift.player.playback.audio.bitperfect.DacVolume
 import app.shift.player.ui.MainViewModel
-import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.PAGE_GUTTER
-import app.shift.player.ui.components.rememberRemoteArtworkUrl
 import app.shift.player.ui.expressive.GroupInner
 import app.shift.player.ui.expressive.GroupOuter
 import app.shift.player.ui.expressive.pressShape
-import app.shift.player.ui.expressive.rememberCoverColors
-import app.shift.player.ui.graphics.rememberCompactArtworkRequest
 import app.shift.player.ui.icons.SfIcons
 import app.shift.player.ui.icons.ShiftIcons
 import app.shift.player.ui.navigation.AppRoute
-import app.shift.player.ui.player.playbackOriginText
-import coil3.compose.AsyncImage
 import java.time.LocalTime
 
 /** The greeting for an [hour] of the day, 0 to 23. */
@@ -130,24 +115,19 @@ internal fun homeShortcuts(hidden: Set<String>): List<LocalFolderTab> = SHORTCUT
 internal fun showsDacCard(attached: Boolean, mode: BitPerfectMode): Boolean =
     attached || mode != BitPerfectMode.OFF
 
-private val CARD_GAP = 8.dp
+private val PILL_GAP = 8.dp
 private val CARD_PADDING = 16.dp
-
-/** From this window width on the two cards stand side by side. */
-private val TWO_CARDS_FROM = 600.dp
 
 /**
  * The head of Home, under its greeting: what is in the library, the ways into
- * it, the song playing now and the DAC.
+ * it and the DAC.
  *
  * Everything it shows it collects itself, so none of it recomposes the app
  * around it.
  */
 @Composable
 internal fun HomeDashboard(
-    player: PlayerReads,
     viewModel: MainViewModel,
-    onOpenPlayer: () -> Unit,
     onOpenLibrary: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -158,31 +138,20 @@ internal fun HomeDashboard(
         BitPerfectOutput.refreshDacAttached(context)
         onPauseOrDispose { }
     }
-    val song = player.song
-    val showsDac = showsDacCard(dacAttached, bitPerfectMode)
     Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
         LibraryCounts()
         ShortcutRow(onOpen = viewModel::openLocalCategory, onOpenLibrary = onOpenLibrary)
-        if (song == null && !showsDac) return@Column
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            val gutter = Modifier.padding(horizontal = PAGE_GUTTER)
-            val openDacSettings = {
-                viewModel.navigator.pushAll(
-                    AppRoute.Settings,
-                    AppRoute.SettingsSection(SettingsCategory.PLAYBACK),
-                )
-            }
-            if (maxWidth >= TWO_CARDS_FROM && song != null && showsDac) {
-                Row(modifier = gutter, horizontalArrangement = Arrangement.spacedBy(CARD_GAP)) {
-                    NowPlayingCard(song, onOpenPlayer, Modifier.weight(1f))
-                    DacCard(bitPerfectMode, openDacSettings, Modifier.weight(1f))
-                }
-            } else {
-                Column(modifier = gutter, verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
-                    if (song != null) NowPlayingCard(song, onOpenPlayer, Modifier.fillMaxWidth())
-                    if (showsDac) DacCard(bitPerfectMode, openDacSettings, Modifier.fillMaxWidth())
-                }
-            }
+        if (showsDacCard(dacAttached, bitPerfectMode)) {
+            DacCard(
+                mode = bitPerfectMode,
+                onOpenSettings = {
+                    viewModel.navigator.pushAll(
+                        AppRoute.Settings,
+                        AppRoute.SettingsSection(SettingsCategory.PLAYBACK),
+                    )
+                },
+                modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 16.dp).fillMaxWidth(),
+            )
         }
     }
 }
@@ -221,7 +190,7 @@ private fun ShortcutRow(onOpen: (LocalFolderTab, String) -> Unit, onOpenLibrary:
     if (scanned && shortcuts.isEmpty()) return
     LazyRow(
         contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-        horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
+        horizontalArrangement = Arrangement.spacedBy(PILL_GAP),
         modifier = Modifier.padding(top = 16.dp),
     ) {
         if (scanned) {
@@ -272,114 +241,6 @@ private fun ShortcutPill(icon: ImageVector, label: String, onClick: () -> Unit) 
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-private val COVER_SIZE = 72.dp
-private const val COVER_PX = 256
-
-/** The song playing now, in the colours of its cover. It opens the player and controls nothing: the mini player does. */
-@Composable
-private fun NowPlayingCard(song: Song, onOpenPlayer: () -> Unit, modifier: Modifier) {
-    val colors = rememberCoverColors(song).value
-    val openLabel = stringResource(R.string.open_player)
-    val hideOrigin by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
-    val interaction = remember { MutableInteractionSource() }
-    Column(
-        modifier = modifier
-            .clip(pressShape(interaction, resting = GroupOuter, pressed = GroupInner * 2))
-            .background(colors.container)
-            .clickable(
-                interactionSource = interaction,
-                indication = ripple(),
-                role = Role.Button,
-                onClickLabel = openLabel,
-                onClick = onOpenPlayer,
-            )
-            .padding(CARD_PADDING),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(COVER_SIZE)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(colors.raised),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.MusicNote,
-                    contentDescription = null,
-                    tint = colors.contentDim,
-                    modifier = Modifier.size(30.dp),
-                )
-                val cover = rememberRemoteArtworkUrl(song)
-                AsyncImage(
-                    model = rememberCompactArtworkRequest(
-                        cover?.artworkAt(COVER_PX),
-                        COVER_PX,
-                        opaque = cover?.startsWith("localcover:") == true,
-                    ),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                if (!hideOrigin) {
-                    Text(
-                        text = playbackOriginText(song, playedBy = null),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.contentDim,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                }
-                ExplicitSongTitle(
-                    song = song,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = colors.content,
-                    badgeColor = colors.contentDim,
-                    fadeOverflow = true,
-                )
-                Text(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.contentDim,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        val button = remember { MutableInteractionSource() }
-        Box(
-            modifier = Modifier
-                .align(Alignment.End)
-                // The card around it does the same, and says so to a screen reader.
-                .clearAndSetSemantics { }
-                .heightIn(min = 48.dp)
-                .clip(pressShape(button, resting = GroupOuter, pressed = GroupInner))
-                .background(colors.play)
-                .clickable(
-                    interactionSource = button,
-                    indication = ripple(),
-                    role = Role.Button,
-                    onClick = onOpenPlayer,
-                )
-                .padding(horizontal = 22.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = openLabel,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = colors.onPlay,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 

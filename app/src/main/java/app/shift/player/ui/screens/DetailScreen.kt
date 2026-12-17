@@ -521,47 +521,6 @@ fun DetailScreen(
             else -> filteredRawSongs
         }
     }
-    val playlistCount = folder?.playlists?.size ?: 0
-    val initialStaticHubCounts = remember(rawSongs, playlistCount, isLocalHub) {
-        if (isLocalHub && rawSongs.size <= 400) computeStaticHubCounts(rawSongs, playlistCount) else LocalHubCounts()
-    }
-    val staticHubCounts by produceState(
-        initialValue = initialStaticHubCounts,
-        key1 = rawSongs,
-        key2 = playlistCount,
-        key3 = isLocalHub,
-    ) {
-        value = if (!isLocalHub) {
-            LocalHubCounts()
-        } else if (rawSongs.size <= 400) {
-            initialStaticHubCounts
-        } else {
-            withContext(Dispatchers.Default) { computeStaticHubCounts(rawSongs, playlistCount) }
-        }
-    }
-    val initialHubCounts = remember(staticHubCounts, rawSongs, recentPlayedKeys, localPlayCounts, isLocalHub) {
-        if (isLocalHub && rawSongs.size <= 400) {
-            staticHubCounts.withPlayHistory(rawSongs, recentPlayedKeys, localPlayCounts)
-        } else {
-            staticHubCounts
-        }
-    }
-    val hubCounts by produceState(
-        initialValue = initialHubCounts,
-        key1 = staticHubCounts,
-        key2 = rawSongs,
-        key3 = Triple(recentPlayedKeys, localPlayCounts, isLocalHub),
-    ) {
-        value = if (!isLocalHub) {
-            LocalHubCounts()
-        } else if (rawSongs.size <= 400) {
-            initialHubCounts
-        } else {
-            withContext(Dispatchers.Default) {
-                staticHubCounts.withPlayHistory(rawSongs, recentPlayedKeys, localPlayCounts)
-            }
-        }
-    }
     val sortCacheKey = "${page.browseId}|${folderSort?.name}|${songSort.name}|${activeTab?.name}|$hiResActive|${locale.toLanguageTag()}"
     fun computeSorted(source: List<Song>): List<Song> =
         if (preservePlayedOrder) source
@@ -1295,7 +1254,6 @@ fun DetailScreen(
                     localMusicHubItems(
                         folder = folder,
                         allSongs = emptyList(),
-                        counts = hubCounts,
                         query = query,
                         searching = searching,
                         searchResult = LocalHubSearchResult(),
@@ -1304,7 +1262,6 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
                         onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
@@ -1320,7 +1277,6 @@ fun DetailScreen(
                     localMusicHubItems(
                         folder = folder,
                         allSongs = emptyList(),
-                        counts = hubCounts,
                         query = query,
                         searching = searching,
                         searchResult = LocalHubSearchResult(),
@@ -1329,7 +1285,6 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
                         onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
@@ -1343,7 +1298,6 @@ fun DetailScreen(
                     localMusicHubItems(
                         folder = folder,
                         allSongs = rawSongs,
-                        counts = hubCounts,
                         query = effectiveQuery,
                         searching = searching,
                         searchResult = hubSearchResult,
@@ -1352,7 +1306,6 @@ fun DetailScreen(
                         currentSong = currentSong,
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
-                        compactHeight = isCompactLandscape,
                         availableWidth = safeWidth,
                         onOpenCategory = { t, title -> folder.onOpenCategory?.invoke(t, title) },
                         onSongClick = onSongClick,
