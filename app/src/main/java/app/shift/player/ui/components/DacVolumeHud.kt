@@ -71,9 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.playback.audio.bitperfect.DacVolume
 import app.shift.player.ui.theme.PlayerTheme
-import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 import app.shift.player.playback.cast.CastController
 import app.shift.player.wear.WearBridge
 import kotlinx.coroutines.Job
@@ -146,7 +144,7 @@ fun DacVolumeKeys() {
             if (window.callback === intercepting) window.callback = original
         }
     }
-    DacVolumeHudOverlay(hazeState = null, usePopup = true)
+    DacVolumeHudOverlay(usePopup = true)
 }
 
 private const val HIDE_AFTER_MS = 1500L
@@ -173,14 +171,13 @@ private val EDGE_GAP = 10.dp
  */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
-fun DacVolumeHud(hazeState: HazeState) {
-    PlayerTheme { DacVolumeHudOverlay(hazeState = hazeState, usePopup = false) }
+fun DacVolumeHud() {
+    PlayerTheme { DacVolumeHudOverlay(usePopup = false) }
 }
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun DacVolumeHudOverlay(
-    hazeState: HazeState?,
     usePopup: Boolean,
 ) {
     val level by DacVolume.level.collectAsStateWithLifecycle()
@@ -261,7 +258,6 @@ private fun DacVolumeHudOverlay(
 
     if (!present || (!usePopup && VolumeHud.suppressed)) return
 
-    val reduceBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current
     val safeDrawing = WindowInsets.safeDrawing
     val topInsetPx = safeDrawing.getTop(density)
@@ -291,19 +287,7 @@ private fun DacVolumeHudOverlay(
                 .width(width)
                 .shadow(10.dp, RoundedCornerShape(percent = 50), clip = false)
                 .clip(RoundedCornerShape(percent = 50))
-                .then(
-                    if (reduceBlur || hazeState == null) {
-                        Modifier.background(Color(0xFF1C1C1E).copy(alpha = 0.86f))
-                    } else {
-                        // Translucent dark frost that stays high-contrast in both Light and Dark themes.
-                        Modifier
-                            .optimizedHazeEffect(
-                                state = hazeState,
-                                style = HazeMaterials.ultraThin(Color(0xFF1C1C1E)),
-                            )
-                            .background(Color(0xFF1C1C1E).copy(alpha = 0.45f))
-                    },
-                )
+                .background(Color(0xFF1C1C1E))
                 .border(0.75.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(percent = 50))
                 .pointerInput(Unit) {
                     var start = 0f

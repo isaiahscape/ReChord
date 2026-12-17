@@ -111,7 +111,6 @@
     <string name="spatial_audio_atmos_subtitle">En pause pour ce titre : le Dolby Atmos est déjà spatial</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">Vos meilleures chansons, artistes, albums et genres</string>
-    <string name="work_out_genres">Déterminer les genres</string>
     <string name="export_data">Exporter les données</string>
     <string name="export_data_subtitle">Paramètres et historique d\'écoute, en un fichier JSON</string>
     <string name="import_data">Importer des données</string>
@@ -176,7 +175,7 @@
     <string name="reduce_animation">Réduire les animations</string>
     <string name="reduce_animation_subtitle">Fige le dégradé du lecteur principal au lieu de le faire dériver</string>
     <string name="reduce_dynamic_blur">Réduire le flou dynamique</string>
-    <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l\'application</string>
+    <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli du lecteur par des couleurs unies</string>
     <string name="disable_blend_effects">Désactiver les effets de fusion</string>
     <string name="disable_blend_effects_subtitle">Affiche les icônes, le texte et les menus sombres du lecteur en blanc pur, sans les teinter avec la pochette</string>
     <string name="full_screen_cover_art">Pochette plein écran</string>
@@ -534,8 +533,6 @@
     <string name="no_lyrics_sources_enabled">Aucune. Les paroles ne seront pas récupérées.</string>
     <string name="song_cache_large_subtitle">Conserve jusqu\'à %1$s d\'audio téléchargé sur le disque. Cela peut occuper une part importante de votre espace libre.</string>
     <string name="song_cache_limit_subtitle">Conserve l\'audio téléchargé sur le disque pour une recherche instantanée et de nouvelles écoutes</string>
-    <string name="replay_genres_enabled_subtitle">Demande à Last.fm les genres d\'un artiste. Seul le nom de l\'artiste est envoyé.</string>
-    <string name="replay_genres_disabled_subtitle">Le graphique des genres de Replay reste masqué tant que cette option est désactivée</string>
     <string name="swipe_plays_next">Glisser une chanson la fait jouer ensuite</string>
     <string name="swipe_adds_to_queue">Lorsque c\'est désactivé, glisser ajoute la chanson à la fin de la file d\'attente</string>
     <string name="import_backup_warning">Cela remplace les paramètres et l\'historique d\'écoute de cet appareil par le contenu du fichier. Exportez d\'abord les données actuelles si vous voulez les conserver.</string>
@@ -710,11 +707,8 @@
 
     <string name="player_theme_legacy_subtitle">Restaure les formes colorées animées de la v1.5</string>
 
-    <string name="liquid_glass">Verre liquide</string>
 
-    <string name="liquid_glass_subtitle">Effet de verre réfracté sur la barre flottante. Android 12+ uniquement.</string>
 
-    <string name="liquid_glass_unavailable">Nécessite Android 12 ou plus récent</string>
 
 
 
@@ -1130,8 +1124,6 @@
     <string name="saved_on_this_device">Enregistrée sur cet appareil</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une fête Listen Together</string>
     <string name="direct_source_stream">Flux direct depuis la source</string>
-    <string name="progressive_blur">Flou progressif</string>
-    <string name="glass_performance">Meilleures performances du verre</string>
     <string name="download_addon_left_out_title">Téléchargement sans %1$s</string>
     <string name="download_addon_not_allowed">%1$s n\'autorise pas les téléchargements : vos titres sont donc enregistrés depuis vos autres sources.</string>
     <string name="download_addon_needs_lossless_output">%1$s ne diffuse de la musique que lorsqu\'un casque filaire, USB ou de classe LDAC est connecté. Les téléchargements l\'ignorent tant qu\'aucun ne l\'est : vos titres sont donc enregistrés depuis vos autres sources.</string>

@@ -127,7 +127,6 @@
     <string name="spatial_audio_atmos_subtitle">In pausa per questo brano: il Dolby Atmos è già spaziale</string>
     <string name="replay">Replay</string>
     <string name="replay_subtitle">I tuoi brani, artisti, album e generi più ascoltati</string>
-    <string name="work_out_genres">Rileva i generi</string>
     <string name="export_data">Esporta dati</string>
     <string name="export_data_subtitle">Impostazioni e cronologia di ascolto, in un unico file JSON</string>
     <string name="import_data">Importa dati</string>
@@ -201,12 +200,9 @@
     <string name="reduce_animation">Riduci animazioni</string>
     <string name="reduce_animation_subtitle">Blocca la sfumatura del player principale invece di farla muovere</string>
     <string name="reduce_dynamic_blur">Riduci sfocatura dinamica</string>
-    <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato con riempimenti pieni in tutta l\'app</string>
+    <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato del player con riempimenti pieni</string>
     <string name="disable_blend_effects">Disattiva effetti di fusione</string>
     <string name="disable_blend_effects_subtitle">Mostra icone, testo e menu scuri del player in bianco pieno invece di colorarli con la copertina</string>
-    <string name="liquid_glass">Liquid Glass</string>
-    <string name="liquid_glass_subtitle">Vetro rifrangente reale sulla barra di navigazione flottante. Solo Android 12+; usa più GPU.</string>
-    <string name="liquid_glass_unavailable">Richiede Android 12 o versioni successive</string>
     <string name="full_screen_cover_art">Copertina a tutto schermo</string>
     <string name="synced_lyrics">Testi sincronizzati</string>
     <string name="synced_lyrics_subtitle">Evidenzia le parole sul player mentre vengono cantate</string>
@@ -564,8 +560,6 @@
     <string name="no_lyrics_sources_enabled">Nessuna. I testi non verranno recuperati.</string>
     <string name="song_cache_large_subtitle">Mantiene fino a %1$s di audio scaricato sul disco. Questo può occupare una quota significativa dello spazio libero.</string>
     <string name="song_cache_limit_subtitle">Mantiene l\'audio scaricato sul disco per ricerca istantanea e replay</string>
-    <string name="replay_genres_enabled_subtitle">Chiede a Last.fm i generi di un artista. Viene inviato solo il nome dell\'artista.</string>
-    <string name="replay_genres_disabled_subtitle">Il grafico dei generi del Replay resta nascosto finché questa opzione è disattivata</string>
     <string name="swipe_plays_next">Scorrere un brano lo riproduce come successivo</string>
     <string name="swipe_adds_to_queue">Quando disattivato, scorrere aggiunge il brano alla fine della coda</string>
     <string name="import_backup_warning">Questo sostituisce le impostazioni e la cronologia di ascolto di questo dispositivo con il contenuto del file. Esporta prima i dati attuali se vuoi conservarli.</string>
@@ -1068,8 +1062,6 @@
     <string name="saved_on_this_device">Salvata su questo dispositivo</string>
     <string name="direct_source_stream_in_party">Disattivato durante una festa Listen Together</string>
     <string name="direct_source_stream">Streaming diretto dalla fonte</string>
-    <string name="progressive_blur">Sfocatura progressiva</string>
-    <string name="glass_performance">Prestazioni migliori per il vetro</string>
     <string name="download_addon_left_out_title">Download senza %1$s</string>
     <string name="download_addon_not_allowed">%1$s non consente i download, quindi i tuoi brani vengono salvati dalle altre fonti.</string>
     <string name="download_addon_needs_lossless_output">%1$s fornisce musica solo con cuffie cablate, USB o di classe LDAC collegate. I download lo saltano finché non ne colleghi una, quindi i tuoi brani vengono salvati dalle altre fonti.</string>

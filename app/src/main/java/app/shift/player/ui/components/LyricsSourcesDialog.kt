@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -58,9 +56,6 @@ import app.shift.player.data.lyrics.LyricsSource
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.player.edgeScrollSpeed
 import app.shift.player.ui.theme.PlayerTheme
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 
 /**
  * Which lyric databases the player is allowed to ask.
@@ -79,21 +74,17 @@ import dev.chrisbanes.haze.materials.HazeMaterials
  */
 @Composable
 fun LyricsSourcesDialog(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) = PlayerTheme {
-    LyricsSourcesDialogContent(hazeState, onDismiss, modifier)
+    LyricsSourcesDialogContent(onDismiss, modifier)
 }
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun LyricsSourcesDialogContent(
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier,
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val selected by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val savedOrder by AppSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
     val shape = RoundedCornerShape(ALERT_CORNER)
@@ -115,16 +106,7 @@ private fun LyricsSourcesDialogContent(
                 .widthIn(min = ALERT_WIDTH, max = 320.dp)
                 .fillMaxWidth(0.88f)
                 .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.regular(MaterialTheme.colorScheme.surface),
-                        )
-                    },
-                )
+                .background(MaterialTheme.colorScheme.surface)
                 // Swallows the tap before it reaches the scrim behind, so
                 // touching the card itself never dismisses it.
                 .clickable(

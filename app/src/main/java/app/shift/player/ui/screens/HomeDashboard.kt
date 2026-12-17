@@ -1,6 +1,17 @@
 package app.shift.player.ui.screens
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -27,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +59,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.R
@@ -60,6 +73,8 @@ import app.shift.player.data.spotify.LocalPlaylistStore
 import app.shift.player.playback.AudioOutputStatus
 import app.shift.player.playback.audio.bitperfect.BitPerfectOutput
 import app.shift.player.playback.audio.bitperfect.DacVolume
+import app.shift.player.playback.audio.bitperfect.MixerTransport
+import app.shift.player.playback.audio.bitperfect.usb.UsbDirectDevices
 import app.shift.player.ui.MainViewModel
 import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.PAGE_GUTTER
@@ -112,9 +127,43 @@ private val SHORTCUTS = listOf(
 /** The library's categories Home leads to, without the ones the listener hid there. */
 internal fun homeShortcuts(hidden: Set<String>): List<LocalFolderTab> = SHORTCUTS.filter { it.name !in hidden }
 
-/** The DAC card is for whoever has one plugged in, or has bit-perfect on, as it is until switched off. */
-internal fun showsDacCard(attached: Boolean, mode: BitPerfectMode): Boolean =
-    attached || mode != BitPerfectMode.OFF
+/**
+ * Whether a USB DAC is plugged in, as of now: it is told when one comes or goes.
+ * Android's own list leaves out a DAC Shift drives itself, so the USB devices
+ * are asked as well. Headphones in a socket are no USB DAC and don't count.
+ */
+@Composable
+private fun rememberUsbDacAttached(): Boolean {
+    val context = LocalContext.current.applicationContext
+    var attached by remember { mutableStateOf(usbDacAttached(context)) }
+    DisposableEffect(context) {
+        val look = { attached = usbDacAttached(context) }
+        val devices = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = look()
+            override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = look()
+        }
+        val plugs = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = look()
+        }
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio?.registerAudioDeviceCallback(devices, Handler(Looper.getMainLooper()))
+        val filter = IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED).apply {
+            addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
+        }
+        // EXPORTED only names what the system's own broadcasts need; both are protected ones.
+        ContextCompat.registerReceiver(context, plugs, filter, ContextCompat.RECEIVER_EXPORTED)
+        look()
+        onDispose {
+            audio?.unregisterAudioDeviceCallback(devices)
+            runCatching { context.unregisterReceiver(plugs) }
+        }
+    }
+    return attached
+}
+
+private fun usbDacAttached(context: Context): Boolean =
+    UsbDirectDevices.manager(context)?.let(UsbDirectDevices::audioDevice) != null ||
+        context.getSystemService(AudioManager::class.java)?.let(MixerTransport::usbDevice) != null
 
 private val PILL_GAP = 8.dp
 private val CARD_PADDING = 16.dp
@@ -131,18 +180,12 @@ internal fun HomeDashboard(
     viewModel: MainViewModel,
     onOpenLibrary: () -> Unit,
 ) {
-    val context = LocalContext.current
     val bitPerfectMode by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
-    val dacAttached by BitPerfectOutput.dacAttached.collectAsStateWithLifecycle()
-    // Nobody has looked for one yet when the app opens and nothing has played.
-    LifecycleResumeEffect(context) {
-        BitPerfectOutput.refreshDacAttached(context)
-        onPauseOrDispose { }
-    }
+    val dacAttached = rememberUsbDacAttached()
     Column(Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
         LibraryCounts()
         ShortcutRow(onOpen = viewModel::openLocalCategory, onOpenLibrary = onOpenLibrary)
-        if (showsDacCard(dacAttached, bitPerfectMode)) {
+        AnimatedVisibility(visible = dacAttached) {
             DacCard(
                 mode = bitPerfectMode,
                 onOpenSettings = {

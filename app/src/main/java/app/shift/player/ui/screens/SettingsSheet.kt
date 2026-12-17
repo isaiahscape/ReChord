@@ -82,7 +82,6 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.MotionPhotosOff
 import androidx.compose.material.icons.rounded.Extension
@@ -140,7 +139,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -177,7 +175,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.SingletonImageLoader
 import app.shift.player.ui.components.PillSegmentedControl
-import app.shift.player.ui.components.isGlassSupported
 import app.shift.player.ui.components.languageDisplayNameRes
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.SearchField
@@ -266,7 +263,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = rememberSettingsPrefs()
     with(prefs) {
-    val liquidGlassSupported = isGlassSupported()
     val playingDolbyAtmos = playingFormat?.isDolbyAtmos == true
     var showLocalFolderPicker by remember { mutableStateOf(false) }
     var confirmClearLocalLibrary by remember { mutableStateOf(false) }
@@ -1147,53 +1143,6 @@ fun SettingsScreen(
                         onClick = { AppSettings.setDisableBlendEffects(!disableBlendEffects) },
                     )
                 }
-                val liquidGlassTitle = stringResource(R.string.liquid_glass)
-                row(liquidGlassTitle, "glass", "blur") {
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = liquidGlassTitle,
-                        subtitle = stringResource(
-                            if (liquidGlassSupported) {
-                                R.string.liquid_glass_subtitle
-                            } else {
-                                R.string.liquid_glass_unavailable
-                            },
-                        ),
-                        enabled = liquidGlassSupported,
-                        trailing = {
-                            ExpressiveSwitch(
-                                checked = liquidGlass,
-                                onCheckedChange = AppSettings::setLiquidGlass,
-                                enabled = liquidGlassSupported,
-                            )
-                        },
-                        onClick = { AppSettings.setLiquidGlass(!liquidGlass) },
-                    )
-                }
-                // One line each, like Direct Source Stream under Sources, and only
-                // while Liquid Glass is on: they qualify the glass rather than standing
-                // on their own. Progressive Blur has its own switch because it costs
-                // frames of its own. Reduce dynamic blur turns it off.
-                if (liquidGlass && liquidGlassSupported) {
-                    val glassPerformanceTitle = stringResource(R.string.glass_performance)
-                    row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
-                        SettingsSubRow(
-                            icon = SfIcons.Performance,
-                            title = glassPerformanceTitle,
-                            checked = glassPerformance,
-                            onCheckedChange = AppSettings::setGlassPerformance,
-                        )
-                    }
-                    val progressiveBlurTitle = stringResource(R.string.progressive_blur)
-                    row(progressiveBlurTitle, "blur", "status bar", "top", divided = false) {
-                        SettingsSubRow(
-                            icon = SfIcons.BlurOn,
-                            title = progressiveBlurTitle,
-                            checked = progressiveBlur,
-                            onCheckedChange = AppSettings::setProgressiveBlur,
-                        )
-                    }
-                }
                 // Listed at every width: the page itself keeps the framed sleeve
                 // wherever a square the window's width wouldn't fit — see
                 // [ReleaseHeader].
@@ -1820,25 +1769,6 @@ fun SettingsScreen(
                     onClick = onOpenReplay,
                 )
             }
-            val workOutGenresTitle = stringResource(R.string.work_out_genres)
-            row(workOutGenresTitle, "genre", "replay") {
-                SettingsRow(
-                    icon = SfIcons.LocalOffer,
-                    title = workOutGenresTitle,
-                    subtitle = if (replayGenres) {
-                        stringResource(R.string.replay_genres_enabled_subtitle)
-                    } else {
-                        stringResource(R.string.replay_genres_disabled_subtitle)
-                    },
-                    trailing = {
-                        ExpressiveSwitch(
-                            checked = replayGenres,
-                            onCheckedChange = AppSettings::setReplayGenres,
-                        )
-                    },
-                    onClick = { AppSettings.setReplayGenres(!replayGenres) },
-                )
-            }
             val exportDataTitle = stringResource(R.string.export_data)
             row(exportDataTitle, "backup") {
                 SettingsRow(
@@ -2291,9 +2221,6 @@ private class SettingsPrefs(
     val reduceAnimation: Boolean,
     val reduceDynamicBlur: Boolean,
     val disableBlendEffects: Boolean,
-    val liquidGlass: Boolean,
-    val glassPerformance: Boolean,
-    val progressiveBlur: Boolean,
     val lyricsBlur: Boolean,
     val signatureApiEnabled: Boolean,
     val signatureApiUrl: String,
@@ -2353,7 +2280,6 @@ private class SettingsPrefs(
     val performanceRefreshRate: Int,
     val listenBrainzEnabled: Boolean,
     val listenBrainzToken: String,
-    val replayGenres: Boolean,
     val partyState: androidx.compose.runtime.State<ListenTogether.State>,
 ) {
     val bitPerfectStatus by bitPerfectStatusState
@@ -2383,9 +2309,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
-    val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
-    val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
-    val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
     val signatureApiEnabled by AppSettings.signatureApiEnabled.collectAsStateWithLifecycle()
     val signatureApiUrl by AppSettings.signatureApiUrl.collectAsStateWithLifecycle()
@@ -2445,7 +2368,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
     val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
     val listenBrainzEnabled by AppSettings.listenBrainzEnabled.collectAsStateWithLifecycle()
     val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
-    val replayGenres by AppSettings.replayGenres.collectAsStateWithLifecycle()
     val partyState = ListenTogether.state.collectAsStateWithLifecycle()
     return SettingsPrefs(
         wifiQuality = wifiQuality,
@@ -2465,9 +2387,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
         reduceAnimation = reduceAnimation,
         reduceDynamicBlur = reduceDynamicBlur,
         disableBlendEffects = disableBlendEffects,
-        liquidGlass = liquidGlass,
-        glassPerformance = glassPerformance,
-        progressiveBlur = progressiveBlur,
         lyricsBlur = lyricsBlur,
         signatureApiEnabled = signatureApiEnabled,
         signatureApiUrl = signatureApiUrl,
@@ -2527,7 +2446,6 @@ private fun rememberSettingsPrefs(): SettingsPrefs {
         performanceRefreshRate = performanceRefreshRate,
         listenBrainzEnabled = listenBrainzEnabled,
         listenBrainzToken = listenBrainzToken,
-        replayGenres = replayGenres,
         partyState = partyState,
     )
 }

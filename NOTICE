@@ -66,8 +66,6 @@ behavior, along with adapted utilities in:
     (Fidelity score card; see docs/features/audio-fidelity-ui-optimization.md)
   - app/src/main/java/app/shift/player/ShiftApplication.kt
     (Early SharedPreferences warmup on startup)
-  - app/src/main/java/app/shift/player/ui/components/GlassMotion.kt
-    (Navigation glass capture freeze clock)
   - sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/components/LazyKeys.kt
     (Occurrence keys for duplicate feed entries)
   - shared/src/commonMain/kotlin/app/shift/player/data/model/Models.kt
@@ -91,8 +89,7 @@ Echo Music — GNU GPL-3.0
 Source:    https://github.com/EchoMusicApp/Echo-Music
 License:   GNU General Public License v3.0 (GPL-3.0)
 
-Liquid Glass integration adapted in:
-  - app/src/main/java/app/shift/player/ui/components/LiquidGlass.kt
+Versions before Shift 1.1.0 carried a Liquid Glass integration adapted from it.
 Versions before Shift 1.0.0 also carried its floating navigation bar.
 
 ================================================================================
@@ -102,7 +99,7 @@ Source:    https://github.com/Kyant0/backdrop
 Copyright: Copyright (C) 2025 Kyant0
 License:   Apache License 2.0
 
-Vendored Liquid Glass AGSL backdrop engine under:
+Vendored backdrop engine, which frosts the menus in Now Playing, under:
   - app/src/main/java/app/shift/player/ui/components/backdrop/**
 Upstream copyright and Apache-2.0 headers are preserved in each file.
 

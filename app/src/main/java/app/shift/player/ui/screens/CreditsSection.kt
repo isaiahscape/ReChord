@@ -83,13 +83,13 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
     CreditEntry(
         title = "Echo Music",
         license = "GPL-3.0",
-        description = "Liquid Glass integration. Earlier versions also used its floating navigation bar.",
+        description = "Used in earlier versions. Liquid Glass integration and floating navigation bar.",
         url = "https://github.com/EchoMusicApp/Echo-Music",
     ),
     CreditEntry(
         title = "Kyant0/backdrop",
         license = "Apache-2.0",
-        description = "© 2025 Kyant0. Liquid Glass AGSL backdrop engine.",
+        description = "© 2025 Kyant0. Backdrop engine behind the frosted menus in Now Playing.",
         url = "https://github.com/Kyant0/backdrop",
     ),
     CreditEntry(

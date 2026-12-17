@@ -82,7 +82,6 @@ import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.LocalMusicScanMode
 import app.shift.player.data.settings.LocalScanFolder
 import app.shift.player.ui.MainViewModel
-import app.shift.player.ui.components.liquidGlassRim
 import app.shift.player.ui.theme.AccentRed
 import java.io.File
 import java.util.Locale
@@ -185,8 +184,7 @@ internal fun LocalFolderPickerDialog(
             Surface(
                 modifier = Modifier
                     .width(dialogMaxWidth)
-                    .heightIn(max = dialogMaxHeight)
-                    .liquidGlassRim(dialogShape),
+                    .heightIn(max = dialogMaxHeight),
                 shape = dialogShape,
                 color = scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
@@ -449,7 +447,6 @@ private fun ModeChip(
             .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(bg)
-            .then(if (!selected) Modifier.liquidGlassRim(CircleShape) else Modifier)
             .thinEdge(1.dp, borderColor, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),

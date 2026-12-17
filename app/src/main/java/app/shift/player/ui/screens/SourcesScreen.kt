@@ -88,7 +88,6 @@ import app.shift.player.data.sources.SourceHealth
 import app.shift.player.data.sources.SourceKind
 import app.shift.player.data.sources.SourceRegistry
 import app.shift.player.ui.components.AddonEditorAlert
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -912,7 +911,6 @@ private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
  */
 @Composable
 internal fun SourceEditorAlert(
-    hazeState: HazeState,
     config: SourceConfig,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
@@ -999,7 +997,6 @@ internal fun SourceEditorAlert(
     }
 
     AddonEditorAlert(
-        hazeState = hazeState,
         title = if (isNew) {
             stringResource(R.string.add_addon)
         } else {

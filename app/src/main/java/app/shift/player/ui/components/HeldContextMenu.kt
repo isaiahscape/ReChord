@@ -41,8 +41,6 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.player.PlayerBackHandler
 import app.shift.player.ui.expressive.ExpressiveMenuPopover
 import app.shift.player.ui.expressive.MenuMotion
@@ -51,9 +49,7 @@ import app.shift.player.ui.expressive.rememberMenuStill
 import app.shift.player.ui.expressive.swallowTouches
 import app.shift.player.ui.theme.CoverColors
 import app.shift.player.ui.utils.containSheetGestures
-import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
 import kotlin.math.roundToInt
 
 /**
@@ -84,7 +80,6 @@ import kotlin.math.roundToInt
 internal fun <T : Any> HeldContextMenu(
     item: T?,
     held: HeldItem?,
-    hazeState: HazeState,
     onDismiss: () -> Unit,
     /** Tapping the lifted item — open what it stands for. Null leaves it inert. */
     onPreviewClick: ((T) -> Unit)?,
@@ -109,7 +104,6 @@ internal fun <T : Any> HeldContextMenu(
     val open = requested != null
 
     val reduceMotion = rememberMenuStill()
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(open) {
@@ -139,19 +133,8 @@ internal fun <T : Any> HeldContextMenu(
     }
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    // Plain white or black at half strength, so the blur shows through as
-    // frost rather than the surface greys reading as a flat slab over it. With
-    // no blur behind there is nothing for that to frost, so the plate firms up
-    // to stay legible over the bare scrim.
-    val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 0.85f else 0.5f)
-    // The scrim does less work when the blur is there to push the page back,
-    // and more when it is the only thing doing it.
-    val scrimColor = when {
-        reduceDynamicBlur && dark -> Color.Black.copy(alpha = 0.62f)
-        reduceDynamicBlur -> Color.Black.copy(alpha = 0.36f)
-        dark -> Color.Black.copy(alpha = 0.30f)
-        else -> Color.Black.copy(alpha = 0.10f)
-    }
+    val plate = (if (dark) Color.Black else Color.White).copy(alpha = 0.85f)
+    val scrimColor = Color.Black.copy(alpha = if (dark) 0.62f else 0.36f)
     val cardShape = RoundedCornerShape(CARD_RADIUS)
     val platePadding = 8.dp
     // The picture's corners run parallel to the plate's. It is taken inside
@@ -177,18 +160,6 @@ internal fun <T : Any> HeldContextMenu(
             Spacer(
                 Modifier
                     .fillMaxSize()
-                    .then(
-                        if (reduceDynamicBlur) {
-                            Modifier
-                        } else {
-                            Modifier.optimizedHazeEffect(
-                                state = hazeState,
-                                style = HazeMaterials.ultraThin(MaterialTheme.colorScheme.background),
-                            ) {
-                                alpha = backdropAlpha()
-                            }
-                        },
-                    )
                     .graphicsLayer { alpha = backdropAlpha() }
                     .background(scrimColor)
                     .clickable(

@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
@@ -59,15 +57,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.LocalLibraryIndex
-import app.shift.player.ui.components.GLASS_EDGE_COLOR
-import app.shift.player.ui.components.GLASS_EDGE_WIDTH
-import app.shift.player.ui.components.LocalLiquidGlassEnabled
-import app.shift.player.ui.components.glassIndicatorColor
-import app.shift.player.ui.components.isGlassSupported
-import app.shift.player.ui.components.liquidGlassRim
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -92,8 +83,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
 import app.shift.player.data.LocalArtwork
 import app.shift.player.ui.graphics.rememberCompactArtworkRequest
 import kotlinx.coroutines.Dispatchers
@@ -109,12 +98,9 @@ import app.shift.player.data.LocalGroups
 import app.shift.player.data.LocalStorageVolumes
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.model.BrowseType
-import app.shift.player.data.model.CARD_ART_PX
-import app.shift.player.data.model.ROW_ART_PX
 import app.shift.player.data.model.Song
 import app.shift.player.data.model.artworkAt
 import app.shift.player.data.model.playingRowMatcher
-import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.LibraryViewType
 import app.shift.player.data.settings.LocalMusicSort
 import app.shift.player.download.DownloadState
@@ -122,19 +108,15 @@ import app.shift.player.download.DownloadedCollection
 import app.shift.player.download.Downloads
 import app.shift.player.ui.components.CoverPlaceholder
 import app.shift.player.ui.components.ExplicitSongTitle
-import app.shift.player.ui.components.GLASS_EDGE_WIDTH
 import app.shift.player.ui.components.LIBRARY_GRID_SPACING
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SearchPlayingBars
 import app.shift.player.ui.components.SongRow
-import app.shift.player.ui.components.lightweightLiquidGlass
-import app.shift.player.ui.components.liquidGlassRim
 import app.shift.player.ui.components.longPressMenuClickable
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.components.rememberRemoteArtworkUrl
-import app.shift.player.ui.components.thinEdge
 import app.shift.player.ui.components.thumbnailBorder
 import app.shift.player.ui.icons.ShiftIcons
 import app.shift.player.ui.theme.ArtworkPalette
@@ -173,6 +155,8 @@ class LocalFolder(
     val onOpenGroup: (LocalGroup) -> Unit,
     /** Opens a Walkman Hub category (`local:cat:<TAB>`) from the Local Music Hub (`local:all`). */
     val onOpenCategory: ((LocalFolderTab, String) -> Unit)? = null,
+    /** Library only: the Downloads folder, a row among the categories. */
+    val onOpenDownloads: (() -> Unit)? = null,
     /** An album or artist held — its menu, with the rows it covers in hand. */
     val onGroupLongPress: (LocalGroup) -> Unit,
     val onDelete: ((List<Song>) -> Unit)? = null,
@@ -647,32 +631,6 @@ internal fun LazyListScope.localFolderItems(
     if (tabs.size > 1) item(key = "folder-tabs") {
         // The note is part of this row, not a row of its own: the A-Z rail and
         // the tab jumps count the rows above the list, and one more would shift them.
-        val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-        val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
-        val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-        val glassRim = if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier
-        val glassEdge = Modifier.thinEdge(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, CircleShape)
-        val restingGlassModifier = remember(useGlass, isLight, glassRim, glassEdge) {
-            if (useGlass) {
-                val trackBg = if (isLight) {
-                    Color(0xFF767680).copy(alpha = 0.14f)
-                } else {
-                    Color(0xFF141414).copy(alpha = 0.58f)
-                }
-                Modifier
-                    .clip(CircleShape)
-                    .background(trackBg, CircleShape)
-                    .then(glassRim)
-                    .then(glassEdge)
-            } else {
-                Modifier
-            }
-        }
-        val restingPillColor = when {
-            !useGlass -> null
-            isLight -> Color.White
-            else -> glassIndicatorColor()
-        }
         Column {
             SegmentedControl(
                 options = tabs.map { it.label() },
@@ -680,8 +638,6 @@ internal fun LazyListScope.localFolderItems(
                 onSelect = { onTabSelected(tabs[it]) },
                 onReselect = { onTabReselected(tabs[it]) },
                 scrollState = tabsScrollState ?: rememberScrollState(),
-                pillColor = restingPillColor,
-                trackModifier = restingGlassModifier,
                 modifier = Modifier
                     .padding(horizontal = PAGE_GUTTER, vertical = if (compactTabs) 4.dp else 8.dp),
             )
@@ -982,8 +938,7 @@ internal fun LocalMusicSetupView(
         ) {
             Surface(
                 modifier = Modifier
-                    .size(if (compactLandscape) 64.dp else 80.dp)
-                    .liquidGlassRim(CircleShape),
+                    .size(if (compactLandscape) 64.dp else 80.dp),
                 shape = CircleShape,
                 color = palette.onBackground.copy(alpha = 0.09f),
             ) {
@@ -1058,8 +1013,7 @@ internal fun LocalMusicSetupView(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 50.dp)
-                        .liquidGlassRim(CircleShape),
+                        .heightIn(min = 50.dp),
                 ) {
                     Icon(
                         Icons.Rounded.FolderOpen,
@@ -1098,8 +1052,7 @@ internal fun LocalScanProgressBanner(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-            .liquidGlassRim(cardShape),
+            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
         shape = cardShape,
         color = palette.onBackground.copy(alpha = 0.08f),
         contentColor = palette.onBackground,
@@ -1317,9 +1270,7 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(shape)
-                .background(palette.accent.copy(alpha = 0.16f), shape)
-                .liquidGlassRim(shape)
-                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .background(palette.accent.copy(alpha = 0.16f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1353,9 +1304,7 @@ private fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             modifier = Modifier
                 .size(52.dp)
                 .clip(shape)
-                .background(palette.accent.copy(alpha = 0.16f), shape)
-                .liquidGlassRim(shape)
-                .thinEdge(GLASS_EDGE_WIDTH, palette.accent.copy(alpha = 0.24f), shape),
+                .background(palette.accent.copy(alpha = 0.16f), shape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -2065,20 +2014,12 @@ internal fun LocalFolderSelectionBar(
         folder.onRemoveFromLibrary != null ||
         folder.onDeleteFromDevice != null
 
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
             .shadow(10.dp, shape)
-            .then(
-                if (reduceDynamicBlur) {
-                    Modifier
-                        .background(scheme.surfaceContainerHigh, shape)
-                } else {
-                    Modifier.lightweightLiquidGlass(shape, fallbackColor = scheme.surfaceContainerHigh)
-                },
-            )
+            .background(scheme.surfaceContainerHigh, shape)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

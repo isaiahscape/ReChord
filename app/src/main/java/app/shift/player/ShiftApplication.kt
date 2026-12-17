@@ -121,9 +121,6 @@ class ShiftApplication : Application(), SingletonImageLoader.Factory, Configurat
             app.shift.player.data.LocalArtwork.warmAbsentCovers(this)
         }
         AppSettings.init(this, authStore)
-        if (!AppSettings.reduceDynamicBlur.value) {
-            app.shift.player.ui.components.backdrop.GlassShaderWarmup.warmUp()
-        }
         // Run playback-critical I/O (AudioCache SQLite, Downloads JSON,
         // LosslessOutput AudioManager) in parallel off the main thread while
         // lightweight prefs/hooks initialize here.

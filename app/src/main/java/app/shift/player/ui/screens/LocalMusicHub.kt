@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -157,6 +158,8 @@ internal fun LazyListScope.localMusicHubItems(
                 onSearchSpecific = folder.onSearchSpecificFolders,
             )
         }
+        // Add-on songs may be saved long before the phone's own files are scanned.
+        downloadsRowItem(folder.onOpenDownloads)
         return
     }
 
@@ -290,6 +293,7 @@ internal fun LazyListScope.localMusicHubItems(
     item(key = "hub-categories") {
         val categories = ALL_LOCAL_HUB_CATEGORIES.filter { it.tab.name !in hiddenCategories }
             .ifEmpty { ALL_LOCAL_HUB_CATEGORIES.filter { it.tab == LocalFolderTab.SONGS } }
+        val rows = hubRows(categories, hasDownloads = folder.onOpenDownloads != null)
         val columns = if (availableWidth >= TWO_COLUMNS_FROM) 2 else 1
         Column(
             modifier = Modifier
@@ -297,25 +301,27 @@ internal fun LazyListScope.localMusicHubItems(
                 .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(LIST_CARD_GAP),
         ) {
-            categories.chunked(columns).forEachIndexed { rowIndex, row ->
+            rows.chunked(columns).forEachIndexed { rowIndex, row ->
                 // As tall as the taller of two, where one name takes a second line.
                 Row(
                     modifier = Modifier.height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(LIST_CARD_GAP),
                 ) {
                     row.forEachIndexed { column, category ->
-                        val title = category.tab.label()
+                        val title = category?.tab?.label() ?: stringResource(R.string.downloads)
                         HubCategoryRow(
-                            icon = category.icon,
+                            icon = category?.icon ?: Icons.Rounded.Download,
                             title = title,
                             corners = gridCorners(
                                 index = rowIndex * columns + column,
-                                count = categories.size,
+                                count = rows.size,
                                 columns = columns,
                                 outer = LIST_CARD_OUTER,
                                 inner = LIST_CARD_INNER,
                             ),
-                            onClick = { onOpenCategory(category.tab, title) },
+                            onClick = {
+                                if (category != null) onOpenCategory(category.tab, title) else folder.onOpenDownloads?.invoke()
+                            },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -323,6 +329,37 @@ internal fun LazyListScope.localMusicHubItems(
                 }
             }
         }
+    }
+}
+
+/**
+ * Library's rows: its categories, with Downloads (null) after the ones that
+ * lead the list: playlists, artists, albums and songs.
+ */
+internal fun hubRows(categories: List<CustomizableHubCategory>, hasDownloads: Boolean): List<CustomizableHubCategory?> {
+    if (!hasDownloads) return categories
+    val leading = categories.takeWhile { it.tab in LEADING_TABS }
+    return leading + null + categories.drop(leading.size)
+}
+
+private val LEADING_TABS = setOf(
+    LocalFolderTab.PLAYLISTS,
+    LocalFolderTab.ARTISTS,
+    LocalFolderTab.ALBUMS,
+    LocalFolderTab.SONGS,
+)
+
+/** Downloads on its own, where Library has no list to put it in. */
+internal fun LazyListScope.downloadsRowItem(onOpen: (() -> Unit)?) {
+    if (onOpen == null) return
+    item(key = "hub-downloads") {
+        HubCategoryRow(
+            icon = Icons.Rounded.Download,
+            title = stringResource(R.string.downloads),
+            corners = Corners(LIST_CARD_OUTER),
+            onClick = onOpen,
+            modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 12.dp).fillMaxWidth(),
+        )
     }
 }
 

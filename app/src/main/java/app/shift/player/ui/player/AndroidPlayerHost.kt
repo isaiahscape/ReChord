@@ -1,5 +1,6 @@
 package app.shift.player.ui.player
 
+import android.os.Build
 import app.shift.player.playback.audio.LyricsAutoSyncEngine
 import app.shift.player.playback.audio.PosterSpectrumTap
 import app.shift.player.ui.components.AudioPipelineDialog as AppAudioPipelineDialog
@@ -36,9 +37,7 @@ import app.shift.player.data.lyrics.LyricLine
 import app.shift.player.data.lyrics.LyricsTranslation
 import app.shift.player.data.model.Song
 import app.shift.player.data.settings.AppSettings
-import app.shift.player.data.settings.LyricsStyle
 import app.shift.player.data.settings.NowPlayingLayout
-import app.shift.player.data.settings.VinylAppearance
 import app.shift.player.data.settings.LastPlayerScreen
 import app.shift.player.playback.AudioOutputStatus
 import app.shift.player.playback.AudioRouting
@@ -49,7 +48,6 @@ import app.shift.player.playback.cast.CastController
 import app.shift.player.ui.components.backdrop.backdrops.SnapshotBackdrop
 import app.shift.player.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
 import app.shift.player.ui.components.backdrop.backdrops.snapshotBackdropSource
-import app.shift.player.ui.components.isGlassSupported
 import app.shift.player.ui.components.menuBackdropFrost
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CoroutineScope
@@ -329,7 +327,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     // Android 12 there is no RenderEffect to blur it with.
     @Composable
     override fun rememberPlayerFrost(): PlayerFrost? {
-        if (!isGlassSupported()) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         val backdrop = rememberSnapshotBackdrop()
         return remember(backdrop) { BackdropPlayerFrost(backdrop) }
     }

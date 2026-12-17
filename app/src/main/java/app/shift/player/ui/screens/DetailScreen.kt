@@ -27,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import app.shift.player.ui.components.horizontalSafeInsets
-import app.shift.player.ui.components.liquidGlassRim
 import app.shift.player.ui.components.continuous
 import app.shift.player.ui.components.FadingText
 import app.shift.player.ui.components.longPressMenuClickable
@@ -159,9 +158,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.material3.Surface
 import app.shift.player.data.LocalAlphabet
 import app.shift.player.data.LocalGroups
 import app.shift.player.data.LocalLibraryIndex
@@ -210,13 +207,6 @@ import app.shift.player.ui.components.SHELF_CARD_WIDTH
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.SearchPlayingBars
 import app.shift.player.ui.components.libraryGrid
-import app.shift.player.ui.components.LocalAppBackdrop
-import app.shift.player.ui.components.LocalLiquidGlassEnabled
-import app.shift.player.ui.components.backdrop.backdrops.layerBackdrop
-import app.shift.player.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import app.shift.player.ui.components.glassIndicatorColor
-import app.shift.player.ui.components.isGlassSupported
-import app.shift.player.ui.components.liquidGlass
 import app.shift.player.ui.components.thinEdge
 import app.shift.player.ui.components.thumbnailBorder
 import app.shift.player.ui.components.detailSkeleton
@@ -1113,23 +1103,6 @@ fun DetailScreen(
                         }
                     }
                 }
-                val reduceDynamicBlurTabs by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-                val progressiveBlurTabs by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
-                val glassTabsActive = LocalLiquidGlassEnabled.current &&
-                    isGlassSupported() &&
-                    !reduceDynamicBlurTabs
-                val stickyTabsBackdrop = if (canPinTabs && glassTabsActive) {
-                    val backdropDraw = remember(pageColor) {
-                        val draw: androidx.compose.ui.graphics.drawscope.ContentDrawScope.() -> Unit = {
-                            drawRect(pageColor)
-                            drawContent()
-                        }
-                        draw
-                    }
-                    rememberLayerBackdrop(onDraw = backdropDraw)
-                } else {
-                    null
-                }
                 if (reorder != null) {
                     Box(
                         modifier = Modifier
@@ -1146,16 +1119,6 @@ fun DetailScreen(
                             state = effectiveListState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(
-                                    if (stickyTabsBackdrop != null) {
-                                        Modifier.layerBackdrop(
-                                            backdrop = stickyTabsBackdrop,
-                                            frozen = { !showStickyTabs },
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
                                 .windowInsetsPadding(horizontalSafeInsets),
                             // The artist photo runs edge-to-edge up under the glass bar;
                             // a release header clears the bar itself, see [ReleaseHeader].
@@ -1277,6 +1240,7 @@ fun DetailScreen(
                     )
                 } else {
                     item { MessageState(state.message) }
+                    if (isLocalHub) downloadsRowItem(folder?.onOpenDownloads)
                 }
                 is UiState.Success -> if (isLocalHub && folder != null && folderState != null) {
                     localMusicHubItems(
@@ -1714,13 +1678,8 @@ fun DetailScreen(
                 }
 
                 // Continuous top-bar backdrop shield fades in gradually as the pill bar approaches
-                // its sticky resting position. Under Liquid Glass + Progressive Blur (when not
-                // searching), TopFadeBlur provides real progressive blur so we skip the opaque shield.
-                val floatingGlassTabs = glassTabsActive && stickyTabsBackdrop != null && !showPinnedSearch
-                if (folderState?.selecting != true &&
-                    (canPinTabs || showPinnedSearch) &&
-                    !(floatingGlassTabs && progressiveBlurTabs)
-                ) {
+                // its sticky resting position.
+                if (folderState?.selecting != true && (canPinTabs || showPinnedSearch)) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -1735,8 +1694,6 @@ fun DetailScreen(
 
                 // Sticky tab pill bar: header (title + Play/Shuffle) scrolls away naturally while
                 // the pill strip pins right below the top bar sharing the same horizontal ScrollState.
-                // Under Liquid Glass (when not searching), the pinned pill floats directly over the
-                // scrolling content using a dedicated sibling LayerBackdrop instead of an opaque slab.
                 val pinTabs = showStickyTabs && folder != null && folderState != null
                 if (pinTabs || showPinnedSearch) {
                     Column(
@@ -1744,7 +1701,7 @@ fun DetailScreen(
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
                             .padding(top = topBarContentPadding())
-                            .then(if (floatingGlassTabs) Modifier else Modifier.background(pageColor))
+                            .background(pageColor)
                             .windowInsetsPadding(horizontalSafeInsets),
                     ) {
                         // The local search's filter field stays on screen with the tabs: a
@@ -1764,35 +1721,18 @@ fun DetailScreen(
                             )
                         }
                         if (pinTabs && folder != null && folderState != null) {
-                            val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-                            val pillContent: @Composable () -> Unit = {
-                                SegmentedControl(
-                                    options = folder.tabs.map { it.label() },
-                                    selectedIndex = folder.tabs.indexOf(folderState.tab).coerceAtLeast(0),
-                                    onSelect = { onSelectFolderTab(folder.tabs[it]) },
-                                    onReselect = { onReselectFolderTab(folder.tabs[it]) },
-                                    scrollState = folderTabsScroll,
-                                    pillColor = if (floatingGlassTabs) {
-                                        if (isLightSurface) Color.White else glassIndicatorColor()
-                                    } else {
-                                        null
-                                    },
-                                    trackModifier = if (floatingGlassTabs) Modifier.liquidGlass(CircleShape) else Modifier,
-                                    modifier = Modifier.padding(
-                                        horizontal = PAGE_GUTTER,
-                                        vertical = if (isCompactLandscape) 4.dp else 8.dp,
-                                    ),
-                                )
-                            }
-                            if (floatingGlassTabs && stickyTabsBackdrop != null) {
-                                androidx.compose.runtime.CompositionLocalProvider(
-                                    LocalAppBackdrop provides stickyTabsBackdrop,
-                                    content = pillContent,
-                                )
-                            } else {
-                                pillContent()
-                                HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
-                            }
+                            SegmentedControl(
+                                options = folder.tabs.map { it.label() },
+                                selectedIndex = folder.tabs.indexOf(folderState.tab).coerceAtLeast(0),
+                                onSelect = { onSelectFolderTab(folder.tabs[it]) },
+                                onReselect = { onReselectFolderTab(folder.tabs[it]) },
+                                scrollState = folderTabsScroll,
+                                modifier = Modifier.padding(
+                                    horizontal = PAGE_GUTTER,
+                                    vertical = if (isCompactLandscape) 4.dp else 8.dp,
+                                ),
+                            )
+                            HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
                         }
                     }
                 }
@@ -2901,9 +2841,6 @@ private fun CircleIconButton(
             .size(size)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
-            // The glass rim the floating bars wear, with Liquid Glass on. Rim
-            // only: over the page's flat tint a blurred fill would look the same.
-            .liquidGlassRim(CircleShape)
             .thinEdge(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
             .clickable {
                 haptics.play(haptic)

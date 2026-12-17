@@ -4,9 +4,7 @@ import app.shift.player.R
 import app.shift.player.data.OfflinePlaylist
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.model.Song
-import app.shift.player.data.settings.BitPerfectMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,9 +48,12 @@ class HomeDashboardTest {
     }
 
     @Test
-    fun `the DAC card needs a DAC or bit-perfect`() {
-        assertFalse(showsDacCard(attached = false, mode = BitPerfectMode.OFF))
-        assertTrue(showsDacCard(attached = true, mode = BitPerfectMode.OFF))
-        assertTrue(showsDacCard(attached = false, mode = BitPerfectMode.USB_ANDROID))
+    fun `Downloads stands after the rows that lead Library`() {
+        val all = ALL_LOCAL_HUB_CATEGORIES
+        assertEquals(4, hubRows(all, hasDownloads = true).indexOf(null))
+        assertEquals(all.size + 1, hubRows(all, hasDownloads = true).size)
+        val noSongs = all.filter { it.tab != LocalFolderTab.SONGS }
+        assertEquals(3, hubRows(noSongs, hasDownloads = true).indexOf(null))
+        assertEquals(all, hubRows(all, hasDownloads = false))
     }
 }
