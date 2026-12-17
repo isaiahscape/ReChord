@@ -108,21 +108,23 @@ private fun <T> asLastOpen(open: Boolean, value: T): T {
 @Composable
 internal fun LibrarySortMenu(
     open: Boolean,
-    selected: LibrarySort,
-    onSelect: (LibrarySort, dismiss: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val selected by AppSettings.librarySort.collectAsStateWithLifecycle()
     SortMenu(item = Unit.takeIf { open }, onDismiss = onDismiss) {
         MenuGroup {
             PickRow(stringResource(R.string.sort_default), selected == LibrarySort.DEFAULT) {
-                onSelect(LibrarySort.DEFAULT, true)
+                AppSettings.setLibrarySort(LibrarySort.DEFAULT)
+                onDismiss()
             }
             SortRow(
                 label = stringResource(R.string.sort_title),
                 active = selected != LibrarySort.DEFAULT,
                 ascending = selected != LibrarySort.TITLE_DESC,
                 onClick = {
-                    onSelect(if (selected == LibrarySort.TITLE_ASC) LibrarySort.TITLE_DESC else LibrarySort.TITLE_ASC, false)
+                    AppSettings.setLibrarySort(
+                        if (selected == LibrarySort.TITLE_ASC) LibrarySort.TITLE_DESC else LibrarySort.TITLE_ASC,
+                    )
                 },
             )
         }
@@ -190,15 +192,38 @@ private fun songSortRows(page: DetailPage, selected: SongSort): List<CompactSong
 }
 
 /**
+ * How the device folders are sorted and laid out. Downloads has a setting of its
+ * own and every other folder shares one, until a page is given its own in [states].
+ */
+internal class FolderViews {
+    val states = mutableMapOf<String, LocalFolderState>()
+
+    @Composable
+    fun sortOf(id: String): LocalMusicSort =
+        (if (id == DOWNLOADS) AppSettings.downloadedMusicSort else AppSettings.localMusicSort)
+            .collectAsStateWithLifecycle().value
+
+    @Composable
+    fun viewTypeOf(id: String): LibraryViewType {
+        val shared = (if (id == DOWNLOADS) AppSettings.downloadedMusicViewType else AppSettings.localMusicViewType)
+            .collectAsStateWithLifecycle().value
+        val state = states[id] ?: return shared
+        return state.viewTypes[state.tab] ?: shared
+    }
+
+    private companion object {
+        const val DOWNLOADS = "local:downloads"
+    }
+}
+
+/**
  * A device folder's menu: how its tabs are laid out, its sort orders, and what
  * can be done with it. [folder] while the menu is wanted.
  */
 @Composable
 internal fun FolderMenu(
     folder: String?,
-    viewTypeOf: (String) -> LibraryViewType,
-    sortOf: (String) -> LocalMusicSort,
-    stateOf: (String) -> LocalFolderState?,
+    views: FolderViews,
     viewModel: MainViewModel,
     onOpenFolderPicker: () -> Unit,
     onOpenClearConfirm: () -> Unit,
@@ -211,10 +236,10 @@ internal fun FolderMenu(
         val context = LocalContext.current
         val layoutNow by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
         val scanMode by AppSettings.localMusicScanMode.collectAsStateWithLifecycle()
-        val state = stateOf(id)
+        val state = views.states[id]
         // The choices that close the menu would otherwise change its rows on the way out.
         val layout = asLastOpen(folder != null, layoutNow)
-        val viewType = asLastOpen(folder != null, viewTypeOf(id))
+        val viewType = asLastOpen(folder != null, views.viewTypeOf(id))
         val hiResOnly = asLastOpen(folder != null, state?.hiResOnly == true)
         val downloads = id == "local:downloads"
         val root = id == "local:all"
@@ -271,7 +296,8 @@ internal fun FolderMenu(
 
         val sorts = if (hub) emptyList() else compactLocalSortRows(tab.sortOptions)
         if (sorts.isNotEmpty()) {
-            val sort = state?.sortFor(tab, sortOf(id)) ?: sortOf(id)
+            val folderSort = views.sortOf(id)
+            val sort = state?.sortFor(tab, folderSort) ?: folderSort
             MenuGroup {
                 sorts.forEach { row ->
                     val active = sort == row.asc || sort == row.desc

@@ -243,6 +243,7 @@ import app.shift.player.ui.components.FloatingBarsTapGuard
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.FLOATING_BAR_MAX_WIDTH
 import app.shift.player.ui.components.FolderMenu
+import app.shift.player.ui.components.FolderViews
 import app.shift.player.ui.components.FrostedTopBar
 import app.shift.player.ui.components.LibrarySortMenu
 import app.shift.player.ui.components.SongSortMenu
@@ -634,7 +635,6 @@ private fun ShiftApp(
     // make a playlist instead. Apart from [songActions] so the menu can close
     // behind it — the picker is the next step, not a second sheet on the first.
     var offlinePlaylistTarget by remember { mutableStateOf<List<Song>>(emptyList()) }
-    var creatingOfflinePlaylist by remember { mutableStateOf(false) }
     val importLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistImportLauncher()
     val exportLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistExportLauncher()
     // Which album or playlist the collection menu is open on, or null when it
@@ -802,25 +802,6 @@ private fun ShiftApp(
     // across visits.
     val detailSongSorts by AppSettings.detailSongSorts.collectAsStateWithLifecycle()
     val songSort = topDetail?.browseId?.let { songSortForBrowseId(it, detailSongSorts) } ?: SongSort.DEFAULT
-    var songSortMenuOpen by remember { mutableStateOf(false) }
-    // A device folder's equivalents — its sort and whether it is a grid —
-    // kept apart for Downloads and shared by every other folder, as they
-    // always were. Up here because both the page and the top bar's menu read
-    // them.
-    val downloadedMusicSort by AppSettings.downloadedMusicSort.collectAsStateWithLifecycle()
-    val localMusicSort by AppSettings.localMusicSort.collectAsStateWithLifecycle()
-    val downloadedMusicViewType by AppSettings.downloadedMusicViewType.collectAsStateWithLifecycle()
-    val localMusicViewType by AppSettings.localMusicViewType.collectAsStateWithLifecycle()
-    val folderSortOf: (String) -> LocalMusicSort = { id ->
-        if (id == "local:downloads") downloadedMusicSort else localMusicSort
-    }
-    val localFolderStates = remember { mutableMapOf<String, LocalFolderState>() }
-    val folderViewTypeOf: (String) -> LibraryViewType = { id ->
-        val st = localFolderStates[id]
-        st?.viewTypes?.get(st.tab)
-            ?: if (id == "local:downloads") downloadedMusicViewType else localMusicViewType
-    }
-    var folderMenuOpen by remember { mutableStateOf(false) }
     // Whether the open release page's filter box is up. Held out here with the
     // sort control because the button that opens it sits in the top bar beside
     // it, and reset with the page so a filter never follows you to the next one.
@@ -842,13 +823,10 @@ private fun ShiftApp(
     // taken again whenever the record of what's on disk changes.
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
     val localMusicScanMode by AppSettings.localMusicScanMode.collectAsStateWithLifecycle()
-    var showLocalFolderPicker by remember { mutableStateOf(false) }
-    var showClearLocalConfirm by remember { mutableStateOf(false) }
     var pendingLocalScan by remember {
         mutableStateOf<Triple<app.shift.player.data.settings.LocalMusicScanMode, List<app.shift.player.data.settings.LocalScanFolder>, List<app.shift.player.data.settings.LocalScanFolder>>?>(null)
     }
     val webdavUrl by AppSettings.webdavUrl.collectAsStateWithLifecycle()
-    val librarySort by AppSettings.librarySort.collectAsStateWithLifecycle()
     // The releases those files were asked for as — read here rather than in the
     // page so the Downloads folder recomposes when one is added, the same way it
     // does when a file is.
@@ -1058,7 +1036,7 @@ private fun ShiftApp(
         val open = detailStack.mapTo(HashSet()) { it.browseId }
         open.add("local:all")
         detailListStates.keys.retainAll(open)
-        localFolderStates.keys.retainAll(open)
+        folderViews.states.keys.retainAll(open)
     }
     // Each pushed page's saved state (see the page switcher below), held while
     // the page is on the stack and dropped as it leaves it, so the next visit
@@ -2027,7 +2005,15 @@ private fun ShiftApp(
         // drawn over a page, then the alerts drawn over everything. Each sheet
         // and dialog further down registers its own handler as it opens, and
         // so outranks all of these while it is up.
-        BackHandler(enabled = canGoBack, onBack = goBack)
+        val pages = rememberPageBack(
+            navigator = navigator,
+            details = detailStack,
+            tab = selectedTab,
+            startTab = TAB_START,
+            enabled = canGoBack,
+            still = reducePlayerMotion,
+            onBack = goBack,
+        )
         // Replay's stories and its share sheet are drawn over everything, and
         // unwind in the order they were opened. Only while there is a summary
         // to draw them from — otherwise back would spend a step closing
@@ -2051,20 +2037,15 @@ private fun ShiftApp(
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 val floatingBarsHeight = remember { mutableIntStateOf(0) }
-                val stackDepth = navigator.entries.count { it.route !is AppRoute.ArtistShelf } + detailStack.size
-                AnimatedContent(
-                    // Whatever is on top of the back stack — see [AppNavigator].
-                    targetState = when {
-                        visibleEntry != null -> AppDestination.Route(visibleEntry, depth = stackDepth)
-                        detail != null -> AppDestination.Release(detail.browseId, depth = stackDepth)
-                        else -> AppDestination.Tab(selectedTab)
-                    },
+                // Whatever is on top of the back stack — see [AppNavigator] and [rememberPageBack].
+                pages.transition.AnimatedContent(
                     // A route's entry is copied when the release pages under it
                     // change, which is not a different page.
                     contentKey = { it.key },
-                    transitionSpec = { pageTransitionSpec(reducePlayerMotion) },
+                    transitionSpec = {
+                        with(pages) { gestureSpec() } ?: pageTransitionSpec(reducePlayerMotion)
+                    },
                     modifier = Modifier.clipToBounds().nestedScroll(artworkScroll),
-                    label = "content",
                 ) { destination ->
                     // Every branch below reads `destination` rather than the
                     // stack that produced it. The two are the same thing only
@@ -2076,7 +2057,8 @@ private fun ShiftApp(
                     val pageRoute = (destination as? AppDestination.Route)?.entry?.route
                     val live = when {
                         destination is AppDestination.Release ->
-                            detailStack.lastOrNull()?.takeIf { it.browseId == destination.browseId }
+                            // Not only the top one: a back gesture shows the page under it.
+                            detailStack.lastOrNull { it.browseId == destination.browseId }
                         (destination as? AppDestination.Tab)?.index == TAB_LOCAL ->
                             localRootPage
                         else -> null
@@ -2187,7 +2169,7 @@ private fun ShiftApp(
                                     if (isDownloads) Downloads.collectionsAmong(folderSongs) else emptyList()
                                 }
                                 val folderTabs = localFolderTabsFor(isDeviceHub, localCategory)
-                                val resolvedState = localFolderStates.getOrPut(page.browseId) {
+                                val resolvedState = folderViews.states.getOrPut(page.browseId) {
                                     LocalFolderState().apply {
                                         val preferences = context.getSharedPreferences("local_music_view", 0)
                                         hiResOnly = preferences.getBoolean("hires:${page.browseId}", false)
@@ -2223,8 +2205,8 @@ private fun ShiftApp(
                                 }
                                 LocalFolder(
                                     state = resolvedState,
-                                    sort = folderSortOf(page.browseId),
-                                    viewType = folderViewTypeOf(page.browseId),
+                                    sort = folderViews.sortOf(page.browseId),
+                                    viewType = folderViews.viewTypeOf(page.browseId),
                                     collections = downloadCollections,
                                     selectable = isDownloads || isCache || isDevice,
                                     onOpenGroup = viewModel::openLocalGroup,
@@ -3275,7 +3257,7 @@ private fun ShiftApp(
                 // Composed ahead of the player, so the player's own handlers —
                 // the lyrics and the queue putting themselves away first — are
                 // newer and are asked before this one.
-                BackHandler(enabled = !reducePlayerMotion) { playerSheetMotion.close() }
+                PlayerBackGesture(playerSheetMotion, enabled = !reducePlayerMotion)
                 // Keeps a sheet still "settling" after a lyrics or queue
                 // scroll from taking the next touch meant for that list.
                 // See [PlayerSheetMotion.attachWindow].
@@ -3875,49 +3857,18 @@ private fun ShiftApp(
             )
         }
 
-        // Kept composed while closed: a menu goes back into its button on its way out.
-        Isolated {
-            LibrarySortMenu(
-                open = librarySortMenuOpen,
-                selected = librarySort,
-                onSelect = { option, dismiss ->
-                    AppSettings.setLibrarySort(option)
-                    if (dismiss) librarySortMenuOpen = false
-                },
-                onDismiss = { librarySortMenuOpen = false },
-            )
-        }
-
-        Isolated {
-            SongSortMenu(
-                page = detail?.takeIf { songSortMenuOpen },
-                selected = songSort,
-                onSelect = { id, option, dismiss ->
-                    AppSettings.setDetailSongSort(id, option)
-                    if (dismiss) songSortMenuOpen = false
-                },
-                onDismiss = { songSortMenuOpen = false },
-            )
-        }
-
-        Isolated {
-            FolderMenu(
-                folder = activeLocalPage?.browseId?.takeIf { folderMenuOpen && it.isDeviceFolder() },
-                viewTypeOf = folderViewTypeOf,
-                sortOf = folderSortOf,
-                stateOf = { localFolderStates[it] },
-                viewModel = viewModel,
-                onOpenFolderPicker = { showLocalFolderPicker = true },
-                onOpenClearConfirm = { showClearLocalConfirm = true },
-                onCreatePlaylist = { creatingOfflinePlaylist = true },
-                onImportPlaylist = importLocalPlaylist,
-                onSortApplied = {
-                    val activeList = if (detail == null && selectedTab == TAB_LOCAL) localTabListState else detailListState
-                    activeList.requestScrollToItem(0)
-                },
-                onDismiss = { folderMenuOpen = false },
-            )
-        }
+        TopBarMenus(
+            modals = chromeModals,
+            page = detail,
+            songSort = songSort,
+            folder = activeLocalPage?.browseId,
+            viewModel = viewModel,
+            onImportPlaylist = importLocalPlaylist,
+            onSortApplied = {
+                val activeList = if (detail == null && selectedTab == TAB_LOCAL) localTabListState else detailListState
+                activeList.requestScrollToItem(0)
+            },
+        )
 
         app.shift.player.ui.screens.LocalMusicEffectsAndDialogs(
             viewModel = viewModel,
@@ -4250,6 +4201,14 @@ private class AppChromeModals {
     var editingPartyServer by mutableStateOf(false)
     var editingSignatureApi by mutableStateOf(false)
     var librarySortMenuOpen by mutableStateOf(false)
+    var songSortMenuOpen by mutableStateOf(false)
+    var folderMenuOpen by mutableStateOf(false)
+    var showLocalFolderPicker by mutableStateOf(false)
+    var showClearLocalConfirm by mutableStateOf(false)
+    var creatingOfflinePlaylist by mutableStateOf(false)
+
+    /** How each device folder is sorted and laid out: the page and the top bar's menu both read it. */
+    val folderViews = FolderViews()
     var showLyricsSources by mutableStateOf(false)
     var showAppLanguage by mutableStateOf(false)
     var showTranslationLanguage by mutableStateOf(false)
@@ -4266,6 +4225,47 @@ private class AppChromeModals {
     var confirmBitPerfect by mutableStateOf<BitPerfectMode?>(null)
     var confirmFixedVolume by mutableStateOf(false)
     val driveAlerts = DriveBackupAlerts()
+}
+
+/**
+ * The menus behind the top bar's sort button. Kept composed while closed, as a
+ * menu goes back into its button on its way out, and apart from [ShiftApp],
+ * which has no register to spare for them.
+ */
+@Composable
+private fun TopBarMenus(
+    modals: AppChromeModals,
+    page: app.shift.player.data.model.DetailPage?,
+    songSort: SongSort,
+    folder: String?,
+    viewModel: MainViewModel,
+    onImportPlaylist: () -> Unit,
+    onSortApplied: () -> Unit,
+) {
+    LibrarySortMenu(
+        open = modals.librarySortMenuOpen,
+        onDismiss = { modals.librarySortMenuOpen = false },
+    )
+    SongSortMenu(
+        page = page?.takeIf { modals.songSortMenuOpen },
+        selected = songSort,
+        onSelect = { id, option, dismiss ->
+            AppSettings.setDetailSongSort(id, option)
+            if (dismiss) modals.songSortMenuOpen = false
+        },
+        onDismiss = { modals.songSortMenuOpen = false },
+    )
+    FolderMenu(
+        folder = folder?.takeIf { modals.folderMenuOpen && it.isDeviceFolder() },
+        views = modals.folderViews,
+        viewModel = viewModel,
+        onOpenFolderPicker = { modals.showLocalFolderPicker = true },
+        onOpenClearConfirm = { modals.showClearLocalConfirm = true },
+        onCreatePlaylist = { modals.creatingOfflinePlaylist = true },
+        onImportPlaylist = onImportPlaylist,
+        onSortApplied = onSortApplied,
+        onDismiss = { modals.folderMenuOpen = false },
+    )
 }
 
 private fun isSettingsOrIntegrationRoute(route: AppRoute?): Boolean = when (route) {

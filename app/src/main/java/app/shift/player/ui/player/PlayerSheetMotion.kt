@@ -1,5 +1,8 @@
 package app.shift.player.ui.player
 
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.runtime.Composable
+import kotlin.coroutines.cancellation.CancellationException
 import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.core.Spring
@@ -290,6 +293,24 @@ class PlayerSheetMotion(
         }
     }
 
+    /** A back gesture this far along, 0 to 1: the player comes away from the top with it. */
+    fun followBack(progress: Float) {
+        if (!shown() || closing) return
+        settle?.cancel()
+        held = travel() * BACK_REACH * progress.coerceIn(0f, 1f)
+    }
+
+    /** The back gesture was taken back: up again from where it was left. */
+    fun releaseBack() {
+        if (!shown() || closing || !holding) return
+        settle?.cancel()
+        val from = held
+        settle = scope.launch {
+            slide(from = from, to = 0f)
+            held = Float.NaN
+        }
+    }
+
     override fun drag(delta: Float) {
         if (!holding) {
             // Only upwards starts one, and only from a closed player: a
@@ -382,5 +403,22 @@ class PlayerSheetMotion(
     private fun dismissQuietly() {
         quietWindow()
         setShown(false)
+    }
+}
+
+/** How far down its whole way a back gesture can take the player before it is let go. */
+private const val BACK_REACH = 0.22f
+
+/** Back, for the player: a gesture pulls it towards the mini player, and letting go closes it. */
+@Composable
+internal fun PlayerBackGesture(motion: PlayerSheetMotion, enabled: Boolean) {
+    PredictiveBackHandler(enabled = enabled) { events ->
+        try {
+            events.collect { event -> if (event.progress > 0f) motion.followBack(event.progress) }
+            motion.close()
+        } catch (e: CancellationException) {
+            motion.releaseBack()
+            throw e
+        }
     }
 }
