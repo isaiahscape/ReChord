@@ -597,32 +597,6 @@ private fun ShiftApp(
     val pendingFixedVolumeApproval by BitPerfectOutput.fixedVolumeApprovalRequest.collectAsStateWithLifecycle()
     val chromeModals = remember { AppChromeModals() }
     with(chromeModals) {
-    /**
-     * Whether the track menu that is up was opened from the player.
-     *
-     * Its copy of the menu carries rows nothing else offers — a sleep timer,
-     * the track log, share — and until now "opened from the player" and "the
-     * player is on screen" were the same sentence, because the player was a
-     * sheet and nothing else could be up behind it. On a tablet the player is
-     * never *the* thing on screen: it is always beside whatever is, so the
-     * question has to be answered by whoever opened the menu.
-     */
-    var menuFromPlayer by remember { mutableStateOf(false) }
-    /** Whether the track menu was opened from a row in the player's queue. */
-    var menuFromQueue by remember { mutableStateOf(false) }
-    /** Timeline index of the queue row that opened the menu, for "Select songs". */
-    var menuQueueIndex by remember { mutableIntStateOf(-1) }
-    /** Pending queue multi-select entry requested from the queue song menu. */
-    var queueSelectTarget by remember { mutableStateOf<Pair<Int, Song>?>(null) }
-    /**
-     * The row or card that was held to open the track menu, or null when it
-     * was opened any other way. Non-null lifts that item into
-     * [HeldContextMenu]; null hangs the menu off [songMenuAnchor] instead —
-     * which is what the ⋮ on the very same row opens.
-     */
-    var songMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
-    /** The ⋮ or ⋯ the track menu was opened from, for [ExpressiveMenuPopover] to hang off. */
-    var songMenuAnchor by remember { mutableStateOf<Rect?>(null) }
     /** Holding a row anywhere but the player — the menu without the player's rows. */
     val openSongMenu: (Song) -> Unit = { song ->
         menuFromPlayer = false
@@ -631,30 +605,8 @@ private fun ShiftApp(
         songMenuAnchor = MenuAnchor.consume()
         songActions = song
     }
-    var queuePlaylistSongs by remember { mutableStateOf<List<Song>?>(null) }
-    var queuePlaylistCompletion by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
-    // The playlist picker: the tracks it is adding, and whether it was opened to
-    // make a playlist instead. Apart from [songActions] so the menu can close
-    // behind it — the picker is the next step, not a second sheet on the first.
-    var offlinePlaylistTarget by remember { mutableStateOf<List<Song>>(emptyList()) }
     val importLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistImportLauncher()
     val exportLocalPlaylist = app.shift.player.ui.screens.rememberLocalPlaylistExportLauncher()
-    // Which album or playlist the collection menu is open on, or null when it
-    // is shut. One slot for every surface that can open it — the shelves on
-    // three tabs, the search rows, the artist page's carousels, the release
-    // page's own overflow — because only one of them can be held at a time.
-    var browseActions by remember { mutableStateOf<BrowseTarget?>(null) }
-    /** The card held to open [browseActions] — see [songMenuOrigin]. */
-    var browseMenuOrigin by remember { mutableStateOf<HeldItem?>(null) }
-    /** The ⋯ [browseActions] was opened from — see [songMenuAnchor]. */
-    var browseMenuAnchor by remember { mutableStateOf<Rect?>(null) }
-    /** Rename asked for from the menu, which hands it on to a sheet holding only the form. */
-    var browseRenameInSheet by remember { mutableStateOf(false) }
-    /** The playlist being rearranged, or null when the reorder page is shut. */
-    var reorderTarget by remember { mutableStateOf<UserPlaylist?>(null) }
-    /** Its songs when that page opened. */
-    var reorderEntries by remember { mutableStateOf<List<Song>>(emptyList()) }
-    var reorderSaving by remember { mutableStateOf(false) }
     /** An album or playlist: lifted when it was a hold, else hung off the ⋯ that was tapped. */
     val openBrowseMenu: (BrowseTarget) -> Unit = { target ->
         browseMenuOrigin = LongPressOrigin.consume()
@@ -663,8 +615,6 @@ private fun ShiftApp(
         browseActions = target
     }
     val partyState by ListenTogether.state.collectAsStateWithLifecycle()
-    val partyServerStatus by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
-    val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
     // Set each time the search tab is tapped, which the search field in
     // the top bar takes as its signal to focus.
     var searchFocusRequested by remember { mutableStateOf(false) }
@@ -743,8 +693,6 @@ private fun ShiftApp(
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
-    val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
-    val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val incomingJamInvite by JamInviteLink.pending.collectAsStateWithLifecycle()
     var activeJamInviteCode by rememberSaveable { mutableStateOf<String?>(null) }
     var activeJamInviteServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -774,13 +722,7 @@ private fun ShiftApp(
             app.shift.player.data.LocalLibraryIndex.refreshIfConfigured(context, change.reason, change.uri)
         }
     }
-    val historyState by viewModel.history.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
-    val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
-    val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
-    val lyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
-    val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
-    val searchScrollReset by viewModel.searchScrollReset.collectAsStateWithLifecycle()
     // Local Music, Downloads and the other device folders draw as release
     // pages, but they have no artwork to wash the top inset in, so they keep
     // the plain bar; their top bar trades the overflow for a sort-and-view menu.
@@ -911,8 +853,7 @@ private fun ShiftApp(
     // Why a control did nothing, on the same strip above the mini player that
     // already answers "added to queue". Reached from every surface that had a
     // control taken away — see [ListenTogether.State.controlsLocked].
-    val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
-    val showHostOnlyNotice: () -> Unit = { showQueueNotice(hostOnlyMessage) }
+    val showHostOnlyNotice: () -> Unit = { showQueueNotice(context.getString(R.string.listen_together_host_only_notice)) }
 
     /**
      * Whether the host has taken the music, and say so if they have.
@@ -981,15 +922,11 @@ private fun ShiftApp(
         }
     }
 
-    val libraryListState = rememberLazyListState()
-    val localTabListState = rememberLazyListState()
-    val historyListState = rememberLazyListState()
-    val libraryShowAllGridState = rememberLazyGridState()
-    val searchListState = rememberLazyListState()
+    val pageLists = rememberPageLists()
     val currentListState = when {
-        selectedTab == TAB_HOME -> libraryListState
-        selectedTab == TAB_LOCAL -> localTabListState
-        else -> searchListState
+        selectedTab == TAB_HOME -> pageLists.home
+        selectedTab == TAB_LOCAL -> pageLists.library
+        else -> pageLists.search
     }
 
     val detailTitleDrop = with(LocalDensity.current) { DETAIL_TITLE_DROP.toPx() }
@@ -1069,10 +1006,7 @@ private fun ShiftApp(
     val homeLabel = stringResource(R.string.home)
     val localMusicLabel = stringResource(R.string.local_music)
     val searchLabel = stringResource(R.string.search)
-    val historyLabel = stringResource(R.string.history)
-    val replayLabel = stringResource(R.string.replay)
     val queueLabel = stringResource(R.string.queue)
-    val openedFileLabel = stringResource(R.string.opened_file)
     val selectedBarIndex = TAB_ORDER.indexOf(selectedTab).coerceAtLeast(0)
     val tabs = remember(homeLabel, localMusicLabel, searchLabel) {
         buildBottomTabs(homeLabel, localMusicLabel, searchLabel)
@@ -1422,7 +1356,7 @@ private fun ShiftApp(
                     playFrom(
                         listOf(song),
                         0,
-                        QueueSource(openedFileLabel, PlaybackSourceType.SHARED_LINK, song.localUri),
+                        QueueSource(context.getString(R.string.opened_file), PlaybackSourceType.SHARED_LINK, song.localUri),
                     )
                     showNowPlaying = true
                 }
@@ -1605,13 +1539,12 @@ private fun ShiftApp(
             startDownload(cleaned)
         }
     }
-    val removedFromCacheMessage = stringResource(R.string.removed_from_cache)
     // Takes tracks out of the song cache — the folder's selection, or one
     // song's menu. The open folder re-reads itself off [AudioCache.contentsChanged].
     val removeFromCache: (List<Song>) -> Unit = { songs ->
         scope.launch {
             val removed = songs.sumOf { AudioCache.remove(it.videoId) }
-            if (removed > 0) showQueueNotice(removedFromCacheMessage)
+            if (removed > 0) showQueueNotice(context.getString(R.string.removed_from_cache))
         }
     }
     /**
@@ -1957,10 +1890,10 @@ private fun ShiftApp(
             },
             // The player can receive the next item one frame before the lyric request changes.
             lyrics = lyrics?.takeIf { it == viewModel.lyricsOf(song.videoId) },
-            lyricsSource = lyricsSource,
-            lyricsProviderStates = lyricsProviderStates,
+            lyricsSource = viewModel.lyricsSource.collectAsStateWithLifecycle().value,
+            lyricsProviderStates = viewModel.lyricsProviderStates.collectAsStateWithLifecycle().value,
             onSelectLyricsProvider = viewModel::selectLyricsProvider,
-            lyricsUnavailable = lyricsChecked && lyrics.isNullOrEmpty(),
+            lyricsUnavailable = viewModel.lyricsChecked.collectAsStateWithLifecycle().value && lyrics.isNullOrEmpty(),
             lyricsOffsetOpen = showLyricsOffset,
             onDismissLyricsOffset = { showLyricsOffset = false },
             onListenTogether = {
@@ -2077,7 +2010,7 @@ private fun ShiftApp(
                     // whichever detail happens to be at the top of the stack
                     // while the slot is fading out.
                     val pageDetailListState = if ((destination as? AppDestination.Tab)?.index == TAB_LOCAL) {
-                        localTabListState
+                        pageLists.library
                     } else {
                         remember(key) {
                             detailListStates.getOrPut(key) { LazyListState() }
@@ -2086,12 +2019,12 @@ private fun ShiftApp(
                     val pageContent: @Composable () -> Unit = {
                         if (pageRoute == AppRoute.History) {
                             HistoryScreen(
-                                state = historyState,
-                                listState = historyListState,
+                                state = viewModel.history.collectAsStateWithLifecycle().value,
+                                listState = pageLists.history,
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
                                 onSongClick = { songs, index ->
-                                    playFrom(songs, index, QueueSource(historyLabel, PlaybackSourceType.HISTORY))
+                                    playFrom(songs, index, QueueSource(context.getString(R.string.history), PlaybackSourceType.HISTORY))
                                 },
                                 onSongLongPress = openSongMenu,
                                 onSongSwipe = onSongSwipe,
@@ -2103,7 +2036,7 @@ private fun ShiftApp(
                             (if (pageRoute.playlists) playlistShelf else pageRoute.shelf).let { shelf ->
                                 LibraryGridPage(
                                     shelf = shelf,
-                                    gridState = libraryShowAllGridState,
+                                    gridState = pageLists.showAll,
                                     onItemClick = onLibraryItemClick,
                                     onItemLongPress = onBrowseLongPress,
                                     onNewPlaylist = if (pageRoute.playlists) ({ creatingOfflinePlaylist = true }) else null,
@@ -2118,7 +2051,7 @@ private fun ShiftApp(
                                 onPeriodChange = setReplayPeriod,
                                 onOpenStory = { replayStory = it },
                                 onPlaySong = { song ->
-                                    playAlone(song.withFileUri(), QueueSource(replayLabel, PlaybackSourceType.REPLAY))
+                                    playAlone(song.withFileUri(), QueueSource(context.getString(R.string.replay), PlaybackSourceType.REPLAY))
                                 },
                                 // Pushed over Replay, so back returns to it.
                                 onOpenArtist = { name -> openLocalPage(name, null, BrowseType.ARTIST) },
@@ -2410,10 +2343,11 @@ private fun ShiftApp(
                                 query = query,
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
-                                listState = searchListState,
-                                scrollResetTrigger = searchScrollReset,
+                                listState = pageLists.search,
+                                scrollResetTrigger = viewModel.searchScrollReset.collectAsStateWithLifecycle().value,
                                 searchingAddons = searchSource == SearchSource.ADDONS,
-                                results = if (searchSource == SearchSource.ADDONS) addonResults else libraryResults,
+                                results = (if (searchSource == SearchSource.ADDONS) viewModel.addonResults else viewModel.libraryResults)
+                                    .collectAsStateWithLifecycle().value,
                                 onSongClick = { songs, index ->
                                     if (searchSource == SearchSource.ADDONS) {
                                         // Hits are alternatives to each other, not a running
@@ -2443,7 +2377,7 @@ private fun ShiftApp(
                                 },
                                 onSongLongPress = openSongMenu,
                                 onSongSwipe = onSongSwipe,
-                                history = searchHistory,
+                                history = viewModel.searchHistory.collectAsStateWithLifecycle().value,
                                 onHistoryClick = viewModel::searchFor,
                                 onHistoryRemove = viewModel::removeSearch,
                                 onHistoryClear = viewModel::clearSearchHistory,
@@ -2473,7 +2407,7 @@ private fun ShiftApp(
                                         onOpenLibrary = { selectedTab = TAB_LOCAL },
                                     )
                                 },
-                                listState = libraryListState,
+                                listState = pageLists.home,
                                 onShelfItemClick = onLibraryItemClick,
                                 onShelfItemLongPress = onBrowseLongPress,
                                 onNewPlaylist = { creatingOfflinePlaylist = true },
@@ -2653,7 +2587,7 @@ private fun ShiftApp(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             ) {
-                                when (val state = partyServerStatus) {
+                                when (val state = ListenTogether.serverConnectionState.collectAsStateWithLifecycle().value) {
                                     is ServerConnectionState.CustomFallback -> {
                                         Icon(
                                             Icons.Rounded.CloudOff,
@@ -3867,7 +3801,7 @@ private fun ShiftApp(
             viewModel = viewModel,
             onImportPlaylist = importLocalPlaylist,
             onSortApplied = {
-                val activeList = if (detail == null && selectedTab == TAB_LOCAL) localTabListState else detailListState
+                val activeList = if (detail == null && selectedTab == TAB_LOCAL) pageLists.library else detailListState
                 activeList.requestScrollToItem(0)
             },
         )
@@ -3908,7 +3842,7 @@ private fun ShiftApp(
         }
 
         if (showListenBrainzLogin) {
-            var tokenInput by remember { mutableStateOf(listenBrainzToken) }
+            var tokenInput by remember { mutableStateOf(AppSettings.listenBrainzToken.value) }
             ListenBrainzTokenAlert(
                 tokenInput = tokenInput,
                 onTokenInputChange = { tokenInput = it },
@@ -4198,6 +4132,11 @@ private fun ShiftApp(
     }
 }
 
+/**
+ * What is open over the pages, and where it was opened from. Here and not in
+ * [ShiftApp], where every value takes a register for the whole of it: what that
+ * function holds and what it hands the pages in one go have to fit in 240.
+ */
 private class AppChromeModals {
     var addonLeftOutOfDownload by mutableStateOf<Pair<String, SourceRegistry.DownloadExclusion>?>(null)
     var editingPartyServer by mutableStateOf(false)
@@ -4220,6 +4159,70 @@ private class AppChromeModals {
     var showDiscordLogin by mutableStateOf(false)
     var discordDialog by mutableStateOf<DiscordDialog?>(null)
     var songActions by mutableStateOf<Song?>(null)
+
+    /**
+     * Whether the track menu that is up was opened from the player.
+     *
+     * Its copy of the menu carries rows nothing else offers — a sleep timer,
+     * the track log, share — and until now "opened from the player" and "the
+     * player is on screen" were the same sentence, because the player was a
+     * sheet and nothing else could be up behind it. On a tablet the player is
+     * never *the* thing on screen: it is always beside whatever is, so the
+     * question has to be answered by whoever opened the menu.
+     */
+    var menuFromPlayer by mutableStateOf(false)
+
+    /** Whether the track menu was opened from a row in the player's queue. */
+    var menuFromQueue by mutableStateOf(false)
+
+    /** Timeline index of the queue row that opened the menu, for "Select songs". */
+    var menuQueueIndex by mutableIntStateOf(-1)
+
+    /** Pending queue multi-select entry requested from the queue song menu. */
+    var queueSelectTarget by mutableStateOf<Pair<Int, Song>?>(null)
+
+    /**
+     * The row or card that was held to open the track menu, or null when it
+     * was opened any other way. Non-null lifts that item into
+     * [HeldContextMenu]; null hangs the menu off [songMenuAnchor] instead —
+     * which is what the ⋮ on the very same row opens.
+     */
+    var songMenuOrigin by mutableStateOf<HeldItem?>(null)
+
+    /** The ⋮ or ⋯ the track menu was opened from, for [ExpressiveMenuPopover] to hang off. */
+    var songMenuAnchor by mutableStateOf<Rect?>(null)
+    var queuePlaylistSongs by mutableStateOf<List<Song>?>(null)
+    var queuePlaylistCompletion by mutableStateOf<CompletableDeferred<Boolean>?>(null)
+
+    /**
+     * The playlist picker: the tracks it is adding. Apart from [songActions] so the
+     * menu can close behind it: the picker is the next step, not a second sheet.
+     */
+    var offlinePlaylistTarget by mutableStateOf<List<Song>>(emptyList())
+
+    /**
+     * The album or playlist the collection menu is open on, or null when it is
+     * shut. One slot for every surface that can open it, as only one can be held
+     * at a time.
+     */
+    var browseActions by mutableStateOf<BrowseTarget?>(null)
+
+    /** The card held to open [browseActions] — see [songMenuOrigin]. */
+    var browseMenuOrigin by mutableStateOf<HeldItem?>(null)
+
+    /** The ⋯ [browseActions] was opened from — see [songMenuAnchor]. */
+    var browseMenuAnchor by mutableStateOf<Rect?>(null)
+
+    /** Rename asked for from the menu, which hands it on to a sheet holding only the form. */
+    var browseRenameInSheet by mutableStateOf(false)
+
+    /** The playlist being rearranged, or null when the reorder page is shut. */
+    var reorderTarget by mutableStateOf<UserPlaylist?>(null)
+
+    /** Its songs when that page opened. */
+    var reorderEntries by mutableStateOf<List<Song>>(emptyList())
+    var reorderSaving by mutableStateOf(false)
+
     var showLyricsOffset by mutableStateOf(false)
     var editingSource by mutableStateOf<SourceConfig?>(null)
     var importingSources by mutableStateOf(false)
@@ -4227,6 +4230,26 @@ private class AppChromeModals {
     var confirmBitPerfect by mutableStateOf<BitPerfectMode?>(null)
     var confirmFixedVolume by mutableStateOf(false)
     val driveAlerts = DriveBackupAlerts()
+}
+
+/** Where each page that is not a release page has been scrolled to. */
+@androidx.compose.runtime.Stable
+private class PageLists(
+    val home: LazyListState,
+    val library: LazyListState,
+    val history: LazyListState,
+    val search: LazyListState,
+    val showAll: androidx.compose.foundation.lazy.grid.LazyGridState,
+)
+
+@Composable
+private fun rememberPageLists(): PageLists {
+    val home = rememberLazyListState()
+    val library = rememberLazyListState()
+    val history = rememberLazyListState()
+    val search = rememberLazyListState()
+    val showAll = rememberLazyGridState()
+    return remember(home, library, history, search, showAll) { PageLists(home, library, history, search, showAll) }
 }
 
 /**
