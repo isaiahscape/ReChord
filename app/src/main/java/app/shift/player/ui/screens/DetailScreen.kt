@@ -203,9 +203,10 @@ import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.LIBRARY_GRID_SPACING
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
-import app.shift.player.ui.components.NUMBERED_ROW_DIVIDER_INSET
 import app.shift.player.ui.components.RowMoreButton
-import app.shift.player.ui.components.ROW_DIVIDER_INSET
+import app.shift.player.ui.components.listCard
+import app.shift.player.ui.components.listCardEnd
+import app.shift.player.ui.components.runsOf
 import app.shift.player.ui.components.SHELF_CARD_WIDTH
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.SearchPlayingBars
@@ -1422,18 +1423,20 @@ fun DetailScreen(
                             }
                         }
                         if (activeTree.childFolders.isNotEmpty()) {
-                            items(activeTree.childFolders, key = { "child-dir:${it.browseId}" }) { child ->
-                                LocalChildFolderRow(
-                                    group = child,
-                                    palette = palette,
-                                    onClick = { onOpenLocalGroup(child) },
-                                    onMore = onLocalGroupLongPress?.let { { it(child) } },
-                                )
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                                    thickness = 0.5.dp,
-                                    color = palette.divider,
-                                )
+                            itemsIndexed(activeTree.childFolders, key = { _, it -> "child-dir:${it.browseId}" }) { index, child ->
+                                val last = index == activeTree.childFolders.lastIndex
+                                Box(
+                                    Modifier
+                                        .padding(bottom = if (last) 12.dp else 0.dp)
+                                        .listCard(index, activeTree.childFolders.size, palette.cardFill(), listCardEnd(gutter)),
+                                ) {
+                                    LocalChildFolderRow(
+                                        group = child,
+                                        palette = palette,
+                                        onClick = { onOpenLocalGroup(child) },
+                                        onMore = onLocalGroupLongPress?.let { { it(child) } },
+                                    )
+                                }
                             }
                         }
                     }
@@ -1451,6 +1454,8 @@ fun DetailScreen(
                     } else queue
                     val showDiscHeaders = numbered && localPage && songSort == SongSort.DEFAULT && effectiveQuery.isBlank() &&
                         displayedMatches.map { it.value.localDiscNumber ?: 1 }.distinct().size >= 2
+                    // A heading over a disc ends one set of cards and starts the next.
+                    val cardPlaces = if (showDiscHeaders) runsOf(displayedMatches.map { it.value.localDiscNumber ?: 1 }) else null
                     val isCurrentRow = currentQueueRow
                     if (displayedMatches.isEmpty() && state.data.isNotEmpty() && (activeTree == null || activeTree.childFolders.isEmpty())) {
                         item(key = "no-matches") {
@@ -1488,9 +1493,10 @@ fun DetailScreen(
                             if (numbered || song.thumbnailUrl != null || page.thumbnailUrl == null) song
                             else song.copy(thumbnailUrl = page.thumbnailUrl)
                         }
+                        val (cardIndex, cardCount) = cardPlaces?.get(position) ?: (position to displayedMatches.size)
                         SongRow(
                             song = displaySong,
-                            modifier = Modifier.padding(end = gutter),
+                            modifier = Modifier.listCard(cardIndex, cardCount, palette.cardFill(), listCardEnd(gutter)),
                             onClick = {
                                 playFromLibrary(displayedQueue, position)
                             },
@@ -1508,15 +1514,6 @@ fun DetailScreen(
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
                         )
-                        if (position < displayedMatches.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(
-                                    start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
-                                ),
-                                thickness = 0.5.dp,
-                                color = palette.divider,
-                            )
-                        }
                     }
                 }
             }
@@ -3098,6 +3095,9 @@ private fun FolderBreadcrumbsRow(
         }
     }
 }
+
+/** A card on a page that may be tinted from its artwork: its own text colour, thinned. */
+internal fun ArtworkPalette.cardFill(): Color = onBackground.copy(alpha = 0.08f)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

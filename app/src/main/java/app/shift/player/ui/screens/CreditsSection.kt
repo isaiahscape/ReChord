@@ -3,6 +3,7 @@ package app.shift.player.ui.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.data.ProjectLinks
 
 private data class CreditEntry(
@@ -11,8 +12,6 @@ private data class CreditEntry(
     val description: String,
     val url: String? = null,
 )
-
-private val CREDIT_DIVIDER_INSET = ROW_INSET
 
 private val FOUNDATION_CREDITS = listOf(
     CreditEntry(
@@ -212,7 +211,7 @@ private fun CreditGroup(
 ) {
     SettingsGroup(header = header, footer = footer, topSpacing = topSpacing) {
         entries.forEachIndexed { index, entry ->
-            if (index > 0) RowDivider(startInset = CREDIT_DIVIDER_INSET)
+            if (index > 0) CardGap()
             val displayTitle = if (entry.license != null) "${entry.title} (${entry.license})" else entry.title
             SettingsRow(
                 title = displayTitle,

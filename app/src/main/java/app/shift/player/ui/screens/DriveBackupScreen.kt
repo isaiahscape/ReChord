@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.R
 import app.shift.player.data.backup.BackupFrequency
 import app.shift.player.data.backup.DriveAuth
@@ -210,7 +211,7 @@ fun DriveBackupScreen(
                 },
             )
             if (running) {
-                RowDivider()
+                CardGap()
                 ProgressBlock(progress)
             }
         }
@@ -341,7 +342,7 @@ fun DriveBackupScreen(
                         SettingsRow(icon = SfIcons.Cloud, title = stringResource(R.string.drive_devices_none))
                     } else {
                         d.list.forEachIndexed { index, device ->
-                            if (index > 0) RowDivider()
+                            if (index > 0) CardGap()
                             val mine = device.deviceId == settings.identity.deviceId
                             SettingsRow(
                                 icon = SfIcons.Phone,

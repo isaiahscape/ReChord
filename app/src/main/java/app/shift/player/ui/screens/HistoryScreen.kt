@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.data.model.Song
@@ -39,7 +39,8 @@ import app.shift.player.data.model.UiState
 import app.shift.player.data.model.playingRowMatcher
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.components.MessageState
-import app.shift.player.ui.components.ROW_DIVIDER_INSET
+import app.shift.player.ui.components.listCard
+import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.songListSkeleton
 import app.shift.player.ui.components.topBarContentPadding
@@ -115,6 +116,8 @@ fun HistoryScreen(
                         itemsIndexed(songs, keys) { index, song ->
                             SongRow(
                                 song = song,
+                                modifier = Modifier.listCard(index, songs.size, MaterialTheme.colorScheme.surfaceContainerHigh, if (gutter > 0.dp) 0.dp else PAGE_GUTTER),
+                                rowBackground = Color.Transparent,
                                 onClick = { onSongClick(songs, index) },
                                 onLongPress = { onSongLongPress(song) },
                                 onSwipeToQueue = { onSongSwipe(song) },
@@ -122,13 +125,6 @@ fun HistoryScreen(
                                 isPlaying = isCurrentRow(song) && isPlaying,
                                 searchPlayingStyle = true,
                             )
-                            if (index < songs.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                )
-                            }
                         }
                     }
                 }

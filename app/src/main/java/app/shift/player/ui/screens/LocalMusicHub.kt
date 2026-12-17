@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +80,7 @@ import app.shift.player.ui.expressive.GroupOuter
 import app.shift.player.ui.expressive.gridCorners
 import app.shift.player.ui.expressive.pressShape
 import app.shift.player.ui.components.PAGE_GUTTER
+import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.components.thumbnailBorder
@@ -199,8 +200,9 @@ internal fun LazyListScope.localMusicHubItems(
             item(key = "hub-search-artists-hdr", contentType = "hub-header") {
                 HubSectionHeader(stringResource(R.string.artists), palette)
             }
-            items(matchedArtists, key = { "hub-art:${it.browseId}" }, contentType = { "hub-group" }) { group ->
+            itemsIndexed(matchedArtists, key = { _, it -> "hub-art:${it.browseId}" }, contentType = { _, _ -> "hub-group" }) { index, group ->
                 LocalGroupSearchRow(
+                    modifier = Modifier.listCard(index, matchedArtists.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                     group = group,
                     palette = palette,
                     onClick = { folder.onOpenGroup(group) },
@@ -212,8 +214,9 @@ internal fun LazyListScope.localMusicHubItems(
             item(key = "hub-search-albums-hdr", contentType = "hub-header") {
                 HubSectionHeader(stringResource(R.string.albums), palette)
             }
-            items(matchedAlbums, key = { "hub-alb:${it.browseId}" }, contentType = { "hub-group" }) { group ->
+            itemsIndexed(matchedAlbums, key = { _, it -> "hub-alb:${it.browseId}" }, contentType = { _, _ -> "hub-group" }) { index, group ->
                 LocalGroupSearchRow(
+                    modifier = Modifier.listCard(index, matchedAlbums.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                     group = group,
                     palette = palette,
                     onClick = { folder.onOpenGroup(group) },
@@ -225,8 +228,9 @@ internal fun LazyListScope.localMusicHubItems(
             item(key = "hub-search-playlists-hdr", contentType = "hub-header") {
                 HubSectionHeader(stringResource(R.string.playlists), palette)
             }
-            items(matchedPlaylists, key = { "hub-pl:${it.browseId}" }, contentType = { "hub-group" }) { group ->
+            itemsIndexed(matchedPlaylists, key = { _, it -> "hub-pl:${it.browseId}" }, contentType = { _, _ -> "hub-group" }) { index, group ->
                 LocalGroupSearchRow(
+                    modifier = Modifier.listCard(index, matchedPlaylists.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                     group = group,
                     palette = palette,
                     onClick = { folder.onOpenGroup(group) },
@@ -238,8 +242,9 @@ internal fun LazyListScope.localMusicHubItems(
             item(key = "hub-search-folders-hdr", contentType = "hub-header") {
                 HubSectionHeader(stringResource(R.string.folders), palette)
             }
-            items(matchedFolders, key = { "hub-fld:${it.browseId}" }, contentType = { "hub-group" }) { group ->
+            itemsIndexed(matchedFolders, key = { _, it -> "hub-fld:${it.browseId}" }, contentType = { _, _ -> "hub-group" }) { index, group ->
                 LocalGroupSearchRow(
+                    modifier = Modifier.listCard(index, matchedFolders.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                     group = group,
                     palette = palette,
                     onClick = { folder.onOpenGroup(group) },
@@ -260,6 +265,7 @@ internal fun LazyListScope.localMusicHubItems(
                 val song = matchedSongs[index]
                 SongRow(
                     song = song,
+                    modifier = Modifier.listCard(index, matchedSongs.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                     isCurrent = isCurrentRow(song),
                     isPlaying = isCurrentRow(song) && isPlaying,
                     searchPlayingStyle = true,
@@ -381,6 +387,7 @@ private fun LocalGroupSearchRow(
     palette: ArtworkPalette,
     onClick: () -> Unit,
     onMore: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val isArtistGroup = LocalGroups.isArtist(group.browseId)
     val isDirGroup = LocalGroups.isDirectory(group.browseId)
@@ -400,7 +407,7 @@ private fun LocalGroupSearchRow(
     }
     val thumbShape = if (isArtistGroup) CircleShape else RoundedCornerShape(8.dp)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(start = PAGE_GUTTER, end = 6.dp, top = 8.dp, bottom = 8.dp),

@@ -206,7 +206,11 @@ fun LazyListScope.songListSkeleton(
     alpha: Float = 1f,
 ) {
     items(count, key = { "$keyPrefix:$it" }, contentType = { "skeleton:song" }) { index ->
-        Box(Modifier.graphicsLayer { this.alpha = alpha }) {
+        Box(
+            Modifier
+                .graphicsLayer { this.alpha = alpha }
+                .listCard(index, count, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f)),
+        ) {
             SongRowSkeleton(index = index, circular = circular)
         }
     }

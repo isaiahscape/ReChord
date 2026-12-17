@@ -106,13 +106,16 @@ import app.shift.player.data.lyrics.translationLanguageName
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.expressive.ExpressiveSwitch
+import app.shift.player.ui.expressive.JoinedCards
+import app.shift.player.ui.expressive.LocalJoinedCards
+import app.shift.player.ui.expressive.joinedCards
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -2961,7 +2964,7 @@ internal val ICON_GAP = 16.dp
 /** The disc behind the glyph of the few rows that are about something connected. */
 private val ICON_DISC = 44.dp
 
-/** Where a row's text starts — dividers are inset to match. */
+/** Where a row's text starts. */
 internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
 
 /**
@@ -3027,7 +3030,7 @@ private class SettingsGroupScope(
 
 /**
  * A [SettingsGroup] whose rows are filtered by the search field, and which
- * takes itself off the screen when none of them are left. Dividers fall
+ * takes itself off the screen when none of them are left. Gaps fall
  * between the rows that survived rather than around the gaps left by the ones
  * that didn't, so a filtered card is indistinguishable from a hand-written one.
  *
@@ -3059,7 +3062,7 @@ private inline fun SearchableSettingsGroup(
     ) {
         scope.entries.forEachIndexed { index, entry ->
             when {
-                index > 0 && entry.divided -> RowDivider()
+                index > 0 && entry.divided -> CardGap()
                 // An undivided row is drawn tight to the top because something
                 // it belongs to is usually above it. Filtered down to itself it
                 // has nothing to sit under, so it is given that room back.
@@ -3087,8 +3090,8 @@ internal fun SettingsPageTitle(text: String) {
 }
 
 /**
- * One inset card of rows, with a header above and an optional
- * plain-language [footer] below. Rows are separated by [RowDivider].
+ * One inset group of joined cards, with a header above and an optional
+ * plain-language [footer] below. Every [CardGap] between its rows starts a new card.
  */
 @Composable
 internal fun SettingsGroup(
@@ -3098,6 +3101,7 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
+    val cards = remember { JoinedCards() }
     if (header != null) {
         Text(
             text = header,
@@ -3117,10 +3121,9 @@ internal fun SettingsGroup(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .joinedCards(cards, MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        content()
+        CompositionLocalProvider(LocalJoinedCards provides cards, content = content)
     }
     if (footer != null) {
         Text(
@@ -3134,15 +3137,6 @@ internal fun SettingsGroup(
             ),
         )
     }
-}
-
-@Composable
-internal fun RowDivider(startInset: Dp = TEXT_INSET) {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = startInset, end = ROW_INSET),
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
 }
 
 /**
@@ -3189,14 +3183,14 @@ internal fun SettingsRow(
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
         } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
         }
@@ -3281,18 +3275,18 @@ private fun IconOnDisc(icon: ImageVector) {
 
 /**
  * Whether the [SettingsSubRow] being drawn is a row of its own, under a
- * divider or at the top of its card, rather than hanging off the row above.
+ * gap or at the top of its card, rather than hanging off the row above.
  * Set per row by [SearchableSettingsGroup], which knows which rows are divided.
  */
 private val LocalSubRowStandalone = staticCompositionLocalOf { false }
 
 /**
  * A toggle that reads as part of the option above it rather than a setting
- * of its own: no icon, no divider, and pulled up close against its parent
+ * of its own: no icon, no card of its own, and pulled up close against its parent
  * instead of getting the same breathing room a full [SettingsRow] gets.
  *
- * Also drawn as a plain toggle row of its own, under a divider. There it gets
- * the same gap above its title as below it, or the title sits on the line.
+ * Also drawn as a plain toggle row of its own, under a gap. There it gets
+ * the same gap above its title as below it, or the title sits on its edge.
  */
 @Composable
 internal fun SettingsSubRow(
@@ -3326,7 +3320,7 @@ internal fun SettingsSubRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3412,7 +3406,7 @@ internal fun SliderRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(ICON_SIZE),
             )
             Spacer(Modifier.width(ICON_GAP))
@@ -3582,7 +3576,7 @@ private fun SettingsCategoryList(
 ) {
     SettingsGroup(header = stringResource(R.string.settings_group_this_phone)) {
         SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
+            if (index > 0) CardGap()
             SettingsRow(
                 icon = category.icon,
                 title = stringResource(category.title),
@@ -3592,7 +3586,7 @@ private fun SettingsCategoryList(
             )
         }
         if (onWearOs != null) {
-            RowDivider()
+            CardGap()
             WearOsSettingsRow(onClick = onWearOs)
         }
     }
@@ -4198,7 +4192,7 @@ internal fun <T> ChoiceGroup(
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
             if (index > 0) {
-                RowDivider(startInset = ROW_INSET)
+                CardGap()
             }
             val available = enabled(option)
             Row(

@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.icons.SfIcons
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -289,7 +290,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordRpcEnabled(!rpcEnabled) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Label,
                 title = stringResource(R.string.lead_with_song),
@@ -304,7 +305,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordUseDetails(!useDetails) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.GraphicEq,
                 title = stringResource(R.string.discord_show_audio_quality),
@@ -319,7 +320,7 @@ fun DiscordScreen(
                 },
                 onClick = { AppSettings.setDiscordShowAudioQuality(!showAudioQuality) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Album,
                 title = stringResource(R.string.discord_artwork_source),
@@ -328,7 +329,7 @@ fun DiscordScreen(
                 enabled = connected && rpcEnabled,
                 onClick = { onOpenDialog(DiscordDialog.ARTWORK_SOURCE) },
             )
-            RowDivider()
+            CardGap()
             SettingsRow(
                 icon = SfIcons.Tune,
                 title = stringResource(R.string.customize_card),
@@ -354,14 +355,14 @@ fun DiscordScreen(
                         value = statusOf(status).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.STATUS) },
                     )
-                    RowDivider()
+                    CardGap()
                     SettingsRow(
                         icon = SfIcons.Tune,
                         title = stringResource(R.string.activity),
                         value = kindOf(activityType).localizedLabel(),
                         onClick = { onOpenDialog(DiscordDialog.ACTIVITY_TYPE) },
                     )
-                    RowDivider()
+                    CardGap()
                     SettingsRow(
                         icon = SfIcons.Label,
                         title = stringResource(R.string.name),

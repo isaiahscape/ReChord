@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.icons.SfIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,7 +92,7 @@ fun AccountAndScrobblingScreen(
                     onClick = onOpenListenBrainzLogin,
                 )
                 if (listenBrainzEnabled && listenBrainzToken.isNotBlank()) {
-                    RowDivider()
+                    CardGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.scrobble_primary_artist_only),

@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,13 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.shift.player.data.model.Song
 import app.shift.player.data.model.playingRowMatcher
 import app.shift.player.data.model.UiState
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
-import app.shift.player.ui.components.ROW_DIVIDER_INSET
+import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.songListSkeleton
 
@@ -179,6 +179,8 @@ private fun LazyListScope.searchResults(
                 contentType = { _, _ -> "track" }) { index, song ->
                 SongRow(
                     song = song,
+                    modifier = Modifier.listCard(index, tracks.size, MaterialTheme.colorScheme.surfaceContainerHigh),
+                    rowBackground = Color.Transparent,
                     onClick = { onSongClick(tracks, index) },
                     onLongPress = { onSongLongPress(song) },
                     onSwipeToQueue = { onSongSwipe(song) },
@@ -187,13 +189,6 @@ private fun LazyListScope.searchResults(
                     searchPlayingStyle = true,
                     showSourceQuality = addons,
                 )
-                if (index < tracks.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                }
             }
         }
     }
