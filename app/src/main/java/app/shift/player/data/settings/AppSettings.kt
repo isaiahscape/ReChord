@@ -145,7 +145,7 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"), LIGHT("Light"), DARK("Dark")
 }
 
-/** What the app stands on outside Now Playing: tinted surfaces, or pure black and white. */
+/** What the app stands on outside Now Playing: tinted surfaces, or pure black and white, where only an album keeps its cover's colour. */
 enum class AppBackground { COLOURFUL, BLACK_AND_WHITE }
 
 /** Where the app's accent colour comes from. [WALLPAPER] needs Android 12. */

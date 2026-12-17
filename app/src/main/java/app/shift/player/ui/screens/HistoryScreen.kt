@@ -4,17 +4,12 @@ import app.shift.player.ui.components.uniqueKeys
 
 import app.shift.player.R
 
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -39,8 +33,8 @@ import app.shift.player.data.model.UiState
 import app.shift.player.data.model.playingRowMatcher
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.components.MessageState
+import app.shift.player.ui.components.horizontalSafeInsets
 import app.shift.player.ui.components.listCard
-import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.songListSkeleton
 import app.shift.player.ui.components.topBarContentPadding
@@ -84,19 +78,13 @@ fun HistoryScreen(
     }
     val topInset = topBarContentPadding()
     val scrollOffsetPx = with(LocalDensity.current) { topInset.roundToPx() }
-    val layoutDirection = LocalLayoutDirection.current
-    val safeEndInset = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
-        .asPaddingValues()
-        .calculateEndPadding(layoutDirection)
-    val gutter = if (rows.size >= 12) 32.dp else 0.dp
     app.shift.player.ui.components.ProvideShimmerClock(active = state is UiState.Loading) {
-        BoxWithConstraints(modifier.fillMaxSize()) {
-            val endMargin = safeEndInset + if (maxWidth > maxHeight) 8.dp else 6.dp
+        Box(modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(end = gutter),
+                    .windowInsetsPadding(horizontalSafeInsets),
                 contentPadding = contentPadding,
             ) {
                 when (state) {
@@ -116,7 +104,7 @@ fun HistoryScreen(
                         itemsIndexed(songs, keys) { index, song ->
                             SongRow(
                                 song = song,
-                                modifier = Modifier.listCard(index, songs.size, MaterialTheme.colorScheme.surfaceContainerHigh, if (gutter > 0.dp) 0.dp else PAGE_GUTTER),
+                                modifier = Modifier.listCard(index, songs.size, MaterialTheme.colorScheme.surfaceContainerHigh),
                                 rowBackground = Color.Transparent,
                                 onClick = { onSongClick(songs, index) },
                                 onLongPress = { onSongLongPress(song) },
@@ -145,13 +133,13 @@ fun HistoryScreen(
                     onPreview = { scrollPreview = it },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(end = endMargin)
-                        .width(24.dp),
+                        .windowInsetsPadding(horizontalSafeInsets)
+                        .width(FAST_SCROLL_WIDTH),
                 )
             }
             scrollPreview?.let { label ->
                 Surface(
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = safeEndInset + 44.dp),
+                    modifier = Modifier.align(Alignment.CenterEnd).windowInsetsPadding(horizontalSafeInsets).padding(end = 44.dp),
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     tonalElevation = 6.dp,

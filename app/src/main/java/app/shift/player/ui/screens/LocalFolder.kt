@@ -90,7 +90,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -128,7 +127,6 @@ import app.shift.player.ui.components.LIBRARY_GRID_SPACING
 import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.listCard
-import app.shift.player.ui.components.listCardEnd
 import app.shift.player.ui.components.SearchPlayingBars
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.lightweightLiquidGlass
@@ -609,7 +607,6 @@ internal fun LazyListScope.localFolderItems(
      */
     searching: Boolean = false,
     columns: Int,
-    indexGutter: Dp,
     scanProgress: LocalLibraryIndex.ScanProgress,
     palette: ArtworkPalette,
     currentSong: Song?,
@@ -743,14 +740,14 @@ internal fun LazyListScope.localFolderItems(
     if (state.tab == LocalFolderTab.PLAYLISTS && !searching) {
         folder.onCreatePlaylist?.let { create ->
             item(key = "folder-new-playlist") {
-                Box(Modifier.padding(bottom = if (grid && lead == 1) 12.dp else 0.dp).listCard(0, leadCount, folderCardFill(palette), listCardEnd(indexGutter))) {
+                Box(Modifier.padding(bottom = if (grid && lead == 1) 12.dp else 0.dp).listCard(0, leadCount, folderCardFill(palette))) {
                     NewPlaylistRow(palette, onClick = create)
                 }
             }
         }
         folder.onImportPlaylist?.let { importFile ->
             item(key = "folder-import-playlist") {
-                Box(Modifier.padding(bottom = if (grid) 12.dp else 0.dp).listCard(lead - 1, leadCount, folderCardFill(palette), listCardEnd(indexGutter))) {
+                Box(Modifier.padding(bottom = if (grid) 12.dp else 0.dp).listCard(lead - 1, leadCount, folderCardFill(palette))) {
                     ImportPlaylistRow(palette, onClick = importFile)
                 }
             }
@@ -812,7 +809,7 @@ internal fun LazyListScope.localFolderItems(
         LocalFolderTab.SONGS, LocalFolderTab.HI_RES, LocalFolderTab.RECENTLY_ADDED,
         LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED -> if (grid) {
             val keys = if (songKeys.size == songs.size) songKeys else app.shift.player.ui.components.uniqueKeys(songs) { "local-song:${it.videoId}" }
-            gridRowsIndexed(songs.size, columns, indexGutter, key = { keys[it] }) { index ->
+            gridRowsIndexed(songs.size, columns, key = { keys[it] }) { index ->
                 val song = songs[index]
                 val isSelected = state.selecting && song.videoId in state.selectedIds
                 SongGridCard(
@@ -837,7 +834,7 @@ internal fun LazyListScope.localFolderItems(
                     Modifier
                         .fillMaxWidth()
                         .then(itemTransitionModifier)
-                        .listCard(index, songs.size, folderCardFill(palette), listCardEnd(indexGutter)),
+                        .listCard(index, songs.size, folderCardFill(palette)),
                 ) {
                     SongRow(
                         song = song,
@@ -866,7 +863,7 @@ internal fun LazyListScope.localFolderItems(
         }
 
         LocalFolderTab.ARTISTS, LocalFolderTab.ALBUM_ARTISTS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+            gridRows(groups, columns, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 ArtistGridCard(
                     group = group,
@@ -886,7 +883,7 @@ internal fun LazyListScope.localFolderItems(
                     Modifier
                         .fillMaxWidth()
                         .then(itemTransitionModifier)
-                        .listCard(lead + index, lead + groups.size, folderCardFill(palette), listCardEnd(indexGutter)),
+                        .listCard(lead + index, lead + groups.size, folderCardFill(palette)),
                 ) {
                     ArtistRow(
                         group = group,
@@ -903,7 +900,7 @@ internal fun LazyListScope.localFolderItems(
 
         LocalFolderTab.ALBUMS, LocalFolderTab.PLAYLISTS, LocalFolderTab.FOLDERS,
         LocalFolderTab.GENRES, LocalFolderTab.YEARS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+            gridRows(groups, columns, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 AlbumGridCard(
                     group = group,
@@ -923,7 +920,7 @@ internal fun LazyListScope.localFolderItems(
                     Modifier
                         .fillMaxWidth()
                         .then(itemTransitionModifier)
-                        .listCard(lead + index, lead + groups.size, folderCardFill(palette), listCardEnd(indexGutter)),
+                        .listCard(lead + index, lead + groups.size, folderCardFill(palette)),
                 ) {
                     AlbumRow(
                         group = group,
@@ -1473,7 +1470,6 @@ internal fun rememberLocalPlaylistExportLauncher(): (String, String, List<Song>)
 private fun LazyListScope.gridRowsIndexed(
     count: Int,
     columns: Int,
-    indexGutter: Dp,
     key: (Int) -> Any,
     card: @Composable (Int) -> Unit,
 ) {
@@ -1486,7 +1482,7 @@ private fun LazyListScope.gridRowsIndexed(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
         ) {
             for (idx in start until end) {
@@ -1504,7 +1500,6 @@ private fun LazyListScope.gridRowsIndexed(
 private fun <T> LazyListScope.gridRows(
     items: List<T>,
     columns: Int,
-    indexGutter: Dp,
     key: (T) -> Any,
     card: @Composable (T) -> Unit,
 ) {
@@ -1513,7 +1508,7 @@ private fun <T> LazyListScope.gridRows(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
+                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
         ) {
             rows[row].forEach { entry ->

@@ -37,22 +37,18 @@ private val Last = cardShape(listCardCorners(2, 3))
 
 /**
  * Makes a row card [index] of [count] in [color], set in from the page's edges.
- * [endInset] is the room kept on its right: an A–Z index's, where there is one.
  */
-fun Modifier.listCard(index: Int, count: Int, color: Color, endInset: Dp = PAGE_GUTTER): Modifier {
+fun Modifier.listCard(index: Int, count: Int, color: Color): Modifier {
     val shape = when {
         count <= 1 -> Alone
         index <= 0 -> First
         index >= count - 1 -> Last
         else -> Middle
     }
-    return padding(start = PAGE_GUTTER, end = endInset, bottom = if (index < count - 1) LIST_CARD_GAP else 0.dp)
+    return padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = if (index < count - 1) LIST_CARD_GAP else 0.dp)
         .clip(shape)
         .background(color)
 }
-
-/** [gutter] where the page keeps one for its index, else the page's own edge. */
-fun listCardEnd(gutter: Dp): Dp = if (gutter > 0.dp) gutter else PAGE_GUTTER
 
 /**
  * Where each of [groups] stands in its run of equal neighbours, and how long

@@ -356,7 +356,7 @@ import app.shift.player.ui.replay.ReplayStoryPage
 import app.shift.player.ui.replay.rememberReplayState
 import app.shift.player.ui.theme.ShiftTheme
 import app.shift.player.ui.theme.PlayerTheme
-import app.shift.player.ui.theme.rememberArtworkPalette
+import app.shift.player.ui.screens.rememberDetailChromePalette
 import app.shift.player.ui.theme.SystemBarIcons
 import app.shift.player.ui.utils.guardSheetFromContentTouches
 import app.shift.player.ui.utils.rememberIosOverscrollFactory
@@ -1767,11 +1767,7 @@ private fun ShiftApp(
     // handing them the theme's background puts a black band on a page that is
     // washed in an artwork's colour instead. Off a detail page this resolves
     // to the theme's background anyway, which is exactly right there.
-    val detailFallbackArt = remember(topDetail?.browseId, topDetail?.thumbnailUrl, topDetail?.songs) {
-        topDetail?.thumbnailUrl?.takeIf(String::isNotBlank)
-            ?: (topDetail?.songs as? UiState.Success)?.data?.let(LocalGroups::bestCover)
-    }
-    val detailPalette = rememberArtworkPalette(imageUrl = detailFallbackArt)
+    val detailPalette = rememberDetailChromePalette(topDetail)
     // One set of numbers for the cards, the page, the stories and the shared
     // picture, so they cannot disagree. Read while any of them is on screen —
     // which includes the Home tab, since the cards live at the top of it.

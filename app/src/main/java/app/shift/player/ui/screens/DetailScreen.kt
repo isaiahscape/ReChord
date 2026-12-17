@@ -205,7 +205,6 @@ import app.shift.player.ui.components.MessageState
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.RowMoreButton
 import app.shift.player.ui.components.listCard
-import app.shift.player.ui.components.listCardEnd
 import app.shift.player.ui.components.runsOf
 import app.shift.player.ui.components.SHELF_CARD_WIDTH
 import app.shift.player.ui.components.SongRow
@@ -638,6 +637,7 @@ fun DetailScreen(
     val paletteState = rememberDetailPalette(
         imageUrl = detailArtworkUrl,
         canUseMesh = !isLocalHub && (localArtistPage || page.type == BrowseType.ALBUM || isLocalAlbum),
+        page = page,
     )
     val palette = paletteState.palette
 
@@ -923,28 +923,11 @@ fun DetailScreen(
                 var letterPreview by remember(page.browseId, tab) { mutableStateOf<String?>(null) }
                 // Guarantee zero dead-zones on scrollable lists and playlists, while keeping
                 // immersive Artist, Album Artist, and Album screens
-                // completely clean with zero vertical scroll bar, A–Z rail, or 32dp gutter overlap.
+                // completely clean with no vertical scroll bar or A–Z rail.
                 val showAlphabetRail = !suppressFastScroll && !useScrollBar && alphabetic && sections > 1
                 val showContinuousBar = !suppressFastScroll && !showAlphabetRail && (totalScrollItems >= 12 || listScrollable)
                 val hasFastScroll = !suppressFastScroll && (showAlphabetRail || showContinuousBar)
-                // Keep the 32.dp right gutter strictly deterministic before layout so rows and
-                // grid column counts never jump sideways after the first frame.
-                val reserveGutter = !suppressFastScroll && reorder == null && (
-                    showAlphabetRail || totalScrollItems >= 12
-                    )
-                val wantedGutter = if (reserveGutter) 32.dp else 0.dp
-                // Kept as it was while a search is open: the letters come from the
-                // matches, so a few of them leave one section and the gutter would
-                // switch off, widening every row sideways as the text is typed.
-                // Per tab, and while searching it only grows: a search restored already
-                // open (a rotation) or a list still loading starts from what is wanted
-                // then, and widens to it once it is known, never the other way round.
-                var keptGutter by remember(page.browseId, tab) { mutableStateOf(wantedGutter) }
-                if (keptGutter != wantedGutter && (!searching || wantedGutter > keptGutter)) {
-                    SideEffect { keptGutter = wantedGutter }
-                }
-                val gutter = if (searching) keptGutter else wantedGutter
-                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2 - gutter).columns
+                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2).columns
                 val tabFadeAlpha = remember(page.browseId) { Animatable(1f) }
                 val tabSlideOffset = remember(page.browseId) { Animatable(0f) }
                 var previousFolderTab by remember(page.browseId) { mutableStateOf(folderState?.tab) }
@@ -1322,7 +1305,6 @@ fun DetailScreen(
                         query = effectiveQuery,
                         searching = searching,
                         columns = gridColumns,
-                        indexGutter = gutter,
                         scanProgress = scanProgress,
                         palette = palette,
                         currentSong = currentSong,
@@ -1352,16 +1334,15 @@ fun DetailScreen(
                                 { showAllLocalArtistSongs = true }
                             } else null,
                             horizontalPadding = ARTIST_CONTENT_GUTTER,
-                            modifier = Modifier.padding(end = gutter),
                         )
                         BoxWithConstraints {
-                            val columnWidth = trackColumnWidth(maxWidth - gutter)
+                            val columnWidth = trackColumnWidth(maxWidth)
                             val topSongsState = rememberLazyListState()
                             LazyRow(
                                 state = topSongsState,
                                 contentPadding = PaddingValues(
                                     start = ARTIST_CONTENT_GUTTER,
-                                    end = ARTIST_CONTENT_GUTTER + gutter,
+                                    end = ARTIST_CONTENT_GUTTER,
                                 ),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 flingBehavior = rememberSnapFlingBehavior(lazyListState = topSongsState),
@@ -1428,7 +1409,7 @@ fun DetailScreen(
                                 Box(
                                     Modifier
                                         .padding(bottom = if (last) 12.dp else 0.dp)
-                                        .listCard(index, activeTree.childFolders.size, palette.cardFill(), listCardEnd(gutter)),
+                                        .listCard(index, activeTree.childFolders.size, palette.cardFill()),
                                 ) {
                                     LocalChildFolderRow(
                                         group = child,
@@ -1496,7 +1477,7 @@ fun DetailScreen(
                         val (cardIndex, cardCount) = cardPlaces?.get(position) ?: (position to displayedMatches.size)
                         SongRow(
                             song = displaySong,
-                            modifier = Modifier.listCard(cardIndex, cardCount, palette.cardFill(), listCardEnd(gutter)),
+                            modifier = Modifier.listCard(cardIndex, cardCount, palette.cardFill()),
                             onClick = {
                                 playFromLibrary(displayedQueue, position)
                             },
@@ -1532,14 +1513,13 @@ fun DetailScreen(
                         palette = palette,
                         onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
                         horizontalPadding = ARTIST_CONTENT_GUTTER,
-                        modifier = Modifier.padding(end = gutter),
                     )
                     val carouselState = rememberLazyListState()
                     LazyRow(
                         state = carouselState,
                         contentPadding = PaddingValues(
                             start = ARTIST_CONTENT_GUTTER,
-                            end = ARTIST_CONTENT_GUTTER + gutter,
+                            end = ARTIST_CONTENT_GUTTER,
                         ),
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
@@ -1640,7 +1620,7 @@ fun DetailScreen(
                 }
 
                 // Render the rail/bar whenever the view is scrollable (even if fewer than 12
-                // items overflow on a compact or landscape screen where gutter stayed 0.dp).
+                // items overflow on a compact or landscape screen).
                 if (hasFastScroll && reorder == null) {
                     val hasTabNote = (folder?.tabs?.size ?: 0) <= 1 && !searching && queue.isNotEmpty() &&
                         tab in setOf(LocalFolderTab.RECENTLY_ADDED, LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED)
@@ -1697,8 +1677,7 @@ fun DetailScreen(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .windowInsetsPadding(horizontalSafeInsets)
-                                .padding(end = if (maxWidth > maxHeight) 8.dp else 6.dp)
-                                .width(24.dp),
+                                .width(FAST_SCROLL_WIDTH),
                         )
                     } else {
                         LocalLetterIndex(
@@ -1714,8 +1693,7 @@ fun DetailScreen(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .windowInsetsPadding(horizontalSafeInsets)
-                                .padding(end = if (maxWidth > maxHeight) 8.dp else 6.dp)
-                                .width(24.dp),
+                                .width(FAST_SCROLL_WIDTH),
                         )
                     }
                 }
@@ -1725,7 +1703,7 @@ fun DetailScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .windowInsetsPadding(horizontalSafeInsets)
-                            .padding(end = (if (gutter > 0.dp) gutter else 32.dp) + 12.dp),
+                            .padding(end = 44.dp),
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.inverseSurface,
                         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
@@ -2542,17 +2520,36 @@ private class DetailPaletteState(
     val useMesh: Boolean,
 )
 
+/**
+ * Whether [page] is painted in its cover's colour. A black and white background
+ * is one everywhere but on an album: its cover would only fade out into black,
+ * so the album keeps one flat colour of the cover from top to bottom.
+ */
+internal fun coverTintsPage(background: AppBackground, page: DetailPage): Boolean =
+    background == AppBackground.COLOURFUL || page.type == BrowseType.ALBUM || LocalGroups.isAlbum(page.browseId)
+
+/** The colours the bars over [page] fade into: the page's own, or the theme's where no cover tints it. */
+@Composable
+internal fun rememberDetailChromePalette(page: DetailPage?): ArtworkPalette {
+    val background by AppSettings.appBackground.collectAsStateWithLifecycle()
+    val art = remember(page?.browseId, page?.thumbnailUrl, page?.songs) {
+        page?.thumbnailUrl?.takeIf(String::isNotBlank)
+            ?: (page?.songs as? UiState.Success)?.data?.let(LocalGroups::bestCover)
+    }
+    return rememberArtworkPalette(imageUrl = art.takeIf { page != null && coverTintsPage(background, page) })
+}
+
 @Composable
 private fun rememberDetailPalette(
     imageUrl: String?,
     canUseMesh: Boolean,
+    page: DetailPage,
 ): DetailPaletteState {
     val meshEnabled by AppSettings.detailMeshBackground.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    // A black and white background is one everywhere: no page is washed in its cover.
     val background by AppSettings.appBackground.collectAsStateWithLifecycle()
-    val tinted = background == AppBackground.COLOURFUL
-    val useMesh = tinted && canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
+    val tinted = coverTintsPage(background, page)
+    val useMesh = background == AppBackground.COLOURFUL && canUseMesh && meshEnabled && !reduceDynamicBlur && imageUrl != null
     val darkScheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val palette = rememberArtworkPalette(
         imageUrl = imageUrl.takeIf { tinted },
