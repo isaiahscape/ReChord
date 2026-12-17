@@ -25,6 +25,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import app.shift.player.data.model.DetailPage
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** What is on screen with [entries] and the release pages [details] over [tab]. */
@@ -69,7 +71,8 @@ internal class PageBack(val transition: Transition<AppDestination>, private val 
             targetContentEnter = slideInHorizontally(tween(GESTURE_MS, easing = LinearEasing)) { -way * it / 8 },
             initialContentExit = slideOutHorizontally(tween(GESTURE_MS, easing = LinearEasing)) { way * it } +
                 scaleOut(tween(GESTURE_MS, easing = LinearEasing), targetScale = 0.7f),
-            targetContentZIndex = targetState.depth.toFloat(),
+            // Under the page that leaves, between two tabs as well, which lie equally deep.
+            targetContentZIndex = minOf(targetState.depth, initialState.depth - 1).toFloat(),
         )
     }
 }
@@ -121,16 +124,23 @@ internal fun rememberPageBack(
         val target = under?.takeUnless { noMotion || it == state.currentState }
         var followed = false
         try {
-            events.collect { event ->
-                // A button press comes with no distance: that one keeps the usual motion.
-                if (target == null || event.progress <= 0f) return@collect
-                if (!followed) {
-                    followed = true
-                    hand.fromRight = event.swipeEdge == BackEventCompat.EDGE_RIGHT
-                    hand.toward = target
-                    hand.down = true
+            coroutineScope {
+                // Never waited for: over pages still on the move a seek stands until they
+                // have come to rest, and the swipe would be stuck, or lost, behind it.
+                var seek: Job? = null
+                events.collect { event ->
+                    // A button press comes with no distance: that one keeps the usual motion.
+                    if (target == null || event.progress <= 0f) return@collect
+                    if (!followed) {
+                        followed = true
+                        hand.fromRight = event.swipeEdge == BackEventCompat.EDGE_RIGHT
+                        hand.toward = target
+                        hand.down = true
+                    }
+                    seek?.cancel()
+                    seek = launch { state.seekTo(event.progress.coerceAtMost(1f) * GESTURE_REACH, target) }
                 }
-                state.seekTo(event.progress.coerceAtMost(1f) * GESTURE_REACH, target)
+                seek?.cancel()
             }
             hand.down = false
             goBack()

@@ -160,6 +160,8 @@ import app.shift.player.ui.components.handleDacVolumeKey
 import app.shift.player.ui.components.VolumeHud
 import app.shift.player.ui.navigation.AppDestination
 import app.shift.player.ui.navigation.AppRoute
+import app.shift.player.ui.navigation.rememberPageBack
+import app.shift.player.ui.player.PlayerBackGesture
 import app.shift.player.ui.screens.EqualizerPresetPage
 import app.shift.player.ui.screens.SettingsChoicePage
 import app.shift.player.ui.screens.WearOsScreen

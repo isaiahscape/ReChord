@@ -293,15 +293,20 @@ class PlayerSheetMotion(
         }
     }
 
+    /** Where the player stood as the back gesture started: it may not have been all the way up. */
+    private var backFrom = Float.NaN
+
     /** A back gesture this far along, 0 to 1: the player comes away from the top with it. */
     fun followBack(progress: Float) {
         if (!shown() || closing) return
         settle?.cancel()
-        held = travel() * BACK_REACH * progress.coerceIn(0f, 1f)
+        if (backFrom.isNaN()) backFrom = position().takeUnless { it.isNaN() } ?: 0f
+        held = maxOf(backFrom, travel() * BACK_REACH * progress.coerceIn(0f, 1f))
     }
 
     /** The back gesture was taken back: up again from where it was left. */
     fun releaseBack() {
+        backFrom = Float.NaN
         if (!shown() || closing || !holding) return
         settle?.cancel()
         val from = held
@@ -309,6 +314,12 @@ class PlayerSheetMotion(
             slide(from = from, to = 0f)
             held = Float.NaN
         }
+    }
+
+    /** The back gesture was let go of: closed, from where it took the player. */
+    fun backDone() {
+        backFrom = Float.NaN
+        close()
     }
 
     override fun drag(delta: Float) {
@@ -415,7 +426,7 @@ internal fun PlayerBackGesture(motion: PlayerSheetMotion, enabled: Boolean) {
     PredictiveBackHandler(enabled = enabled) { events ->
         try {
             events.collect { event -> if (event.progress > 0f) motion.followBack(event.progress) }
-            motion.close()
+            motion.backDone()
         } catch (e: CancellationException) {
             motion.releaseBack()
             throw e
