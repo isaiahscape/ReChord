@@ -155,8 +155,9 @@ class DexRegisterBudgetTest {
          * Never raise these numbers — lower them whenever code is extracted.
          */
         fun legacyBudgetFor(key: String): Int? = when {
-            key == "app.shift.player.MainActivityKt.ShiftApp-o3XDK20" -> 474
-            key.startsWith("app.shift.player.MainActivityKt.ShiftApp_o3XDK20\$lambda\$") -> 274
+            // By the start of its name: what follows is a hash of its parameters, and goes
+            // with them. Named in full, the exception was lost when a parameter went.
+            key.startsWith("app.shift.player.MainActivityKt.ShiftApp-") -> 309
             key.startsWith("app.shift.player.MainActivityKt\$\$ExternalSyntheticLambda") -> 267
             else -> null
         }
