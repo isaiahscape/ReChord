@@ -21,7 +21,7 @@
     <string name="play">播放</string>
     <string name="downloads">下载内容</string>
     <string name="downloaded_songs">已下载的歌曲</string>
-    <string name="local_music">本地音乐</string>
+    <string name="local_music">资料库</string>
     <string name="audio_files_on_device">设备上的音频文件</string>
     <string name="playlists">播放列表</string>
     <string name="new_playlist">新建播放列表</string>
@@ -130,7 +130,7 @@
     <string name="reset_listening_stats_subtitle">清除此设备上保存的所有 Replay 统计数据</string>
     <string name="reset_listening_stats_title">重置听歌统计？</string>
     <string name="reset_listening_stats_warning">这将永久清除此设备上保存的所有 Shift Replay 听歌统计与偏好记录。您的歌曲、歌单和设置不受影响。</string>
-    <string name="reset_listening_stats_include_local">同时重置本地音乐播放记录</string>
+    <string name="reset_listening_stats_include_local">同时重置资料库播放记录</string>
     <string name="reset_listening_stats_confirm">重置</string>
     <string name="reset_listening_stats_done">听歌统计已重置</string>
     <string name="import_backup_title">要导入备份吗？</string>
@@ -1042,7 +1042,7 @@
     <string name="cached_song_remove">移除</string>
     <string name="removed_from_cache">已从歌曲缓存中移除</string>
     <string name="show_cache_folder">显示已缓存歌曲文件夹</string>
-    <string name="show_cache_folder_subtitle">在资料库中添加一个文件夹，列出歌曲缓存中保存的插件歌曲</string>
+    <string name="show_cache_folder_subtitle">在首页添加一个文件夹，列出歌曲缓存中保存的插件歌曲</string>
     <string name="song_cache_unlimited">无限制</string>
     <string name="song_cache_unlimited_subtitle">无上限。缓存的音频会一直增长，直到存储空间用完。</string>
     <string name="clear_song_cache_title">清除歌曲缓存？</string>
@@ -1292,7 +1292,7 @@
     <string name="local_setup_subtitle">选择扫描设备上的所有音频文件夹，或指定要扫描的文件夹。</string>
     <string name="local_search_all_folders">搜索所有文件夹</string>
     <string name="local_search_specific_folders">搜索指定文件夹</string>
-    <string name="local_not_scanned_yet">尚未扫描本地音乐。请打开本地音乐进行扫描。</string>
+    <string name="local_not_scanned_yet">你的资料库尚未扫描。请打开资料库进行扫描。</string>
     <string name="local_scan_discovering">正在扫描文件夹…（已找到 %1$d 首）</string>
     <string name="local_scan_adding_progress">正在添加音乐 %1$d / %2$d</string>
     <string name="local_scan_cancel">取消</string>
@@ -1502,12 +1502,12 @@
     <string name="import_playlist_success">已导入 %1$s（%2$d / %3$d 首）</string>
     <string name="import_playlist_empty">在 %1$s 中未找到匹配的本地歌曲</string>
     <string name="import_playlist_failed">无法读取歌单文件</string>
-    <string name="local_music_layout">本地音乐布局</string>
+    <string name="local_music_layout">资料库布局</string>
     <string name="local_music_layout_subtitle">在分类菜单网格或经典横向标签页之间选择</string>
     <string name="local_music_layout_hub">菜单</string>
     <string name="local_music_layout_tabs">标签页</string>
     <string name="local_customize_categories">自定义分类</string>
-    <string name="local_customize_categories_subtitle">选择在本地音乐中显示的分类</string>
+    <string name="local_customize_categories_subtitle">选择在资料库中显示的分类</string>
     <string name="local_recently_played_empty">暂无最近播放的歌曲</string>
     <string name="local_most_played_empty">暂无播放记录</string>
     <string name="local_scan_up_to_date">曲库已是最新（%1$d 首歌曲）</string>
@@ -1617,4 +1617,13 @@
     <string name="fluid_background_subtitle">封面的颜色在歌词后流动，由 Diffuse 应用绘制</string>
     <string name="fluid_background_missing">需要免费的 Diffuse 应用。点按获取</string>
     <string name="fluid_background_update">需要更新版本的 Diffuse 应用。点按获取</string>
+    <string name="home">首页</string>
+    <string name="greeting_morning">早上好</string>
+    <string name="greeting_afternoon">下午好</string>
+    <string name="greeting_evening">晚上好</string>
+    <string name="open_player">打开播放器</string>
+    <string name="home_usb_dac">比特完美输出（USB DAC）</string>
+    <plurals name="liked_count">
+        <item quantity="other">%1$d 首喜欢的歌曲</item>
+    </plurals>
 </resources>

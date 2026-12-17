@@ -565,12 +565,12 @@ private fun LocalGroupSearchRow(
     }
 }
 
-private data class CustomizableHubCategory(
+internal data class CustomizableHubCategory(
     val tab: LocalFolderTab,
     val icon: ImageVector,
 )
 
-private val ALL_LOCAL_HUB_CATEGORIES = listOf(
+internal val ALL_LOCAL_HUB_CATEGORIES = listOf(
     CustomizableHubCategory(LocalFolderTab.SONGS, Icons.Rounded.MusicNote),
     CustomizableHubCategory(LocalFolderTab.HI_RES, Icons.Rounded.GraphicEq),
     CustomizableHubCategory(LocalFolderTab.ALBUMS, Icons.Rounded.Album),

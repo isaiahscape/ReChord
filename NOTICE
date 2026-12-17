@@ -43,6 +43,16 @@ independently in Jetpack Compose / Compose Multiplatform while explicitly
 preserving credit to Mochy Music and keeping all features free with no paywall.
 
 ================================================================================
+Flick — MIT License (Design Inspiration)
+================================================================================
+Source:    https://github.com/moss-apps/Flick
+Author:    @ultraelectronica and contributors
+License:   MIT License
+
+Design inspiration for the dashboard on Shift's Home tab. Built independently
+from its appearance; no Flick source code is included.
+
+================================================================================
 Auris — GNU GPL-3.0 (Behavioral Inspiration & Adapted Utilities)
 ================================================================================
 Source:    https://github.com/OreoMuncher45/Auris

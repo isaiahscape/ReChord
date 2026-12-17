@@ -21,7 +21,7 @@
     <string name="play">Putar</string>
     <string name="downloads">Unduhan</string>
     <string name="downloaded_songs">Lagu yang diunduh</string>
-    <string name="local_music">Musik Lokal</string>
+    <string name="local_music">Perpustakaan</string>
     <string name="audio_files_on_device">File audio di perangkat</string>
     <string name="playlists">Playlist</string>
     <string name="new_playlist">Playlist baru</string>
@@ -130,7 +130,7 @@
     <string name="reset_listening_stats_subtitle">Menghapus semua statistik Replay yang tersimpan di perangkat ini</string>
     <string name="reset_listening_stats_title">Atur ulang statistik mendengarkan?</string>
     <string name="reset_listening_stats_warning">Ini akan menghapus permanen semua statistik Replay Shift yang tersimpan di perangkat ini. Lagu, daftar putar, dan pengaturan Anda tetap utuh.</string>
-    <string name="reset_listening_stats_include_local">Juga atur ulang riwayat putar Musik Lokal</string>
+    <string name="reset_listening_stats_include_local">Juga atur ulang riwayat putar Perpustakaan</string>
     <string name="reset_listening_stats_confirm">Atur ulang</string>
     <string name="reset_listening_stats_done">Statistik mendengarkan diatur ulang</string>
     <string name="import_backup_title">Impor cadangan?</string>
@@ -1042,7 +1042,7 @@
     <string name="cached_song_remove">Hapus</string>
     <string name="removed_from_cache">Dihapus dari cache lagu</string>
     <string name="show_cache_folder">Tampilkan folder lagu dalam cache</string>
-    <string name="show_cache_folder_subtitle">Menambahkan folder di Pustaka berisi lagu addon yang disimpan di cache lagu</string>
+    <string name="show_cache_folder_subtitle">Menambahkan folder di Beranda berisi lagu addon yang disimpan di cache lagu</string>
     <string name="song_cache_unlimited">Tanpa batas</string>
     <string name="song_cache_unlimited_subtitle">Tanpa batas. Audio dalam cache bisa terus bertambah hingga penyimpanan penuh.</string>
     <string name="clear_song_cache_title">Hapus cache lagu?</string>
@@ -1292,7 +1292,7 @@
     <string name="local_setup_subtitle">Pilih untuk memindai semua folder audio atau memilih folder tertentu.</string>
     <string name="local_search_all_folders">Cari semua folder</string>
     <string name="local_search_specific_folders">Cari folder tertentu</string>
-    <string name="local_not_scanned_yet">Musik Lokal belum dipindai. Buka Musik Lokal untuk memindai folder.</string>
+    <string name="local_not_scanned_yet">Perpustakaan belum dipindai. Buka Perpustakaan untuk memindai folder Anda.</string>
     <string name="local_scan_discovering">Memindai folder… (%1$d ditemukan)</string>
     <string name="local_scan_adding_progress">Menambahkan musik %1$d dari %2$d</string>
     <string name="local_scan_cancel">Batal</string>
@@ -1502,12 +1502,12 @@
     <string name="import_playlist_success">Mengimpor %1$s (%2$d dari %3$d lagu)</string>
     <string name="import_playlist_empty">Tidak ada lagu lokal yang cocok di %1$s</string>
     <string name="import_playlist_failed">Tidak dapat membaca file playlist</string>
-    <string name="local_music_layout">Tata letak Musik Lokal</string>
+    <string name="local_music_layout">Tata letak Perpustakaan</string>
     <string name="local_music_layout_subtitle">Pilih antara menu kategori atau tab horizontal klasik</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Sesuaikan kategori</string>
-    <string name="local_customize_categories_subtitle">Pilih kategori yang ditampilkan di Musik Lokal</string>
+    <string name="local_customize_categories_subtitle">Pilih kategori yang ditampilkan di Perpustakaan</string>
     <string name="local_recently_played_empty">Belum ada lagu yang baru diputar</string>
     <string name="local_most_played_empty">Belum ada riwayat pemutaran</string>
     <string name="local_scan_up_to_date">Pustaka sudah terbaru (%1$d lagu)</string>
@@ -1617,4 +1617,13 @@
     <string name="fluid_background_subtitle">Warna sampul mengalir di belakang lirik, digambar oleh aplikasi Diffuse</string>
     <string name="fluid_background_missing">Memerlukan aplikasi Diffuse gratis. Ketuk untuk mendapatkannya</string>
     <string name="fluid_background_update">Memerlukan versi aplikasi Diffuse yang lebih baru. Ketuk untuk mendapatkannya</string>
+    <string name="home">Beranda</string>
+    <string name="greeting_morning">Selamat pagi</string>
+    <string name="greeting_afternoon">Selamat siang</string>
+    <string name="greeting_evening">Selamat malam</string>
+    <string name="open_player">Buka pemutar</string>
+    <string name="home_usb_dac">Output Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="other">%1$d lagu disukai</item>
+    </plurals>
 </resources>

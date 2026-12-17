@@ -23,7 +23,7 @@
     <string name="play">Riproduci</string>
     <string name="downloads">Download</string>
     <string name="downloaded_songs">Brani scaricati</string>
-    <string name="local_music">Musica locale</string>
+    <string name="local_music">Libreria</string>
     <string name="audio_files_on_device">File audio sul dispositivo</string>
     <string name="playlists">Playlist</string>
     <string name="new_playlist">Nuova playlist</string>
@@ -156,7 +156,7 @@
     <string name="reset_listening_stats_subtitle">Cancella tutte le statistiche Replay salvate su questo dispositivo</string>
     <string name="reset_listening_stats_title">Reimpostare le statistiche di ascolto?</string>
     <string name="reset_listening_stats_warning">Questa azione cancella definitivamente tutte le statistiche Replay di Shift salvate su questo dispositivo. Brani, playlist e impostazioni restano invariati.</string>
-    <string name="reset_listening_stats_include_local">Reimposta anche la cronologia della musica locale</string>
+    <string name="reset_listening_stats_include_local">Reimposta anche la cronologia della Libreria</string>
     <string name="reset_listening_stats_confirm">Reimposta</string>
     <string name="reset_listening_stats_done">Statistiche di ascolto reimpostate</string>
     <string name="import_backup_title">Importare un backup?</string>
@@ -1007,7 +1007,7 @@
     <string name="cached_song_remove">Rimuovi</string>
     <string name="removed_from_cache">Rimosso dalla cache dei brani</string>
     <string name="show_cache_folder">Mostra cartella dei brani in cache</string>
-    <string name="show_cache_folder_subtitle">Aggiunge alla Libreria una cartella con i brani dei componenti aggiuntivi conservati nella cache</string>
+    <string name="show_cache_folder_subtitle">Aggiunge a Home una cartella con i brani dei componenti aggiuntivi conservati nella cache</string>
     <string name="song_cache_unlimited">Illimitata</string>
     <string name="song_cache_unlimited_subtitle">Nessun limite. L’audio in cache può crescere fino a riempire la memoria.</string>
     <string name="clear_song_cache_title">Svuotare la cache dei brani?</string>
@@ -1263,7 +1263,7 @@
     <string name="local_setup_subtitle">Scegli se scansionare tutte le cartelle audio o selezionare cartelle specifiche.</string>
     <string name="local_search_all_folders">Cerca in tutte le cartelle</string>
     <string name="local_search_specific_folders">Cerca in cartelle specifiche</string>
-    <string name="local_not_scanned_yet">La musica locale non è ancora stata scansionata. Apri Musica locale per scansionare.</string>
+    <string name="local_not_scanned_yet">La tua Libreria non è ancora stata scansionata. Apri Libreria per scansionare le cartelle.</string>
     <string name="local_scan_discovering">Scansione cartelle… (%1$d trovati)</string>
     <string name="local_scan_adding_progress">Aggiunta musica %1$d di %2$d</string>
     <string name="local_scan_cancel">Annulla</string>
@@ -1473,12 +1473,12 @@
     <string name="import_playlist_success">Importata %1$s (%2$d di %3$d brani)</string>
     <string name="import_playlist_empty">Nessun brano locale corrispondente in %1$s</string>
     <string name="import_playlist_failed">Impossibile leggere il file della playlist</string>
-    <string name="local_music_layout">Layout Musica locale</string>
+    <string name="local_music_layout">Layout Libreria</string>
     <string name="local_music_layout_subtitle">Scegli tra la griglia del menu categorie o le classiche schede orizzontali</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Schede</string>
     <string name="local_customize_categories">Personalizza categorie</string>
-    <string name="local_customize_categories_subtitle">Scegli quali categorie mostrare in Musica locale</string>
+    <string name="local_customize_categories_subtitle">Scegli quali categorie mostrare in Libreria</string>
     <string name="local_recently_played_empty">Nessun brano riprodotto di recente</string>
     <string name="local_most_played_empty">Nessuna cronologia di riproduzione</string>
     <string name="local_scan_up_to_date">Libreria aggiornata (%1$d brani)</string>
@@ -1588,4 +1588,14 @@
     <string name="fluid_background_subtitle">I colori della copertina scorrono dietro il testo, disegnati dall’app Diffuse</string>
     <string name="fluid_background_missing">Richiede l’app gratuita Diffuse. Tocca per ottenerla</string>
     <string name="fluid_background_update">Richiede una versione più recente dell’app Diffuse. Tocca per ottenerla</string>
+    <string name="home">Home</string>
+    <string name="greeting_morning">Buongiorno</string>
+    <string name="greeting_afternoon">Buon pomeriggio</string>
+    <string name="greeting_evening">Buonasera</string>
+    <string name="open_player">Apri player</string>
+    <string name="home_usb_dac">Uscita Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d brano che ti piace</item>
+        <item quantity="other">%1$d brani che ti piacciono</item>
+    </plurals>
 </resources>

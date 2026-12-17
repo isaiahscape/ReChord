@@ -61,6 +61,12 @@ private val INSPIRATION_CREDITS = listOf(
         url = ProjectLinks.DIFFUSE_RELEASES,
     ),
     CreditEntry(
+        title = "Flick",
+        license = "MIT",
+        description = "By @ultraelectronica and contributors. Design inspiration for the Home dashboard.",
+        url = "https://github.com/moss-apps/Flick",
+    ),
+    CreditEntry(
         title = "Auris",
         license = "GPL-3.0",
         description = "By @OreoMuncher45. Behavioral inspiration and adapted utilities for the Audio Fidelity UI & score, skeleton loading, and startup optimization.",

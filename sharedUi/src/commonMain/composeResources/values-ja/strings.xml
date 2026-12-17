@@ -113,7 +113,6 @@
     <string name="card_views_format">%1$s 回視聴</string>
     <string name="clear_search">検索をクリア</string>
     <string name="downloaded">ダウンロード済み</string>
-    <string name="library">ライブラリ</string>
     <string name="new_playlist">新しいプレイリスト</string>
     <string name="on_device">デバイス内</string>
     <string name="pinned">ピン留め済み</string>
@@ -132,9 +131,9 @@
     <string name="your_listening_experience">あなたの再生体験</string>
     <string name="default_replay_holder">Shiftリスナー</string>
     <string name="member_since">登録日</string>
-    <string name="search_library_empty">ローカル音楽フォルダ内の曲を検索します。</string>
+    <string name="search_library_empty">ライブラリ内の曲を検索します。</string>
     <string name="search_library_hint">曲・アーティスト・アルバム</string>
-    <string name="search_library_no_results">ローカル音楽に「%1$s」に一致するものはありません。</string>
+    <string name="search_library_no_results">ライブラリに「%1$s」に一致するものはありません。</string>
     <string name="listen_together_subtitle">コードを共有して、同じ音楽を同時に再生</string>
     <string name="now_playing_layout">再生画面のレイアウト</string>
     <string name="layout_default">標準</string>

@@ -22,7 +22,7 @@
     <string name="play">चलाएं</string>
     <string name="downloads">डाउनलोड</string>
     <string name="downloaded_songs">डाउनलोड किए गए गाने</string>
-    <string name="local_music">लोकल संगीत</string>
+    <string name="local_music">लाइब्रेरी</string>
     <string name="audio_files_on_device">डिवाइस पर ऑडियो फ़ाइलें</string>
     <string name="playlists">प्लेलिस्ट</string>
     <string name="new_playlist">नई प्लेलिस्ट</string>
@@ -139,7 +139,7 @@
     <string name="reset_listening_stats_subtitle">इस डिवाइस पर सहेजे गए सभी Replay आँकड़े साफ़ करता है</string>
     <string name="reset_listening_stats_title">सुनने के आँकड़े रीसेट करें?</string>
     <string name="reset_listening_stats_warning">यह इस डिवाइस पर सहेजे गए सभी Shift Replay आँकड़े स्थायी रूप से मिटा देगा। आपके गाने, प्लेलिस्ट और सेटिंग्स सुरक्षित रहेंगी।</string>
-    <string name="reset_listening_stats_include_local">लोकल संगीत प्ले इतिहास भी रीसेट करें</string>
+    <string name="reset_listening_stats_include_local">लाइब्रेरी का प्ले इतिहास भी रीसेट करें</string>
     <string name="reset_listening_stats_confirm">रीसेट करें</string>
     <string name="reset_listening_stats_done">सुनने के आँकड़े रीसेट हो गए</string>
     <string name="import_backup_title">बैकअप इंपोर्ट करें?</string>
@@ -1068,7 +1068,7 @@
     <string name="cached_song_remove">हटाएँ</string>
     <string name="removed_from_cache">गाने के कैश से हटाया गया</string>
     <string name="show_cache_folder">कैश किए गए गानों का फ़ोल्डर दिखाएँ</string>
-    <string name="show_cache_folder_subtitle">लाइब्रेरी में सॉन्ग कैश में रखे एडऑन के गानों का फ़ोल्डर जोड़ता है</string>
+    <string name="show_cache_folder_subtitle">होम में सॉन्ग कैश में रखे एडऑन के गानों का फ़ोल्डर जोड़ता है</string>
     <string name="song_cache_unlimited">असीमित</string>
     <string name="song_cache_unlimited_subtitle">कोई सीमा नहीं। कैश ऑडियो स्टोरेज भरने तक बढ़ सकता है।</string>
     <string name="clear_song_cache_title">सॉन्ग कैश साफ़ करें?</string>
@@ -1324,7 +1324,7 @@
     <string name="local_setup_subtitle">डिवाइस के सभी ऑडियो फ़ोल्डर स्कैन करें या विशिष्ट फ़ोल्डर चुनें।</string>
     <string name="local_search_all_folders">सभी फ़ोल्डर खोजें</string>
     <string name="local_search_specific_folders">विशिष्ट फ़ोल्डर खोजें</string>
-    <string name="local_not_scanned_yet">लोकल संगीत अभी तक स्कैन नहीं किया गया है।</string>
+    <string name="local_not_scanned_yet">आपकी लाइब्रेरी अभी तक स्कैन नहीं की गई है। अपने फ़ोल्डर स्कैन करने के लिए लाइब्रेरी खोलें।</string>
     <string name="local_scan_discovering">फ़ोल्डर स्कैन हो रहे हैं… (%1$d मिले)</string>
     <string name="local_scan_adding_progress">संगीत जोड़ा जा रहा है: %2$d में से %1$d</string>
     <string name="local_scan_cancel">रद्द करें</string>
@@ -1534,12 +1534,12 @@
     <string name="import_playlist_success">%1$s आयात किया गया (%3$d में से %2$d ट्रैक)</string>
     <string name="import_playlist_empty">%1$s में कोई मेल खाने वाला स्थानीय ट्रैक नहीं मिला</string>
     <string name="import_playlist_failed">प्लेलिस्ट फ़ाइल नहीं पढ़ी जा सकी</string>
-    <string name="local_music_layout">स्थानीय संगीत लेआउट</string>
+    <string name="local_music_layout">लाइब्रेरी लेआउट</string>
     <string name="local_music_layout_subtitle">श्रेणी मेनू ग्रिड या क्लासिक क्षैतिज टैब में से चुनें</string>
     <string name="local_music_layout_hub">मेनू</string>
     <string name="local_music_layout_tabs">टैब</string>
     <string name="local_customize_categories">श्रेणियां कस्टमाइज़ करें</string>
-    <string name="local_customize_categories_subtitle">चुनें कि स्थानीय संगीत में कौन सी श्रेणियां दिखें</string>
+    <string name="local_customize_categories_subtitle">चुनें कि लाइब्रेरी में कौन सी श्रेणियां दिखें</string>
     <string name="local_recently_played_empty">अभी तक कोई हाल ही में चलाया गया गाना नहीं है</string>
     <string name="local_most_played_empty">अभी तक कोई प्ले इतिहास नहीं है</string>
     <string name="local_scan_up_to_date">लाइब्रेरी अप टू डेट है (%1$d गाने)</string>
@@ -1649,4 +1649,14 @@
     <string name="fluid_background_subtitle">कवर के रंग लिरिक्स के पीछे बहते हैं, इन्हें Diffuse ऐप बनाता है</string>
     <string name="fluid_background_missing">मुफ़्त Diffuse ऐप ज़रूरी है। पाने के लिए टैप करें</string>
     <string name="fluid_background_update">Diffuse ऐप का नया वर्शन ज़रूरी है। पाने के लिए टैप करें</string>
+    <string name="home">होम</string>
+    <string name="greeting_morning">सुप्रभात</string>
+    <string name="greeting_afternoon">शुभ दोपहर</string>
+    <string name="greeting_evening">शुभ संध्या</string>
+    <string name="open_player">प्लेयर खोलें</string>
+    <string name="home_usb_dac">बिट-परफ़ेक्ट आउटपुट (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d पसंदीदा गाना</item>
+        <item quantity="other">%1$d पसंदीदा गाने</item>
+    </plurals>
 </resources>

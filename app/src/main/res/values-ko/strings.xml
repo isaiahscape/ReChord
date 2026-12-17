@@ -22,7 +22,7 @@
     <string name="play">재생</string>
     <string name="downloads">다운로드</string>
     <string name="downloaded_songs">다운로드한 곡</string>
-    <string name="local_music">로컬 음악</string>
+    <string name="local_music">라이브러리</string>
     <string name="search_source_addons">애드온</string>
     <string name="search_addons_none">켜진 애드온이 없습니다. 설정 → 소스에서 하나 켜세요.</string>
     <string name="audio_files_on_device">기기의 오디오 파일</string>
@@ -164,7 +164,7 @@
     <string name="reset_listening_stats_subtitle">이 기기에 저장된 모든 Replay 통계를 삭제합니다</string>
     <string name="reset_listening_stats_title">청취 통계를 초기화할까요?</string>
     <string name="reset_listening_stats_warning">이 기기에 저장된 모든 Shift Replay 청취 통계와 취향 기록이 영구적으로 삭제됩니다. 곡, 재생목록 및 설정은 유지됩니다.</string>
-    <string name="reset_listening_stats_include_local">로컬 음악 재생 기록도 함께 초기화</string>
+    <string name="reset_listening_stats_include_local">라이브러리 재생 기록도 함께 초기화</string>
     <string name="reset_listening_stats_confirm">초기화</string>
     <string name="reset_listening_stats_done">청취 통계가 초기화되었습니다</string>
     <string name="import_backup_title">백업을 가져오시겠습니까?</string>
@@ -919,7 +919,7 @@
     <string name="cached_songs_subtitle">음악 캐시에 있는 애드온 음악</string>
     <string name="cached_songs_empty">아직 캐시된 음악이 없습니다. 애드온에서 음악을 재생하면 여기에 나타납니다.</string>
     <string name="show_cache_folder">캐시된 음악 폴더 표시</string>
-    <string name="show_cache_folder_subtitle">음악 캐시에 저장된 애드온 음악이 든 \'캐시된 음악\' 폴더를 라이브러리에 추가합니다</string>
+    <string name="show_cache_folder_subtitle">음악 캐시에 저장된 애드온 음악이 든 \'캐시된 음악\' 폴더를 홈에 추가합니다</string>
     <string name="song_cache_unlimited">무제한</string>
     <string name="song_cache_unlimited_subtitle">제한 없음. 저장소가 가득 찰 때까지 캐시한 오디오가 늘어날 수 있습니다.</string>
     <string name="clear_song_cache_title">음악 캐시를 지우시겠습니까?</string>
@@ -1158,7 +1158,7 @@
     <string name="local_setup_subtitle">모든 오디오 폴더를 스캔하거나 특정 폴더를 선택하세요.</string>
     <string name="local_search_all_folders">모든 폴더 검색</string>
     <string name="local_search_specific_folders">특정 폴더 검색</string>
-    <string name="local_not_scanned_yet">로컬 음악이 아직 스캔되지 않았습니다.</string>
+    <string name="local_not_scanned_yet">라이브러리가 아직 스캔되지 않았습니다. 라이브러리를 열어 폴더를 스캔하세요.</string>
     <string name="local_scan_discovering">폴더 스캔 중… (%1$d개 발견)</string>
     <string name="local_scan_adding_progress">음악 추가 중 %1$d / %2$d</string>
     <string name="local_scan_cancel">취소</string>
@@ -1368,12 +1368,12 @@
     <string name="import_playlist_success">%1$s 가져옴 (%3$d곡 중 %2$d곡)</string>
     <string name="import_playlist_empty">%1$s에서 일치하는 로컬 트랙을 찾지 못했습니다</string>
     <string name="import_playlist_failed">재생목록 파일을 읽을 수 없습니다</string>
-    <string name="local_music_layout">로컬 음악 레이아웃</string>
+    <string name="local_music_layout">라이브러리 레이아웃</string>
     <string name="local_music_layout_subtitle">카테고리 메뉴 그리드 또는 기본 가로 탭 중에서 선택하세요</string>
     <string name="local_music_layout_hub">메뉴</string>
     <string name="local_music_layout_tabs">탭</string>
     <string name="local_customize_categories">카테고리 사용자 지정</string>
-    <string name="local_customize_categories_subtitle">로컬 음악에 표시할 카테고리를 선택하세요</string>
+    <string name="local_customize_categories_subtitle">라이브러리에 표시할 카테고리를 선택하세요</string>
     <string name="local_recently_played_empty">최근 재생한 노래가 아직 없습니다</string>
     <string name="local_most_played_empty">재생 기록이 아직 없습니다</string>
     <string name="local_scan_up_to_date">라이브러리가 최신 상태입니다 (%1$d곡)</string>
@@ -1483,4 +1483,14 @@
     <string name="fluid_background_subtitle">Diffuse 앱이 그리는 커버 색상이 가사 뒤에서 흐릅니다</string>
     <string name="fluid_background_missing">무료 Diffuse 앱이 필요합니다. 탭하여 받기</string>
     <string name="fluid_background_update">최신 버전의 Diffuse 앱이 필요합니다. 탭하여 받기</string>
+    <string name="home">홈</string>
+    <string name="greeting_morning">좋은 아침입니다</string>
+    <string name="greeting_afternoon">좋은 오후입니다</string>
+    <string name="greeting_evening">좋은 저녁입니다</string>
+    <string name="open_player">플레이어 열기</string>
+    <string name="home_usb_dac">비트 퍼펙트 출력 (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">좋아요 표시한 음악 %1$d곡</item>
+        <item quantity="other">좋아요 표시한 음악 %1$d곡</item>
+    </plurals>
 </resources>

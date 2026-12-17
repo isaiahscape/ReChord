@@ -113,7 +113,6 @@
     <string name="card_views_format">%1$s views</string>
     <string name="clear_search">ล้างการค้นหา</string>
     <string name="downloaded">ดาวน์โหลดแล้ว</string>
-    <string name="library">คลังเพลง</string>
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
     <string name="on_device">ในอุปกรณ์</string>
     <string name="pinned">ปักหมุดแล้ว</string>
@@ -132,9 +131,9 @@
     <string name="your_listening_experience">ประสบการณ์การฟังของคุณ</string>
     <string name="default_replay_holder">ผู้ฟัง Shift</string>
     <string name="member_since">สมาชิกตั้งแต่</string>
-    <string name="search_library_empty">ค้นหาเพลงในโฟลเดอร์เพลงในเครื่องของคุณ</string>
+    <string name="search_library_empty">ค้นหาเพลงในคลังเพลงของคุณ</string>
     <string name="search_library_hint">เพลง ศิลปิน และอัลบั้ม</string>
-    <string name="search_library_no_results">ไม่มีอะไรในเพลงในเครื่องตรงกับ “%1$s”</string>
+    <string name="search_library_no_results">ไม่มีอะไรในคลังเพลงตรงกับ “%1$s”</string>
     <string name="listen_together_subtitle">แชร์รหัสแล้วเล่นเพลงเดียวกันพร้อมกัน</string>
     <string name="now_playing_layout">รูปแบบหน้ากำลังเล่น</string>
     <string name="layout_default">ค่าเริ่มต้น</string>

@@ -113,7 +113,6 @@
     <string name="card_views_format">%1$s visualizações</string>
     <string name="clear_search">Limpar pesquisa</string>
     <string name="downloaded">Baixado</string>
-    <string name="library">Biblioteca</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="on_device">No dispositivo</string>
     <string name="pinned">Fixado</string>
@@ -132,9 +131,9 @@
     <string name="your_listening_experience">Sua experiência de escuta</string>
     <string name="default_replay_holder">Ouvinte Shift</string>
     <string name="member_since">Membro desde</string>
-    <string name="search_library_empty">Pesquise as músicas da sua pasta de Música local.</string>
+    <string name="search_library_empty">Pesquise as músicas da sua Biblioteca.</string>
     <string name="search_library_hint">Músicas, artistas e álbuns</string>
-    <string name="search_library_no_results">Nada na Música local corresponde a “%1$s”.</string>
+    <string name="search_library_no_results">Nada na Biblioteca corresponde a “%1$s”.</string>
     <string name="listen_together_subtitle">Compartilhe um código e ouçam a mesma música, em sincronia</string>
     <string name="now_playing_layout">Layout do leitor</string>
     <string name="layout_default">Predefinição</string>

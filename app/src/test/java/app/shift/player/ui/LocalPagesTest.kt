@@ -1,6 +1,6 @@
 package app.shift.player.ui
 
-import app.shift.player.TAB_LIBRARY
+import app.shift.player.TAB_HOME
 import app.shift.player.TAB_LOCAL
 import app.shift.player.TAB_SEARCH
 import app.shift.player.TAB_START
@@ -105,12 +105,12 @@ class LocalPagesTest {
     }
 
     @Test
-    fun `the app opens on Library, and so does a saved tab that is gone`() {
-        assertEquals(TAB_LIBRARY, TAB_START)
+    fun `the app opens on Home, and so does a saved tab that is gone`() {
+        assertEquals(TAB_HOME, TAB_START)
         assertEquals(TAB_START, tabOrStart(0))
         assertEquals(TAB_START, tabOrStart(9))
         assertEquals(TAB_LOCAL, tabOrStart(TAB_LOCAL))
-        assertEquals(TAB_LIBRARY, tabOrStart(TAB_LIBRARY))
+        assertEquals(TAB_HOME, tabOrStart(TAB_HOME))
         assertEquals(TAB_SEARCH, tabOrStart(TAB_SEARCH))
     }
 }

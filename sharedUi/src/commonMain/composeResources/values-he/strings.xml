@@ -113,7 +113,6 @@
     <string name="card_views_format">%1$s צפיות</string>
     <string name="clear_search">ניקוי חיפוש</string>
     <string name="downloaded">הורד</string>
-    <string name="library">ספרייה</string>
     <string name="new_playlist">פלייליסט חדש</string>
     <string name="on_device">במכשיר</string>
     <string name="pinned">נעוץ</string>
@@ -132,9 +131,9 @@
     <string name="your_listening_experience">חווית ההאזנה שלך</string>
     <string name="default_replay_holder">מאזין Shift</string>
     <string name="member_since">חבר מאז</string>
-    <string name="search_library_empty">מחפש את השירים בתיקיית המוזיקה המקומית שלכם.</string>
+    <string name="search_library_empty">מחפש את השירים בספרייה שלכם.</string>
     <string name="search_library_hint">שירים, אמנים ואלבומים</string>
-    <string name="search_library_no_results">אין דבר במוזיקה המקומית שתואם ל-„%1$s”.</string>
+    <string name="search_library_no_results">אין דבר בספרייה שתואם ל-„%1$s”.</string>
     <string name="listen_together_subtitle">שתפו קוד ונגנו את אותה מוזיקה, יחד</string>
     <string name="now_playing_layout">פריסת הנגן</string>
     <string name="layout_default">ברירת מחדל</string>

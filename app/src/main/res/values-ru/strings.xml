@@ -24,7 +24,7 @@
     <string name="play">Играть</string>
     <string name="downloads">Загрузки</string>
     <string name="downloaded_songs">Загруженные песни</string>
-    <string name="local_music">Локальная музыка</string>
+    <string name="local_music">Библиотека</string>
     <string name="audio_files_on_device">Аудиофайлы на устройстве</string>
     <string name="playlists">Плейлисты</string>
     <string name="new_playlist">Новый плейлист</string>
@@ -157,7 +157,7 @@
     <string name="reset_listening_stats_subtitle">Удаляет всю статистику Replay, сохранённую на этом устройстве</string>
     <string name="reset_listening_stats_title">Сбросить статистику прослушивания?</string>
     <string name="reset_listening_stats_warning">Это навсегда удалит всю статистику Shift Replay, сохранённую на этом устройстве. Ваши треки, плейлисты и настройки останутся нетронутыми.</string>
-    <string name="reset_listening_stats_include_local">Также сбросить историю локальной музыки</string>
+    <string name="reset_listening_stats_include_local">Также сбросить историю Библиотеки</string>
     <string name="reset_listening_stats_confirm">Сбросить</string>
     <string name="reset_listening_stats_done">Статистика прослушивания сброшена</string>
     <string name="import_backup_title">Импортировать резервную копию?</string>
@@ -1107,7 +1107,7 @@
     <string name="cached_song_remove">Удалить</string>
     <string name="removed_from_cache">Удалено из кеша треков</string>
     <string name="show_cache_folder">Показывать папку кэшированных треков</string>
-    <string name="show_cache_folder_subtitle">Добавляет в Библиотеку папку с треками из плагинов, сохранёнными в кэше</string>
+    <string name="show_cache_folder_subtitle">Добавляет на вкладку «Главная» папку с треками из плагинов, сохранёнными в кэше</string>
     <string name="song_cache_unlimited">Без ограничений</string>
     <string name="song_cache_unlimited_subtitle">Без ограничений. Кэшированное аудио может расти, пока не заполнится память.</string>
     <string name="clear_song_cache_title">Очистить кэш треков?</string>
@@ -1375,7 +1375,7 @@
     <string name="local_setup_subtitle">Выберите сканирование всех папок или укажите конкретные папки.</string>
     <string name="local_search_all_folders">Искать во всех папках</string>
     <string name="local_search_specific_folders">Искать в выбранных папках</string>
-    <string name="local_not_scanned_yet">Локальная музыка ещё не просканирована.</string>
+    <string name="local_not_scanned_yet">Библиотека ещё не просканирована. Откройте Библиотеку, чтобы просканировать папки.</string>
     <string name="local_scan_discovering">Сканирование папок… (найдено %1$d)</string>
     <string name="local_scan_adding_progress">Добавление музыки %1$d из %2$d</string>
     <string name="local_scan_cancel">Отмена</string>
@@ -1585,12 +1585,12 @@
     <string name="import_playlist_success">Импортировано %1$s (%2$d из %3$d треков)</string>
     <string name="import_playlist_empty">Подходящие локальные треки в %1$s не найдены</string>
     <string name="import_playlist_failed">Не удалось прочитать файл плейлиста</string>
-    <string name="local_music_layout">Вид «Локальной музыки»</string>
+    <string name="local_music_layout">Вид «Библиотеки»</string>
     <string name="local_music_layout_subtitle">Выберите сетку меню категорий или классические горизонтальные вкладки</string>
     <string name="local_music_layout_hub">Меню</string>
     <string name="local_music_layout_tabs">Вкладки</string>
     <string name="local_customize_categories">Настроить категории</string>
-    <string name="local_customize_categories_subtitle">Выберите, какие категории показывать в «Локальной музыке»</string>
+    <string name="local_customize_categories_subtitle">Выберите, какие категории показывать в «Библиотеке»</string>
     <string name="local_recently_played_empty">Нет недавно прослушанных треков</string>
     <string name="local_most_played_empty">История воспроизведения пока пуста</string>
     <string name="local_scan_up_to_date">Медиатека актуальна (%1$d треков)</string>
@@ -1700,4 +1700,16 @@
     <string name="fluid_background_subtitle">Цвета обложки плавно движутся за текстом, их рисует приложение Diffuse</string>
     <string name="fluid_background_missing">Нужно бесплатное приложение Diffuse. Нажмите, чтобы скачать</string>
     <string name="fluid_background_update">Нужна более новая версия приложения Diffuse. Нажмите, чтобы скачать</string>
+    <string name="home">Главная</string>
+    <string name="greeting_morning">Доброе утро</string>
+    <string name="greeting_afternoon">Добрый день</string>
+    <string name="greeting_evening">Добрый вечер</string>
+    <string name="open_player">Открыть плеер</string>
+    <string name="home_usb_dac">Вывод Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d любимый трек</item>
+        <item quantity="few">%1$d любимых трека</item>
+        <item quantity="many">%1$d любимых треков</item>
+        <item quantity="other">%1$d любимого трека</item>
+    </plurals>
 </resources>

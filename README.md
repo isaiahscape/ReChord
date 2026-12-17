@@ -37,10 +37,10 @@ Drop the needle, shift the mood.</p>
     <td align="center"><img src="docs/screenshots/landscape-vinyl.jpg" alt="Now Playing Vinyl Landscape" width="260" /></td>
     <td align="center"><img src="docs/screenshots/landscape-poster.jpg" alt="Now Playing Poster Landscape" width="260" /></td>
   </tr>
-  <tr><th align="center">Vinyl Studio</th><th align="center">Local Music</th><th align="center"></th></tr>
+  <tr><th align="center">Vinyl Studio</th><th align="center">Library</th><th align="center"></th></tr>
   <tr>
     <td align="center"><img src="docs/screenshots/vinyl-studio.jpg" alt="Vinyl Studio 16 finishes" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/local-music.jpg" alt="Local Music Hi-Res library" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/local-music.jpg" alt="Hi-Res music in Library" width="220" /></td>
     <td></td>
   </tr>
   <tr><th align="center">Fidelity Score</th><th align="center">USB DAC Pipeline</th><th align="center"></th></tr>

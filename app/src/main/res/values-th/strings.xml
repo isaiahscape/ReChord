@@ -21,7 +21,7 @@
     <string name="play">เล่น</string>
     <string name="downloads">การดาวน์โหลด</string>
     <string name="downloaded_songs">เพลงที่ดาวน์โหลดไว้</string>
-    <string name="local_music">เพลงในเครื่อง</string>
+    <string name="local_music">คลังเพลง</string>
     <string name="audio_files_on_device">ไฟล์เสียงในอุปกรณ์</string>
     <string name="playlists">เพลย์ลิสต์</string>
     <string name="new_playlist">เพลย์ลิสต์ใหม่</string>
@@ -134,7 +134,7 @@
     <string name="reset_listening_stats_subtitle">ล้างสถิติ Replay ทั้งหมดที่บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="reset_listening_stats_title">รีเซ็ตสถิติการฟังหรือไม่?</string>
     <string name="reset_listening_stats_warning">การดำเนินการนี้จะลบสถิติการฟัง Shift Replay ที่บันทึกไว้ในอุปกรณ์นี้อย่างถาวร เพลง เพลย์ลิสต์ และการตั้งค่าของคุณจะไม่เปลี่ยนแปลง</string>
-    <string name="reset_listening_stats_include_local">รีเซ็ตประวัติการเล่นเพลงในเครื่องด้วย</string>
+    <string name="reset_listening_stats_include_local">รีเซ็ตประวัติการเล่นคลังเพลงด้วย</string>
     <string name="reset_listening_stats_confirm">รีเซ็ต</string>
     <string name="reset_listening_stats_done">รีเซ็ตสถิติการฟังแล้ว</string>
     <string name="import_backup_title">นำเข้าข้อมูลสำรองหรือไม่</string>
@@ -1048,7 +1048,7 @@
     <string name="cached_song_remove">นำออก</string>
     <string name="removed_from_cache">นำออกจากแคชเพลงแล้ว</string>
     <string name="show_cache_folder">แสดงโฟลเดอร์เพลงในแคช</string>
-    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในคลังเพลงที่มีเพลงจากแอดออนที่เก็บไว้ในแคช</string>
+    <string name="show_cache_folder_subtitle">เพิ่มโฟลเดอร์ในหน้าหลักที่มีเพลงจากแอดออนที่เก็บไว้ในแคช</string>
     <string name="song_cache_unlimited">ไม่จำกัด</string>
     <string name="song_cache_unlimited_subtitle">ไม่มีขีดจำกัด เสียงในแคชอาจเพิ่มขึ้นจนพื้นที่จัดเก็บเต็ม</string>
     <string name="clear_song_cache_title">ล้างแคชเพลงใช่ไหม</string>
@@ -1298,7 +1298,7 @@
     <string name="local_setup_subtitle">เลือกสแกนทุกโฟลเดอร์เสียงหรือเลือกเฉพาะโฟลเดอร์ที่ต้องการ</string>
     <string name="local_search_all_folders">ค้นหาทุกโฟลเดอร์</string>
     <string name="local_search_specific_folders">ค้นหาเฉพาะโฟลเดอร์</string>
-    <string name="local_not_scanned_yet">ยังไม่ได้สแกนเพลงในเครื่อง เปิดเพลงในเครื่องเพื่อสแกน</string>
+    <string name="local_not_scanned_yet">ยังไม่ได้สแกนคลังเพลง เปิดคลังเพลงเพื่อสแกนโฟลเดอร์ของคุณ</string>
     <string name="local_scan_discovering">กำลังสแกนโฟลเดอร์… (พบ %1$d)</string>
     <string name="local_scan_adding_progress">กำลังเพิ่มเพลง %1$d จาก %2$d</string>
     <string name="local_scan_cancel">ยกเลิก</string>
@@ -1508,12 +1508,12 @@
     <string name="import_playlist_success">นำเข้า %1$s แล้ว (%2$d จาก %3$d เพลง)</string>
     <string name="import_playlist_empty">ไม่พบเพลงในเครื่องที่ตรงกันใน %1$s</string>
     <string name="import_playlist_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้</string>
-    <string name="local_music_layout">เลย์เอาต์เพลงในเครื่อง</string>
+    <string name="local_music_layout">เลย์เอาต์คลังเพลง</string>
     <string name="local_music_layout_subtitle">เลือกระหว่างกริดเมนูหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
     <string name="local_music_layout_hub">เมนู</string>
     <string name="local_music_layout_tabs">แท็บ</string>
     <string name="local_customize_categories">ปรับแต่งหมวดหมู่</string>
-    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในเพลงในเครื่อง</string>
+    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในคลังเพลง</string>
     <string name="local_recently_played_empty">ยังไม่มีเพลงที่เล่นล่าสุด</string>
     <string name="local_most_played_empty">ยังไม่มีประวัติการเล่น</string>
     <string name="local_scan_up_to_date">คลังเพลงเป็นปัจจุบันแล้ว (%1$d เพลง)</string>
@@ -1623,4 +1623,13 @@
     <string name="fluid_background_subtitle">สีจากปกไหลอยู่หลังเนื้อเพลง วาดโดยแอป Diffuse</string>
     <string name="fluid_background_missing">ต้องใช้แอป Diffuse ฟรี แตะเพื่อรับ</string>
     <string name="fluid_background_update">ต้องใช้แอป Diffuse เวอร์ชันใหม่กว่า แตะเพื่อรับ</string>
+    <string name="home">หน้าหลัก</string>
+    <string name="greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="open_player">เปิดเครื่องเล่น</string>
+    <string name="home_usb_dac">เอาต์พุต Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="other">เพลงที่ถูกใจ %1$d เพลง</item>
+    </plurals>
 </resources>

@@ -24,7 +24,7 @@
     <string name="play">הפעלה</string>
     <string name="downloads">הורדות</string>
     <string name="downloaded_songs">שירים שהורדו</string>
-    <string name="local_music">מוזיקה מקומית</string>
+    <string name="local_music">ספרייה</string>
     <string name="audio_files_on_device">קובצי אודיו במכשיר</string>
     <string name="playlists">פלייליסטים</string>
     <string name="new_playlist">פלייליסט חדש</string>
@@ -141,7 +141,7 @@
     <string name="reset_listening_stats_subtitle">מוחק את כל סטטיסטיקות ה-Replay השמורות במכשיר זה</string>
     <string name="reset_listening_stats_title">לאפס את סטטיסטיקות ההאזנה?</string>
     <string name="reset_listening_stats_warning">פעולה זו מוחקת לצמיתות את כל סטטיסטיקות ההאזנה של Shift Replay השמורות במכשיר זה. השירים, הפלייליסטים וההגדרות שלך לא ייפגעו.</string>
-    <string name="reset_listening_stats_include_local">אפס גם את היסטוריית ההשמעה של מוזיקה מקומית</string>
+    <string name="reset_listening_stats_include_local">אפס גם את היסטוריית ההשמעה של הספרייה</string>
     <string name="reset_listening_stats_confirm">איפוס</string>
     <string name="reset_listening_stats_done">סטטיסטיקות ההאזנה אופסו</string>
     <string name="import_backup_title">לייבא גיבוי?</string>
@@ -1070,7 +1070,7 @@
     <string name="cached_song_remove">הסרה</string>
     <string name="removed_from_cache">הוסר ממטמון השירים</string>
     <string name="show_cache_folder">הצג תיקיית שירים במטמון</string>
-    <string name="show_cache_folder_subtitle">מוסיף לספרייה תיקייה עם שירים מתוספים שנשמרו במטמון השירים</string>
+    <string name="show_cache_folder_subtitle">מוסיף לבית תיקייה עם שירים מתוספים שנשמרו במטמון השירים</string>
     <string name="song_cache_unlimited">ללא הגבלה</string>
     <string name="song_cache_unlimited_subtitle">אין מגבלה. האודיו במטמון יכול לגדול עד שהאחסון יתמלא.</string>
     <string name="clear_song_cache_title">לנקות את מטמון השירים?</string>
@@ -1326,7 +1326,7 @@
     <string name="local_setup_subtitle">בחר אם לסרוק את כל תיקיות האודיו או לבחור תיקיות מסוימות.</string>
     <string name="local_search_all_folders">חפש בכל התיקיות</string>
     <string name="local_search_specific_folders">חפש בתיקיות מסוימות</string>
-    <string name="local_not_scanned_yet">מוזיקה מקומית עדיין לא נסרקה. פתח מוזיקה מקומית כדי לסרוק.</string>
+    <string name="local_not_scanned_yet">הספרייה עדיין לא נסרקה. פתח את הספרייה כדי לסרוק את התיקיות שלך.</string>
     <string name="local_scan_discovering">סורק תיקיות… (נמצאו %1$d)</string>
     <string name="local_scan_adding_progress">מוסיף מוזיקה %1$d מתוך %2$d</string>
     <string name="local_scan_cancel">ביטול</string>
@@ -1536,12 +1536,12 @@
     <string name="import_playlist_success">יובא %1$s (%2$d מתוך %3$d רצועות)</string>
     <string name="import_playlist_empty">לא נמצאו רצועות מקומיות תואמות ב-%1$s</string>
     <string name="import_playlist_failed">לא ניתן לקרוא את קובץ הפלייליסט</string>
-    <string name="local_music_layout">פריסת מוזיקה מקומית</string>
+    <string name="local_music_layout">פריסת הספרייה</string>
     <string name="local_music_layout_subtitle">בחר בין תפריט הקטגוריות לבין הלשוניות האופקיות הקלאסיות</string>
     <string name="local_music_layout_hub">תפריט</string>
     <string name="local_music_layout_tabs">לשוניות</string>
     <string name="local_customize_categories">התאמה אישית של קטגוריות</string>
-    <string name="local_customize_categories_subtitle">בחר אילו קטגוריות יופיעו במוזיקה מקומית</string>
+    <string name="local_customize_categories_subtitle">בחר אילו קטגוריות יופיעו בספרייה</string>
     <string name="local_recently_played_empty">אין עדיין שירים שנוגנו לאחרונה</string>
     <string name="local_most_played_empty">אין עדיין היסטוריית השמעה</string>
     <string name="local_scan_up_to_date">הספרייה מעודכנת (%1$d שירים)</string>
@@ -1651,4 +1651,14 @@
     <string name="fluid_background_subtitle">צבעי העטיפה זורמים מאחורי המילים, בציור של אפליקציית Diffuse</string>
     <string name="fluid_background_missing">דורש את אפליקציית Diffuse החינמית. הקישו כדי להוריד</string>
     <string name="fluid_background_update">דורש גרסה חדשה יותר של אפליקציית Diffuse. הקישו כדי להוריד</string>
+    <string name="home">בית</string>
+    <string name="greeting_morning">בוקר טוב</string>
+    <string name="greeting_afternoon">צהריים טובים</string>
+    <string name="greeting_evening">ערב טוב</string>
+    <string name="open_player">פתח נגן</string>
+    <string name="home_usb_dac">פלט Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d שיר שאהבת</item>
+        <item quantity="other">%1$d שירים שאהבת</item>
+    </plurals>
 </resources>

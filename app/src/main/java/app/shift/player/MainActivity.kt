@@ -83,7 +83,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Upgrade
@@ -333,6 +332,8 @@ import app.shift.player.ui.screens.sortedForDetail
 import app.shift.player.ui.screens.songSortForBrowseId
 import app.shift.player.ui.screens.LocalFolder
 import app.shift.player.ui.screens.LocalFolderState
+import app.shift.player.ui.screens.HomeDashboard
+import app.shift.player.ui.screens.homeGreeting
 import app.shift.player.ui.screens.LocalFolderTab
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.HorizontalDivider
@@ -651,7 +652,7 @@ private fun ShiftApp(
     var showReplayShare by rememberSaveable { mutableStateOf(false) }
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
-    // The Replay year story, opened from its button on Library, and the card of it
+    // The Replay year story, opened from its button on Home, and the card of it
     // the share sheet is up for. Apart from the ordinary Replay's, because the
     // year story is drawn from a calendar year rather than the page's period.
     var yearStoryOpen by rememberSaveable { mutableStateOf(false) }
@@ -917,7 +918,7 @@ private fun ShiftApp(
     // page so the Downloads folder recomposes when one is added, the same way it
     // does when a file is.
     val savedCollections by Downloads.collections.collectAsStateWithLifecycle()
-    // The playlists and albums among them, for the Library page's On Device
+    // The playlists and albums among them, for Home's On Device
     // shelf. Read off both records: the collection record is what says a
     // release was downloaded whole, and what is on disk is what says it still
     // has anything left to open.
@@ -1071,7 +1072,7 @@ private fun ShiftApp(
     val libraryShowAllGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
     val currentListState = when {
-        selectedTab == TAB_LIBRARY -> libraryListState
+        selectedTab == TAB_HOME -> libraryListState
         selectedTab == TAB_LOCAL -> localTabListState
         else -> searchListState
     }
@@ -1150,7 +1151,7 @@ private fun ShiftApp(
     // reads [scrolled] — which made the whole floating bar, both of its states
     // and every glass surface on them recompose once per frame for the length of
     // a fold. Keyed on the labels so a locale change still rebuilds it.
-    val libraryLabel = stringResource(R.string.library)
+    val homeLabel = stringResource(R.string.home)
     val localMusicLabel = stringResource(R.string.local_music)
     val searchLabel = stringResource(R.string.search)
     val historyLabel = stringResource(R.string.history)
@@ -1158,8 +1159,8 @@ private fun ShiftApp(
     val queueLabel = stringResource(R.string.queue)
     val openedFileLabel = stringResource(R.string.opened_file)
     val selectedBarIndex = TAB_ORDER.indexOf(selectedTab).coerceAtLeast(0)
-    val tabs = remember(libraryLabel, localMusicLabel, searchLabel) {
-        buildBottomTabs(libraryLabel, localMusicLabel, searchLabel)
+    val tabs = remember(homeLabel, localMusicLabel, searchLabel) {
+        buildBottomTabs(homeLabel, localMusicLabel, searchLabel)
     }
 
     val scope = rememberCoroutineScope()
@@ -1646,7 +1647,7 @@ private fun ShiftApp(
         }
         viewModel.setSearchSource(source)
     }
-    // Shared by the Library tab itself and by a shelf's "Show all" page, so a
+    // Shared by the Home tab itself and by a shelf's "Show all" page, so a
     // card opens the same way from either.
     val onLibraryItemClick: (ShelfItem) -> Unit = { item ->
         item.browseId?.let { id ->
@@ -1662,7 +1663,7 @@ private fun ShiftApp(
                 mediaPermissionLauncher.launch(mediaPermission)
             }
             // Opened from a shelf's "Show all" page, it stacks over the grid
-            // exactly as one opened from the Library tab stacks over that, so
+            // exactly as one opened from the Home tab stacks over that, so
             // back from the release lands on the grid rather than skipping
             // past it.
             viewModel.openDetail(
@@ -1773,15 +1774,15 @@ private fun ShiftApp(
     val detailPalette = rememberArtworkPalette(imageUrl = detailFallbackArt)
     // One set of numbers for the cards, the page, the stories and the shared
     // picture, so they cannot disagree. Read while any of them is on screen —
-    // which includes the Library tab, since the cards live at the top of it.
+    // which includes the Home tab, since the cards live at the top of it.
     // See [rememberReplayState].
     val replayOpen = route == AppRoute.Replay || replayStory != null || showReplayShare ||
-        (selectedTab == TAB_LIBRARY && detail == null && route == null)
+        (selectedTab == TAB_HOME && detail == null && route == null)
     val replayPageOpen = replayEntryId != null || replayStory != null || showReplayShare
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
-    // The year Library's button offers. Read only while Library or the story is up.
+    // The year Home's button offers. Read only while Home or the story is up.
     val replayYear = app.shift.player.ui.replay.year.rememberReplayYear(
-        active = selectedTab == TAB_LIBRARY || yearStoryOpen,
+        active = selectedTab == TAB_HOME || yearStoryOpen,
     )
     val replayYearDescription = replayYear?.let {
         stringResource(R.string.replay_year_open, it.year.toString())
@@ -2559,6 +2560,17 @@ private fun ShiftApp(
                                 },
                             )
                             else -> LibraryScreen(
+                                title = homeGreeting(),
+                                dashboard = {
+                                    HomeDashboard(
+                                        player = player,
+                                        viewModel = viewModel,
+                                        onOpenPlayer = {
+                                            if (reducePlayerMotion) showNowPlaying = true else playerSheetMotion.open()
+                                        },
+                                        onOpenLibrary = { selectedTab = TAB_LOCAL },
+                                    )
+                                },
                                 listState = libraryListState,
                                 onShelfItemClick = onLibraryItemClick,
                                 onShelfItemLongPress = onBrowseLongPress,
@@ -2805,8 +2817,8 @@ private fun ShiftApp(
                             }
                         }
                         // Only worth surfacing where there's room for it and it won't
-                        // be mistaken for a per-page action — Library, at rest.
-                        if (route == null && detail == null && selectedTab == TAB_LIBRARY) {
+                        // be mistaken for a per-page action — Home, at rest.
+                        if (route == null && detail == null && selectedTab == TAB_HOME) {
                             updateNotice?.let { update ->
                                 IconButton(onClick = { showUpdateDialog = true }) {
                                     Icon(
@@ -2825,10 +2837,10 @@ private fun ShiftApp(
                         // None on Settings or the pages opened from it, which the
                         // button would only reopen.
                         if (!(route != null && AppRoute.Settings in navigator)) {
-                            // Only on Library itself: a history is a record of what
+                            // Only on Home itself: a history is a record of what
                             // was played, which reads as that tab's business rather
                             // than every tab's.
-                            if (route == null && detail == null && selectedTab == TAB_LIBRARY) {
+                            if (route == null && detail == null && selectedTab == TAB_HOME) {
                                 IconButton(
                                     onClick = {
                                         navigator.push(AppRoute.History)
@@ -3663,7 +3675,7 @@ private fun ShiftApp(
                 }
             }
             val pinnedPlaylists by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
-            // Only what sits on Library's Playlists shelf can lead it.
+            // Only what sits on Home's Playlists shelf can lead it.
             val pinnableId = target.browseId?.takeIf { id -> playlistShelf.items.any { it.browseId == id } }
             // One of the offline player's own playlists, which are the user's
             // to rename and delete — all but Liked, which is the app's.
@@ -5255,15 +5267,15 @@ private object PlayerSheetShape : Shape {
 
 // Numbered from one: an earlier version's Home was zero, and a tab saved by it
 // must not come back as a different one.
-internal const val TAB_LIBRARY = 1
+internal const val TAB_HOME = 1
 internal const val TAB_LOCAL = 2
 internal const val TAB_SEARCH = 3
 
 /** Where the app opens, and where Back ends up before it leaves. */
-internal const val TAB_START = TAB_LIBRARY
+internal const val TAB_START = TAB_HOME
 
 /** The tabs as the bar shows them. */
-private val TAB_ORDER = listOf(TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
+private val TAB_ORDER = listOf(TAB_HOME, TAB_LOCAL, TAB_SEARCH)
 
 /** [saved], or the start tab when it names one that is gone. */
 internal fun tabOrStart(saved: Int): Int = if (saved in TAB_ORDER) saved else TAB_START
@@ -5272,12 +5284,12 @@ private val TabSaver = Saver<Int, Int>(save = { it }, restore = ::tabOrStart)
 
 /** In [TAB_ORDER]. */
 private fun buildBottomTabs(
-    libraryLabel: String,
+    homeLabel: String,
     localMusicLabel: String,
     searchLabel: String,
 ): List<BottomTab> = listOf(
-    BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic),
-    BottomTab(libraryLabel, ShiftIcons.TabLibrary),
+    BottomTab(homeLabel, ShiftIcons.Home),
+    BottomTab(localMusicLabel, ShiftIcons.TabLibrary),
     BottomTab(searchLabel, ShiftIcons.TabSearch),
 )
 

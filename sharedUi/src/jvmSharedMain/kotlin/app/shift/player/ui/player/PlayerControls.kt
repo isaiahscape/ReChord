@@ -146,7 +146,7 @@ internal const val SHUFFLE_TAP_WINDOW_MS = 400L
  * playing *out of*, in the words the caption uses.
  */
 @Composable
-internal fun playbackOriginText(song: Song, playedBy: String?): String =
+fun playbackOriginText(song: Song, playedBy: String?): String =
     playedBy?.let {
         stringResource(Res.string.played_by, it)
     } ?: song.radioName?.let {

@@ -22,7 +22,7 @@
     <string name="play">Wiedergabe</string>
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Heruntergeladene Songs</string>
-    <string name="local_music">Lokale Musik</string>
+    <string name="local_music">Bibliothek</string>
     <string name="audio_files_on_device">Audiodateien auf dem Gerät</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">Neue Playlist</string>
@@ -139,7 +139,7 @@
     <string name="reset_listening_stats_subtitle">Löscht alle auf diesem Gerät gespeicherten Replay-Statistiken</string>
     <string name="reset_listening_stats_title">Hörstatistiken zurücksetzen?</string>
     <string name="reset_listening_stats_warning">Dadurch werden alle auf diesem Gerät gespeicherten Shift-Replay-Statistiken dauerhaft gelöscht. Deine Titel, Playlists und Einstellungen bleiben unverändert.</string>
-    <string name="reset_listening_stats_include_local">Auch Wiedergabeverlauf der lokalen Musik zurücksetzen</string>
+    <string name="reset_listening_stats_include_local">Auch den Wiedergabeverlauf der Bibliothek zurücksetzen</string>
     <string name="reset_listening_stats_confirm">Zurücksetzen</string>
     <string name="reset_listening_stats_done">Hörstatistiken zurückgesetzt</string>
     <string name="import_backup_title">Backup importieren?</string>
@@ -1068,7 +1068,7 @@
     <string name="cached_song_remove">Entfernen</string>
     <string name="removed_from_cache">Aus dem Song-Cache entfernt</string>
     <string name="show_cache_folder">Ordner für zwischengespeicherte Songs anzeigen</string>
-    <string name="show_cache_folder_subtitle">Fügt der Mediathek einen Ordner mit den Add-on-Songs im Song-Cache hinzu</string>
+    <string name="show_cache_folder_subtitle">Fügt dem Start-Tab einen Ordner mit den Add-on-Songs im Song-Cache hinzu</string>
     <string name="song_cache_unlimited">Unbegrenzt</string>
     <string name="song_cache_unlimited_subtitle">Kein Limit. Zwischengespeicherte Audiodaten können wachsen, bis dein Speicher voll ist.</string>
     <string name="clear_song_cache_title">Song-Cache leeren?</string>
@@ -1324,7 +1324,7 @@
     <string name="local_setup_subtitle">Wähle aus, ob alle Audioordner oder bestimmte Ordner durchsucht werden sollen.</string>
     <string name="local_search_all_folders">Alle Ordner durchsuchen</string>
     <string name="local_search_specific_folders">Bestimmte Ordner durchsuchen</string>
-    <string name="local_not_scanned_yet">Lokale Musik wurde noch nicht gescannt. Öffne Lokale Musik zum Scannen.</string>
+    <string name="local_not_scanned_yet">Deine Bibliothek wurde noch nicht gescannt. Öffne Bibliothek, um deine Ordner zu scannen.</string>
     <string name="local_scan_discovering">Ordner werden gescannt… (%1$d gefunden)</string>
     <string name="local_scan_adding_progress">Musik wird hinzugefügt: %1$d von %2$d</string>
     <string name="local_scan_cancel">Abbrechen</string>
@@ -1534,12 +1534,12 @@
     <string name="import_playlist_success">%1$s importiert (%2$d von %3$d Titeln)</string>
     <string name="import_playlist_empty">Keine passenden lokalen Titel in %1$s gefunden</string>
     <string name="import_playlist_failed">Playlist-Datei konnte nicht gelesen werden</string>
-    <string name="local_music_layout">Layout für lokale Musik</string>
+    <string name="local_music_layout">Layout der Bibliothek</string>
     <string name="local_music_layout_subtitle">Wähle zwischen dem Kategorie-Menüraster oder den klassischen horizontalen Tabs</string>
     <string name="local_music_layout_hub">Menü</string>
     <string name="local_music_layout_tabs">Tabs</string>
     <string name="local_customize_categories">Kategorien anpassen</string>
-    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in „Lokale Musik“ angezeigt werden</string>
+    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in „Bibliothek“ angezeigt werden</string>
     <string name="local_recently_played_empty">Noch keine kürzlich gespielten Titel</string>
     <string name="local_most_played_empty">Noch kein Wiedergabeverlauf</string>
     <string name="local_scan_up_to_date">Mediathek aktuell (%1$d Titel)</string>
@@ -1649,4 +1649,14 @@
     <string name="fluid_background_subtitle">Die Farben des Covers fließen hinter dem Songtext, gezeichnet von der Diffuse-App</string>
     <string name="fluid_background_missing">Benötigt die kostenlose Diffuse-App. Zum Herunterladen tippen</string>
     <string name="fluid_background_update">Benötigt eine neuere Version der Diffuse-App. Zum Herunterladen tippen</string>
+    <string name="home">Start</string>
+    <string name="greeting_morning">Guten Morgen</string>
+    <string name="greeting_afternoon">Guten Nachmittag</string>
+    <string name="greeting_evening">Guten Abend</string>
+    <string name="open_player">Player öffnen</string>
+    <string name="home_usb_dac">Bit-perfekte Ausgabe (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d Lieblingssong</item>
+        <item quantity="other">%1$d Lieblingssongs</item>
+    </plurals>
 </resources>

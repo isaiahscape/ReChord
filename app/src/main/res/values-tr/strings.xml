@@ -22,7 +22,7 @@
     <string name="play">Çal</string>
     <string name="downloads">İndirmeler</string>
     <string name="downloaded_songs">İndirilen şarkılar</string>
-    <string name="local_music">Yerel Müzik</string>
+    <string name="local_music">Kitaplık</string>
     <string name="audio_files_on_device">Cihazdaki ses dosyaları</string>
     <string name="playlists">Çalma listeleri</string>
     <string name="new_playlist">Yeni çalma listesi</string>
@@ -144,7 +144,7 @@
     <string name="reset_listening_stats_subtitle">Bu cihazda saklanan tüm Replay istatistiklerini temizler</string>
     <string name="reset_listening_stats_title">Dinleme istatistikleri sıfırlansın mı?</string>
     <string name="reset_listening_stats_warning">Bu işlem, bu cihazda saklanan tüm Shift Replay dinleme istatistiklerini kalıcı olarak siler. Şarkılarınız, çalma listeleriniz ve ayarlarınız etkilenmez.</string>
-    <string name="reset_listening_stats_include_local">Yerel müzik oynatma geçmişini de sıfırla</string>
+    <string name="reset_listening_stats_include_local">Kitaplık oynatma geçmişini de sıfırla</string>
     <string name="reset_listening_stats_confirm">Sıfırla</string>
     <string name="reset_listening_stats_done">Dinleme istatistikleri sıfırlandı</string>
     <string name="import_backup_title">Bir yedek içe aktarılsın mı?</string>
@@ -1025,7 +1025,7 @@
     <string name="cached_song_remove">Kaldır</string>
     <string name="removed_from_cache">Şarkı önbelleğinden kaldırıldı</string>
     <string name="show_cache_folder">Önbellekteki şarkılar klasörünü göster</string>
-    <string name="show_cache_folder_subtitle">Kitaplığa, önbellekte tutulan eklenti şarkılarını içeren bir klasör ekler</string>
+    <string name="show_cache_folder_subtitle">Ana Sayfa\'ya, önbellekte tutulan eklenti şarkılarını içeren bir klasör ekler</string>
     <string name="song_cache_unlimited">Sınırsız</string>
     <string name="song_cache_unlimited_subtitle">Sınır yok. Önbellekteki ses, depolama alanı dolana kadar büyüyebilir.</string>
     <string name="clear_song_cache_title">Şarkı önbelleği temizlensin mi?</string>
@@ -1281,7 +1281,7 @@
     <string name="local_setup_subtitle">Tüm ses klasörlerini tarayın veya belirli klasörleri seçin.</string>
     <string name="local_search_all_folders">Tüm klasörlerde ara</string>
     <string name="local_search_specific_folders">Belirli klasörlerde ara</string>
-    <string name="local_not_scanned_yet">Yerel Müzik henüz taranmadı. Taramak için Yerel Müzik bölümünü açın.</string>
+    <string name="local_not_scanned_yet">Kitaplığınız henüz taranmadı. Klasörlerinizi taramak için Kitaplık bölümünü açın.</string>
     <string name="local_scan_discovering">Klasörler taranıyor… (%1$d bulundu)</string>
     <string name="local_scan_adding_progress">Müzik ekleniyor: %1$d / %2$d</string>
     <string name="local_scan_cancel">İptal</string>
@@ -1491,12 +1491,12 @@
     <string name="import_playlist_success">%1$s içe aktarıldı (%3$d parçadan %2$d)</string>
     <string name="import_playlist_empty">%1$s içinde eşleşen yerel parça bulunamadı</string>
     <string name="import_playlist_failed">Çalma listesi dosyası okunamadı</string>
-    <string name="local_music_layout">Yerel Müzik düzeni</string>
+    <string name="local_music_layout">Kitaplık düzeni</string>
     <string name="local_music_layout_subtitle">Kategori menü ızgarası veya klasik yatay sekmeler arasında seçim yapın</string>
     <string name="local_music_layout_hub">Menü</string>
     <string name="local_music_layout_tabs">Sekmeler</string>
     <string name="local_customize_categories">Kategorileri özelleştir</string>
-    <string name="local_customize_categories_subtitle">Yerel Müzik\'te hangi kategorilerin görüneceğini seçin</string>
+    <string name="local_customize_categories_subtitle">Kitaplıkta hangi kategorilerin görüneceğini seçin</string>
     <string name="local_recently_played_empty">Henüz son çalınan şarkı yok</string>
     <string name="local_most_played_empty">Henüz çalma geçmişi yok</string>
     <string name="local_scan_up_to_date">Kitaplık güncel (%1$d şarkı)</string>
@@ -1606,4 +1606,14 @@
     <string name="fluid_background_subtitle">Kapağın renkleri sözlerin arkasında akar, Diffuse uygulaması çizer</string>
     <string name="fluid_background_missing">Ücretsiz Diffuse uygulaması gerekir. Edinmek için dokunun</string>
     <string name="fluid_background_update">Diffuse uygulamasının daha yeni bir sürümü gerekir. Edinmek için dokunun</string>
+    <string name="home">Ana Sayfa</string>
+    <string name="greeting_morning">Günaydın</string>
+    <string name="greeting_afternoon">İyi günler</string>
+    <string name="greeting_evening">İyi akşamlar</string>
+    <string name="open_player">Oynatıcıyı aç</string>
+    <string name="home_usb_dac">Bit-Perfect çıkış (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d beğenilen şarkı</item>
+        <item quantity="other">%1$d beğenilen şarkı</item>
+    </plurals>
 </resources>

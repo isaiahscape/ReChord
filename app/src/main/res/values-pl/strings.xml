@@ -25,7 +25,7 @@
     <string name="play">Odtwórz</string>
     <string name="downloads">Pobrane</string>
     <string name="downloaded_songs">Pobrane piosenki</string>
-    <string name="local_music">Muzyka lokalna</string>
+    <string name="local_music">Biblioteka</string>
     <string name="audio_files_on_device">Pliki audio na urządzeniu</string>
     <string name="playlists">Playlisty</string>
     <string name="new_playlist">Nowa playlista</string>
@@ -150,7 +150,7 @@
     <string name="reset_listening_stats_subtitle">Usuwa wszystkie statystyki Replay zapisane na tym urządzeniu</string>
     <string name="reset_listening_stats_title">Zresetować statystyki słuchania?</string>
     <string name="reset_listening_stats_warning">Spowoduje to trwałe usunięcie wszystkich statystyk Shift Replay zapisanych na tym urządzeniu. Twoje utwory, playlisty i ustawienia pozostaną nienaruszone.</string>
-    <string name="reset_listening_stats_include_local">Zresetuj także historię odtwarzania muzyki lokalnej</string>
+    <string name="reset_listening_stats_include_local">Zresetuj także historię odtwarzania Biblioteki</string>
     <string name="reset_listening_stats_confirm">Zresetuj</string>
     <string name="reset_listening_stats_done">Statystyki słuchania zostały zresetowane</string>
     <string name="import_backup_title">Import a backup?</string>
@@ -1111,7 +1111,7 @@
     <string name="cached_song_remove">Usuń</string>
     <string name="removed_from_cache">Usunięto z pamięci podręcznej utworów</string>
     <string name="show_cache_folder">Pokaż folder utworów w pamięci podręcznej</string>
-    <string name="show_cache_folder_subtitle">Dodaje do Biblioteki folder z utworami z wtyczek przechowywanymi w pamięci podręcznej</string>
+    <string name="show_cache_folder_subtitle">Dodaje do Startu folder z utworami z wtyczek przechowywanymi w pamięci podręcznej</string>
     <string name="song_cache_unlimited">Bez limitu</string>
     <string name="song_cache_unlimited_subtitle">Bez limitu. Dźwięk w pamięci podręcznej może rosnąć, aż zapełni się pamięć.</string>
     <string name="clear_song_cache_title">Wyczyścić pamięć podręczną utworów?</string>
@@ -1377,7 +1377,7 @@
     <string name="local_setup_subtitle">Wybierz skanowanie wszystkich folderów audio lub wskaż konkretne foldery.</string>
     <string name="local_search_all_folders">Szukaj we wszystkich folderach</string>
     <string name="local_search_specific_folders">Szukaj w wybranych folderach</string>
-    <string name="local_not_scanned_yet">Muzyka lokalna nie została jeszcze zeskanowana.</string>
+    <string name="local_not_scanned_yet">Biblioteka nie została jeszcze zeskanowana. Otwórz Bibliotekę, aby zeskanować foldery.</string>
     <string name="local_scan_discovering">Skanowanie folderów… (znaleziono %1$d)</string>
     <string name="local_scan_adding_progress">Dodawanie muzyki %1$d z %2$d</string>
     <string name="local_scan_cancel">Anuluj</string>
@@ -1587,12 +1587,12 @@
     <string name="import_playlist_success">Zaimportowano %1$s (%2$d z %3$d utworów)</string>
     <string name="import_playlist_empty">Nie znaleziono pasujących lokalnych utworów w %1$s</string>
     <string name="import_playlist_failed">Nie można odczytać pliku playlisty</string>
-    <string name="local_music_layout">Układ Muzyki lokalnej</string>
+    <string name="local_music_layout">Układ Biblioteki</string>
     <string name="local_music_layout_subtitle">Wybierz siatkę menu kategorii lub klasyczne poziome karty</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Karty</string>
     <string name="local_customize_categories">Dostosuj kategorie</string>
-    <string name="local_customize_categories_subtitle">Wybierz, które kategorie mają być widoczne w Muzyce lokalnej</string>
+    <string name="local_customize_categories_subtitle">Wybierz, które kategorie mają być widoczne w Bibliotece</string>
     <string name="local_recently_played_empty">Brak ostatnio odtwarzanych utworów</string>
     <string name="local_most_played_empty">Brak historii odtwarzania</string>
     <string name="local_scan_up_to_date">Biblioteka aktualna (%1$d utworów)</string>
@@ -1702,4 +1702,16 @@
     <string name="fluid_background_subtitle">Kolory okładki płyną za tekstem, rysuje je aplikacja Diffuse</string>
     <string name="fluid_background_missing">Wymaga bezpłatnej aplikacji Diffuse. Dotknij, aby ją pobrać</string>
     <string name="fluid_background_update">Wymaga nowszej wersji aplikacji Diffuse. Dotknij, aby ją pobrać</string>
+    <string name="home">Start</string>
+    <string name="greeting_morning">Dzień dobry</string>
+    <string name="greeting_afternoon">Dzień dobry</string>
+    <string name="greeting_evening">Dobry wieczór</string>
+    <string name="open_player">Otwórz odtwarzacz</string>
+    <string name="home_usb_dac">Wyjście Bit-Perfect (USB DAC)</string>
+    <plurals name="liked_count">
+        <item quantity="one">%1$d polubiony utwór</item>
+        <item quantity="few">%1$d polubione utwory</item>
+        <item quantity="many">%1$d polubionych utworów</item>
+        <item quantity="other">%1$d polubionego utworu</item>
+    </plurals>
 </resources>
