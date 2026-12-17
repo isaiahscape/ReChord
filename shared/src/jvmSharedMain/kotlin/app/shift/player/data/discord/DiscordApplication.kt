@@ -7,11 +7,8 @@ package app.shift.player.data.discord
  * the desktop titles the activity with the application's registered name, some
  * Discord surfaces do the same for a gateway activity that carries it, and an
  * activity with no `large_image` shows the application's icon. Both come from
- * the developer portal entry.
- *
- * This is still the entry of the app Shift is modified from, so those two can
- * show its name and icon. Replace the id once Shift has an entry of its own.
+ * Shift's own developer portal entry, so change the name or icon there, not here.
  */
 object DiscordApplication {
-    const val ID = "1581905664471732328"
+    const val ID = "1583022420229361718"
 }
