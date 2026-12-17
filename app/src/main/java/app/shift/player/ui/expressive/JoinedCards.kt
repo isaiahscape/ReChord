@@ -23,6 +23,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
+import app.shift.player.ui.components.LIST_CARD_GAP
+import app.shift.player.ui.components.LIST_CARD_INNER
+import app.shift.player.ui.components.LIST_CARD_OUTER
 
 /**
  * A column of rows drawn as joined cards: one card for every stretch between
@@ -63,8 +66,8 @@ internal val LocalJoinedCards = staticCompositionLocalOf<JoinedCards?> { null }
 internal fun Modifier.joinedCards(cards: JoinedCards, color: Color): Modifier = this
     .onPlaced { cards.column = it }
     .drawWithCache {
-        val outer = CornerRadius(GroupOuter.toPx())
-        val inner = CornerRadius(GroupInner.toPx())
+        val outer = CornerRadius(LIST_CARD_OUTER.toPx())
+        val inner = CornerRadius(LIST_CARD_INNER.toPx())
         val spans = cardSpans(size.height, cards.gaps.values)
         val path = Path()
         spans.forEachIndexed { index, span ->
@@ -100,7 +103,7 @@ internal fun CardGap() {
     Spacer(
         Modifier
             .fillMaxWidth()
-            .height(GroupGap)
+            .height(LIST_CARD_GAP)
             .onGloballyPositioned { gap ->
                 val column = cards?.column?.takeIf { it.isAttached } ?: return@onGloballyPositioned
                 val place = column.localBoundingBoxOf(gap)

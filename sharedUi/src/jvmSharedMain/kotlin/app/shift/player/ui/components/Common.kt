@@ -491,7 +491,7 @@ private fun SongRowContent(
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
             .contextClick(onMore ?: onLongPress)
-            .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
+            .padding(horizontal = PAGE_GUTTER, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (trackNumber != null) {

@@ -111,6 +111,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.expressive.CardGap
 import app.shift.player.ui.expressive.ExpressiveSwitch
 import app.shift.player.ui.expressive.JoinedCards
@@ -2955,7 +2956,7 @@ private fun BypassedByBitPerfect(bypassed: Boolean, content: @Composable () -> U
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(28.dp)
+internal val GroupShape = RoundedCornerShape(LIST_CARD_OUTER)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 24.dp

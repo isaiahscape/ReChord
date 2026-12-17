@@ -8,10 +8,10 @@ class ListCardTest {
 
     @Test
     fun `only the ends of a list are round`() {
-        assertEquals(28.dp to 8.dp, listCardCorners(0, 3))
-        assertEquals(8.dp to 8.dp, listCardCorners(1, 3))
-        assertEquals(8.dp to 28.dp, listCardCorners(2, 3))
-        assertEquals(28.dp to 28.dp, listCardCorners(0, 1))
+        assertEquals(LIST_CARD_OUTER to LIST_CARD_INNER, listCardCorners(0, 3))
+        assertEquals(LIST_CARD_INNER to LIST_CARD_INNER, listCardCorners(1, 3))
+        assertEquals(LIST_CARD_INNER to LIST_CARD_OUTER, listCardCorners(2, 3))
+        assertEquals(LIST_CARD_OUTER to LIST_CARD_OUTER, listCardCorners(0, 1))
     }
 
     @Test

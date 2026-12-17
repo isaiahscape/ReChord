@@ -13,13 +13,14 @@ import androidx.compose.ui.unit.dp
 // The rows of a long list as joined cards, the way Library's categories and
 // Settings are drawn. Made for lazy lists: a row knows only its own place.
 
-private val CARD_OUTER = 28.dp
-private val CARD_INNER = 8.dp
-private val CARD_GAP = 4.dp
+/** A set of cards' own corners, the ones where two of them meet, and the gap there. */
+val LIST_CARD_OUTER = 20.dp
+val LIST_CARD_INNER = 6.dp
+val LIST_CARD_GAP = 3.dp
 
 /** The top and bottom corners of card [index] of [count], one under the other. */
 internal fun listCardCorners(index: Int, count: Int): Pair<Dp, Dp> =
-    (if (index <= 0) CARD_OUTER else CARD_INNER) to (if (index >= count - 1) CARD_OUTER else CARD_INNER)
+    (if (index <= 0) LIST_CARD_OUTER else LIST_CARD_INNER) to (if (index >= count - 1) LIST_CARD_OUTER else LIST_CARD_INNER)
 
 private fun cardShape(corners: Pair<Dp, Dp>): Shape = RoundedCornerShape(
     topStart = corners.first,
@@ -45,7 +46,7 @@ fun Modifier.listCard(index: Int, count: Int, color: Color, endInset: Dp = PAGE_
         index >= count - 1 -> Last
         else -> Middle
     }
-    return padding(start = PAGE_GUTTER, end = endInset, bottom = if (index < count - 1) CARD_GAP else 0.dp)
+    return padding(start = PAGE_GUTTER, end = endInset, bottom = if (index < count - 1) LIST_CARD_GAP else 0.dp)
         .clip(shape)
         .background(color)
 }

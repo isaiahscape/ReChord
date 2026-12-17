@@ -75,10 +75,12 @@ import app.shift.player.data.model.Song
 import app.shift.player.data.model.artworkAt
 import app.shift.player.data.model.playingRowMatcher
 import app.shift.player.ui.expressive.Corners
-import app.shift.player.ui.expressive.GroupGap
 import app.shift.player.ui.expressive.GroupOuter
 import app.shift.player.ui.expressive.gridCorners
 import app.shift.player.ui.expressive.pressShape
+import app.shift.player.ui.components.LIST_CARD_GAP
+import app.shift.player.ui.components.LIST_CARD_INNER
+import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SongRow
@@ -293,20 +295,26 @@ internal fun LazyListScope.localMusicHubItems(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(GroupGap),
+            verticalArrangement = Arrangement.spacedBy(LIST_CARD_GAP),
         ) {
             categories.chunked(columns).forEachIndexed { rowIndex, row ->
                 // As tall as the taller of two, where one name takes a second line.
                 Row(
                     modifier = Modifier.height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(GroupGap),
+                    horizontalArrangement = Arrangement.spacedBy(LIST_CARD_GAP),
                 ) {
                     row.forEachIndexed { column, category ->
                         val title = category.tab.label()
                         HubCategoryRow(
                             icon = category.icon,
                             title = title,
-                            corners = gridCorners(rowIndex * columns + column, categories.size, columns),
+                            corners = gridCorners(
+                                index = rowIndex * columns + column,
+                                count = categories.size,
+                                columns = columns,
+                                outer = LIST_CARD_OUTER,
+                                inner = LIST_CARD_INNER,
+                            ),
                             onClick = { onOpenCategory(category.tab, title) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )

@@ -1,7 +1,7 @@
 package app.shift.player.ui.screens
 
 import app.shift.player.ui.expressive.CardGap
-import app.shift.player.ui.expressive.GroupInner
+import app.shift.player.ui.components.LIST_CARD_INNER
 import app.shift.player.ui.expressive.LocalJoinedCards
 import app.shift.player.ui.expressive.SoftTextField
 import app.shift.player.ui.icons.SfIcons
@@ -474,7 +474,7 @@ private fun ReorderableAddons(
                     }.then(
                         if (isDragging) {
                             Modifier
-                                .clip(RoundedCornerShape(GroupInner))
+                                .clip(RoundedCornerShape(LIST_CARD_INNER))
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         } else {
                             Modifier

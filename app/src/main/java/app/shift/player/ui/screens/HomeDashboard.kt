@@ -61,6 +61,7 @@ import app.shift.player.playback.AudioOutputStatus
 import app.shift.player.playback.audio.bitperfect.BitPerfectOutput
 import app.shift.player.playback.audio.bitperfect.DacVolume
 import app.shift.player.ui.MainViewModel
+import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.PAGE_GUTTER
 import app.shift.player.ui.expressive.GroupInner
 import app.shift.player.ui.expressive.GroupOuter
@@ -260,7 +261,7 @@ private fun DacCard(mode: BitPerfectMode, onOpenSettings: () -> Unit, modifier: 
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(GroupOuter))
+            .clip(RoundedCornerShape(LIST_CARD_OUTER))
             .background(scheme.surfaceContainerHigh)
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
