@@ -73,6 +73,7 @@ Requires Android Studio, Android SDK, NDK 27, and JDK 17 ([CONTRIBUTING.md](CONT
 - **[ReChord](https://github.com/dabestakoh/ReChord)** by **[@dabestakoh](https://github.com/dabestakoh)** and contributors *(GPL-3.0)* — **The version Shift is modified from** (bit-perfect audio, local library, Vinyl and Poster skins, adaptive layouts).
 - **[Mochy Music](https://github.com/realidkroo/Mochy-Music)** by **[@realidkroo](https://github.com/realidkroo)** *(GPL-3.0)* — **Original design inspiration** for the **Vinyl (black)** and **Poster** skin concepts. Shift keeps full credit intact.
 - **[Auris](https://github.com/OreoMuncher45/Auris)** by **[@OreoMuncher45](https://github.com/OreoMuncher45)** *(GPL-3.0)* — **Behavioral inspiration & adapted components** for the **Audio Fidelity UI & score**, **skeleton loading**, and **startup optimization**.
+- **[Cider](https://cider.sh)** by the Cider Collective — **UI design inspiration** for the **player bar** and **queue**. Shift uses no Cider code or assets.
 - **Third-Party Components** — Full third-party copyrights and licenses live in **[NOTICE](NOTICE)**.
 
 ## License
