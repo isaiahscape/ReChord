@@ -3,7 +3,7 @@ package app.shift.player.data.settings
 import android.content.SharedPreferences
 
 /**
- * Settings of the online platforms the app no longer has.
+ * Settings of what the app no longer has: the online platforms, Liquid Glass.
  *
  * Named so they can be refused wherever an old copy might come back from: the
  * preference file itself, an Auto Backup restore, and an exported backup.
@@ -41,6 +41,11 @@ internal object RetiredSettings {
         "home_section_overrides",
         "home_shelf_catalog",
         "home_shelf_category_catalog",
+        // Liquid Glass, and a Replay switch nothing read.
+        "liquid_glass",
+        "glass_performance",
+        "progressive_blur",
+        "replay_genres",
     )
 
     fun removeFrom(prefs: SharedPreferences) {

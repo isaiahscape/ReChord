@@ -70,9 +70,7 @@ private val NOTES_MAX_HEIGHT = 220.dp
  * message), then Install hands it to the system installer. Where the release
  * carries no APK at all, the actions fall back to opening the releases page.
  *
- * Sits over the whole app as an overlay rather than an Android [Dialog][androidx.compose.ui.window.Dialog]
- * so its glass can sample the same [HazeState] the rest of the app's frosted
- * surfaces use, the way [FrostedTopBar] and [MiniPlayer] already do.
+ * Sits over the whole app as an overlay rather than an Android [Dialog][androidx.compose.ui.window.Dialog].
  */
 @Composable
 fun UpdateAvailableDialog(

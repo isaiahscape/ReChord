@@ -30,7 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,6 +93,15 @@ private fun <T : Any> SortMenu(
     ) { shown ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content(shown) }
     }
+}
+
+/** [value] while the menu is [open], and what it last was while it goes away. */
+@Composable
+private fun <T> asLastOpen(open: Boolean, value: T): T {
+    val held = remember { mutableStateOf(value) }
+    if (!open) return held.value
+    SideEffect { held.value = value }
+    return value
 }
 
 /** The grid behind a Home shelf's "Show all": by name, or as it comes. */
@@ -198,9 +209,13 @@ internal fun FolderMenu(
 ) {
     SortMenu(item = folder, onDismiss = onDismiss) { id ->
         val context = LocalContext.current
-        val layout by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
+        val layoutNow by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
         val scanMode by AppSettings.localMusicScanMode.collectAsStateWithLifecycle()
         val state = stateOf(id)
+        // The choices that close the menu would otherwise change its rows on the way out.
+        val layout = asLastOpen(folder != null, layoutNow)
+        val viewType = asLastOpen(folder != null, viewTypeOf(id))
+        val hiResOnly = asLastOpen(folder != null, state?.hiResOnly == true)
         val downloads = id == "local:downloads"
         val root = id == "local:all"
         val hub = root && layout == LocalMusicLayout.HUB
@@ -223,7 +238,7 @@ internal fun FolderMenu(
                     )
                 }
                 if (!hub) {
-                    val grid = viewTypeOf(id) == LibraryViewType.GRID
+                    val grid = viewType == LibraryViewType.GRID
                     val next = if (grid) LibraryViewType.LIST else LibraryViewType.GRID
                     MenuRow(
                         label = stringResource(if (grid) R.string.switch_to_list_view else R.string.switch_to_grid_view),
@@ -244,7 +259,7 @@ internal fun FolderMenu(
                 if (canFilterHiRes && state != null) {
                     PickRow(
                         label = stringResource(R.string.local_filter_hi_res_only),
-                        active = state.hiResOnly,
+                        active = hiResOnly,
                         onClick = closing {
                             state.hiResOnly = !state.hiResOnly
                             context.folderPrefs().edit().putBoolean("hires:$id", state.hiResOnly).apply()

@@ -16,9 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,9 +56,8 @@ internal fun DiffuseBackdrop(modifier: Modifier) {
             AndroidEmbeddedExternalSurface(
                 // Never quite at nothing: a layer at zero is not drawn at all, and
                 // the surface to hand over only comes to be when it is.
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = shown.value.coerceAtLeast(ALMOST_NOTHING) },
+                modifier = Modifier.stretchedFrom(width, height) { shown.value.coerceAtLeast(ALMOST_NOTHING) },
                 isOpaque = true,
-                surfaceSize = IntSize(width, height),
             ) {
                 onSurface { surface, _, _ ->
                     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -73,6 +74,26 @@ internal fun DiffuseBackdrop(modifier: Modifier) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(Shade))
     }
 }
+
+/**
+ * Lays this out at [width] by [height] pixels and draws it stretched over all the
+ * room there is. The surface is then the size Diffuse draws at by being that
+ * size: a `surfaceSize` of its own is lost when the app comes back from the home
+ * screen, where Android sets the surface to the view's size without a word, and
+ * the picture sat small in the bottom corner of it.
+ */
+private fun Modifier.stretchedFrom(width: Int, height: Int, alpha: () -> Float): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(Constraints.fixed(width, height))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.placeWithLayer(0, 0) {
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = constraints.maxWidth / width.toFloat()
+                scaleY = constraints.maxHeight / height.toFloat()
+                this.alpha = alpha()
+            }
+        }
+    }
 
 private const val ALMOST_NOTHING = 1f / 255f
 
