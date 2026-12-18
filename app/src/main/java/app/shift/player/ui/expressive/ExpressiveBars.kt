@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -184,7 +186,7 @@ internal fun ExpressiveBars(
                         fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
                 },
             ) {
-                NavigationPill(
+                NavigationBar(
                     tabs, selectedIndex, onTabSelected, onActiveTabTap, colors,
                     Modifier.padding(end = BARS_GAP),
                 )
@@ -212,7 +214,7 @@ internal fun ExpressiveBars(
                         fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
                 },
             ) {
-                NavigationPill(
+                NavigationBar(
                     tabs, selectedIndex, onTabSelected, onActiveTabTap, colors,
                     Modifier.padding(top = if (mini.song != null) BARS_GAP else 0.dp),
                 )
@@ -273,11 +275,111 @@ private val TAB_HEIGHT = 48.dp
 private val TAB_CLOSED = 52.dp
 private val TAB_GLYPH = 24.dp
 
+/** The bar of tabs, top to bottom, and so a tab that stands beside it. */
+private val NAV_HEIGHT = TAB_HEIGHT + NAV_PADDING * 2
+
+/**
+ * The navigation: the bar of tabs, and beside it, as a button of its own, any
+ * tab that stands apart ([BottomTab.standsOut], Search). The two are one set of
+ * tabs to whoever uses them: one is open at a time, across both.
+ */
+@Composable
+private fun NavigationBar(
+    tabs: List<BottomTab>,
+    selectedIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    onActiveTabTap: () -> Unit,
+    colors: State<CoverColors>,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberHaptics()
+    // Each as its place among all the tabs, which is what the caller knows them by.
+    val inBar = remember(tabs) { tabs.indices.filter { !tabs[it].standsOut } }
+    val apart = remember(tabs) { tabs.indices.filter { tabs[it].standsOut } }
+    val barTabs = remember(tabs, inBar) { inBar.map { tabs[it] } }
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(BARS_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NavigationPill(
+            tabs = barTabs,
+            selectedIndex = inBar.indexOf(selectedIndex),
+            onTabSelected = { place -> inBar.getOrNull(place)?.let(onTabSelected) },
+            onActiveTabTap = onActiveTabTap,
+            colors = colors,
+            // Kept clear of the room the buttons beside it need, so a long name
+            // gives way before they are pushed off the screen.
+            modifier = Modifier.layout { measurable, constraints ->
+                val kept = (NAV_HEIGHT + BARS_GAP).roundToPx() * apart.size
+                val placeable = measurable.measure(
+                    if (constraints.hasBoundedWidth) {
+                        constraints.copy(maxWidth = (constraints.maxWidth - kept).coerceAtLeast(constraints.minWidth))
+                    } else {
+                        constraints
+                    },
+                )
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            },
+        )
+        apart.forEach { index ->
+            StandaloneTab(
+                tab = tabs[index],
+                selected = index == selectedIndex,
+                colors = colors,
+                onClick = {
+                    if (index == selectedIndex) onActiveTabTap() else haptics.play(Haptic.Select)
+                    onTabSelected(index)
+                },
+            )
+        }
+    }
+}
+
+/**
+ * A tab that stands beside the bar: a round button as tall as it, in the
+ * selected tab's own strong colour while it is the one open.
+ */
+@Composable
+private fun StandaloneTab(
+    tab: BottomTab,
+    selected: Boolean,
+    colors: State<CoverColors>,
+    onClick: () -> Unit,
+) {
+    val on = animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "standaloneTab",
+    )
+    Box(
+        modifier = Modifier
+            .size(NAV_HEIGHT)
+            .barSurface(NAV_SHAPE) { lerp(colors.value.barPill, colors.value.play, on.value) }
+            .selectable(
+                selected = selected,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(),
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = tab.label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = rememberVectorPainter(tab.icon),
+            tint = { lerp(colors.value.content, colors.value.onPlay, on.value) },
+            contentDescription = null,
+            modifier = Modifier.size(TAB_GLYPH),
+        )
+    }
+}
+
 /**
  * The tabs, in a bar only as wide as they are. The selected one opens into a
- * pill with its name, in the bar's strongest colour; the others are a glyph. A
- * tab that stands out ([BottomTab.standsOut], Search) rests on a disc of its
- * own, which the pill covers as it arrives.
+ * pill with its name, in the bar's strongest colour; the others are a glyph.
+ * With none of them open ([selectedIndex] below zero: the open tab is one that
+ * stands beside the bar) the pill fades where it last stood and they all close.
  *
  * One number, where the pill is, drives all of it: the tabs either side of it
  * open and close by how near it is, and the pill lies across the two. It travels
@@ -299,39 +401,44 @@ private fun NavigationPill(
     val step = rowWidth / tabs.size.toFloat()
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
 
+    // Where the pill stands, or last stood while none of these tabs is open.
+    val rested = remember { intArrayOf(0) }
+    if (selectedIndex >= 0) rested[0] = selectedIndex.coerceAtMost(tabs.lastIndex)
     // Where a finger has taken the pill, in tabs, while one is on it.
     var dragged by remember { mutableFloatStateOf(Float.NaN) }
     val place = animateFloatAsState(
-        targetValue = if (dragged.isNaN()) selectedIndex.toFloat() else dragged,
+        targetValue = if (dragged.isNaN()) rested[0].toFloat() else dragged,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "tabPill",
     )
+    // How much of the pill there is: none while the open tab is not one of these.
+    val shown = animateFloatAsState(
+        targetValue = if (selectedIndex >= 0 || !dragged.isNaN()) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "tabPillShown",
+    )
     val currentStep by rememberUpdatedState(step)
     val currentIndex by rememberUpdatedState(selectedIndex)
+    val currentRest by rememberUpdatedState(rested[0])
     val currentSelect by rememberUpdatedState(onTabSelected)
     val last = tabs.lastIndex
-    val halo = tabs.indexOfFirst { it.standsOut }
 
     Layout(
         content = {
-            // Faded out by how near the pill is, so the two are never both there.
             Box(
                 Modifier.drawBehind {
-                    if (halo < 0) return@drawBehind
-                    val away = abs(place.value - halo).coerceIn(0f, 1f)
-                    drawCircle(colors.value.barPill, alpha = away)
-                },
-            )
-            Box(
-                Modifier.drawBehind {
-                    drawRoundRect(colors.value.play, cornerRadius = CornerRadius(size.height / 2))
+                    drawRoundRect(
+                        color = colors.value.play,
+                        cornerRadius = CornerRadius(size.height / 2),
+                        alpha = shown.value.coerceIn(0f, 1f),
+                    )
                 },
             )
             tabs.forEachIndexed { index, tab ->
                 NavigationTab(
                     tab = tab,
                     selected = index == selectedIndex,
-                    openness = { (1f - abs(place.value - index)).coerceIn(0f, 1f) },
+                    openness = { (shown.value * (1f - abs(place.value - index))).coerceIn(0f, 1f) },
                     colors = colors,
                     onClick = {
                         if (index == selectedIndex) onActiveTabTap() else haptics.play(Haptic.Select)
@@ -350,8 +457,8 @@ private fun NavigationPill(
                 var ticked = 0
                 detectHorizontalDragGestures(
                     onDragStart = {
-                        at = currentIndex.toFloat()
-                        ticked = currentIndex
+                        at = currentRest.toFloat()
+                        ticked = currentRest
                     },
                     onDragCancel = { dragged = Float.NaN },
                     onDragEnd = {
@@ -375,22 +482,24 @@ private fun NavigationPill(
         val height = TAB_HEIGHT.roundToPx()
         val closed = TAB_CLOSED.roundToPx()
         val room = (constraints.maxWidth - closed * last).coerceAtLeast(closed)
-        val open = measurables.drop(2).map { it.maxIntrinsicWidth(height).coerceIn(closed, room) }
+        val open = measurables.drop(1).map { it.maxIntrinsicWidth(height).coerceIn(closed, room) }
         // The spring passes both ends; the tabs can't, so past them only the pill moves.
         val at = place.value.coerceIn(0f, last.toFloat())
-        val widths = open.mapIndexed { index, width -> lerp(closed, width, (1f - abs(at - index)).coerceIn(0f, 1f)) }
+        val there = shown.value.coerceIn(0f, 1f)
+        val widths = open.mapIndexed { index, width ->
+            lerp(closed, width, (there * (1f - abs(at - index))).coerceIn(0f, 1f))
+        }
         val starts = widths.runningFold(0, Int::plus)
 
         val before = at.toInt()
         val after = (before + 1).coerceAtMost(last)
         val between = at - before
         val pillX = lerp(starts[before], starts[after], between) + ((place.value - at) * closed).roundToInt()
-        val disc = measurables[0].measure(Constraints.fixed(closed, closed))
-        val pill = measurables[1].measure(Constraints.fixed(lerp(open[before], open[after], between), height))
-        val placed = measurables.drop(2).mapIndexed { index, tab -> tab.measure(Constraints.fixed(widths[index], height)) }
+        // As wide as the tab under it, which closes as the pill fades.
+        val pillWidth = lerp(closed, lerp(open[before], open[after], between), there)
+        val pill = measurables[0].measure(Constraints.fixed(pillWidth, height))
+        val placed = measurables.drop(1).mapIndexed { index, tab -> tab.measure(Constraints.fixed(widths[index], height)) }
         layout(starts.last(), height) {
-            // As wide as a closed tab and a little taller than the row, into the bar's own padding.
-            if (halo >= 0) disc.placeRelative(starts[halo], (height - closed) / 2)
             pill.placeRelative(pillX, 0)
             placed.forEachIndexed { index, tab -> tab.placeRelative(starts[index], 0) }
         }
