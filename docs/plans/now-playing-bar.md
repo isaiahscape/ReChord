@@ -1,6 +1,6 @@
 # The now-playing bar and its queue
 
-Status: built, pushed for CI. Not seen on a screen (see Open).
+Status: built and pushed. GitHub Actions passed on 8778f457 (Shift Check, Shift Preview APK); the first push, 6214f6f1, failed the DEX register budget (see The root's size). Not seen on a screen (see Open).
 Source: two pictures from the user: the bar close up, and the queue risen from it over Library. Built from them without a plan round, at the user's request.
 
 ## The bar
