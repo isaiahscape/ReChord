@@ -1,6 +1,6 @@
 # Replay stories fill the screen
 
-Status: built, pushed for CI. Not seen on a screen (see Open).
+Status: built and pushed. GitHub Actions passed on 0551cdd5 (Shift Check, Shift Preview APK). Not seen on a screen (see Open).
 Gap Audit: passed (5/5 checks).
 
 ## Cause

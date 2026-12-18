@@ -1,6 +1,6 @@
 # Library: short category list, no Play / Shuffle, Recently Added grid
 
-Status: built and pushed. GitHub Actions passed on b8007038 (Shift Check, Shift Preview APK, TV). Not run on a device (see Open).
+Status: built and pushed. GitHub Actions passed on b8007038 (parts 1 to 3: Shift Check, Shift Preview APK, TV) and on 0551cdd5 (part 4: Shift Check, Shift Preview APK). Not run on a device (see Open).
 Gap Audit: passed (5/5 checks).
 
 ## What changed
