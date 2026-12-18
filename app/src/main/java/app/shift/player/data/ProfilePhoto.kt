@@ -92,8 +92,13 @@ object ProfilePhoto {
     private fun store(context: Context, uri: Uri): Boolean {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return false
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
+        // A bounds-only decode returns no bitmap by design: what it reads lands in
+        // [bounds]. Only a stream that would not open means the photo can't be read.
+        val opened = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, bounds)
+            true
+        } ?: false
+        if (!opened || bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
 
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, MAX_DECODE)
