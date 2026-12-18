@@ -77,6 +77,7 @@ import androidx.compose.material.icons.rounded.Upgrade
 import app.shift.player.data.listentogether.ServerConnectionState
 import app.shift.player.ui.expressive.ExpressiveBars
 import app.shift.player.ui.expressive.MiniPlayerControls
+import app.shift.player.ui.expressive.MiniQueueSheet
 import app.shift.player.ui.haptics.Haptic
 import app.shift.player.ui.haptics.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -198,7 +199,7 @@ import app.shift.player.playback.QueueSource
 import app.shift.player.playback.cast.CastController
 import app.shift.player.data.model.QueueTier
 import app.shift.player.playback.moveQueueEntryToUser
-import app.shift.player.playback.replayFromHistory
+import app.shift.player.playback.jumpInQueue
 import app.shift.player.playback.QueueScreenUndo
 import app.shift.player.playback.removeQueueItemWithUndo
 import app.shift.player.playback.removeQueueEntriesWithUndo
@@ -1767,28 +1768,8 @@ private fun ShiftApp(
             // before its asynchronous reorder command has actually landed.
             onToggleShuffle = { controller?.toggleShuffle() },
             onCycleRepeat = { controller?.cycleRepeat() },
-            onJumpTo = { index ->
-                controller?.let { c ->
-                    // The session applies the jump plan to its own player (see
-                    // its seekTo override); editing the queue from here would
-                    // round-trip every item through the controller and lose
-                    // their bounded-window metadata.
-                    val historySong = player.queue.getOrNull(index)
-                        ?.takeIf { index < c.currentMediaItemIndex }
-                    if (historySong == null) {
-                        c.seekTo(index, 0L)
-                        c.play()
-                    } else {
-                        // A history row plays again at the playhead, so what was
-                        // played after it stays history rather than coming back
-                        // as upcoming. The seek is the service's fallback.
-                        scope.launch {
-                            if (!c.replayFromHistory(index, historySong)) c.seekTo(index, 0L)
-                            c.play()
-                        }
-                    }
-                }
-            },
+            // The same jump the mini player's queue makes: see [jumpInQueue].
+            onJumpTo = { index -> controller?.jumpInQueue(index, player.queue, scope) },
             onRemoveFromQueue = { index ->
                 val queueSong = player.queue.getOrNull(index)
                 val c = controller
@@ -2845,6 +2826,9 @@ private fun ShiftApp(
                     }
                 }
 
+                // The mini player's queue: over the page and its fades, under the bars.
+                MiniQueueSheet(player = player, controller = controller, controlsLocked = controlsLocked)
+
                 val miniArtwork = if (nowPlayingLayout == NowPlayingLayout.DEFAULT) {
                     rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex, dock = activeDock)
                 } else {
@@ -2891,6 +2875,19 @@ private fun ShiftApp(
                                 pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                                 active = !showNowPlaying,
                                 autoMixArtwork = miniArtwork,
+                                shuffle = shuffleEnabled,
+                                repeatMode = player.repeatMode,
+                                liked = player.song?.let { likeStatusOf(it) == LikeStatus.LIKE } == true,
+                                // A heart is this device's Liked playlist, which holds files.
+                                onToggleLike = player.song?.takeIf { it.localUri != null }
+                                    ?.let { playing ->
+                                        {
+                                            OfflinePlaylists.toggleLike(playing)
+                                            Unit
+                                        }
+                                    },
+                                onToggleShuffle = { controller?.toggleShuffle() },
+                                onCycleRepeat = { controller?.cycleRepeat() },
                             ),
                             sideBySide = sideBySideChrome,
                             // Settings and what it opens are left by going back.

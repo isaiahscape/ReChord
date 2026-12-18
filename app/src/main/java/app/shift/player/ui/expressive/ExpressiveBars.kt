@@ -19,11 +19,11 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,12 +31,18 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -57,11 +63,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -70,7 +79,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -78,10 +86,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.Player
 import app.shift.player.R
 import app.shift.player.data.model.Song
 import app.shift.player.data.settings.AppSettings
@@ -134,6 +144,14 @@ internal class MiniPlayerControls(
     /** False while the open player covers the bars. */
     val active: Boolean,
     val autoMixArtwork: (@Composable (String?, Modifier) -> Unit)?,
+    val shuffle: Boolean,
+    /** One of `Player.REPEAT_MODE_*`. */
+    val repeatMode: Int,
+    val liked: Boolean,
+    /** Null for a song that cannot be liked: its button is there, and still. */
+    val onToggleLike: (() -> Unit)?,
+    val onToggleShuffle: () -> Unit,
+    val onCycleRepeat: () -> Unit,
 )
 
 /**
@@ -157,7 +175,14 @@ internal fun ExpressiveBars(
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberCoverColors(mini.song)
-    val tabsUp = tabsShown(showTabs)
+    // The mini player is the cover's own deep colour on a light page too.
+    val deep = rememberCoverColors(mini.song, deep = true)
+    // The queue stands on the mini player, where the tabs would be.
+    val tabsUp = tabsShown(showTabs) && !MiniQueue.open
+    // Nothing is left up under the open player, or when there is no song to queue after.
+    LaunchedEffect(mini.active, mini.song == null) {
+        if (!mini.active || mini.song == null) MiniQueue.open = false
+    }
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val frame = modifier
         .fillMaxWidth()
@@ -191,14 +216,14 @@ internal fun ExpressiveBars(
                     Modifier.padding(end = BARS_GAP),
                 )
             }
-            ExpressiveMiniPlayer(mini.song, mini, colors, Modifier.weight(1f))
+            ExpressiveMiniPlayer(mini.song, mini, deep, Modifier.weight(1f))
         }
     } else {
         Column(
             modifier = frame,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            mini.song?.let { ExpressiveMiniPlayer(it, mini, colors, Modifier.fillMaxWidth()) }
+            mini.song?.let { ExpressiveMiniPlayer(it, mini, deep, Modifier.fillMaxWidth()) }
             AnimatedVisibility(
                 visible = tabsUp,
                 enter = if (reduceAnimation) {
@@ -562,8 +587,27 @@ private val MINI_PADDING = 10.dp
 /** The play button beside the card: as tall as the card is with its cover in it. */
 private val MINI_PLAY = MINI_ART + MINI_PADDING * 2
 
-/** How much of the card's line the wave has, to the name's one. */
-private const val MINI_WAVE_SHARE = 0.85f
+/** One of the card's own buttons, and the gap between two of them. */
+private val MINI_ACTION = 34.dp
+private val MINI_ACTION_GAP = 6.dp
+
+/** The least the song's name is left with before a button gives way to it. */
+private val MINI_NAME_ROOM = 56.dp
+
+/** The ring round the play button: how far in from its edge, and how thick. */
+private val PLAY_RING_INSET = 5.dp
+private val PLAY_RING_STROKE = 3.5.dp
+
+/**
+ * How many of the card's buttons there is room for in [inner], what the card
+ * has inside its padding: all four on a wide phone, down to the queue alone,
+ * each going before the song's name is squeezed under [MINI_NAME_ROOM].
+ */
+internal fun miniActionCount(inner: Dp): Int {
+    val fixed = MINI_ART + 12.dp + 8.dp + MINI_NAME_ROOM
+    val each = MINI_ACTION + MINI_ACTION_GAP
+    return ((inner - fixed + MINI_ACTION_GAP) / each).toInt().coerceIn(1, 4)
+}
 
 /**
  * The mini player as what the player grows out of and shrinks back into: says
@@ -617,11 +661,11 @@ private fun ExpressiveMiniPlayer(
         reduceMotion = reduceAnimation,
     )
     val colors = colorState.value
-    // The card says what is playing and how far in; the button beside it is a
-    // slab of its own, the strongest thing on the screen's foot. Skipping is a
-    // swipe along the card.
+    // The card says what is playing and carries the queue's buttons; the play
+    // button beside it is a disc of its own, with how far in the song is drawn
+    // round it. Skipping is a swipe along the card.
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 // Ahead of the surface, so a pull lifts the whole of it.
@@ -642,39 +686,41 @@ private fun ExpressiveMiniPlayer(
                 .playerDockBar(mini.dock) { colorState.value.mini }
                 .barSurface(MINI_SHAPE) { colorState.value.mini }
                 .clickable(onClick = mini.onExpand)
-                .padding(start = 11.dp, end = 16.dp, top = MINI_PADDING, bottom = MINI_PADDING),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(start = 11.dp, end = 12.dp, top = MINI_PADDING, bottom = MINI_PADDING),
         ) {
-            val artShape = RoundedCornerShape(MINI_ART_CORNER)
-            Box(
-                Modifier
-                    .size(MINI_ART)
-                    .playerDockArt(mini.dock, MINI_ART_CORNER)
-                    .clip(artShape)
-                    .background(colors.raised),
-            ) {
-                MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
+            val actions = miniActionCount(maxWidth)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val artShape = RoundedCornerShape(MINI_ART_CORNER)
+                Box(
+                    Modifier
+                        .size(MINI_ART)
+                        .playerDockArt(mini.dock, MINI_ART_CORNER)
+                        .clip(artShape)
+                        .background(colors.raised),
+                ) {
+                    MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    ExplicitSongTitle(
+                        song = song,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.content,
+                        badgeColor = colors.contentDim,
+                        fadeOverflow = true,
+                    )
+                    FadingLine(
+                        text = song.artist,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.contentDim,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                MiniActions(mini, colorState, count = actions)
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ExplicitSongTitle(
-                    song = song,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.content,
-                    badgeColor = colors.contentDim,
-                    fadeOverflow = true,
-                )
-                FadingLine(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.contentDim,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            MiniProgress(mini, colors, still = reduceAnimation, modifier = Modifier.weight(MINI_WAVE_SHARE))
         }
         Spacer(Modifier.width(BARS_GAP))
-        PlayButton(mini, colors, onTap = playPauseMotion::onTap) {
+        PlayButton(mini, colorState, onTap = playPauseMotion::onTap) {
             PlayerPlayPauseGlyph(
                 motion = playPauseMotion,
                 play = Icons.Rounded.PlayArrow,
@@ -690,33 +736,153 @@ private fun ExpressiveMiniPlayer(
 }
 
 /**
- * A slab beside the mini player, as tall as it: round at rest, squarer while a
- * song plays, and squarer still under a finger.
+ * The card's own buttons, last to first in how long they stay as the card
+ * narrows: the queue, the heart, repeat, shuffle. Each is lit while what it
+ * stands for is on, the queue's while the queue is up.
+ */
+@Composable
+private fun MiniActions(mini: MiniPlayerControls, colors: State<CoverColors>, count: Int) {
+    val free = !mini.locked
+    Row(horizontalArrangement = Arrangement.spacedBy(MINI_ACTION_GAP)) {
+        if (count >= 4) {
+            MiniAction(
+                icon = Icons.Rounded.Shuffle,
+                description = stringResource(R.string.shuffle),
+                lit = mini.shuffle,
+                enabled = free,
+                colors = colors,
+                onClick = mini.onToggleShuffle,
+            )
+        }
+        if (count >= 3) {
+            MiniAction(
+                icon = if (mini.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                description = stringResource(R.string.repeat),
+                lit = mini.repeatMode != Player.REPEAT_MODE_OFF,
+                enabled = free,
+                colors = colors,
+                onClick = mini.onCycleRepeat,
+            )
+        }
+        if (count >= 2) {
+            MiniAction(
+                icon = if (mini.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                description = stringResource(R.string.like),
+                lit = mini.liked,
+                enabled = mini.onToggleLike != null,
+                colors = colors,
+                onClick = { mini.onToggleLike?.invoke() },
+            )
+        }
+        MiniAction(
+            icon = Icons.AutoMirrored.Rounded.QueueMusic,
+            description = stringResource(R.string.queue),
+            lit = MiniQueue.open,
+            enabled = true,
+            colors = colors,
+            onClick = { MiniQueue.open = !MiniQueue.open },
+        )
+    }
+}
+
+/** One of them: a small square in the card's raised colour, in the play button's own when it is [lit]. */
+@Composable
+private fun MiniAction(
+    icon: ImageVector,
+    description: String,
+    lit: Boolean,
+    enabled: Boolean,
+    colors: State<CoverColors>,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val interaction = remember { MutableInteractionSource() }
+    val on = animateFloatAsState(
+        targetValue = if (lit) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "miniAction",
+    )
+    Box(
+        modifier = Modifier
+            .size(MINI_ACTION)
+            .clip(pressShape(interaction, resting = 11.dp, pressed = 7.dp))
+            .drawBehind { drawRect(lerp(colors.value.pill, colors.value.play, on.value)) }
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = {
+                    haptics.play(Haptic.Tap)
+                    onClick()
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = rememberVectorPainter(icon),
+            tint = {
+                lerp(colors.value.onPill, colors.value.onPlay, on.value).copy(alpha = if (enabled) 1f else 0.4f)
+            },
+            contentDescription = description,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/**
+ * A disc beside the mini player, as tall as it, with how far into the song it
+ * is drawn as a ring just inside its edge. Read as it is drawn: a tick of the
+ * clock redraws the ring and nothing else.
  */
 @Composable
 private fun PlayButton(
     mini: MiniPlayerControls,
-    colors: CoverColors,
+    colors: State<CoverColors>,
     onTap: () -> Unit,
     glyph: @Composable () -> Unit,
 ) {
     val haptics = rememberHaptics()
-    val interaction = remember { MutableInteractionSource() }
-    val resting by animateFloatAsState(
-        targetValue = if (mini.isPlaying) 20f else MINI_PLAY.value / 2,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "playCorner",
-    )
-    val shape = pressShape(interaction, resting = resting.coerceAtLeast(0f).dp, pressed = 12.dp)
     Box(
         modifier = Modifier
             .size(MINI_PLAY)
-            .shadow(BARS_SHADOW, shape)
-            .clip(shape)
-            .background(colors.play)
+            .shadow(BARS_SHADOW, CircleShape)
+            .clip(CircleShape)
+            .drawBehind {
+                val ink = colors.value.onPlay
+                drawRect(colors.value.play)
+                val stroke = PLAY_RING_STROKE.toPx()
+                val inset = PLAY_RING_INSET.toPx() + stroke / 2f
+                val ring = Size(size.width - inset * 2f, size.height - inset * 2f)
+                val corner = Offset(inset, inset)
+                drawArc(
+                    color = ink,
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = corner,
+                    size = ring,
+                    alpha = 0.16f,
+                    style = Stroke(width = stroke),
+                )
+                val played = if (mini.durationMs > 0L) {
+                    (mini.position.positionMs / mini.durationMs.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+                if (played > 0f) {
+                    drawArc(
+                        color = ink,
+                        startAngle = -90f,
+                        sweepAngle = 360f * played,
+                        useCenter = false,
+                        topLeft = corner,
+                        size = ring,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                    )
+                }
+            }
             .clickable(
-                interactionSource = interaction,
-                indication = ripple(),
                 enabled = !mini.isLoading,
                 role = Role.Button,
                 onClick = {
@@ -729,47 +895,3 @@ private fun PlayButton(
     ) { glyph() }
 }
 
-/**
- * How far into the song it is, beside its name: a wave that runs while it plays
- * and lies flat when it is paused. While the song is still on its way the wave
- * travels the line from end to end instead.
- */
-@Composable
-private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: Boolean, modifier: Modifier = Modifier) {
-    val stroke = with(LocalDensity.current) { Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round) }
-    val line = modifier.height(16.dp)
-    // Nothing is left running behind the open player, or with animations off.
-    if (mini.isLoading && mini.active && !still) {
-        LinearWavyProgressIndicator(
-            modifier = line,
-            color = colors.miniProgress,
-            trackColor = colors.miniTrack,
-            stroke = stroke,
-            trackStroke = stroke,
-            wavelength = MINI_WAVE,
-        )
-        return
-    }
-    val waving = mini.isPlaying && !still
-    LinearWavyProgressIndicator(
-        // Read as it is drawn: a tick of the clock redraws this line and nothing else.
-        progress = {
-            if (mini.durationMs > 0L) {
-                (mini.position.positionMs / mini.durationMs.toFloat()).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
-        },
-        modifier = line,
-        color = colors.miniProgress,
-        trackColor = colors.miniTrack,
-        stroke = stroke,
-        trackStroke = stroke,
-        stopSize = 0.dp,
-        amplitude = { if (waving) 1f else 0f },
-        wavelength = MINI_WAVE,
-        waveSpeed = if (waving && mini.active) 12.dp else 0.dp,
-    )
-}
-
-private val MINI_WAVE = 24.dp

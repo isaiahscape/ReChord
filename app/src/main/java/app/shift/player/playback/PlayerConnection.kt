@@ -41,10 +41,12 @@ import app.shift.player.data.sources.SourceResolver
 import app.shift.player.data.sources.TrackMatcher
 import app.shift.player.download.Downloads
 import app.shift.player.ui.rememberIsForeground
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -296,6 +298,27 @@ class PlayerReads internal constructor(private val snapshot: State<PlayerState>)
 /** Compatibility snapshot for clients such as Android TV. */
 @Composable
 fun rememberPlayerState(controller: MediaController?): PlayerState = rememberPlayerReads(controller).value
+
+/**
+ * Plays the row of [queue] at [index]. A row ahead of the playhead is a seek:
+ * the session applies the jump to its own player, and editing the queue from
+ * here would round-trip every item through the controller and lose their
+ * bounded-window metadata. A row of history plays again at the playhead, so
+ * what was played after it stays history rather than coming back as upcoming;
+ * the seek is the service's fallback for that.
+ */
+fun MediaController.jumpInQueue(index: Int, queue: List<Song>, scope: CoroutineScope) {
+    val historySong = queue.getOrNull(index)?.takeIf { index < currentMediaItemIndex }
+    if (historySong == null) {
+        seekTo(index, 0L)
+        play()
+    } else {
+        scope.launch {
+            if (!replayFromHistory(index, historySong)) seekTo(index, 0L)
+            play()
+        }
+    }
+}
 
 /** A queue-screen swipe moves this occurrence rather than adding a second copy. */
 suspend fun MediaController.moveQueueEntryToUser(index: Int, song: Song): Boolean =
