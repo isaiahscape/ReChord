@@ -712,6 +712,8 @@ fun DetailScreen(
             }
         }
     }
+    // The grid under Library's categories.
+    val hubRecent = rememberHubRecentlyAdded(isLocalHub, rawSongs)
     // What a tap plays: the filtered set of tracks currently standing in the
     // list. When no filter is active, use `songs` directly (zero wrapper allocations).
     val queue = remember(songs, matches, effectiveQuery) {
@@ -795,7 +797,8 @@ fun DetailScreen(
             focusSearch = true
             // A local page folds its Play and Shuffle away as the search opens:
             // let that finish, or the scroll chases a header still changing height.
-            if (localPage && !reduceAnimation) delay(HEADER_COLLAPSE_MS)
+            // Library's front page has none to fold.
+            if (localPage && !isLocalHub && !reduceAnimation) delay(HEADER_COLLAPSE_MS)
             activeDetailListState.animateScrollToItem(SEARCH_ITEM_INDEX, -searchStop)
         } else {
             query = ""
@@ -1144,7 +1147,11 @@ fun DetailScreen(
                             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                         ) {
             item(key = "header") {
-                if (localArtistPage) {
+                if (isLocalHub) {
+                    // Library's front page is a list of ways in: a name, and no
+                    // sleeve or Play and Shuffle over it.
+                    LibraryHubTitle(page.title)
+                } else if (localArtistPage) {
                     ArtistHeader(
                         page = page,
                         palette = palette,
@@ -1279,6 +1286,7 @@ fun DetailScreen(
                         isPlaying = isPlaying,
                         hiddenCategories = localHubHidden,
                         availableWidth = safeWidth,
+                        recent = hubRecent,
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,

@@ -852,8 +852,16 @@ object AppSettings {
     val localMusicLayout = MutableStateFlow(LocalMusicLayout.HUB)
     /** Skip folders containing a `.nomedia` marker during direct/SAF scans (true on fresh installs, preserved for upgrades). */
     val localMusicRespectNomedia = MutableStateFlow(false)
-    /** `LocalFolderTab.name` entries hidden by the user in Local Music (never hides all categories). */
-    val localHubHiddenCategories = MutableStateFlow<Set<String>>(emptySet())
+    /**
+     * `LocalFolderTab.name` entries Library leaves out (never all of them): the
+     * ones it starts without, and the ones switched off. See [HubCategories].
+     */
+    val localHubHiddenCategories = MutableStateFlow(HubCategories.DEFAULT_HIDDEN)
+    /** The ones the listener switched off themselves, which Home's shortcuts leave out too. */
+    val localHubSwitchedOff = MutableStateFlow<Set<String>>(emptySet())
+    /** Which of [HubCategories.DEFAULT_HIDDEN] the listener switched on. */
+    @Volatile
+    private var localHubSwitchedOn: Set<String> = emptySet()
     /** Minimum audio duration in seconds (0..60, step 5) when [filterNonMusicAudio] is enabled. */
     val localMusicMinDurationSec = MutableStateFlow(DEFAULT_LOCAL_MIN_DURATION_SEC)
     /** Local song URIs hidden via "Remove from library" (survives rescans, never deletes files). */
@@ -1384,8 +1392,11 @@ object AppSettings {
             ?.let { saved -> LocalMusicLayout.entries.firstOrNull { it.name == saved } }
             ?: LocalMusicLayout.HUB
         localMusicRespectNomedia.value = prefs.getBoolean(KEY_LOCAL_MUSIC_RESPECT_NOMEDIA, false)
-        localHubHiddenCategories.value = prefs.getStringSet(KEY_LOCAL_HUB_HIDDEN_CATEGORIES, emptySet())
+        localHubSwitchedOff.value = prefs.getStringSet(KEY_LOCAL_HUB_HIDDEN_CATEGORIES, emptySet())
             ?.filter { it.isNotBlank() }?.toSet().orEmpty()
+        localHubSwitchedOn = prefs.getStringSet(KEY_LOCAL_HUB_SHOWN_CATEGORIES, emptySet())
+            ?.filter { it.isNotBlank() }?.toSet().orEmpty()
+        localHubHiddenCategories.value = HubCategories.hidden(localHubSwitchedOff.value, localHubSwitchedOn)
         localMusicMinDurationSec.value = normalizeLocalMinDurationSec(
             prefs.getInt(KEY_LOCAL_MUSIC_MIN_DURATION_SEC, DEFAULT_LOCAL_MIN_DURATION_SEC),
         )
@@ -2560,24 +2571,31 @@ object AppSettings {
      */
     fun setLocalHubCategoryVisible(tabName: String, visible: Boolean, totalCategories: Int = 12) {
         if (tabName.isBlank()) return
-        val current = localHubHiddenCategories.value
-        val next = if (visible) {
-            current - tabName
-        } else {
-            val candidate = current + tabName
-            if (totalCategories > 0 && candidate.size >= totalCategories) current else candidate
-        }
-        if (next == current) return
-        localHubHiddenCategories.value = next
+        val off = localHubSwitchedOff.value
+        val on = localHubSwitchedOn
+        val (nextOff, nextOn) = HubCategories.switched(off, on, tabName, visible, totalCategories)
+        if (nextOff == off && nextOn == on) return
+        localHubSwitchedOff.value = nextOff
+        localHubSwitchedOn = nextOn
+        localHubHiddenCategories.value = HubCategories.hidden(nextOff, nextOn)
         if (this::prefs.isInitialized) {
-            prefs.edit().putStringSet(KEY_LOCAL_HUB_HIDDEN_CATEGORIES, next).apply()
+            prefs.edit()
+                .putStringSet(KEY_LOCAL_HUB_HIDDEN_CATEGORIES, nextOff)
+                .putStringSet(KEY_LOCAL_HUB_SHOWN_CATEGORIES, nextOn)
+                .apply()
         }
     }
 
+    /** Back to the categories Library starts with. */
     fun resetLocalHubCategories() {
-        localHubHiddenCategories.value = emptySet()
+        localHubSwitchedOff.value = emptySet()
+        localHubSwitchedOn = emptySet()
+        localHubHiddenCategories.value = HubCategories.DEFAULT_HIDDEN
         if (this::prefs.isInitialized) {
-            prefs.edit().remove(KEY_LOCAL_HUB_HIDDEN_CATEGORIES).apply()
+            prefs.edit()
+                .remove(KEY_LOCAL_HUB_HIDDEN_CATEGORIES)
+                .remove(KEY_LOCAL_HUB_SHOWN_CATEGORIES)
+                .apply()
         }
     }
 
@@ -3250,6 +3268,7 @@ object AppSettings {
     private const val KEY_LIBRARY_SCROLL_STYLE = "library_scroll_style"
     private const val KEY_LOCAL_MUSIC_LAYOUT = "local_music_layout"
     private const val KEY_LOCAL_HUB_HIDDEN_CATEGORIES = "local_hub_hidden_categories"
+    private const val KEY_LOCAL_HUB_SHOWN_CATEGORIES = "local_hub_shown_categories"
     private const val KEY_LOCAL_MUSIC_RESPECT_NOMEDIA = "local_music_respect_nomedia"
 }
 

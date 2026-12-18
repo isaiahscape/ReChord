@@ -227,7 +227,7 @@ private fun LibraryCounts() {
  */
 @Composable
 private fun ShortcutRow(onOpen: (LocalFolderTab, String) -> Unit, onOpenLibrary: () -> Unit) {
-    val hidden by AppSettings.localHubHiddenCategories.collectAsStateWithLifecycle()
+    val hidden by AppSettings.localHubSwitchedOff.collectAsStateWithLifecycle()
     val scanMode by AppSettings.localMusicScanMode.collectAsStateWithLifecycle()
     val shortcuts = remember(hidden) { homeShortcuts(hidden) }
     val scanned = scanMode != LocalMusicScanMode.NOT_CONFIGURED
