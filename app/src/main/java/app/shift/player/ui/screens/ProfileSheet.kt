@@ -59,6 +59,28 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Gesture
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayCircleFilled
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -854,7 +876,7 @@ private fun FeatureRow(feature: app.shift.player.data.releases.ReleaseFeature) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.AutoAwesome,
+                featureIcon(app.shift.player.data.releases.FeatureArea.of(feature)),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(20.dp),
@@ -891,3 +913,34 @@ private fun formatReleaseDate(iso: String): String = runCatching {
     val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(iso) ?: return iso
     DateFormat.getDateInstance(DateFormat.MEDIUM).format(parsed)
 }.getOrDefault(iso)
+
+/**
+ * The filled icon a What's new entry is shown with: the part of the app it is
+ * about, as [FeatureArea][app.shift.player.data.releases.FeatureArea] reads it
+ * from the notes. Filled, on the row's tonal circle, as Material 3 Expressive
+ * draws a selected or featured item.
+ */
+private fun featureIcon(area: app.shift.player.data.releases.FeatureArea): ImageVector = when (area) {
+    app.shift.player.data.releases.FeatureArea.WHATS_NEW -> Icons.Filled.NewReleases
+    app.shift.player.data.releases.FeatureArea.MENU -> Icons.Filled.MoreVert
+    app.shift.player.data.releases.FeatureArea.PROFILE -> Icons.Filled.AccountCircle
+    app.shift.player.data.releases.FeatureArea.SERVERS -> Icons.Filled.Dns
+    app.shift.player.data.releases.FeatureArea.LISTEN_TOGETHER -> Icons.Filled.Groups
+    app.shift.player.data.releases.FeatureArea.LYRICS -> Icons.Filled.Subtitles
+    app.shift.player.data.releases.FeatureArea.AUDIO_OUTPUT -> Icons.Filled.Usb
+    app.shift.player.data.releases.FeatureArea.CAR -> Icons.Filled.DirectionsCar
+    app.shift.player.data.releases.FeatureArea.WATCH -> Icons.Filled.Watch
+    app.shift.player.data.releases.FeatureArea.TV -> Icons.Filled.Tv
+    app.shift.player.data.releases.FeatureArea.DOWNLOADS -> Icons.Filled.Download
+    app.shift.player.data.releases.FeatureArea.SEARCH -> Icons.Filled.Search
+    app.shift.player.data.releases.FeatureArea.REPLAY -> Icons.AutoMirrored.Filled.TrendingUp
+    app.shift.player.data.releases.FeatureArea.SORT -> Icons.AutoMirrored.Filled.Sort
+    app.shift.player.data.releases.FeatureArea.GESTURES -> Icons.Filled.Gesture
+    app.shift.player.data.releases.FeatureArea.APPEARANCE -> Icons.Filled.Palette
+    app.shift.player.data.releases.FeatureArea.SOUND -> Icons.Filled.GraphicEq
+    app.shift.player.data.releases.FeatureArea.PLAYER -> Icons.Filled.PlayCircleFilled
+    app.shift.player.data.releases.FeatureArea.HOME -> Icons.Filled.Home
+    app.shift.player.data.releases.FeatureArea.LIBRARY -> Icons.Filled.LibraryMusic
+    app.shift.player.data.releases.FeatureArea.SETTINGS -> Icons.Filled.Settings
+    app.shift.player.data.releases.FeatureArea.OTHER -> Icons.Filled.AutoAwesome
+}
