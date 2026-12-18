@@ -39,9 +39,6 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,13 +88,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.Player
 import app.shift.player.R
 import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.model.Song
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.playback.PlaybackPosition
-import app.shift.player.playback.QueueShuffle
 import app.shift.player.ui.components.BarAutoHide
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.ExplicitSongTitle
@@ -146,12 +141,8 @@ internal class MiniPlayerControls(
     /** False while the open player covers the bars. */
     val active: Boolean,
     val autoMixArtwork: (@Composable (String?, Modifier) -> Unit)?,
-    /** One of `Player.REPEAT_MODE_*`. */
-    val repeatMode: Int,
     /** Null for a song that cannot be liked: its button is there, and still. */
     val onToggleLike: (() -> Unit)?,
-    val onToggleShuffle: () -> Unit,
-    val onCycleRepeat: () -> Unit,
 )
 
 /**
@@ -600,13 +591,13 @@ private val PLAY_RING_STROKE = 3.5.dp
 
 /**
  * How many of the card's buttons there is room for in [inner], what the card
- * has inside its padding: all four on a wide phone, down to the queue alone,
- * each going before the song's name is squeezed under [MINI_NAME_ROOM].
+ * has inside its padding: both, or on a very narrow card the queue alone, the
+ * heart going before the song's name is squeezed under [MINI_NAME_ROOM].
  */
 internal fun miniActionCount(inner: Dp): Int {
     val fixed = MINI_ART + 12.dp + 8.dp + MINI_NAME_ROOM
     val each = MINI_ACTION + MINI_ACTION_GAP
-    return ((inner - fixed + MINI_ACTION_GAP) / each).toInt().coerceIn(1, 4)
+    return ((inner - fixed + MINI_ACTION_GAP) / each).toInt().coerceIn(1, 2)
 }
 
 /**
@@ -736,39 +727,16 @@ private fun ExpressiveMiniPlayer(
 }
 
 /**
- * The card's own buttons, last to first in how long they stay as the card
- * narrows: the queue, the heart, repeat, shuffle. Each is lit while what it
- * stands for is on, the queue's while the queue is up.
+ * The card's own buttons: the heart, lit while the song is liked, and the
+ * queue, lit while the queue is up. Shuffle and repeat are the player's.
  */
 @Composable
 private fun MiniActions(mini: MiniPlayerControls, colors: State<CoverColors>, count: Int) {
-    val free = !mini.locked
-    // Read here rather than handed down: both are the app's own holders, and
-    // what the bars are given is kept to what only their caller knows.
-    val shuffle by QueueShuffle.enabled.collectAsStateWithLifecycle()
+    // Read here rather than handed down: it is the app's own holder, and what
+    // the bars are given is kept to what only their caller knows.
     val likedFiles by OfflinePlaylists.liked.collectAsStateWithLifecycle()
     val liked = mini.song?.localUri?.let { it in likedFiles } == true
     Row(horizontalArrangement = Arrangement.spacedBy(MINI_ACTION_GAP)) {
-        if (count >= 4) {
-            MiniAction(
-                icon = Icons.Rounded.Shuffle,
-                description = stringResource(R.string.shuffle),
-                lit = shuffle,
-                enabled = free,
-                colors = colors,
-                onClick = mini.onToggleShuffle,
-            )
-        }
-        if (count >= 3) {
-            MiniAction(
-                icon = if (mini.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                description = stringResource(R.string.repeat),
-                lit = mini.repeatMode != Player.REPEAT_MODE_OFF,
-                enabled = free,
-                colors = colors,
-                onClick = mini.onCycleRepeat,
-            )
-        }
         if (count >= 2) {
             MiniAction(
                 icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,

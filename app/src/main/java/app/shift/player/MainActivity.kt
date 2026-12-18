@@ -2877,7 +2877,6 @@ private fun ShiftApp(
                                 pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                                 active = !showNowPlaying,
                                 autoMixArtwork = miniArtwork,
-                                repeatMode = player.repeatMode,
                                 // A heart is this device's Liked playlist, which holds files.
                                 onToggleLike = player.song?.takeIf { it.localUri != null }
                                     ?.let { playing ->
@@ -2886,8 +2885,6 @@ private fun ShiftApp(
                                             Unit
                                         }
                                     },
-                                onToggleShuffle = { controller?.toggleShuffle() },
-                                onCycleRepeat = { controller?.cycleRepeat() },
                             ),
                             sideBySide = sideBySideChrome,
                             // Settings and what it opens are left by going back.

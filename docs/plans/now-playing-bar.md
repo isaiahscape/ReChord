@@ -7,14 +7,14 @@ Source: two pictures from the user: the bar close up, and the queue risen from i
 
 `ui/expressive/ExpressiveBars.kt`
 
-- The card (`ExpressiveMiniPlayer`): cover, title and artist, then its own buttons (`MiniActions`): shuffle, repeat, heart, queue.
-  - Each is a 34dp square in `pill`; lit in `play` with an `onPlay` glyph while what it stands for is on. Repeat shows the one-song glyph in that mode. The queue's is lit while the queue is up.
-  - `miniActionCount(inner)` says how many fit: four where the card's inside is 282dp (a 411dp phone), three at 264dp, two at 231dp (360dp), one at least. They go in the order shuffle, repeat, heart, so the queue is always there and the song's name keeps 56dp.
+- The card (`ExpressiveMiniPlayer`): cover, title and artist, then its own buttons (`MiniActions`): the heart and the queue. Shuffle and repeat were on it in the first build and were taken off at the user's request; they are in the player.
+  - Each is a 34dp square in `pill`; lit in `play` with an `onPlay` glyph while what it stands for is on. The queue's is lit while the queue is up.
+  - `miniActionCount(inner)` says how many fit: both from a card whose inside is 196dp, the queue alone under that (a 320dp phone), so the song's name keeps 56dp.
   - The heart is still for a song that cannot be liked (not a file on this device), as in the player.
   - The progress wave is gone from the card.
 - The play button (`PlayButton`): a disc as tall as the card, with how far into the song it is drawn as a ring just inside its edge. Read in drawing, so the clock redraws the ring alone.
 - Colours: the mini player takes the cover's deep set in either theme (`rememberCoverColors(song, deep = true)`), as in the pictures, where the page is light and the bar is the cover's dark colour. The tabs keep the theme's.
-- `MiniPlayerControls` carries `repeatMode`, `onToggleLike`, `onToggleShuffle`, `onCycleRepeat`, filled in `MainActivity`. Whether shuffle is on and whether the song is liked are read in `MiniActions` from `QueueShuffle.enabled` and `OfflinePlaylists.liked`, so `MainActivity` hands down nothing new for them.
+- `MiniPlayerControls` carries `onToggleLike`, filled in `MainActivity`. Whether the song is liked is read in `MiniActions` from `OfflinePlaylists.liked`, so `MainActivity` hands down nothing new for it.
 
 ## The queue
 
@@ -42,7 +42,7 @@ The first push put `ShiftApp` at 312 DEX registers against its ceiling of 309 (`
 
 ## Tests
 
-- `MiniActionCountTest`: four, three, two and one button by the card's width.
+- `MiniActionCountTest`: both buttons, or the queue alone, by the card's width.
 
 ## Open
 
@@ -52,5 +52,5 @@ The first push put `ShiftApp` at 312 DEX registers against its ceiling of 309 (`
 
 ## Known limits
 
-- On a 360dp phone the card shows the heart and the queue; shuffle and repeat are in the player.
+- On a 320dp phone the card shows the queue alone.
 - The queue's heading says how many songs are still to come, not how many the queue holds.
