@@ -126,5 +126,11 @@ Gap Audit: passed (5/5 checks) — callers (TopBar, songMenuBody, HeldContextMen
 - Preview APK run 50202177208: signed ARM64 preview built.
 - Reviews: `agy` not installed, so ui-layout-reviewer plus an independent read-only audit stood in for `/neon-review`; valid findings fixed (updater stuck on "Checking" after cancellation, photo state after cancellation, Credits return, headline cut at "1.", ShiftApp register pressure, double sheet insets, shimmer slot structure, button wrap).
 
+### Round 2 (after the user tried preview b31)
+- Profile sheet: opening Settings / History / Replay / Credits paused on an empty sheet for ~0.7 s (the sheet's `expand()` had nothing to grow into). Now the page opens at once and the sheet slides down off it (`sheetState.hide()`), then is removed.
+- Audio output (all `PlayerDrawer`s): closing dropped the drawer in one frame because the caller removed it before its exit played. The drawer now owns its motion: an `Animatable` reveal rises on a spring (0.9 damping, 420 stiffness) and falls on a quicker one, the scrim fades with it, and tap outside, pull down, back (`PlayerBackHandler`) and ✕ (`LocalPlayerDrawerClose`) all play it before `onDismiss`. Reduce animation: short fades.
+- Audio output: the fixed bottom band (navigation inset + 20 dp outside the scroll) moved inside the scroll as navigation inset + 8 dp.
+- Audio pipeline page restyled: one card per stage (24 dp corners, 40 dp round icon well, sentence-case title), readings as label over value, fidelity score in `CircularWavyProgressIndicator` with a filled chip, deductions as joined rows with a "−n" pill. Kept the player's white-on-frost palette and no `ui.expressive` import.
+
 ### Open
 - Hands-on check of the preview APK against the recordings (no emulator on this PC); `assembleDevRelease -PshiftArm64Only=true` not run separately; push to `main` only after the user says so (it publishes a release).

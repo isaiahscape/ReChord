@@ -1,6 +1,6 @@
 package app.shift.player.ui.player
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -38,7 +38,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +52,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -70,6 +76,7 @@ import app.shift.player.ui.components.liveMenuFrost
 import app.shift.player.ui.utils.containSheetGestures
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 internal val DRAWER_SHAPE = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 
@@ -138,14 +145,34 @@ fun PlayerDrawer(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "playerDrawerOffset",
     )
+
+    // How far up the drawer is, 0 off the bottom edge to 1 in place: it rises
+    // and falls on the same spring the app's bottom sheets use, and the scrim
+    // fades with it. Closing plays it out before [onDismiss] takes it away, so
+    // a tap outside, a pull down, back and ✕ all slide it off rather than
+    // dropping it in one frame. "Reduce animation" makes both a short fade.
+    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val reveal = remember { Animatable(0f) }
+    var closing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val currentDismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(Unit) {
+        reveal.animateTo(1f, if (reduceAnimation) tween(150) else DrawerOpenSpec)
+    }
+    val close: () -> Unit = {
+        if (!closing) {
+            closing = true
+            scope.launch {
+                reveal.animateTo(0f, if (reduceAnimation) tween(120) else DrawerCloseSpec)
+                currentDismiss()
+            }
+        }
+    }
+    PlayerBackHandler(enabled = !closing, onBack = close)
+
     // Fades with the drawer rather than staying at full strength under a sheet
     // halfway off the screen, which is what makes the drag feel connected.
     val scrimAlpha = if (height > 0) (1f - offset / height).coerceIn(0f, 1f) else 1f
-
-    // Flipped on the first composition so the drawer travels up from the edge
-    // instead of appearing over the player fully formed.
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
 
     // Expandable: half the window, or all of it. Only worth growing while the
     // rows are taller than the drawer, i.e. while they can scroll.
@@ -170,7 +197,7 @@ fun PlayerDrawer(
     // answers to its own drag alone, because a scroll leftover means something
     // else there and must not be read as a pull.
     val dismissOnRelease: () -> Unit = {
-        if (height > 0 && drag > height * DISMISS_DRAG_FRACTION) onDismiss() else drag = 0f
+        if (height > 0 && drag > height * DISMISS_DRAG_FRACTION) close() else drag = 0f
     }
     val drawerScroll = remember {
         object : NestedScrollConnection {
@@ -225,11 +252,12 @@ fun PlayerDrawer(
         modifier = modifier
             .fillMaxSize()
             .containSheetGestures()
-            .background(SCRIM_COLOR.copy(alpha = SCRIM_COLOR.alpha * scrimAlpha))
+            .drawBehind { drawRect(SCRIM_COLOR.copy(alpha = SCRIM_COLOR.alpha * scrimAlpha * reveal.value)) }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
+                enabled = !closing,
+                onClick = close,
             ),
         contentAlignment = Alignment.BottomCenter,
     ) {
@@ -242,8 +270,7 @@ fun PlayerDrawer(
         } else {
             maxHeight
         }
-        AnimatedVisibility(
-            visible = shown,
+        Box(
             modifier = Modifier
                 .windowInsetsPadding(
                     WindowInsets.statusBars
@@ -255,8 +282,6 @@ fun PlayerDrawer(
                         .union(WindowInsets.displayCutout)
                         .only(WindowInsetsSides.Horizontal),
                 ),
-            enter = slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it },
-            exit = slideOutVertically(tween(180)) { it },
         ) {
         Column(
             modifier = Modifier
@@ -269,7 +294,11 @@ fun PlayerDrawer(
                 .widthIn(max = DRAWER_MAX_WIDTH)
                 .fillMaxWidth()
                 .onSizeChanged { height = it.height }
-                .offset { IntOffset(0, offset.roundToInt()) }
+                // Below the edge until it has a height to rise by, then up with [reveal].
+                .graphicsLayer {
+                    translationY = offset + (1f - reveal.value) * height
+                    alpha = if (height == 0) 0f else if (reduceAnimation) reveal.value else 1f
+                }
                 .clip(DRAWER_SHAPE)
                 // The ⋯ menu's frost, so the drawers and the menu read as one
                 // material over the player — see [playerMenuSurface].
@@ -296,10 +325,14 @@ fun PlayerDrawer(
                         }
                     }
                 }
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(horizontal = 16.dp)
-                .padding(top = 10.dp, bottom = 20.dp)
-                .verticalScroll(scroll),
+                .padding(top = 10.dp)
+                .verticalScroll(scroll)
+                // Inside the scroll: the rows run to the bottom edge, under the
+                // navigation bar, and the bar's room is only left after the last
+                // of them, rather than as a fixed band across the bottom.
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                .padding(bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // The grab handle every sheet here has, and the thing that says the
@@ -314,11 +347,20 @@ fun PlayerDrawer(
             if (title != null) {
                 PlayerDrawerTitle(title, Modifier.fillMaxWidth().padding(start = 4.dp, bottom = titleGap))
             }
-            content()
+            CompositionLocalProvider(LocalPlayerDrawerClose provides close) { content() }
         }
         }
     }
 }
+
+/** Closes the drawer the content sits in, with its slide down: for a ✕ inside it. */
+val LocalPlayerDrawerClose = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** The rise: a spring with a touch of give, as the app's bottom sheets open. */
+private val DrawerOpenSpec = spring<Float>(dampingRatio = 0.9f, stiffness = 420f, visibilityThreshold = 0.001f)
+
+/** The fall: quicker and without bounce. */
+private val DrawerCloseSpec = spring<Float>(dampingRatio = 1f, stiffness = 650f, visibilityThreshold = 0.001f)
 
 /** A drawer's title, for content that draws its own: see [PlayerDrawer]'s `title`. */
 @Composable

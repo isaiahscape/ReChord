@@ -145,7 +145,8 @@ internal fun AudioOutputSheet(
                 OutputPage.Pipeline -> Column(Modifier.fillMaxWidth()) {
                     PipelinePageHeader(
                         onBack = { page = OutputPage.Outputs },
-                        onClose = onDismiss,
+                        // The drawer's own close, so ✕ slides it away like a tap outside.
+                        onClose = LocalPlayerDrawerClose.current ?: onDismiss,
                     )
                     AudioPipelineContent(isPlaying = isPlaying)
                 }

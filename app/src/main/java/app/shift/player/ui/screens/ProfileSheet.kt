@@ -158,8 +158,8 @@ private enum class ProfilePage { Main, Edit, About }
  * the updater. Half height at first; a drag or a scroll upward takes it to the
  * full height.
  *
- * Settings, history and Replay grow out of it: the sheet rises to the top of the
- * screen as its rows fade, the page is opened under it, and the sheet is gone.
+ * Settings, history and Replay open under it at once, and the sheet slides
+ * down off them.
  * About and the profile editor are pages inside the sheet. What's new is a
  * second sheet over this one.
  */
@@ -175,22 +175,19 @@ internal fun ProfileSheet(onDismiss: () -> Unit, actions: ProfileActions) {
     // Once only: a second tap while the sheet grows into a page opens nothing twice.
     var leaving by remember { mutableStateOf(false) }
 
-    // The sheet rises to the top of the screen while its rows fade, then the
-    // page opens under it and the sheet goes without sliding away: it reads as
-    // the sheet becoming the page.
+    // The page opens at once under the sheet, and the sheet slides down off
+    // it on its own spring: no pause on an empty sheet while it waits.
     val growInto: (() -> Unit) -> Unit = { open ->
         if (!leaving) {
             leaving = true
+            open()
             scope.launch {
-                if (!reduceAnimation) {
-                    launch { contentAlpha.animateTo(0f, tween(90, easing = LinearEasing)) }
-                    runCatching { sheetState.expand() }
-                } else {
+                if (reduceAnimation) {
                     contentAlpha.animateTo(0f, tween(120, easing = LinearEasing))
+                } else {
+                    runCatching { sheetState.hide() }
                 }
-                open()
-                onDismiss()
-            }
+            }.invokeOnCompletion { onDismiss() }
         }
     }
 

@@ -3,7 +3,9 @@ package app.shift.player.ui.components
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import app.shift.player.playback.AudioRouting
 import app.shift.player.playback.audio.LosslessOutput
@@ -37,6 +39,8 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -348,7 +352,7 @@ fun AudioPipelineContent(
             )
             FidelitySummary(fidelity)
 
-            PipelineRule()
+            Spacer(Modifier.height(STAGE_GAP))
             PipelineSection(
                 stageIndex = 0,
                 icon = Icons.AutoMirrored.Rounded.InsertDriveFile,
@@ -373,7 +377,7 @@ fun AudioPipelineContent(
                 outputStatus.decoderName ?: "—"
             }
 
-            PipelineRule()
+            Spacer(Modifier.height(STAGE_GAP))
             PipelineSection(
                 stageIndex = 1,
                 icon = Icons.Rounded.Memory,
@@ -425,7 +429,7 @@ fun AudioPipelineContent(
                 else -> "Resampled"
             }
 
-            PipelineRule()
+            Spacer(Modifier.height(STAGE_GAP))
             PipelineSection(
                 stageIndex = 2,
                 icon = Icons.Rounded.Tune,
@@ -480,7 +484,7 @@ fun AudioPipelineContent(
                 )
             }
 
-            PipelineRule()
+            Spacer(Modifier.height(STAGE_GAP))
             PipelineSection(
                 stageIndex = 3,
                 icon = Icons.Rounded.GraphicEq,
@@ -563,7 +567,7 @@ fun AudioPipelineContent(
                 else -> "—"
             }
 
-            PipelineRule()
+            Spacer(Modifier.height(STAGE_GAP))
             PipelineSection(
                 stageIndex = 4,
                 icon = Icons.AutoMirrored.Rounded.VolumeUp,
@@ -912,6 +916,7 @@ private fun calculateStageActivation(
 
 // Fidelity card adapted from Auris by OreoMuncher45 (GPL-3.0).
 /** The one number, and the arithmetic behind it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -942,60 +947,32 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
     )
     val animatedScore = if (reduceAnimation) assessment.score.toFloat() else animatedTarget
 
+    // A large-cornered card with Material's wavy ring for the score: the
+    // expressive look, in the player's own white-on-frost colours.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 2.dp)
-            .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .clip(RoundedCornerShape(STAGE_OUTER))
+            .background(Color.White.copy(alpha = CARD_FILL))
+            .padding(horizontal = 18.dp, vertical = 18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.size(78.dp),
+                modifier = Modifier.size(88.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.matchParentSize()) {
-                    val stroke = 5.dp.toPx()
-                    val inset = stroke / 2f
-                    val arcSize = Size(size.width - stroke, size.height - stroke)
-                    val topLeft = Offset(inset, inset)
-                    drawArc(
-                        color = Color.White.copy(alpha = 0.12f),
-                        startAngle = 135f,
-                        sweepAngle = 270f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round),
-                    )
-                    val sweep = 270f * (animatedScore / 100f).coerceIn(0f, 1f)
-                    if (sweep > 0f) {
-                        drawArc(
-                            color = accent.copy(alpha = 0.14f),
-                            startAngle = 135f,
-                            sweepAngle = sweep,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = Stroke(width = stroke * 2.4f, cap = StrokeCap.Round),
-                        )
-                        drawArc(
-                            color = accent.copy(alpha = 0.92f),
-                            startAngle = 135f,
-                            sweepAngle = sweep,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = Stroke(width = stroke, cap = StrokeCap.Round),
-                        )
-                    }
-                }
+                CircularWavyProgressIndicator(
+                    progress = { (animatedScore / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.matchParentSize(),
+                    color = accent,
+                    trackColor = Color.White.copy(alpha = 0.12f),
+                )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = animatedScore.roundToInt().toString(),
                         style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.W700,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.W800,
                         ),
                         color = accent,
                     )
@@ -1011,34 +988,29 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
 
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "FIDELITY",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.4.sp,
-                    ),
-                    color = Color.White.copy(alpha = 0.5f),
+                    text = "Fidelity",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White.copy(alpha = 0.6f),
                 )
                 Text(
                     text = assessment.grade,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.W700),
                     color = Color.White,
-                    modifier = Modifier.padding(top = 1.dp),
+                    modifier = Modifier.padding(top = 2.dp),
                 )
                 Box(
                     modifier = Modifier
-                        .padding(top = 5.dp)
-                        .background(badgeColor.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
-                        .border(0.5.dp, badgeColor.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                        .padding(top = 8.dp)
+                        .clip(CircleShape)
+                        .background(badgeColor.copy(alpha = 0.22f))
+                        .padding(horizontal = 12.dp, vertical = 5.dp),
                 ) {
                     Text(
                         text = assessment.outputLabel,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.labelLarge,
                         color = badgeColor,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
 
@@ -1070,21 +1042,20 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
             )
         } else {
             // The deduction already explains the modification; avoid repeating it.
+            // Joined rows: large corners round the lot, small ones between.
             Spacer(Modifier.height(14.dp))
-            Spacer(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(Color.White.copy(alpha = 0.10f)),
-            )
-            Spacer(Modifier.height(8.dp))
-            shown.forEach { deduction ->
+            shown.forEachIndexed { index, deduction ->
+                val top = if (index == 0) STAGE_INNER_LARGE else STAGE_INNER
+                val bottom = if (index == shown.lastIndex) STAGE_INNER_LARGE else STAGE_INNER
+                if (index > 0) Spacer(Modifier.height(2.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp),
+                        .clip(RoundedCornerShape(top, top, bottom, bottom))
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = when (deduction.label) {
@@ -1101,11 +1072,12 @@ private fun FidelitySummary(assessment: AudioFidelity.Assessment) {
                     )
                     Text(
                         text = "−${deduction.points}",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
+                        style = MaterialTheme.typography.labelLarge,
                         color = Color(0xFFFFB86B),
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color(0xFFFFB86B).copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
                     )
                 }
             }
@@ -1140,84 +1112,86 @@ private fun PipelineSection(
         reportCenter(iconCoordinates, columnCoordinates)
     }
 
-    Row(
+    // Each stage is a card of its own: its glyph in a round well, its name,
+    // and the readings under it. The signal line runs through the wells.
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 14.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            .clip(RoundedCornerShape(STAGE_OUTER))
+            .background(Color.White.copy(alpha = CARD_FILL))
+            .padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
     ) {
-        // Left Column: Dedicated Icon / Signal Node lane (icon size strictly preserved at 15dp)
-        Box(
-            modifier = Modifier.size(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = Color.White,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
                 modifier = Modifier
-                    .size(15.dp)
-                    .onGloballyPositioned { coords ->
-                        iconCoordinates = coords
-                        // The coordinates object never changes, so the effect
-                        // above only runs once. A section growing when stats
-                        // arrive moves every icon below it; track that here.
-                        reportCenter(coords, columnCoordinates)
-                    }
+                    .size(40.dp)
                     .graphicsLayer {
                         val act = stageActivationProvider(stageIndex)
-                        alpha = (0.80f + 0.20f * act).coerceIn(0f, 1f)
-                    },
+                        scaleX = 1f + 0.06f * act
+                        scaleY = 1f + 0.06f * act
+                    }
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .onGloballyPositioned { coords ->
+                            iconCoordinates = coords
+                            // The coordinates object never changes, so the effect
+                            // above only runs once. A section growing when stats
+                            // arrive moves every icon below it; track that here.
+                            reportCenter(coords, columnCoordinates)
+                        }
+                        .graphicsLayer {
+                            val act = stageActivationProvider(stageIndex)
+                            alpha = (0.80f + 0.20f * act).coerceIn(0f, 1f)
+                        },
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.W700),
+                color = Color.White,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
         }
-
-        Spacer(Modifier.width(14.dp))
-
-        // Right Column: Dedicated Information lane (Title + Telemetry Rows)
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(start = 54.dp, top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.W600,
-                    letterSpacing = 0.5.sp,
-                ),
-                color = Color.White,
-                modifier = Modifier
-                    .padding(top = 3.dp)
-                    .graphicsLayer {
-                        val act = stageActivationProvider(stageIndex)
-                        alpha = (0.65f + 0.32f * act).coerceIn(0f, 1f)
-                    },
-            )
-            Spacer(Modifier.height(7.dp))
             content()
         }
     }
 }
 
+/** The gap between two stage cards. */
+private val STAGE_GAP = 8.dp
+private val STAGE_OUTER = 24.dp
+private val STAGE_INNER_LARGE = 16.dp
+private val STAGE_INNER = 4.dp
+private const val CARD_FILL = 0.07f
+
 @Composable
 private fun PipelineRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 1.dp),
-    ) {
-        val text = buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Color.White)) {
-                append("$label: ")
-            }
-            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = Color.White.copy(alpha = 0.82f))) {
-                append(value)
-            }
-        }
+    // A small label over the value, as on a credits page.
+    Column(Modifier.fillMaxWidth()) {
         Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontSize = 12.5.sp,
-                lineHeight = 17.sp,
-            ),
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.6f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color.White,
         )
     }
 }
