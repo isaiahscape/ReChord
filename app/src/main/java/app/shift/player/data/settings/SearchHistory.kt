@@ -37,11 +37,11 @@ object SearchHistory {
     private val _addonRecent = MutableStateFlow<List<String>>(emptyList())
 
     /**
-     * What was typed into the Servers search, most recent first. Text only: an
+     * What was typed into the Servers search, most recent first. Text only: a
      * server search has no entity worth remembering, and re-running the words
      * is what a tap on it should do.
      */
-    val recent: StateFlow<List<String>> = _addonRecent.asStateFlow()
+    val queries: StateFlow<List<String>> = _addonRecent.asStateFlow()
 
     fun recordQuery(query: String) {
         val text = query.trim()

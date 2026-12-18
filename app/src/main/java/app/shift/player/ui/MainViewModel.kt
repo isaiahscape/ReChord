@@ -91,7 +91,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var serverSearchJob: Job? = null
 
     /** The words searched for before, in either source, newest first. */
-    val searchHistory: StateFlow<List<String>> = SearchHistory.recent
+    val searchHistory: StateFlow<List<String>> = SearchHistory.queries
 
     fun removeSearch(query: String) = SearchHistory.removeQuery(query)
 
