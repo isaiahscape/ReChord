@@ -1,6 +1,6 @@
 # The navigation bar hides itself, and is not in Settings
 
-Status: built, pushed for CI. Not seen on a screen (see Open).
+Status: built and pushed. GitHub Actions passed on 978e202f (Shift Check, Shift Preview APK). Not seen on a screen (see Open).
 Gap Audit: passed (5/5 checks).
 
 "Navigation bar" is the floating pill of tabs (`NavigationPill`, `ui/expressive/ExpressiveBars.kt`). The mini player above it is not part of this and never hides.
