@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import app.shift.player.data.sources.AddonSource
 import app.shift.player.data.sources.SourceRegistry
 import app.shift.player.playback.AudioCache
 import app.shift.player.ui.screens.CACHE_FOLDER_BROWSE_ID
@@ -74,7 +73,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Where the Search tab looks — see [setSearchSource]. The library until there is an addon to ask. */
     private val _searchSource = MutableStateFlow(
-        if (SourceRegistry.active().any { it is AddonSource }) SearchSource.ADDONS else SearchSource.LIBRARY,
+        if (SourceRegistry.active().isNotEmpty()) SearchSource.ADDONS else SearchSource.LIBRARY,
     )
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
@@ -617,7 +616,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun runAddonSearch(q: String) {
         addonSearchJob?.cancel()
         _searchScrollReset.value += 1
-        val addons = SourceRegistry.active().filterIsInstance<AddonSource>()
+        // Every enabled source with a catalogue to search: addons and media servers alike.
+        val addons = SourceRegistry.active()
         if (addons.isEmpty()) {
             _addonResults.value = UiState.Error(text(R.string.search_addons_none))
             return

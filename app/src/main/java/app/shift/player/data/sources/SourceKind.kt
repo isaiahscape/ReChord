@@ -35,4 +35,22 @@ enum class SourceKind(
         needsServer = true,
         canServeLossless = true,
     ),
+
+    /**
+     * A Jellyfin server the user signed in to. Browsed, searched and streamed
+     * with the account's own access token; the stored file is played as it is
+     * whenever it fits the quality asked for. See
+     * [MediaServerSource][app.shift.player.data.sources.server.MediaServerSource].
+     */
+    JELLYFIN(
+        label = "Jellyfin",
+        detail = "Your own Jellyfin server. Shift signs in with your account and plays your library from it.",
+        labels = listOf("FLAC", "Lossless", "Hi-Res"),
+        needsServer = true,
+        canServeLossless = true,
+    ),
+    ;
+
+    /** Whether this kind is a media server the user signs in to, rather than an addon. */
+    val isMediaServer: Boolean get() = this == JELLYFIN
 }

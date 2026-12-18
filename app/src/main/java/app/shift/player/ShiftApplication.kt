@@ -270,6 +270,7 @@ class ShiftApplication : Application(), SingletonImageLoader.Factory, Configurat
         app.shift.player.data.listentogether.PartyTracks.trimMemory()
         app.shift.player.data.LocalLibraryIndex.trimMemory()
         app.shift.player.data.smb.SmbTagCache.trimMemory()
+        app.shift.player.data.sources.SourceRegistry.trimMemory()
         app.shift.player.data.discord.DiscordArtworkLookup.trimMemory()
         com.my.kizzy.rpc.KizzyRPC.trimArtworkCache()
     }
@@ -282,6 +283,8 @@ class ShiftApplication : Application(), SingletonImageLoader.Factory, Configurat
             // the header is attached per request instead. See WebDavCoilAuth.
             .components {
                 add(WebDavCoilAuth())
+                // Media server covers are saved token-free; see ServerArtwork.
+                add(app.shift.player.data.sources.server.ServerArtwork.Auth())
                 // Covers filed on the SMB share; anything else falls
                 // through to Coil's own fetchers. See SmbCoverFetcher.
                 add(SmbCoverFetcher.Factory())

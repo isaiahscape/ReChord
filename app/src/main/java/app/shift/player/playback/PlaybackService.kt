@@ -1287,6 +1287,7 @@ class PlaybackService : MediaLibraryService() {
     private suspend fun resolveForCast(item: MediaItem): CastStream? = withContext(Dispatchers.IO) {
         val uri = item.localConfiguration?.uri ?: return@withContext null
         val resolver = streamResolver ?: return@withContext null
+        app.shift.player.data.sources.server.MediaServerCast.urlFor(item.mediaId)?.let { return@withContext CastStream(it, CastPlayback.mimeTypeOf(it.toUri())) }
         // Ungated: the receiver plays items this player is not on.
         val resolved = DirectSourceGate.ungated { resolver.resolveDataSpec(DataSpec(uri)) }.uri
         if (resolved.scheme == "http" || resolved.scheme == "https") {

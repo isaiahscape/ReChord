@@ -87,6 +87,7 @@ import app.shift.player.data.sources.SourceConfig
 import app.shift.player.data.sources.SourceHealth
 import app.shift.player.data.sources.SourceKind
 import app.shift.player.data.sources.SourceRegistry
+import app.shift.player.data.sources.server.MediaServerTokens
 import app.shift.player.ui.components.AddonEditorAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -153,7 +154,10 @@ fun SourcesScreen(
     // say why. Except an addon waiting on a lossless output: it is not to be
     // contacted at all until one is connected, and connecting one re-runs this.
     val probeKey = configs.filter { it.kind.needsServer }
-        .joinToString { "${it.id}@${it.baseUrl}@${it.checkValidLossless}" } + "@${losslessOutput.capable}"
+        .joinToString {
+            // A new sign-in to the same account changes only the session, so its hash is part of the key.
+            "${it.id}@${it.baseUrl}@${it.checkValidLossless}@${MediaServerTokens.session(it.id)?.token.hashCode()}"
+        } + "@${losslessOutput.capable}"
     LaunchedEffect(probeKey) {
         configs.filter { it.kind.needsServer && it.isComplete && !it.awaitsLosslessOutput }.forEach { config ->
             val source = SourceRegistry.instance(config.id) ?: return@forEach
@@ -237,6 +241,12 @@ fun SourcesScreen(
                 BluetoothCodecPermissionRow()
             }
 
+            AddSourceRow(
+                onClick = { onEditSource(SourceConfig(kind = SourceKind.JELLYFIN)) },
+                title = stringResource(R.string.add_jellyfin),
+                detail = stringResource(R.string.add_jellyfin_detail),
+            )
+            CardGap()
             AddSourceRow(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
                 title = stringResource(R.string.add_addon),
@@ -917,6 +927,11 @@ internal fun SourceEditorAlert(
     onDelete: () -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
+    // A media server signs in rather than identifying a URL; its own editor.
+    if (config.kind.isMediaServer) {
+        MediaServerEditor(config, onDismiss, onSaved, onDelete, scope)
+        return
+    }
     val isNew = SourceRegistry.config(config.id) == null
     var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var busy by remember { mutableStateOf(false) }

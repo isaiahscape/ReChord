@@ -121,7 +121,8 @@ internal object PartyTracks {
     private fun artworkOf(song: Song): String? {
         val id = song.videoId
         val privateCopy = SmbConfig.isSmbId(id) || WebDavConfig.isWebDavId(id) ||
-            id.startsWith("content://") || id.startsWith("file://")
+            id.startsWith("content://") || id.startsWith("file://") ||
+            app.shift.player.data.sources.server.ServerArtwork.isServerArt(song.thumbnailUrl)
         return if (privateCopy) null else PartyArtwork.shareable(song.thumbnailUrl, ownServers())
     }
 

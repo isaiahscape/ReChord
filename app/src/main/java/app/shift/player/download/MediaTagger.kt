@@ -456,7 +456,12 @@ object MediaTagger {
 
     private fun fetchCover(url: String, logId: String): Artwork? {
         return runCatching {
-            val request = okhttp3.Request.Builder().url(url).build()
+            // A media server's cover is saved token-free; ask its server with its headers.
+            val (realUrl, headers) = app.shift.player.data.sources.server.ServerArtwork.resolve(url)
+                ?: (url to emptyMap())
+            val request = okhttp3.Request.Builder().url(realUrl)
+                .apply { headers.forEach { (k, v) -> header(k, v) } }
+                .build()
             Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@runCatching null
                 val raw = response.body?.bytes() ?: return@runCatching null

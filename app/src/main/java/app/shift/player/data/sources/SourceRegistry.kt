@@ -3,7 +3,18 @@ package app.shift.player.data.sources
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import app.shift.player.BuildConfig
 import app.shift.player.auth.EncryptedPrefs
+import app.shift.player.data.sources.server.MediaServerHttp
+import app.shift.player.data.sources.server.MediaServerIds
+import app.shift.player.data.sources.server.MediaServerSource
+import app.shift.player.data.sources.server.MediaServerTokens
+import app.shift.player.data.sources.server.ServerSession
+import app.shift.player.data.sources.server.jellyfin.JellyfinClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import app.shift.player.data.TrackLog
 import app.shift.player.data.sources.addon.AddonClient
 import app.shift.player.data.sources.addon.AddonException
@@ -59,6 +70,14 @@ data class SourceConfig(
     val qualityOptions: List<AddonQualityOption> = emptyList(),
     /** Which of [qualityOptions] the user chose, or null for the first one listed. */
     val pickedQuality: String? = null,
+    /** A media server's own id (Jellyfin `Id`, Plex `machineIdentifier`). Null for addons. */
+    val serverId: String? = null,
+    /** The account signed in on a media server, shown on the sources screen. Never a password. */
+    val userName: String? = null,
+    /** Whether plays are reported back to a media server, so its play counts stay right. */
+    val reportPlays: Boolean = true,
+    /** Whether a Plex server may be reached through Plex's relay when nothing direct answers. */
+    val allowRelay: Boolean = true,
 ) {
     /** The entry of [qualityOptions] in force: the pick while the addon still lists it, else its first. */
     val activeQuality: AddonQualityOption?
@@ -84,9 +103,14 @@ data class SourceConfig(
                 ?: kind.label
         }
 
-    /** Whether this has enough filled in to be worth contacting at all. */
+    /**
+     * Whether this has enough filled in to be worth contacting at all. A media
+     * server also needs a stored sign-in; one signed out of is left out of
+     * playback and downloads until it is signed in to again.
+     */
     val isComplete: Boolean
-        get() = !kind.needsServer || baseUrl.isNotBlank()
+        get() = (!kind.needsServer || baseUrl.isNotBlank()) &&
+            (!kind.isMediaServer || MediaServerTokens.session(id) != null)
 }
 
 /**
@@ -116,6 +140,7 @@ object SourceRegistry {
     fun init(context: Context) {
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "shift_sources", "shift_sources_plain")
+        MediaServerTokens.init(context)
 
         val raw = prefs.getString(KEY_SOURCES, null) ?: return publish(emptyList(), persist = false)
         withoutRetired(raw)?.let { cleaned ->
@@ -269,11 +294,60 @@ object SourceRegistry {
      * and not just the one with a text field.
      */
     private fun SourceConfig.tidied(): SourceConfig =
-        copy(baseUrl = AddonClient.normalizeBase(baseUrl))
+        copy(
+            baseUrl = if (kind.isMediaServer) {
+                MediaServerHttp.normalizeBase(baseUrl)
+            } else {
+                AddonClient.normalizeBase(baseUrl)
+            },
+        )
 
     fun remove(configId: String) {
+        val removed = instances[configId] as? MediaServerSource
         publish(configs.value.filterNot { it.id == configId })
+        // Signed out on the server too, so the session doesn't linger in its
+        // device list, then forgotten here. The token is gone either way.
+        if (removed != null) background.launch { removed.logout() }
+        MediaServerTokens.remove(configId)
     }
+
+    /**
+     * Stores a media server the user just signed in to, with its session.
+     *
+     * The config's id is derived from the server and the account (see
+     * [MediaServerIds]), so signing in to the same account again, on this
+     * phone or after a restore, lands on the same id and every saved
+     * `src:` track of it keeps working. Returns false when the session could
+     * not be stored (null), in which case nothing is added; otherwise the id
+     * it was stored under.
+     */
+    fun addMediaServer(config: SourceConfig, session: ServerSession): String? {
+        val id = MediaServerIds.configId(config.kind, session.serverId.ifBlank { config.serverId.orEmpty() }, session.userId)
+        if (!MediaServerTokens.put(id, session)) return null
+        val stored = config.copy(
+            id = id,
+            serverId = session.serverId.ifBlank { config.serverId },
+            userName = session.userName.ifBlank { null },
+            allowDownloads = session.allowDownloads,
+        ).tidied()
+        val existing = configs.value.any { it.id == id }
+        publish(
+            if (existing) {
+                configs.value.map { if (it.id == id) stored.copy(enabled = it.enabled, label = it.label) else it }
+            } else {
+                configs.value + stored
+            },
+            rebuild = setOf(id),
+        )
+        return id
+    }
+
+    /** Drops what every source holds in memory. Called from [ShiftApplication.trimUiCaches][app.shift.player.ShiftApplication]. */
+    fun trimMemory() {
+        instances.values.filterIsInstance<MediaServerSource>().forEach { it.release() }
+    }
+
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Turns one source on or off. */
     fun setEnabled(configId: String, enabled: Boolean) {
@@ -302,14 +376,16 @@ object SourceRegistry {
         publish(reordered)
     }
 
-    private fun publish(next: List<SourceConfig>, persist: Boolean = true) {
+    private fun publish(next: List<SourceConfig>, persist: Boolean = true, rebuild: Set<String> = emptySet()) {
         configs.value = next
         // Rebuilt against the previous map so that an untouched source keeps
         // the instance it already had, rather than being replaced by an
         // identical-but-cold one every time an unrelated row is toggled.
         val previous = instances
         instances = next.associate { config ->
-            val existing = previous[config.id]?.takeIf { it.configuredBy(config) }
+            // [rebuild] names configs whose session changed under an unchanged
+            // config: a new sign-in must not keep the old token's client.
+            val existing = previous[config.id]?.takeIf { config.id !in rebuild && it.configuredBy(config) }
             config.id to (existing ?: build(config))
         }
         // Whatever the rebuild above left behind, told so. An addon that was
@@ -319,9 +395,12 @@ object SourceRegistry {
         // anything still references the source. Serving one of those afterwards
         // would be answering a question about the old address with the new one
         // selected.
-        previous.values.filterNot { it in instances.values }
-            .filterIsInstance<AddonSource>()
-            .forEach { it.release() }
+        previous.values.filterNot { it in instances.values }.forEach { dropped ->
+            when (dropped) {
+                is AddonSource -> dropped.release()
+                is MediaServerSource -> dropped.release()
+            }
+        }
         if (persist && ::prefs.isInitialized) {
             prefs.edit()
                 .putString(KEY_SOURCES, json.encodeToString(ListSerializer(SourceConfig.serializer()), next))
@@ -414,6 +493,16 @@ object SourceRegistry {
 
     private fun build(config: SourceConfig): MusicSource = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
+        SourceKind.JELLYFIN -> MediaServerSource(
+            config,
+            JellyfinClient(
+                config.baseUrl,
+                // Signed out: an empty session, which every call answers with a
+                // refusal, so the screen offers to sign in again.
+                MediaServerTokens.session(config.id) ?: ServerSession("", "", "", config.serverId.orEmpty()),
+                BuildConfig.VERSION_NAME,
+            ),
+        )
     }
 
     /**

@@ -5,7 +5,7 @@ Canonical standards: [STANDARDS.md](docs/STANDARDS.md) · Upstream syncs: [UPSTR
 ## Architecture Map
 - **Modules:** `:shared` (KMP domain/network/Ktor), `:sharedUi` (Compose Multiplatform UI), `:app` (Phone/Tablet/DAP/Car, `dev`/`prod`), `:tv` (Android TV), `:wearos` (Wear OS), `native/` (C++ USB/FFmpeg), `backend/` (Go Listen Together), `stats-api/` (Node API for anonymous usage counts).
 - **App Packages (`app/src/main/java/app/shift/player/`):** `auth`, `data`, `download`, `playback` (Media3 + USB/DAP bit-perfect audio), `ui`, `wear`, `widget`.
-- **Music sources:** device files, SMB, WebDAV and add-on servers the user enters. No online music platform, login or bundled add-on address; `RemovedPlatformsTest` fails if one comes back.
+- **Music sources:** device files, SMB, WebDAV, Jellyfin servers the user signs in to, and add-on servers the user enters. No online music platform, login or bundled add-on address; `RemovedPlatformsTest` fails if one comes back.
 - **Pattern:** `StateFlow` singleton holders/repositories + Jetpack Compose (Material 3) + Media3 `PlaybackService` (no Hilt/Koin, no Room, no XML screen layouts).
 
 ## Token-Safe Build & Verification Commands

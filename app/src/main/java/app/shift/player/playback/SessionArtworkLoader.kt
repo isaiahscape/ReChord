@@ -58,6 +58,8 @@ internal class SessionArtworkLoader(
         internal fun shouldLoadWithCoil(uri: Uri): Boolean {
             val scheme = uri.scheme?.lowercase() ?: return false
             if (scheme == "localcover" || scheme == "smb" || scheme == "file") return true
+            // A media server's cover, resolved with its headers by ServerArtwork.Auth.
+            if (scheme == app.shift.player.data.sources.server.ServerArtwork.SCHEME) return true
             if (scheme == "http" || scheme == "https") {
                 val host = uri.host ?: return false
                 return WebDavAuth.shouldAuthorize(host)
