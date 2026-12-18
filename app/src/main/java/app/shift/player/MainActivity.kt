@@ -2826,9 +2826,6 @@ private fun ShiftApp(
                     }
                 }
 
-                // The mini player's queue: over the page and its fades, under the bars.
-                MiniQueueSheet(player = player, controller = controller, controlsLocked = controlsLocked)
-
                 val miniArtwork = if (nowPlayingLayout == NowPlayingLayout.DEFAULT) {
                     rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex, dock = activeDock)
                 } else {
@@ -2849,6 +2846,11 @@ private fun ShiftApp(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Isolated {
+                        // The mini player's queue: over the page and its fades,
+                        // under the bars, and across the whole window from here.
+                        // Called in this scope, which already holds all it is
+                        // given, so the app's root is no larger for it.
+                        MiniQueueSheet(player = player, controller = controller, controlsLocked = controlsLocked)
                         QueueActionNoticeHost(queueNotice)
                         ExpressiveBars(
                             tabs = tabs,
@@ -2875,9 +2877,7 @@ private fun ShiftApp(
                                 pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                                 active = !showNowPlaying,
                                 autoMixArtwork = miniArtwork,
-                                shuffle = shuffleEnabled,
                                 repeatMode = player.repeatMode,
-                                liked = player.song?.let { likeStatusOf(it) == LikeStatus.LIKE } == true,
                                 // A heart is this device's Liked playlist, which holds files.
                                 onToggleLike = player.song?.takeIf { it.localUri != null }
                                     ?.let { playing ->

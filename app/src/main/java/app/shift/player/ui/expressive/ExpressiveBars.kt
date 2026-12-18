@@ -93,9 +93,11 @@ import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import app.shift.player.R
+import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.model.Song
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.playback.PlaybackPosition
+import app.shift.player.playback.QueueShuffle
 import app.shift.player.ui.components.BarAutoHide
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.ExplicitSongTitle
@@ -144,10 +146,8 @@ internal class MiniPlayerControls(
     /** False while the open player covers the bars. */
     val active: Boolean,
     val autoMixArtwork: (@Composable (String?, Modifier) -> Unit)?,
-    val shuffle: Boolean,
     /** One of `Player.REPEAT_MODE_*`. */
     val repeatMode: Int,
-    val liked: Boolean,
     /** Null for a song that cannot be liked: its button is there, and still. */
     val onToggleLike: (() -> Unit)?,
     val onToggleShuffle: () -> Unit,
@@ -743,12 +743,17 @@ private fun ExpressiveMiniPlayer(
 @Composable
 private fun MiniActions(mini: MiniPlayerControls, colors: State<CoverColors>, count: Int) {
     val free = !mini.locked
+    // Read here rather than handed down: both are the app's own holders, and
+    // what the bars are given is kept to what only their caller knows.
+    val shuffle by QueueShuffle.enabled.collectAsStateWithLifecycle()
+    val likedFiles by OfflinePlaylists.liked.collectAsStateWithLifecycle()
+    val liked = mini.song?.localUri?.let { it in likedFiles } == true
     Row(horizontalArrangement = Arrangement.spacedBy(MINI_ACTION_GAP)) {
         if (count >= 4) {
             MiniAction(
                 icon = Icons.Rounded.Shuffle,
                 description = stringResource(R.string.shuffle),
-                lit = mini.shuffle,
+                lit = shuffle,
                 enabled = free,
                 colors = colors,
                 onClick = mini.onToggleShuffle,
@@ -766,9 +771,9 @@ private fun MiniActions(mini: MiniPlayerControls, colors: State<CoverColors>, co
         }
         if (count >= 2) {
             MiniAction(
-                icon = if (mini.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 description = stringResource(R.string.like),
-                lit = mini.liked,
+                lit = liked,
                 enabled = mini.onToggleLike != null,
                 colors = colors,
                 onClick = { mini.onToggleLike?.invoke() },

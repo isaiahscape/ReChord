@@ -14,14 +14,14 @@ Source: two pictures from the user: the bar close up, and the queue risen from i
   - The progress wave is gone from the card.
 - The play button (`PlayButton`): a disc as tall as the card, with how far into the song it is drawn as a ring just inside its edge. Read in drawing, so the clock redraws the ring alone.
 - Colours: the mini player takes the cover's deep set in either theme (`rememberCoverColors(song, deep = true)`), as in the pictures, where the page is light and the bar is the cover's dark colour. The tabs keep the theme's.
-- `MiniPlayerControls` carries `shuffle`, `repeatMode`, `liked`, `onToggleLike`, `onToggleShuffle`, `onCycleRepeat`, filled in `MainActivity` from what the player is already given.
+- `MiniPlayerControls` carries `repeatMode`, `onToggleLike`, `onToggleShuffle`, `onCycleRepeat`, filled in `MainActivity`. Whether shuffle is on and whether the song is liked are read in `MiniActions` from `QueueShuffle.enabled` and `OfflinePlaylists.liked`, so `MainActivity` hands down nothing new for them.
 
 ## The queue
 
 `ui/expressive/MiniQueueSheet.kt`
 
 - `MiniQueue.open`: one holder, set by the card's queue button, read by the bars and the sheet.
-- `MiniQueueSheet` is called in `MainActivity` after the page and its fades and before the bars, so the mini player stays on top at its foot. The page dims behind it. A tap there, the cross, Back, or the queue button again closes it; so does the player opening, or the song ending with nothing after it.
+- `MiniQueueSheet` is called in `MainActivity` inside the bars' own `Isolated` scope, ahead of the bars, so the mini player stays on top at its foot. It takes no room there and lays itself out across the whole window (`Modifier.acrossWindow`): a zero-size element that measures its content at the root's size and places it back at the window's origin. The page dims behind it. A tap there, the cross, Back, or the queue button again closes it; so does the player opening, or the song ending with nothing after it.
 - The panel is 60% of the window's height, in the cover's deep `bar` colour, or a plain dark one where the bar's colours are the light theme's own (no cover, or Match album art off): its type is white.
 - It lists what is playing, then what comes after it: cover, title, artist, length, and a handle.
   - A tap plays that row (`MediaController.jumpInQueue`).
@@ -35,6 +35,10 @@ This is the user's replacement for the look of the queue inside the player, whic
 ## Shared
 
 - `playback/PlayerConnection.kt`, `MediaController.jumpInQueue(index, queue, scope)`: the jump the player's queue made inline in `MainActivity`, now the one both call.
+
+## The root's size
+
+The first push put `ShiftApp` at 312 DEX registers against its ceiling of 309 (`DexRegisterBudgetTest`): the sheet was called in `ShiftApp`'s own frame, and the bars' scope captured two more of its values (`shuffleEnabled`, `likeStatusOf`). Both are gone from it: the sheet is called inside the scope that already holds everything it is given, and the two values are read where they are used. The ceiling was not raised.
 
 ## Tests
 

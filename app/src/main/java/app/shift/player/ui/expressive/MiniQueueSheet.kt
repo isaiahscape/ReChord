@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,12 +55,20 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
@@ -124,7 +131,9 @@ private val INK_DIM = Color.White.copy(alpha = 0.62f)
  * place by its handle. The page dims behind it; a tap there, the cross, back or
  * the queue button again puts it away. The mini player stays at its foot.
  *
- * Drawn under the bars and over everything else on the page.
+ * Called from among the bars, ahead of them, so it is drawn under them and over
+ * everything else; it takes no room there, and lays itself out across the whole
+ * window from wherever that is ([acrossWindow]).
  */
 @Composable
 internal fun MiniQueueSheet(
@@ -137,7 +146,7 @@ internal fun MiniQueueSheet(
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
     BackHandler(enabled = open) { MiniQueue.open = false }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.acrossWindow()) {
         AnimatedVisibility(
             visible = open,
             enter = if (reduceAnimation) EnterTransition.None else fadeIn(motion.defaultEffectsSpec()),
@@ -187,7 +196,9 @@ private fun QueuePanel(player: PlayerReads, controller: MediaController?, locked
             .drawBehind { drawRect(panelFill(colors.value)) }
             // A tap on the panel is the panel's, not the dimmed page's under it.
             .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(horizontalSafeInsets)
+            // As padding, not as insets to take: the bars this is called from
+            // have taken those already, and the panel is not inside them.
+            .padding(horizontalSafeInsets.asPaddingValues())
             .padding(horizontal = PAGE_GUTTER),
     ) {
         Box(
@@ -247,6 +258,24 @@ private fun QueuePanel(player: PlayerReads, controller: MediaController?, locked
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.height(MINI_PLAYER_ROOM + floatingBarInsets.asPaddingValues().calculateBottomPadding()))
+    }
+}
+
+/**
+ * As large as the window and laid over all of it, from wherever this is called,
+ * while taking no room of its own there: the caller's layout is as it was.
+ * Where it stands in the window is read back once it has been placed.
+ */
+@Composable
+private fun Modifier.acrossWindow(): Modifier {
+    var window by remember { mutableStateOf(IntSize.Zero) }
+    var at by remember { mutableStateOf(IntOffset.Zero) }
+    return onGloballyPositioned { coordinates ->
+        window = coordinates.findRootCoordinates().size
+        at = coordinates.positionInRoot().round()
+    }.layout { measurable, _ ->
+        val placeable = measurable.measure(Constraints.fixed(window.width, window.height))
+        layout(0, 0) { placeable.place(-at.x, -at.y) }
     }
 }
 
