@@ -1615,6 +1615,9 @@
     <string name="server_password">密码</string>
     <string name="server_version">版本 %1$s</string>
     <string name="server_storage_unavailable">此设备无法安全地保存登录信息，因此 Shift 无法让你保持登录状态。</string>
+    <string name="server_empty">此服务器上还没有可播放的内容。</string>
+    <string name="server_report_plays">向服务器报告播放记录</string>
+    <string name="server_report_plays_detail">让此服务器的播放次数和最近播放列表保持更新。</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">在 Jellyfin 中打开你的个人资料，选择 Quick Connect，然后输入此代码：%1$s</string>
     <string name="quick_connect_off">此服务器已关闭 Quick Connect。请改为输入用户名和密码。</string>

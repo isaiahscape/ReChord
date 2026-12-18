@@ -1489,6 +1489,9 @@
     <string name="server_password">Password</string>
     <string name="server_version">version %1$s</string>
     <string name="server_storage_unavailable">This device can\'t store a sign-in safely, so Shift can\'t keep you signed in.</string>
+    <string name="server_empty">Nothing to play on this server yet.</string>
+    <string name="server_report_plays">Report plays to server</string>
+    <string name="server_report_plays_detail">Keeps this server\'s play counts and recently played list up to date.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">In Jellyfin, open your profile, choose Quick Connect and enter this code: %1$s</string>
     <string name="quick_connect_off">Quick Connect is off on this server. Enter your user name and password instead.</string>

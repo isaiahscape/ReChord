@@ -1555,6 +1555,9 @@
     <string name="server_password">Mật khẩu</string>
     <string name="server_version">phiên bản %1$s</string>
     <string name="server_storage_unavailable">Thiết bị này không thể lưu thông tin đăng nhập một cách an toàn, nên Shift không thể giữ bạn đăng nhập.</string>
+    <string name="server_empty">Chưa có nội dung nào để phát trên máy chủ này.</string>
+    <string name="server_report_plays">Báo cáo lượt phát tới máy chủ</string>
+    <string name="server_report_plays_detail">Giữ số lượt phát và danh sách phát gần đây của máy chủ này luôn được cập nhật.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Trong Jellyfin, mở hồ sơ của bạn, chọn Quick Connect và nhập mã này: %1$s</string>
     <string name="quick_connect_off">Quick Connect đang tắt trên máy chủ này. Hãy nhập tên người dùng và mật khẩu thay thế.</string>

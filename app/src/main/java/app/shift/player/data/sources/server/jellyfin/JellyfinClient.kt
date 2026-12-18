@@ -1,9 +1,16 @@
 package app.shift.player.data.sources.server.jellyfin
 
+import app.shift.player.data.lyrics.LyricLine
+import app.shift.player.data.sources.BrowseNode
+import app.shift.player.data.sources.PageRequest
 import app.shift.player.data.sources.StreamFormat
 import app.shift.player.data.sources.server.MediaServerClient
 import app.shift.player.data.sources.server.MediaServerException
 import app.shift.player.data.sources.server.MediaServerHttp
+import app.shift.player.data.sources.server.PlayReport
+import app.shift.player.data.sources.server.PlayState
+import app.shift.player.data.sources.server.ServerBrowsePage
+import app.shift.player.data.sources.server.ServerFolder
 import app.shift.player.data.sources.server.ServerInfo
 import app.shift.player.data.sources.server.ServerMedia
 import app.shift.player.data.sources.server.ServerSession
@@ -62,6 +69,107 @@ class JellyfinClient(
             mapOf("userId" to session.userId, "ids" to id, "fields" to TRACK_FIELDS),
             JfItemsResult.serializer(),
         ).items.firstOrNull()?.let(::trackOf)
+
+    /**
+     * Pages from `GET /Items` (and `GET /Playlists/{id}/Items` for a
+     * playlist's tracks), always with the total count so the caller knows when
+     * it has them all. Artists come from `GET /Artists/AlbumArtists`, as
+     * Jellyfin's own clients list them.
+     */
+    override suspend fun browse(node: BrowseNode, page: PageRequest): ServerBrowsePage {
+        val paging = mapOf(
+            "startIndex" to page.start.coerceAtLeast(0).toString(),
+            "limit" to page.size.coerceIn(1, MAX_PAGE).toString(),
+            "enableTotalRecordCount" to "true",
+        )
+        return when (node) {
+            BrowseNode.Root, BrowseNode.AllSongs -> tracks(items(paging + mapOf("includeItemTypes" to "Audio", "sortBy" to "SortName")))
+            is BrowseNode.Album -> tracks(
+                items(paging + mapOf("parentId" to node.id, "includeItemTypes" to "Audio", "sortBy" to ALBUM_ORDER)),
+            )
+            is BrowseNode.Playlist -> tracks(
+                get(
+                    "Playlists/${node.id}/Items",
+                    paging + mapOf("userId" to session.userId, "fields" to TRACK_FIELDS),
+                    JfItemsResult.serializer(),
+                ),
+            )
+            is BrowseNode.Artist -> {
+                val songs = items(
+                    paging + mapOf("artistIds" to node.id, "includeItemTypes" to "Audio", "sortBy" to "Album,$ALBUM_ORDER"),
+                )
+                // The albums only with the first page: later pages are more songs.
+                val albums = if (page.start > 0) emptyList() else items(
+                    mapOf(
+                        "albumArtistIds" to node.id,
+                        "includeItemTypes" to "MusicAlbum",
+                        "sortBy" to "ProductionYear,SortName",
+                        "sortOrder" to "Descending",
+                        "limit" to MAX_PAGE.toString(),
+                    ),
+                    fields = null,
+                ).items.mapNotNull(::folderOf)
+                ServerBrowsePage(songs.items.mapNotNull(::trackOf), albums, songs.total)
+            }
+            BrowseNode.Albums -> folders(items(paging + mapOf("includeItemTypes" to "MusicAlbum", "sortBy" to "SortName"), fields = null))
+            // Jellyfin's own clients list artists here; as `MusicArtist` items
+            // they come back empty on some server versions.
+            BrowseNode.Artists -> folders(
+                get(
+                    "Artists/AlbumArtists",
+                    paging + mapOf("userId" to session.userId, "sortBy" to "SortName"),
+                    JfItemsResult.serializer(),
+                ),
+            )
+            BrowseNode.Playlists -> folders(items(paging + mapOf("includeItemTypes" to "Playlist", "sortBy" to "SortName"), fields = null))
+        }
+    }
+
+    /** `GET /Items`, recursive, for this account. Folders are asked without [TRACK_FIELDS], which they don't use. */
+    private suspend fun items(query: Map<String, String>, fields: String? = TRACK_FIELDS): JfItemsResult =
+        get(
+            "Items",
+            query + mapOf("userId" to session.userId, "recursive" to "true", "fields" to fields),
+            JfItemsResult.serializer(),
+        )
+
+    private fun tracks(result: JfItemsResult) = ServerBrowsePage(result.items.mapNotNull(::trackOf), emptyList(), result.total)
+
+    private fun folders(result: JfItemsResult) = ServerBrowsePage(emptyList(), result.items.mapNotNull(::folderOf), result.total)
+
+    /**
+     * `POST /Sessions/Playing`, `/Progress` and `/Stopped`. Jellyfin decides on
+     * its own whether a stopped track counts as played, so `finished` is not
+     * sent.
+     */
+    override suspend fun report(report: PlayReport) {
+        val path = when (report.state) {
+            PlayState.STARTED -> "Sessions/Playing"
+            PlayState.PROGRESS, PlayState.PAUSED -> "Sessions/Playing/Progress"
+            PlayState.STOPPED -> "Sessions/Playing/Stopped"
+        }
+        val body = JfPlaybackReport(
+            itemId = report.trackId,
+            positionTicks = report.positionMs.coerceAtLeast(0L) * TICKS_PER_MS,
+            isPaused = report.state == PlayState.PAUSED,
+            canSeek = true.takeIf { report.state != PlayState.STOPPED },
+            playMethod = "DirectPlay".takeIf { report.state != PlayState.STOPPED },
+            eventName = when (report.state) {
+                PlayState.PAUSED -> "pause"
+                PlayState.PROGRESS -> "timeupdate"
+                else -> null
+            },
+        )
+        MediaServerHttp.post(
+            MediaServerHttp.url(baseUrl, path),
+            authHeaders,
+            MediaServerHttp.json.encodeToString(JfPlaybackReport.serializer(), body),
+        )
+    }
+
+    /** `GET /Audio/{itemId}/Lyrics`; a server without lyrics for it answers 404. */
+    override suspend fun lyrics(trackId: String): List<LyricLine>? =
+        linesOf(get("Audio/$trackId/Lyrics", emptyMap(), JfLyricDto.serializer()))
 
     override fun originalStream(track: ServerTrack): ServerStreamPlan = ServerStreamPlan(
         url = originalUrl(track, withToken = false),
@@ -133,6 +241,46 @@ class JellyfinClient(
         const val TRACK_FIELDS = "MediaSources"
         const val MIN_KBPS = 64
         const val MAX_TRANSCODE_KBPS = 320
+
+        const val MAX_PAGE = 500
+        const val ALBUM_ORDER = "ParentIndexNumber,IndexNumber,SortName"
+
+        /** An album, artist or music playlist as a [ServerFolder], or null for anything else. */
+        fun folderOf(item: JfItem): ServerFolder? {
+            val id = item.id?.takeIf { it.isNotBlank() } ?: return null
+            val title = item.name?.takeIf { it.isNotBlank() } ?: return null
+            val node = when (item.type) {
+                "MusicAlbum" -> BrowseNode.Album(id)
+                "MusicArtist" -> BrowseNode.Artist(id)
+                // Film playlists live in the same list; only music ones are kept.
+                "Playlist" -> if (item.mediaType == null || item.mediaType == "Audio") BrowseNode.Playlist(id) else return null
+                else -> return null
+            }
+            val subtitle = when (node) {
+                is BrowseNode.Album -> listOfNotNull(
+                    item.albumArtist?.takeIf { it.isNotBlank() } ?: item.artists.firstOrNull { it.isNotBlank() },
+                    item.productionYear?.toString(),
+                ).joinToString(" • ").ifBlank { null }
+                else -> null
+            }
+            return ServerFolder(
+                node = node,
+                title = title,
+                subtitle = subtitle,
+                imageKey = id.takeIf { item.imageTags.containsKey("Primary") },
+            )
+        }
+
+        /** Jellyfin's lyric lines as the app's: timed when any line has a start, null when there are none. */
+        fun linesOf(dto: JfLyricDto): List<LyricLine>? {
+            val lines = dto.lyrics.map { line ->
+                LyricLine(
+                    timeMs = (line.start ?: 0L).coerceAtLeast(0L) / TICKS_PER_MS,
+                    text = line.text.orEmpty().trim(),
+                )
+            }
+            return lines.takeIf { list -> list.any { it.text.isNotEmpty() } }
+        }
 
         /** A Jellyfin audio item as a [ServerTrack], or null when it is not one. */
         fun trackOf(item: JfItem): ServerTrack? {

@@ -1645,6 +1645,9 @@
     <string name="server_password">Senha</string>
     <string name="server_version">versão %1$s</string>
     <string name="server_storage_unavailable">Este dispositivo não consegue armazenar o login com segurança, então o Shift não consegue manter você conectado.</string>
+    <string name="server_empty">Ainda não há nada para reproduzir neste servidor.</string>
+    <string name="server_report_plays">Informar reproduções ao servidor</string>
+    <string name="server_report_plays_detail">Mantém atualizadas as contagens de reproduções e a lista de tocadas recentemente deste servidor.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">No Jellyfin, abra seu perfil, escolha Quick Connect e digite este código: %1$s</string>
     <string name="quick_connect_off">O Quick Connect está desativado neste servidor. Digite seu nome de usuário e senha.</string>

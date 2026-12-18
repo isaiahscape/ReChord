@@ -1643,6 +1643,9 @@
     <string name="server_password">पासवर्ड</string>
     <string name="server_version">संस्करण %1$s</string>
     <string name="server_storage_unavailable">यह डिवाइस साइन-इन को सुरक्षित रूप से स्टोर नहीं कर सकता, इसलिए Shift आपको साइन इन रख नहीं पाएगा।</string>
+    <string name="server_empty">इस सर्वर पर अभी चलाने के लिए कुछ नहीं है।</string>
+    <string name="server_report_plays">सर्वर पर प्ले की जानकारी भेजें</string>
+    <string name="server_report_plays_detail">इस सर्वर पर प्ले की गिनती और हाल में चलाए गए गानों की सूची अप-टू-डेट रखता है।</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Jellyfin में अपनी प्रोफ़ाइल खोलें, Quick Connect चुनें और यह कोड दर्ज करें: %1$s</string>
     <string name="quick_connect_off">इस सर्वर पर Quick Connect बंद है। इसके बजाय अपना उपयोगकर्ता नाम और पासवर्ड दर्ज करें।</string>

@@ -1600,6 +1600,9 @@
     <string name="server_password">Parola</string>
     <string name="server_version">sürüm %1$s</string>
     <string name="server_storage_unavailable">Bu cihaz oturum bilgilerini güvenli şekilde saklayamıyor, bu yüzden Shift oturumunuzu açık tutamıyor.</string>
+    <string name="server_empty">Bu sunucuda henüz oynatılacak bir şey yok.</string>
+    <string name="server_report_plays">Oynatmaları sunucuya bildir</string>
+    <string name="server_report_plays_detail">Bu sunucunun oynatma sayılarını ve son çalınanlar listesini güncel tutar.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Jellyfin\'de profilinizi açın, Quick Connect\'i seçin ve bu kodu girin: %1$s</string>
     <string name="quick_connect_off">Bu sunucuda Quick Connect kapalı. Bunun yerine kullanıcı adınızı ve parolanızı girin.</string>

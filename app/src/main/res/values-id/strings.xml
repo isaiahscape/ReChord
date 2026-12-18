@@ -1615,6 +1615,9 @@
     <string name="server_password">Kata sandi</string>
     <string name="server_version">versi %1$s</string>
     <string name="server_storage_unavailable">Perangkat ini tidak dapat menyimpan login dengan aman, jadi Shift tidak dapat membuat Anda tetap masuk.</string>
+    <string name="server_empty">Belum ada yang bisa diputar di server ini.</string>
+    <string name="server_report_plays">Laporkan pemutaran ke server</string>
+    <string name="server_report_plays_detail">Menjaga jumlah pemutaran dan daftar yang baru diputar di server ini tetap diperbarui.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Di Jellyfin, buka profil Anda, pilih Quick Connect, lalu masukkan kode ini: %1$s</string>
     <string name="quick_connect_off">Quick Connect nonaktif di server ini. Masukkan nama pengguna dan kata sandi sebagai gantinya.</string>

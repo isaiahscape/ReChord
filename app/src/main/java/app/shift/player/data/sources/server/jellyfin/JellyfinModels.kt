@@ -71,6 +71,10 @@ internal data class JfItem(
     @SerialName("ImageTags") val imageTags: Map<String, String> = emptyMap(),
     @SerialName("AlbumPrimaryImageTag") val albumPrimaryImageTag: String? = null,
     @SerialName("MediaSources") val mediaSources: List<JfMediaSource> = emptyList(),
+    /** `Audio` on a music playlist, `Video` on a film one. */
+    @SerialName("MediaType") val mediaType: String? = null,
+    @SerialName("ProductionYear") val productionYear: Int? = null,
+    @SerialName("ChildCount") val childCount: Int? = null,
 )
 
 @Serializable
@@ -88,4 +92,31 @@ internal data class JfMediaStream(
     @SerialName("BitRate") val bitRate: Int? = null,
     @SerialName("SampleRate") val sampleRate: Int? = null,
     @SerialName("BitDepth") val bitDepth: Int? = null,
+)
+
+/** `GET /Audio/{itemId}/Lyrics`: the lines, each with its start in ticks when timed. */
+@Serializable
+internal data class JfLyricDto(
+    @SerialName("Lyrics") val lyrics: List<JfLyricLine> = emptyList(),
+)
+
+@Serializable
+internal data class JfLyricLine(
+    @SerialName("Text") val text: String? = null,
+    @SerialName("Start") val start: Long? = null,
+)
+
+/**
+ * The body of `POST /Sessions/Playing`, `/Sessions/Playing/Progress` and
+ * `/Sessions/Playing/Stopped` (Jellyfin's PlaybackStartInfo,
+ * PlaybackProgressInfo and PlaybackStopInfo share these fields).
+ */
+@Serializable
+internal data class JfPlaybackReport(
+    @SerialName("ItemId") val itemId: String,
+    @SerialName("PositionTicks") val positionTicks: Long,
+    @SerialName("IsPaused") val isPaused: Boolean? = null,
+    @SerialName("CanSeek") val canSeek: Boolean? = null,
+    @SerialName("PlayMethod") val playMethod: String? = null,
+    @SerialName("EventName") val eventName: String? = null,
 )

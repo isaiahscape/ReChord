@@ -1645,6 +1645,9 @@
     <string name="server_password">סיסמה</string>
     <string name="server_version">גרסה %1$s</string>
     <string name="server_storage_unavailable">המכשיר הזה לא יכול לשמור התחברות בצורה בטוחה, ולכן Shift לא יכול להשאיר אותך מחובר.</string>
+    <string name="server_empty">אין עדיין מה להשמיע בשרת הזה.</string>
+    <string name="server_report_plays">דיווח על השמעות לשרת</string>
+    <string name="server_report_plays_detail">שומר על ספירות ההשמעה ועל רשימת ההשמעות האחרונות של השרת הזה מעודכנות.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">ב-Jellyfin, פתח את הפרופיל שלך, בחר Quick Connect והזן את הקוד הזה: %1$s</string>
     <string name="quick_connect_off">Quick Connect כבוי בשרת הזה. הזן במקום זאת שם משתמש וסיסמה.</string>

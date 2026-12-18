@@ -57,6 +57,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import app.shift.player.ui.expressive.ExpressiveSwitch
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -359,5 +361,63 @@ internal fun AlertChoiceRow(
                 )
             }
         }
+    }
+}
+
+/**
+ * A setting inside an alert: label, an optional line under it, and a switch at
+ * the end. The whole row toggles. Rows join into one rounded group like
+ * [AlertChoiceRow]'s: [first] and [last] say which corners are the group's.
+ */
+@Composable
+internal fun AlertSwitchRow(
+    label: String,
+    detail: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    first: Boolean,
+    last: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val top: Dp = if (first) ROW_OUTER else ROW_INNER
+    val bottom: Dp = if (last) ROW_OUTER else ROW_INNER
+    val fill = MaterialTheme.colorScheme.surfaceContainerHighest
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = if (last) 0.dp else 2.dp)
+            .clip(RoundedCornerShape(top, top, bottom, bottom))
+            .drawBehind { drawRect(fill) }
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .heightIn(min = 56.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.5f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        ExpressiveSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }

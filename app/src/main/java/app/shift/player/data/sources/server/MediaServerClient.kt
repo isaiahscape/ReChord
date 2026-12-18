@@ -1,5 +1,9 @@
 package app.shift.player.data.sources.server
 
+import app.shift.player.data.lyrics.LyricLine
+import app.shift.player.data.sources.BrowseNode
+import app.shift.player.data.sources.PageRequest
+
 /**
  * One media server's protocol: what to ask it and how to read the answer.
  *
@@ -29,6 +33,23 @@ interface MediaServerClient {
 
     /** One track by its id, or null when the server no longer has it. */
     suspend fun track(id: String): ServerTrack?
+
+    /**
+     * One page of [node]. [BrowseNode.Root] is never asked for: the caller
+     * builds the front page out of the other nodes. An artist answers with its
+     * songs and, on the first page, its albums as folders.
+     */
+    suspend fun browse(node: BrowseNode, page: PageRequest): ServerBrowsePage
+
+    /** Tells the server what is playing. May throw; the caller swallows it. */
+    suspend fun report(report: PlayReport)
+
+    /**
+     * The lyrics the server keeps for a track: timed when it has times, null
+     * when it has none. Throws [MediaServerException] on failure, with
+     * `notFound` for a server that has no lyrics for it.
+     */
+    suspend fun lyrics(trackId: String): List<LyricLine>?
 
     /** The stored file itself, untouched. */
     fun originalStream(track: ServerTrack): ServerStreamPlan

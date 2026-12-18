@@ -2,7 +2,15 @@ package app.shift.player.data.sources.server
 
 import app.shift.player.data.TrackLog
 import app.shift.player.data.model.Song
+import app.shift.player.data.lyrics.LyricLine
+import app.shift.player.data.sources.BrowseFolder
+import app.shift.player.data.sources.BrowseNode
+import app.shift.player.data.sources.BrowsePage
+import app.shift.player.data.sources.BrowsableSource
 import app.shift.player.data.sources.MusicSource
+import app.shift.player.data.sources.PageRequest
+import app.shift.player.data.sources.PlayReportingSource
+import app.shift.player.data.sources.TrackLyricsSource
 import app.shift.player.data.sources.SourceConfig
 import app.shift.player.data.sources.SourceHealth
 import app.shift.player.data.sources.SourceKind
@@ -14,6 +22,7 @@ import app.shift.player.data.sources.TrackSearchQuery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Collections
 import java.util.Locale
 
@@ -27,7 +36,7 @@ import java.util.Locale
 class MediaServerSource(
     override val config: SourceConfig,
     private val client: MediaServerClient,
-) : MusicSource, SourceRegistry.ConfigBacked {
+) : MusicSource, BrowsableSource, PlayReportingSource, TrackLyricsSource, SourceRegistry.ConfigBacked {
 
     override val configId: String get() = config.id
     override val kind: SourceKind get() = config.kind
@@ -156,6 +165,91 @@ class MediaServerSource(
         }
     }
 
+    override suspend fun browse(node: BrowseNode, page: PageRequest): BrowsePage = withContext(Dispatchers.IO) {
+        if (isDown) throw MediaServerException("Server not reachable")
+        val answer = reach { client.browse(node, page) }
+        BrowsePage(
+            songs = answer.tracks.asSequence()
+                .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+                .map { remember(it); songOf(it) }
+                .toList(),
+            folders = answer.folders.filter { it.title.isNotBlank() }.map { folder ->
+                BrowseFolder(
+                    node = folder.node,
+                    title = folder.title,
+                    subtitle = folder.subtitle?.ifBlank { null },
+                    artwork = folder.imageKey?.let { ServerArtwork.uri(config.id, it) },
+                )
+            },
+            total = answer.total,
+        )
+    }
+
+    override suspend fun reportStart(trackId: String, positionMs: Long) =
+        report(PlayReport(trackId, PlayState.STARTED, positionMs, durationOf(trackId)))
+
+    override suspend fun reportProgress(trackId: String, positionMs: Long, paused: Boolean) =
+        report(PlayReport(trackId, if (paused) PlayState.PAUSED else PlayState.PROGRESS, positionMs, durationOf(trackId)))
+
+    override suspend fun reportStop(trackId: String, positionMs: Long, finished: Boolean) =
+        report(PlayReport(trackId, PlayState.STOPPED, positionMs, durationOf(trackId), finished))
+
+    private fun durationOf(trackId: String): Long? = rows[trackId]?.durationMs
+
+    /**
+     * Best effort, bounded, never thrown: a report that can't get through is
+     * dropped rather than queued, since "now playing" means nothing later.
+     * Skipped while the server is known to be down, so a phone away from home
+     * doesn't wait on a LAN address with every progress report.
+     */
+    private suspend fun report(report: PlayReport) {
+        if (isDown) return
+        try {
+            val sent = withContext(Dispatchers.IO) {
+                withTimeoutOrNull(REPORT_TIMEOUT_MS) { client.report(report) }
+            }
+            // A server that can't take a report in time (a LAN address away
+            // from home waits out the connect timeout) is treated as down, so the
+            // next reports are skipped rather than each waiting out the limit.
+            if (sent == null) downUntilMs = System.currentTimeMillis() + DOWN_BACKOFF_MS
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            TrackLog.w(TAG, "${config.displayName}: play report failed (${e.javaClass.simpleName})")
+        }
+    }
+
+    /**
+     * Lyrics answered for recent tracks, by id; an empty list is a server that
+     * has none for it. Asked by the player, the lock screen and the loop mix
+     * for the same track within seconds, so one request serves all three.
+     * Failures are not kept: the next ask tries again.
+     */
+    private val lyricsAnswers = Collections.synchronizedMap(
+        object : LinkedHashMap<String, List<LyricLine>>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: Map.Entry<String, List<LyricLine>>) = size > MAX_LYRICS
+        },
+    )
+
+    override suspend fun lyrics(trackId: String): List<LyricLine>? {
+        lyricsAnswers[trackId]?.let { return it.ifEmpty { null } }
+        if (isDown) return null
+        return try {
+            val lines = withContext(Dispatchers.IO) {
+                withTimeoutOrNull(LYRICS_TIMEOUT_MS) { client.lyrics(trackId).orEmpty() }
+            } ?: return null
+            lyricsAnswers[trackId] = lines
+            lines.ifEmpty { null }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: MediaServerException) {
+            if (e.notFound) lyricsAnswers[trackId] = emptyList()
+            null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** A stream URL a Cast receiver can open without headers, or null when the track is unknown. */
     suspend fun castUrl(trackId: String): String? = withContext(Dispatchers.IO) {
         val track = rows[trackId] ?: runCatching { client.track(trackId) }.getOrNull() ?: return@withContext null
@@ -197,6 +291,7 @@ class MediaServerSource(
     /** Dropped along with the source; see [SourceRegistry.publish] and [SourceRegistry.trimMemory]. */
     fun release() {
         rows.clear()
+        lyricsAnswers.clear()
     }
 
     private companion object {
@@ -204,5 +299,9 @@ class MediaServerSource(
         const val MAX_ROWS = 512
         const val BEST_KBPS = 320
         const val DOWN_BACKOFF_MS = 30_000L
+        const val REPORT_TIMEOUT_MS = 5_000L
+        // Short: the lyrics services wait on this answer before they are asked.
+        const val LYRICS_TIMEOUT_MS = 3_000L
+        const val MAX_LYRICS = 16
     }
 }

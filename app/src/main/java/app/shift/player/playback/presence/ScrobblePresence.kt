@@ -37,6 +37,9 @@ internal class ScrobblePresence(
     /** The player the session is on, read on the main thread. */
     private val player: () -> ExoPlayer?,
 ) {
+    /** Play reports to the Jellyfin or Plex server a track plays from. */
+    private val serverPlays = ServerPlayReporter(scope, { player()?.currentPosition })
+
     private var listenBrainzSong: Song? = null
 
     private var listenBrainzStartMs: Long = 0L
@@ -91,15 +94,18 @@ internal class ScrobblePresence(
         // it: Discord's countdown runs on its own clock from the timestamps it
         // was given, so one left up goes on advancing through a stopped song.
         if (isPlaying) pushDiscordPresence(exoPlayer) else clearDiscordPresence()
+        serverPlays.onPlayingChanged(song, exoPlayer.currentPosition, isPlaying)
     }
 
     /** Re-sends the presence, for a seek or a track change, while playing. */
     fun pushIfPlaying(exoPlayer: ExoPlayer) {
         if (exoPlayer.isPlaying) pushDiscordPresence(exoPlayer)
+        serverPlays.onSeek(exoPlayer.currentPosition)
     }
 
     /** The last track finished with nothing after it, so no transition will close it out. */
     fun onQueueEnded(exoPlayer: ExoPlayer) {
+        serverPlays.onQueueEnded(exoPlayer.duration.takeIf { it > 0 } ?: exoPlayer.currentPosition)
         val lastSong = listenBrainzSong
         if (lastSong != null && listenBrainzStartMs > 0L) {
             val lastStart = listenBrainzStartMs
@@ -133,6 +139,13 @@ internal class ScrobblePresence(
         ) {
             submitListenBrainzFinished(prevSong, prevStart, effectiveDurationMs)
         }
+        // The server is told where the old track stopped and whether it counts.
+        serverPlays.onTrackChanged(
+            next = song,
+            isPlaying = isPlaying,
+            previousPositionMs = if (ended) effectiveDurationMs ?: prevPlayedMs else prevPlayedMs,
+            previousFinished = ListenBrainzManager.qualifiesAsListen(ended, prevPlayedMs, effectiveDurationMs),
+        )
         listenBrainzSong = song
         listenBrainzStartMs = if (isPlaying) System.currentTimeMillis() else 0L
         listenBrainzDurationMs = durationMs
@@ -146,6 +159,7 @@ internal class ScrobblePresence(
      * the service's is cancelled right after, and they should still arrive.
      */
     fun close() {
+        serverPlays.close()
         // A swipe-away or stop never fires STATE_ENDED, so this is the last
         // chance to close out the track that was playing if it met the listen threshold.
         val lastSong = listenBrainzSong

@@ -1616,6 +1616,9 @@
     <string name="server_password">パスワード</string>
     <string name="server_version">バージョン %1$s</string>
     <string name="server_storage_unavailable">この端末ではサインイン情報を安全に保存できないため、Shift はサインイン状態を維持できません。</string>
+    <string name="server_empty">このサーバーにはまだ再生できるものがありません。</string>
+    <string name="server_report_plays">サーバーに再生を報告</string>
+    <string name="server_report_plays_detail">このサーバーの再生回数と最近の再生リストを最新の状態に保ちます。</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Jellyfin でプロフィールを開き、Quick Connect を選んで、次のコードを入力してください：%1$s</string>
     <string name="quick_connect_off">このサーバーでは Quick Connect がオフになっています。代わりにユーザー名とパスワードを入力してください。</string>

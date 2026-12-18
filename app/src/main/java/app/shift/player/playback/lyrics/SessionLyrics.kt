@@ -5,6 +5,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import app.shift.player.data.lyrics.EmbeddedLyrics
 import app.shift.player.data.lyrics.LyricLine
 import app.shift.player.data.lyrics.LyricsRepository
+import app.shift.player.data.lyrics.OwnLyrics
 import app.shift.player.data.lyrics.lyricsArtist
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.playback.toSong
@@ -63,7 +64,7 @@ internal class SessionLyrics(
         serviceLyricsJob?.cancel()
         serviceLyricsJob = scope.launch(Dispatchers.IO) {
             val localUri = currentSong.localUri
-            val embedded = localUri?.let { EmbeddedLyrics.forUri(context, it) }
+            val embedded = OwnLyrics.forTrack(context, currentSong.videoId, localUri)
             // The file's plain words don't end the lookup: a source may have
             // them synced, which is all a lock-screen line can follow.
             var lines: List<LyricLine>? = embedded?.takeIf(EmbeddedLyrics::isSynced)

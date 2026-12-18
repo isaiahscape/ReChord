@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -182,6 +183,7 @@ import app.shift.player.data.model.PLAYER_ART_MEMORY_CACHE_KEY_EXTRA
 import app.shift.player.data.model.PLAYER_ART_PX
 import app.shift.player.data.model.ROW_ART_PX
 import app.shift.player.data.model.HomeShelf
+import app.shift.player.data.sources.server.ServerPages
 import app.shift.player.data.model.ShelfItem
 import app.shift.player.data.settings.SongSort
 import app.shift.player.data.model.Song
@@ -729,12 +731,19 @@ fun DetailScreen(
     // Resolve the highlighted track only when the queue or current song changes,
     // not whenever the lazy list recomposes while scrolling.
     val currentQueueRow = remember(queue, currentSong) { playingRowMatcher(queue, currentSong) }
-    val displayedSections = remember(searching, localArtistAlbumsShelf) {
-        listOfNotNull(localArtistAlbumsShelf.takeUnless { searching })
+    // A local artist's albums, or a media server page's albums, artists and playlists.
+    val displayedSections = remember(searching, localArtistAlbumsShelf, page.sections) {
+        if (searching) emptyList() else listOfNotNull(localArtistAlbumsShelf) + page.sections
     }
     val sectionKeys = remember(displayedSections) { uniqueKeys(displayedSections) { it.title } }
     val handleSectionItemClick: (ShelfItem) -> Unit = { item ->
-        item.browseId?.let { localArtistAlbumById[it] }?.let { onOpenLocalGroup?.invoke(it) }
+        val local = item.browseId?.let { localArtistAlbumById[it] }
+        when {
+            local != null -> onOpenLocalGroup?.invoke(local)
+            // A server's album, artist or playlist opens as a page by id and
+            // name, the way an artist credit does; its loader fills in the rest.
+            else -> item.browseId?.takeIf(ServerPages::isServerPage)?.let { onArtistClick(it, item.title) }
+        }
     }
     val handleSectionItemLongPress: ((ShelfItem) -> Unit)? = onLocalGroupLongPress?.let { open ->
         { item -> item.browseId?.let { localArtistAlbumById[it] }?.let(open) }
@@ -1196,6 +1205,12 @@ fun DetailScreen(
                 }
             }
 
+            // A media server's albums, artists and playlists, above its songs:
+            // the songs run to thousands, and the carousels would be lost under them.
+            if (ServerPages.isServerPage(page.browseId)) {
+                sectionCarousels(displayedSections, sectionKeys, palette, onActiveShelfChange, handleSectionItemClick, handleSectionItemLongPress)
+            }
+
             when (val state = page.songs) {
                 is UiState.Loading -> if (isLocalHub && folder != null && folderState != null) {
                     localMusicHubItems(
@@ -1460,43 +1475,10 @@ fun DetailScreen(
                 }
             }
 
-            // An artist's albums, as a carousel.
-            items(displayedSections.size, key = { "section:${sectionKeys[it]}" }, contentType = { "shelf" }) { sectionIndex ->
-                val shelf = displayedSections[sectionIndex]
-                val canShowAll = shelf.items.size > ARTIST_ROW_MAX_ITEMS
-                val displayItems = remember(shelf.items) {
-                    if (canShowAll) shelf.items.take(ARTIST_ROW_MAX_ITEMS) else shelf.items
-                }
-                val cardKeys = remember(displayItems) { uniqueKeys(displayItems) { it.browseId ?: it.videoId ?: it.title } }
-                Column(Modifier.padding(top = 22.dp)) {
-                    SectionHeading(
-                        title = shelf.title,
-                        palette = palette,
-                        onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
-                        horizontalPadding = ARTIST_CONTENT_GUTTER,
-                    )
-                    val carouselState = rememberLazyListState()
-                    LazyRow(
-                        state = carouselState,
-                        contentPadding = PaddingValues(
-                            start = ARTIST_CONTENT_GUTTER,
-                            end = ARTIST_CONTENT_GUTTER,
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
-                    ) {
-                        items(displayItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
-                            val item = displayItems[index]
-                            SectionCard(
-                                item = item,
-                                palette = palette,
-                                onClick = { handleSectionItemClick(item) },
-                                onLongPress = handleSectionItemLongPress?.let { { it(item) } },
-                                modifier = Modifier.width(SHELF_CARD_WIDTH),
-                            )
-                        }
-                    }
-                }
+            // An artist's albums, as a carousel under its songs. A media
+            // server's page has its carousels above them instead.
+            if (!ServerPages.isServerPage(page.browseId)) {
+                sectionCarousels(displayedSections, sectionKeys, palette, onActiveShelfChange, handleSectionItemClick, handleSectionItemLongPress)
             }
                         }
                         }
@@ -3524,3 +3506,55 @@ private val GENERIC_ARTIST_NAMES = setOf(
     "v.a",
     "<unknown>",
 )
+
+/**
+ * Carousels of albums, artists or playlists, each a heading with "Show all"
+ * when it holds more than fit, then a row of cards. A local artist's albums
+ * and a media server page's folders both draw through here.
+ */
+private fun LazyListScope.sectionCarousels(
+    sections: List<HomeShelf>,
+    keys: List<String>,
+    palette: ArtworkPalette,
+    onShowAll: (HomeShelf?) -> Unit,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    items(sections.size, key = { "section:${keys[it]}" }, contentType = { "shelf" }) { sectionIndex ->
+        val shelf = sections[sectionIndex]
+        val canShowAll = shelf.items.size > ARTIST_ROW_MAX_ITEMS
+        val displayItems = remember(shelf.items) {
+            if (canShowAll) shelf.items.take(ARTIST_ROW_MAX_ITEMS) else shelf.items
+        }
+        val cardKeys = remember(displayItems) { uniqueKeys(displayItems) { it.browseId ?: it.videoId ?: it.title } }
+        Column(Modifier.padding(top = 22.dp)) {
+            SectionHeading(
+                title = shelf.title,
+                palette = palette,
+                onShowAll = if (canShowAll) { { onShowAll(shelf) } } else null,
+                horizontalPadding = ARTIST_CONTENT_GUTTER,
+            )
+            val carouselState = rememberLazyListState()
+            LazyRow(
+                state = carouselState,
+                contentPadding = PaddingValues(
+                    start = ARTIST_CONTENT_GUTTER,
+                    end = ARTIST_CONTENT_GUTTER,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
+            ) {
+                items(displayItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
+                    val item = displayItems[index]
+                    SectionCard(
+                        item = item,
+                        palette = palette,
+                        onClick = { onItemClick(item) },
+                        onLongPress = onItemLongPress?.let { { it(item) } },
+                        modifier = Modifier.width(SHELF_CARD_WIDTH),
+                    )
+                }
+            }
+        }
+    }
+}

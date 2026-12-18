@@ -1644,6 +1644,9 @@
     <string name="server_password">Mot de passe</string>
     <string name="server_version">version %1$s</string>
     <string name="server_storage_unavailable">Cet appareil ne peut pas stocker une connexion de façon sécurisée, donc Shift ne peut pas vous garder connecté.</string>
+    <string name="server_empty">Rien à lire sur ce serveur pour le moment.</string>
+    <string name="server_report_plays">Signaler les lectures au serveur</string>
+    <string name="server_report_plays_detail">Garde à jour les compteurs de lecture et la liste des écoutes récentes de ce serveur.</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">Dans Jellyfin, ouvrez votre profil, choisissez Quick Connect et saisissez ce code : %1$s</string>
     <string name="quick_connect_off">Quick Connect est désactivé sur ce serveur. Saisissez plutôt votre nom d\'utilisateur et votre mot de passe.</string>

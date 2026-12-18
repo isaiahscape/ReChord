@@ -93,6 +93,8 @@ data class SourceConfig(
             allowDownloads = other.allowDownloads,
             checkValidLossless = other.checkValidLossless,
             qualityOptions = other.qualityOptions,
+            // Read live by the play reporter; switching it is no reason to drop a warm source.
+            reportPlays = other.reportPlays,
         )
 
     /** What the sources screen and the player show. Never blank. */

@@ -1621,6 +1621,9 @@
     <string name="server_password">รหัสผ่าน</string>
     <string name="server_version">เวอร์ชัน %1$s</string>
     <string name="server_storage_unavailable">อุปกรณ์นี้ไม่สามารถจัดเก็บข้อมูลการลงชื่อเข้าใช้อย่างปลอดภัย จึงทำให้ Shift ไม่สามารถคงสถานะลงชื่อเข้าใช้ของคุณไว้ได้</string>
+    <string name="server_empty">ยังไม่มีอะไรให้เล่นในเซิร์ฟเวอร์นี้</string>
+    <string name="server_report_plays">รายงานการเล่นไปยังเซิร์ฟเวอร์</string>
+    <string name="server_report_plays_detail">ทำให้จำนวนการเล่นและรายการที่เล่นล่าสุดของเซิร์ฟเวอร์นี้เป็นปัจจุบันอยู่เสมอ</string>
     <string name="quick_connect_title">Quick Connect</string>
     <string name="quick_connect_message">ใน Jellyfin ให้เปิดโปรไฟล์ของคุณ เลือก Quick Connect แล้วป้อนรหัสนี้: %1$s</string>
     <string name="quick_connect_off">Quick Connect ปิดอยู่บนเซิร์ฟเวอร์นี้ โปรดป้อนชื่อผู้ใช้และรหัสผ่านแทน</string>

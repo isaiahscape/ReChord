@@ -59,6 +59,7 @@ import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.lyrics.EmbeddedLyrics
 import app.shift.player.data.lyrics.LyricLine
 import app.shift.player.data.lyrics.LyricsRepository
+import app.shift.player.data.lyrics.OwnLyrics
 import app.shift.player.data.lyrics.LyricsSource
 import app.shift.player.data.lyrics.lyricsArtist
 import app.shift.player.data.settings.NowPlayingLayout
@@ -1450,7 +1451,7 @@ class PlaybackService : MediaLibraryService() {
         val song = item.toSong()
         return kotlinx.coroutines.withTimeoutOrNull(LOOP_MIX_LYRICS_TIMEOUT_MS) {
             // Only timed lines say when a loop is sung; the file's plain words can't.
-            song.localUri?.let { EmbeddedLyrics.forUri(this@PlaybackService, it) }
+            OwnLyrics.forTrack(this@PlaybackService, song.videoId, song.localUri)
                 ?.takeIf(EmbeddedLyrics::isSynced)
                 ?: LyricsRepository.lyrics(
                     videoId = song.videoId,

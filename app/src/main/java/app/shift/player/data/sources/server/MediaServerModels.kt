@@ -1,5 +1,6 @@
 package app.shift.player.data.sources.server
 
+import app.shift.player.data.sources.BrowseNode
 import app.shift.player.data.sources.StreamFormat
 import kotlinx.serialization.Serializable
 
@@ -74,8 +75,35 @@ data class ServerStreamPlan(
     val headers: Map<String, String>,
 )
 
-/** One page of a server's search answer. */
-data class ServerPage(val tracks: List<ServerTrack>, val total: Int?)
+/** An album, artist or playlist a listing leads to, as the server describes it. */
+data class ServerFolder(
+    val node: BrowseNode,
+    val title: String,
+    val subtitle: String?,
+    /** The key [MediaServerClient.artworkUrl] takes, or null when the server has no picture. */
+    val imageKey: String?,
+)
+
+/** One page of a listing: tracks, folders, and the server's count of all tracks when it gives one. */
+data class ServerBrowsePage(
+    val tracks: List<ServerTrack>,
+    val folders: List<ServerFolder> = emptyList(),
+    val total: Int? = null,
+)
+
+/** What a play report says happened. */
+enum class PlayState { STARTED, PROGRESS, PAUSED, STOPPED }
+
+/** One play report, in the words both servers are translated from. */
+data class PlayReport(
+    val trackId: String,
+    val state: PlayState,
+    val positionMs: Long,
+    /** The track's length when known; Plex wants it with every report. */
+    val durationMs: Long?,
+    /** On [PlayState.STOPPED]: whether the track counts as listened to. */
+    val finished: Boolean = false,
+)
 
 /**
  * A server refused or failed a call.

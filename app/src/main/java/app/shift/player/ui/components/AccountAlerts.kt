@@ -214,6 +214,8 @@ fun ServerEditorAlert(
     /** Offered only when there is something stored to remove. */
     onRemove: (() -> Unit)? = null,
     onDismiss: () -> Unit,
+    /** Settings drawn under the fields, such as a media server's switches. */
+    extra: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     AlertScaffold(onDismiss = { if (!testing) onDismiss() }) {
         AlertHeader(
@@ -242,6 +244,10 @@ fun ServerEditorAlert(
                         onDone = { if (canSubmit && !testing) onSave() },
                     ),
                 )
+            }
+            if (extra != null) {
+                Spacer(Modifier.height(12.dp))
+                extra()
             }
         }
         // Test sits beside Save: an address is worth checking before it is

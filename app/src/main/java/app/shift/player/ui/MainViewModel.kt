@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import app.shift.player.data.lyrics.EmbeddedLyrics
 import app.shift.player.data.lyrics.LyricLine
 import app.shift.player.data.lyrics.LyricsRepository
+import app.shift.player.data.lyrics.OwnLyrics
 import app.shift.player.data.lyrics.LyricsSource
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.ui.navigation.AppNavigator
@@ -50,7 +51,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import app.shift.player.data.sources.BrowseNode
 import app.shift.player.data.sources.SourceRegistry
+import app.shift.player.data.sources.server.ServerPages
 import app.shift.player.playback.AudioCache
 import app.shift.player.ui.screens.CACHE_FOLDER_BROWSE_ID
 import app.shift.player.data.LocalGroup
@@ -239,17 +242,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // untimed (an MP3's USLT nearly always is), and ending the lookup
             // on them would cost every such file the synced lyrics it got
             // before the file's own words were read at all.
+            // A media server's own lyrics for its track count as the file's.
             var embeddedPlain: List<LyricLine>? = null
-            if (localUri != null) {
-                EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
-                    _lyrics.value = embedded
-                    // No source to name: what the file records is the lyrics,
-                    // not which of the eight services they came from months ago.
-                    _lyricsSource.value = null
-                    _lyricsChecked.value = true
-                    if (EmbeddedLyrics.isSynced(embedded)) return@launch
-                    embeddedPlain = embedded
-                }
+            OwnLyrics.forTrack(getApplication(), videoId, localUri)?.let { embedded ->
+                _lyrics.value = embedded
+                // No source to name: what the file records is the lyrics,
+                // not which of the eight services they came from months ago.
+                _lyricsSource.value = null
+                _lyricsChecked.value = true
+                if (EmbeddedLyrics.isSynced(embedded)) return@launch
+                embeddedPlain = embedded
             }
             if (durationMs <= 0L) {
                 // Duration arrives a beat after the track does; wait for it.
@@ -694,6 +696,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         fun browseTypeOf(browseId: String, fallback: BrowseType = BrowseType.OTHER): BrowseType = when {
             // Built for playlists, but an album downloaded whole opens through
             // the same prefix, and its page should read as the album it is.
+            ServerPages.isServerPage(browseId) -> ServerPages.typeOf(browseId)
             browseId.startsWith(Downloads.PLAYLIST_PREFIX) ->
                 Downloads.recordIdOf(browseId)
                     ?.let { Downloads.collections.value[it] }
@@ -777,6 +780,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             songs = UiState.Loading,
             type = browseTypeOf(browseId, type),
         )
+        if (ServerPages.isServerPage(browseId)) {
+            openServerPage(browseId)
+            return
+        }
         viewModelScope.launch {
             var artwork: String? = null
             var name: String? = null
@@ -825,6 +832,78 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /**
+     * Fills a media server's page, already pushed as loading: the first page
+     * of songs with the carousels above it, then the rest of the songs a page
+     * at a time while the page stays open, up to [ServerPages.MAX_SONGS]. A
+     * later page that fails just ends the list where it is.
+     */
+    private fun openServerPage(browseId: String) {
+        serverPageJobs.remove(browseId)?.cancel()
+        serverPageJobs[browseId] = viewModelScope.launch {
+            loadServerPage(browseId)
+        }.also { job -> job.invokeOnCompletion { if (serverPageJobs[browseId] === job) serverPageJobs.remove(browseId) } }
+    }
+
+    /** The loaders of open server pages, by page id, so reopening a page restarts its own rather than running two. Main thread only. */
+    private val serverPageJobs = mutableMapOf<String, Job>()
+
+    private suspend fun loadServerPage(browseId: String) {
+        val result = ServerPages.first(browseId, ::serverSectionTitle)
+        val listing = result?.getOrNull()
+        val state: UiState<List<Song>> = when {
+            result == null -> UiState.Error(text(R.string.no_tracks_here))
+            listing == null -> UiState.Error(
+                result.exceptionOrNull()?.message?.takeIf(String::isNotBlank) ?: text(R.string.server_empty),
+            )
+            listing.songs.isEmpty() && listing.sections.isEmpty() -> UiState.Error(text(R.string.server_empty))
+            else -> UiState.Success(listing.songs)
+        }
+        val node = ServerPages.parse(browseId)?.second
+        _detailStack.value = _detailStack.value.map { page ->
+            if (page.browseId != browseId || page.songs !is UiState.Loading) return@map page
+            page.copy(
+                songs = state,
+                sections = listing?.sections.orEmpty(),
+                title = listing?.title ?: page.title,
+                // An artist keeps "Artist" and the front page its server kind;
+                // an album says who made it and a playlist how long it is.
+                subtitle = when {
+                    listing == null || node == BrowseNode.Root || node is BrowseNode.Artist -> page.subtitle
+                    node is BrowseNode.Playlist -> (listing.total ?: listing.songs.size).let { count ->
+                        getApplication<Application>().resources.getQuantityString(R.plurals.song_count_plural, count, count)
+                    }
+                    else -> listing.subtitle.orEmpty()
+                },
+                thumbnailUrl = page.thumbnailUrl ?: listing?.artwork,
+            )
+        }
+        val total = listing?.total ?: return
+        var loaded = listing.songs.size
+        while (loaded in 1 until minOf(total, ServerPages.MAX_SONGS)) {
+            if (_detailStack.value.none { it.browseId == browseId }) return
+            val more = ServerPages.more(browseId, loaded).getOrNull().orEmpty()
+            if (more.isEmpty()) return
+            val before = loaded
+            loaded += more.size
+            // Only onto a copy of the page that holds exactly what was read so
+            // far: the same page opened twice on the stack is filled by its own
+            // loader, never twice by this one.
+            _detailStack.value = _detailStack.value.map { page ->
+                val shown = (page.songs as? UiState.Success)?.data
+                if (page.browseId == browseId && shown?.size == before) page.copy(songs = UiState.Success(shown + more)) else page
+            }
+        }
+    }
+
+    private fun serverSectionTitle(node: BrowseNode): String = text(
+        when (node) {
+            BrowseNode.Artists -> R.string.artists
+            BrowseNode.Playlists -> R.string.playlists
+            else -> R.string.albums
+        },
+    )
 
     /**
      * Pushes one album, playlist or artist out of a device folder as a page of
@@ -1080,6 +1159,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         onResult: (Result<List<Song>>) -> Unit,
     ) {
         viewModelScope.launch {
+            // A server album, artist, playlist or front page: all its songs.
+            ServerPages.all(browseId)?.let { songs ->
+                onResult(songs.map { it.withArtwork(artworkFallback) })
+                return@launch
+            }
             val result = when (val state = localPageState(browseId)) {
                 is UiState.Success -> Result.success(state.data)
                 is UiState.Error -> Result.failure(IllegalStateException(state.message))

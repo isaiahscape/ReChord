@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Lan
@@ -22,6 +23,9 @@ import app.shift.player.data.OfflinePlaylist
 import app.shift.player.data.model.ShelfItem
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.LocalMusicLayout
+import app.shift.player.data.sources.BrowseNode
+import app.shift.player.data.sources.SourceRegistry
+import app.shift.player.data.sources.server.ServerPages
 import app.shift.player.data.spotify.LocalPlaylist
 import app.shift.player.download.Downloads
 import app.shift.player.download.SavedCollection
@@ -45,6 +49,7 @@ fun libraryLinks(): List<LibraryLink> {
     val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
     val libraryLayout by AppSettings.localMusicLayout.collectAsStateWithLifecycle()
+    val sources by SourceRegistry.configs.collectAsStateWithLifecycle()
     fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
         item = ShelfItem(
             title = title,
@@ -80,7 +85,10 @@ fun libraryLinks(): List<LibraryLink> {
             stringResource(R.string.smb_subtitle),
             app.shift.player.data.smb.SmbConfig.BROWSE_ID,
         ).takeIf { smbHost.isNotBlank() && smbShare.isNotBlank() },
-    )
+    ) + sources
+        // One row per signed-in media server that is switched on.
+        .filter { it.enabled && it.kind.isMediaServer && it.isComplete }
+        .map { config -> link(config.displayName, config.kind.label, ServerPages.rootId(config.id)) }
 }
 
 /** The Downloads folder, as Library's row opens it. */
@@ -158,7 +166,8 @@ fun deviceFolderIcon(browseId: String): ImageVector? = when (browseId) {
     CACHE_FOLDER_BROWSE_ID -> Icons.Rounded.Storage
     app.shift.player.data.webdav.WebDavConfig.BROWSE_ID -> Icons.Rounded.Cloud
     app.shift.player.data.smb.SmbConfig.BROWSE_ID -> Icons.Rounded.Lan
-    else -> null
+    // A media server's front page; its albums and playlists keep their own placeholders.
+    else -> Icons.Rounded.Dns.takeIf { ServerPages.parse(browseId)?.second == BrowseNode.Root }
 }
 
 /** The Cached songs folder's page id — one of the `local:` device folders. */

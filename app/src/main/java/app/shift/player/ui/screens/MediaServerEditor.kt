@@ -20,6 +20,7 @@ import app.shift.player.ui.components.AlertAction
 import app.shift.player.ui.components.AlertButtons
 import app.shift.player.ui.components.AlertHeader
 import app.shift.player.ui.components.AlertScaffold
+import app.shift.player.ui.components.AlertSwitchRow
 import app.shift.player.ui.components.EditorField
 import app.shift.player.ui.components.ServerEditorAlert
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +49,7 @@ internal fun MediaServerEditor(
     var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var userName by remember { mutableStateOf(config.userName.orEmpty()) }
     var password by remember { mutableStateOf("") }
+    var reportPlays by remember { mutableStateOf(config.reportPlays) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     var statusIsGood by remember { mutableStateOf(false) }
@@ -74,7 +76,7 @@ internal fun MediaServerEditor(
 
     fun store(session: ServerSession, serverName: String) {
         val savedId = SourceRegistry.addMediaServer(
-            config.copy(baseUrl = baseUrl.trim(), label = config.label.ifBlank { serverName }),
+            config.copy(baseUrl = baseUrl.trim(), label = config.label.ifBlank { serverName }, reportPlays = reportPlays),
             session,
         )
         password = ""
@@ -192,6 +194,21 @@ internal fun MediaServerEditor(
         removeLabel = stringResource(R.string.remove_source),
         onRemove = if (isNew) null else onDelete,
         onDismiss = onDismiss,
+        extra = {
+            AlertSwitchRow(
+                label = stringResource(R.string.server_report_plays),
+                detail = stringResource(R.string.server_report_plays_detail),
+                checked = reportPlays,
+                onCheckedChange = { on ->
+                    reportPlays = on
+                    // A server already saved takes it at once: no new sign-in for a switch.
+                    if (!isNew) SourceRegistry.config(config.id)?.let { SourceRegistry.update(it.copy(reportPlays = on)) }
+                },
+                first = true,
+                last = true,
+                enabled = !busy,
+            )
+        },
     )
 }
 
