@@ -1,6 +1,6 @@
 # Jellyfin and Plex as music sources (replacing add-ons)
 
-Status: **approved 2026-12-18; in progress.** The user chose to build it on `feat/menu-cards-profile-sheet` itself (not a separate branch, not after merge). Base: branch `feat/menu-cards-profile-sheet` at `73ed443e`; line numbers are from that commit and must be re-checked after that branch merges.
+Status: **released in Shift 1.2.0 on 2026-12-18** (merged to `main` at `9a00147c`; release run 50241374127). Approved 2026-12-18. The user chose to build it on `feat/menu-cards-profile-sheet` itself (not a separate branch, not after merge). Base: branch `feat/menu-cards-profile-sheet` at `73ed443e`; line numbers are from that commit and must be re-checked after that branch merges.
 Planning effort: **High** (cross-module, playback, auth). Coding effort: **High** overall, built as four phases of **Medium** each (see "Phases").
 Gap Audit: passed (5/5 checks), see the end. All five decisions made 2026-12-18 (see "Decisions"); approved 2026-12-18.
 
@@ -310,5 +310,5 @@ Built on `feat/menu-cards-profile-sheet`. This PC has no JDK, Docker or `agy`, s
 - Not verified: `DexRegisterBudgetTest` (manual dispatch; `MainActivity` only lost code), a device or emulator.
 
 ### Next
-All four code phases and the rule/doc text are done. Before merging to `main`: Phase 0 checks against real Jellyfin and Plex servers, and the emulator check.
+All four phases shipped in v1.2.0 (merged to `main` at `9a00147c` on the user's instruction). Still not done: Phase 0 checks against real Jellyfin and Plex servers, and the emulator or device check; Plex transcoding and lyrics wait on those.
 Same branch (`feat/menu-cards-profile-sheet`, user's choice). Another session shares this checkout and owns the menu-cards UI work: stage only your own files, never switch branches, pull before committing. Follow the phase table above; Phase 3 starts with the plex.tv rule change; Phase 4 removes add-ons in this same release.
