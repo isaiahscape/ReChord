@@ -9,6 +9,6 @@ globs: "app/src/main/java/app/shift/player/playback/**/*.kt, app/src/main/java/a
 - **Playback & Audio Paths:** Keep Direct Source Stream lossless-first. Preserve user queue, Play/Shuffle intent, manual order, and paused state. Retire old players before loading replacements.
 - **Playback Units:** New playback behaviour goes in the unit that owns the job (`docs/PLAYBACK-ARCHITECTURE.md`), not in `PlaybackService`; `PlaybackArchitectureTest` enforces it.
 - **Bit-Perfect & Volume Safety:** Report verified audio paths separately (Built-in DAP Hi-Res, Android 14+ USB, Direct USB). A DAC starts at the listener's saved level, or 40% when it has none or setting it fails; Android outputs other than the bit-perfect mixer follow Android media volume. Never surface internal error codes in user-facing DAC copy.
-- **Settings & Add-ons:** Seed new-install-only defaults via `prefs.all.isEmpty()` at the start of `AppSettings.init()` before migrations. Keep listening history on the device, never bundle an add-on address, and preserve `q`-only add-on compatibility.
+- **Settings & Sources:** Seed new-install-only defaults via `prefs.all.isEmpty()` at the start of `AppSettings.init()` before migrations. Keep listening history on the device and never bundle a server address.
 
 > Part of the Shift docs: see the [Documentation Map](../../AGENTS.md#documentation-map).

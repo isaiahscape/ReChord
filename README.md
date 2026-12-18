@@ -35,15 +35,16 @@ Drop the needle, shift the mood.</p>
 
 ## Highlights
 
-Shift plays **your own music**: files on the device, SMB and WebDAV shares, and add-on servers whose address you enter yourself. It has no built-in online catalogue and no music-service login.
+Shift plays **your own music**: files on the device, SMB and WebDAV shares, and your own Jellyfin and Plex servers. It has no built-in online catalogue and no music-service login; Plex sign-in is used only to find your servers.
 
 Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (synced lyrics, AutoMix, Listen Together, open add-ons) and on ReChord, Shift offers:
 
 - **Bit-Perfect & USB DAC Audio** — Direct USB (`libusb`) up to 32-bit/384 kHz, DAP hi-res PCM, gapless rate switching, 12-band EQ, ReplayGain, and live Fidelity Score.
 - **Now Playing Skins** — **Default**, **Vinyl** (16 finishes + tonearm), and **Poster** (word-by-word lyrics + rim visualizer).
-- **Local Hi-Res & Network Shares** — Multi-folder indexing (internal/SD/USB), SMB and WebDAV, `.cue` splitting, `.m3u8`/`.pls` playlists, tag editing, and downloads from add-ons that allow them.
+- **Local Hi-Res & Network Shares** — Multi-folder indexing (internal/SD/USB), SMB and WebDAV, `.cue` splitting, `.m3u8`/`.pls` playlists, tag editing, and downloads from your servers.
+- **Jellyfin & Plex** — Sign in to your own servers, browse albums, artists and playlists, play the original file (FLAC stays FLAC), keep your server's play counts up to date, and show the lyrics Jellyfin keeps.
 - **Lyrics & Replay** — Online synced lyrics, translation, auto-romanization, lyrics share cards & videos, per-song offset & Auto-Sync, and on-device listening stats.
-- **Listen Together** — Listen in sync through a party server you choose; each device plays the song from its own library or add-ons.
+- **Listen Together** — Listen in sync through a party server you choose; each device plays the song from its own library or servers.
 - **Smooth Everywhere** — Adaptive phone, tablet, DAP, and car layouts with fast cold startup and shared shimmer skeletons.
 - **Free & Open** — No ads, no paywalls, and local backups that also restore those made by ReChord and BitChord.
 
