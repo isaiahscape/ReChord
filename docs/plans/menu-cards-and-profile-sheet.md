@@ -119,5 +119,12 @@ Gap Audit: passed (5/5 checks) — callers (TopBar, songMenuBody, HeldContextMen
 - `ProfilePhotoTest` covers the crop/scale maths only; "corrupt input keeps the old file" is enforced in code (decode or write failure returns false before the rename) but has no Robolectric test (not a test dependency here).
 - Backup: the photo is **not** added to backups (`BackupFile` carries prefs, not files) — known limit, like the name.
 
+### Verified on CI (branch `feat/menu-cards-profile-sheet`)
+- Shift Check run 50200990841: compile + `:shared:jvmTest :sharedUi:jvmTest :app:testDevDebugUnitTest` (incl. `PlayerIsolationTest`, `PlaybackArchitectureTest`, `LocaleStringsTest`, new tests) passed; wear compile passed.
+- Shift Check run 50202172079 (manual): `assembleDevDebug` + `DexRegisterBudgetTest` passed.
+- TV run 50200997788: `:tv:testDevDebugUnitTest :tv:assembleDevDebug` passed.
+- Preview APK run 50202177208: signed ARM64 preview built.
+- Reviews: `agy` not installed, so ui-layout-reviewer plus an independent read-only audit stood in for `/neon-review`; valid findings fixed (updater stuck on "Checking" after cancellation, photo state after cancellation, Credits return, headline cut at "1.", ShiftApp register pressure, double sheet insets, shimmer slot structure, button wrap).
+
 ### Open
-- CI compile + unit tests on the feature branch; ui-layout-reviewer and `/neon-review` findings; emulator check; push to `main` only after the user says so.
+- Hands-on check of the preview APK against the recordings (no emulator on this PC); `assembleDevRelease -PshiftArm64Only=true` not run separately; push to `main` only after the user says so (it publishes a release).
