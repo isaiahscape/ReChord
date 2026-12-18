@@ -143,9 +143,9 @@ class PlexClientTest {
             ),
         )!!
         assertEquals("alac", alac.media?.codec)
-        assertTrue(alac.media!!.format.isLossless)
+        assertTrue(alac.media!!.format.isLossless == true)
         assertEquals("m4a", aac.media?.codec)
-        assertFalse(aac.media!!.format.isLossless)
+        assertFalse(aac.media!!.format.isLossless == true)
     }
 
     @Test
