@@ -133,6 +133,9 @@
     <string name="member_since">Üyelik başlangıcı</string>
     <string name="search_library_empty">Kitaplıktaki şarkıları arar.</string>
     <string name="search_library_hint">Şarkılar, Sanatçılar ve Albümler</string>
+    <string name="search_servers_hint">Sunucularınızda ara</string>
+    <string name="search_servers_empty">Eklediğiniz tüm Jellyfin ve Plex sunucularında aynı anda arama yapın. Parçalar doğrudan sunucunuzdan çalınır.</string>
+    <string name="search_servers_no_results">“%1$s” ile eşleşen sunucu yok.</string>
     <string name="search_library_no_results">Kitaplıkta “%1$s” ile eşleşen bir şey yok.</string>
     <string name="listen_together_subtitle">Bir kod paylaş, aynı müziği aynı anda dinleyin</string>
     <string name="now_playing_layout">Şimdi çalıyor düzeni</string>

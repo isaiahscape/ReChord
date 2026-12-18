@@ -4,7 +4,7 @@ import app.shift.player.data.model.Song
 import app.shift.player.data.sources.SourceConfig
 import app.shift.player.data.sources.SourceTrackKeys
 import app.shift.player.data.sources.TrackMatcher
-import app.shift.player.data.sources.addon.AddonClient
+import app.shift.player.data.sources.server.MediaServerHttp
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.security.MessageDigest
 import java.text.Normalizer
@@ -14,13 +14,15 @@ import java.util.Locale
 /**
  * The name a track goes by in a party, in place of this device's own id for it.
  *
- * A device's id never leaves it. An add-on row's id holds a config id that is
- * random per install, and a network share's holds the server's address and the
+ * A device's id never leaves it. A server row's id holds a config id made
+ * from the account, and a network share's holds the server's address and the
  * path of the file. Two kinds of key replace them:
  *
- *  - [ADDON_PREFIX]: a one-way hash of the add-on's address, then the add-on's
- *    own track id. Two devices with the same add-on build the same key, and
- *    neither learns an address from it.
+ *  - [SOURCE_PREFIX]: a one-way hash of the server's own id (its address when
+ *    it has none), then the server's track id. Two devices on the same Jellyfin
+ *    or Plex server build the same key, whichever address or account each uses,
+ *    and neither learns an address from it. Its text is still `rcp1a.`, as add-on
+ *    keys were, so an older version reads it as a key it does not have.
  *  - [METADATA_PREFIX]: a one-way hash of title, artist and length, for device
  *    files, SMB, WebDAV and everything else. Made from what the party is shown
  *    anyway and never from a path, which could be guessed and checked.
@@ -30,7 +32,7 @@ import java.util.Locale
  */
 internal object PartyTrackKeys {
 
-    const val ADDON_PREFIX = "rcp1a."
+    const val SOURCE_PREFIX = "rcp1a."
     const val METADATA_PREFIX = "rcp1m."
 
     private const val UNKNOWN_PREFIX = "rcp1u."
@@ -39,7 +41,7 @@ internal object PartyTrackKeys {
     const val MAX_LENGTH = 128
 
     sealed interface Key {
-        data class Addon(val addonHash: String, val trackId: String) : Key
+        data class Source(val sourceHash: String, val trackId: String) : Key
         data class Metadata(val digest: String) : Key
     }
 
@@ -49,25 +51,26 @@ internal object PartyTrackKeys {
     private val plainId = Regex("[A-Za-z0-9._-]{1,$MAX_LENGTH}")
     private val address = Regex("[a-z][a-z0-9+.-]*(://|%3A%2F%2F)", RegexOption.IGNORE_CASE)
 
-    /** An absolute path, a query, or a credential: what a self-hosted add-on may build its ids from. */
+    /** An absolute path, a query, or a credential: what a server's ids should never carry, but might. */
     private val privateDetail =
         Regex("""^([/\\]|%2F|%5C|[a-z]:[/\\])|\?|(token|key|sig|auth|password)=""", RegexOption.IGNORE_CASE)
 
-    /** The key for [song], given the add-ons [configs] on this device. */
+    /** The key for [song], given the sources [configs] on this device. */
     fun encode(song: Song, configs: List<SourceConfig>): String {
         val (configId, trackId) = SourceTrackKeys.parse(song.videoId) ?: return metadataKey(song)
         val config = configs.firstOrNull { it.id == configId } ?: return metadataKey(song)
-        return addonKey(config.baseUrl, trackId) ?: metadataKey(song)
+        return sourceKey(identityOf(config), trackId) ?: metadataKey(song)
     }
 
     /**
-     * The key for [trackId] on the add-on at [baseUrl], or null when it cannot
+     * The key for [trackId] on the source whose identity is [identity] (see
+     * [identityOf]), or null when it cannot
      * be sent: too long, or an id that is itself an address or holds a path or a token.
      */
-    fun addonKey(baseUrl: String, trackId: String): String? {
-        if (baseUrl.isBlank() || trackId.isBlank()) return null
+    fun sourceKey(identity: String, trackId: String): String? {
+        if (identity.isBlank() || trackId.isBlank()) return null
         if (address.containsMatchIn(trackId) || privateDetail.containsMatchIn(trackId)) return null
-        val key = ADDON_PREFIX + addonHash(baseUrl) + "." + encoder.encodeToString(trackId.toByteArray())
+        val key = SOURCE_PREFIX + sourceHash(identity) + "." + encoder.encodeToString(trackId.toByteArray())
         return key.takeIf { it.length <= MAX_LENGTH }
     }
 
@@ -84,12 +87,12 @@ internal object PartyTrackKeys {
     /** What [key] says, or null for any other id, such as one from an older version. */
     fun decode(key: String): Key? = when {
         key.length > MAX_LENGTH -> null
-        key.startsWith(ADDON_PREFIX) -> {
-            val hash = key.removePrefix(ADDON_PREFIX).substringBefore('.', "")
+        key.startsWith(SOURCE_PREFIX) -> {
+            val hash = key.removePrefix(SOURCE_PREFIX).substringBefore('.', "")
             val trackId = runCatching {
-                String(decoder.decode(key.removePrefix("$ADDON_PREFIX$hash.")), Charsets.UTF_8)
+                String(decoder.decode(key.removePrefix("$SOURCE_PREFIX$hash.")), Charsets.UTF_8)
             }.getOrNull()
-            if (hash.isEmpty() || trackId.isNullOrBlank()) null else Key.Addon(hash, trackId)
+            if (hash.isEmpty() || trackId.isNullOrBlank()) null else Key.Source(hash, trackId)
         }
         key.startsWith(METADATA_PREFIX) ->
             key.removePrefix(METADATA_PREFIX).takeIf { it.isNotEmpty() }?.let(Key::Metadata)
@@ -101,27 +104,37 @@ internal object PartyTrackKeys {
      *
      * [wireId] itself while it is plain text. Anything else comes from another
      * version or another program and could read as a file, a share or an
-     * add-on row here, so it is replaced by a hash that means nothing.
+     * server row here, so it is replaced by a hash that means nothing.
      */
     fun standInId(wireId: String): String =
         if (plainId.matches(wireId)) wireId else UNKNOWN_PREFIX + digest("unknown", wireId)
 
-    /** The add-on in [configs] that [key] names, with the track's id on it. */
-    fun localAddon(key: String, configs: List<SourceConfig>): Pair<SourceConfig, String>? {
-        val addon = decode(key) as? Key.Addon ?: return null
-        val config = configs.firstOrNull { it.baseUrl.isNotBlank() && addonHash(it.baseUrl) == addon.addonHash }
-        return config?.let { it to addon.trackId }
+    /** The source in [configs] that [key] names, with the track's id on it. */
+    fun localServer(key: String, configs: List<SourceConfig>): Pair<SourceConfig, String>? {
+        val wanted = decode(key) as? Key.Source ?: return null
+        val config = configs.firstOrNull { identityOf(it).isNotBlank() && sourceHash(identityOf(it)) == wanted.sourceHash }
+        return config?.let { it to wanted.trackId }
     }
 
-    private fun addonHash(baseUrl: String): String = digest("addon", canonicalAddress(baseUrl))
+    /**
+     * What makes two configs the same source on two phones: a media server's own
+     * id (Jellyfin `Id`, Plex `machineIdentifier`), else its address.
+     */
+    internal fun identityOf(config: SourceConfig): String =
+        config.serverId?.takeIf { it.isNotBlank() }?.let { "server:$it" }
+            ?: config.baseUrl.takeIf { it.isNotBlank() }?.let(::canonicalAddress).orEmpty()
+
+    // "addon" is the hash's salt from when these keys named add-ons. Kept on
+    // purpose: changing it would change every key on the wire.
+    private fun sourceHash(identity: String): String = digest("addon", identity)
 
     /**
      * One spelling per address: scheme and host in lower case, no default port,
-     * no trailing slash or `manifest.json`. The path keeps its case, because it
+     * no trailing slash. The path keeps its case, because it
      * can hold a user's token.
      */
     internal fun canonicalAddress(raw: String): String {
-        val trimmed = AddonClient.normalizeBase(raw)
+        val trimmed = MediaServerHttp.normalizeBase(raw)
         val url = trimmed.toHttpUrlOrNull() ?: return trimmed
         val defaultPort = if (url.scheme == "https") 443 else 80
         val port = if (url.port == defaultPort) "" else ":${url.port}"

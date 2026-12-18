@@ -127,9 +127,9 @@
     <string name="search_hint">아티스트, 음악, 가사 등</string>
     <string name="search_library_empty">라이브러리에서 노래를 검색합니다.</string>
     <string name="search_library_hint">음악, 아티스트, 앨범</string>
-    <string name="search_addons_hint">애드온 검색</string>
-    <string name="search_addons_empty">활성화된 모든 애드온을 한 번에 검색합니다. 트랙은 애드온에서 직접 재생됩니다.</string>
-    <string name="search_addons_no_results">“%1$s” 포함 애드온이 없습니다.</string>
+    <string name="search_servers_hint">서버 검색</string>
+    <string name="search_servers_empty">추가한 모든 Jellyfin 및 Plex 서버를 한 번에 검색합니다. 트랙은 서버에서 직접 재생됩니다.</string>
+    <string name="search_servers_no_results">“%1$s” 포함 서버가 없습니다.</string>
     <string name="search_library_no_results">“%1$s”에 맞는 라이브러리 음악이 없습니다.</string>
     <string name="selected">선택됨</string>
     <string name="share">공유</string>

@@ -62,8 +62,8 @@ import app.shift.player.data.OfflinePlaylists
 import app.shift.player.data.matchesSearch
 import java.util.concurrent.ConcurrentHashMap
 
-/** What the Search tab searches: the Local Music library, or every enabled addon. */
-enum class SearchSource { LIBRARY, ADDONS }
+/** What the Search tab searches: the Local Music library, or every enabled Jellyfin and Plex server. */
+enum class SearchSource { LIBRARY, SERVERS }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -74,28 +74,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _searchScrollReset = MutableStateFlow(0)
     val searchScrollReset: StateFlow<Int> = _searchScrollReset.asStateFlow()
 
-    /** Where the Search tab looks — see [setSearchSource]. The library until there is an addon to ask. */
+    /** Where the Search tab looks — see [setSearchSource]. The library until there is a server to ask. */
     private val _searchSource = MutableStateFlow(
-        if (SourceRegistry.active().isNotEmpty()) SearchSource.ADDONS else SearchSource.LIBRARY,
+        if (SourceRegistry.active().isNotEmpty()) SearchSource.SERVERS else SearchSource.LIBRARY,
     )
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
     /**
-     * The Addons source's answer for the submitted query: every enabled addon
+     * The Servers answer for the submitted query: every enabled server
      * searched at once and their rows interleaved. Null until something has
      * been submitted. These songs carry source track keys, so a tap plays the
-     * addon's own stream.
+     * server's own stream.
      */
-    private val _addonResults = MutableStateFlow<UiState<List<Song>>?>(null)
-    val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.asStateFlow()
-    private var addonSearchJob: Job? = null
+    private val _serverResults = MutableStateFlow<UiState<List<Song>>?>(null)
+    val serverResults: StateFlow<UiState<List<Song>>?> = _serverResults.asStateFlow()
+    private var serverSearchJob: Job? = null
 
     /** The words searched for before, in either source, newest first. */
-    val searchHistory: StateFlow<List<String>> = SearchHistory.addonRecent
+    val searchHistory: StateFlow<List<String>> = SearchHistory.recent
 
-    fun removeSearch(query: String) = SearchHistory.removeAddonQuery(query)
+    fun removeSearch(query: String) = SearchHistory.removeQuery(query)
 
-    fun clearSearchHistory() = SearchHistory.clearAddonQueries()
+    fun clearSearchHistory() = SearchHistory.clearQueries()
 
     /** Every track in the Local Music folder, read when the Library source is picked. */
     private val _librarySongs = MutableStateFlow<UiState<List<Song>>>(UiState.Loading)
@@ -562,10 +562,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun onQueryChange(newValue: String) {
         _query.value = newValue
         // The library answers from the device on every keystroke (see
-        // [libraryResults]); an addon is asked when the query is submitted.
+        // [libraryResults]); a server is asked when the query is submitted.
         if (newValue.isBlank()) {
-            addonSearchJob?.cancel()
-            _addonResults.value = null
+            serverSearchJob?.cancel()
+            _serverResults.value = null
             // The list is about to switch from search results to recent
             // searches (or the empty state) — without this it can keep
             // whatever scroll offset the results list was left at, landing
@@ -580,12 +580,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_searchSource.value == SearchSource.LIBRARY) loadLibrarySongs()
     }
 
-    /** Commits the query: records it, and asks the addons when they are what is searched. */
+    /** Commits the query: records it, and asks the servers when they are what is searched. */
     fun submitSearch() {
         val q = _query.value.trim()
         if (q.isEmpty()) return
-        SearchHistory.recordAddonQuery(q)
-        if (_searchSource.value == SearchSource.ADDONS) runAddonSearch(q)
+        SearchHistory.recordQuery(q)
+        if (_searchSource.value == SearchSource.SERVERS) runServerSearch(q)
     }
 
     /** Runs a term picked out of the recent searches. */
@@ -611,40 +611,40 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Asks every enabled addon for [q] in parallel. A slow or failing addon
+     * Asks every enabled server for [q] in parallel. A slow or failing server
      * only costs its own rows; the list is the rest of them, round-robin so
      * no single catalogue buries the others.
      */
-    private fun runAddonSearch(q: String) {
-        addonSearchJob?.cancel()
+    private fun runServerSearch(q: String) {
+        serverSearchJob?.cancel()
         _searchScrollReset.value += 1
-        // Every enabled source with a catalogue to search: addons and media servers alike.
-        val addons = SourceRegistry.active()
-        if (addons.isEmpty()) {
-            _addonResults.value = UiState.Error(text(R.string.search_addons_none))
+        // Every enabled Jellyfin and Plex server.
+        val servers = SourceRegistry.active()
+        if (servers.isEmpty()) {
+            _serverResults.value = UiState.Error(text(R.string.search_servers_none))
             return
         }
-        _addonResults.value = UiState.Loading
-        addonSearchJob = viewModelScope.launch {
-            val perAddon = coroutineScope {
-                addons.map { addon ->
+        _serverResults.value = UiState.Loading
+        serverSearchJob = viewModelScope.launch {
+            val perServer = coroutineScope {
+                servers.map { server ->
                     async {
-                        withTimeoutOrNull(ADDON_SEARCH_TIMEOUT_MS) {
-                            runCatching { addon.search(q, limit = ADDON_SEARCH_LIMIT) }.getOrDefault(emptyList())
+                        withTimeoutOrNull(SERVER_SEARCH_TIMEOUT_MS) {
+                            runCatching { server.search(q, limit = SERVER_SEARCH_LIMIT) }.getOrDefault(emptyList())
                         } ?: emptyList()
                     }
                 }.map { it.await() }
             }
             val merged = buildList {
-                val longest = perAddon.maxOfOrNull { it.size } ?: 0
-                for (i in 0 until longest) perAddon.forEach { rows -> rows.getOrNull(i)?.let(::add) }
+                val longest = perServer.maxOfOrNull { it.size } ?: 0
+                for (i in 0 until longest) perServer.forEach { rows -> rows.getOrNull(i)?.let(::add) }
             }
-            _addonResults.value = UiState.Success(merged)
+            _serverResults.value = UiState.Success(merged)
         }
     }
 
     /**
-     * Points the Search tab at the library or at the addons.
+     * Points the Search tab at the library or at the servers.
      *
      * The query carries over: whatever is in the field is answered again by
      * the source just picked, so flipping is a way to compare the two rather
@@ -656,7 +656,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _searchScrollReset.value += 1
         when (source) {
             SearchSource.LIBRARY -> loadLibrarySongs()
-            SearchSource.ADDONS -> submitSearch()
+            SearchSource.SERVERS -> submitSearch()
         }
     }
 
@@ -711,8 +711,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         /** Enough to scroll back through a few weeks without reading years of months. */
         private const val HISTORY_LIMIT = 200
 
-        private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
-        private const val ADDON_SEARCH_LIMIT = 20
+        private const val SERVER_SEARCH_TIMEOUT_MS = 12_000L
+        private const val SERVER_SEARCH_LIMIT = 20
     }
 
     /**
@@ -1121,7 +1121,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * The Cached songs folder: the addon tracks the song cache is holding, most recently played first. See [AudioCache.cachedSongs].
+     * The Cached songs folder: the server tracks the song cache is holding, most recently played first. See [AudioCache.cachedSongs].
      */
     private suspend fun cachedSongsState(): UiState<List<Song>> {
         val songs = AudioCache.cachedSongs().map { it.song }

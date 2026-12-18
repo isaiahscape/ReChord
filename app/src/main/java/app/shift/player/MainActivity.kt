@@ -185,7 +185,6 @@ import app.shift.player.ui.screens.ListenTogetherScreen
 import app.shift.player.ui.screens.PartyServerEditor
 import app.shift.player.ui.screens.SignatureApiEditor
 import app.shift.player.ui.screens.SettingsScreen
-import app.shift.player.ui.screens.BulkSourceImportDialog
 import app.shift.player.ui.screens.SourceEditorAlert
 import app.shift.player.ui.screens.SourcesScreen
 import app.shift.player.playback.AudioCache
@@ -260,7 +259,7 @@ import app.shift.player.ui.components.devicePlaylistChoices
 import app.shift.player.ui.screens.SegmentedControl
 import app.shift.player.ui.components.SearchField
 import app.shift.player.sharedui.resources.Res as SharedRes
-import app.shift.player.sharedui.resources.search_addons_hint
+import app.shift.player.sharedui.resources.search_servers_hint
 import app.shift.player.sharedui.resources.search_library_hint
 import app.shift.player.ui.components.TopBarDownloadButton
 import app.shift.player.ui.components.topBarContentPadding
@@ -1449,8 +1448,6 @@ private fun ShiftApp(
     // ---- Downloads ----
     val startDownload = rememberDownloadStarter(
         context = context,
-        explainedDownloadExclusions = explainedDownloadExclusions,
-        onAddonLeftOut = { addonLeftOutOfDownload = it },
     )
     val mediaPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -1532,8 +1529,8 @@ private fun ShiftApp(
     // these tracks, so they are saved from its copy — no data spent, no
     // connection needed — rather than fetched afresh at the Download quality
     // setting. See [Downloads.preferCachedCopy]. The folder's own second line
-    // ("Addon · 4.2 MB") is the cache's, not the file's, and stays behind.
-    // Tracks of an addon that doesn't allow downloads are left where they are.
+    // ("Server · 4.2 MB") is the cache's, not the file's, and stays behind.
+    // Tracks of a server that doesn't allow this account downloads are left where they are.
     val downloadFromCache: (List<Song>) -> Unit = { songs ->
         val cleaned = songs.filter(::canDownload)
             .map { it.copy(downloadFormat = null, localDateAddedSeconds = null) }
@@ -1965,7 +1962,6 @@ private fun ShiftApp(
         BackHandler(enabled = showListenBrainzLogin) { showListenBrainzLogin = false }
         BackHandler(enabled = discordDialog != null) { discordDialog = null }
         BackHandler(enabled = editingSource != null) { editingSource = null }
-        BackHandler(enabled = choosingSourceQuality != null) { choosingSourceQuality = null }
         BackHandler(enabled = editingPartyServer) { editingPartyServer = false }
         BackHandler(enabled = editingSignatureApi) { editingSignatureApi = false }
 
@@ -2350,18 +2346,18 @@ private fun ShiftApp(
                                 isPlaying = player.isPlaying,
                                 listState = pageLists.search,
                                 scrollResetTrigger = viewModel.searchScrollReset.collectAsStateWithLifecycle().value,
-                                searchingAddons = searchSource == SearchSource.ADDONS,
-                                results = (if (searchSource == SearchSource.ADDONS) viewModel.addonResults else viewModel.libraryResults)
+                                searchingServers = searchSource == SearchSource.SERVERS,
+                                results = (if (searchSource == SearchSource.SERVERS) viewModel.serverResults else viewModel.libraryResults)
                                     .collectAsStateWithLifecycle().value,
                                 onSongClick = { songs, index ->
-                                    if (searchSource == SearchSource.ADDONS) {
+                                    if (searchSource == SearchSource.SERVERS) {
                                         // Hits are alternatives to each other, not a running
                                         // order — play the one tapped.
                                         songs.getOrNull(index)?.let { song ->
                                             playAlone(
                                                 song,
                                                 QueueSource(
-                                                    context.getString(R.string.search_source_addons),
+                                                    context.getString(R.string.search_source_servers),
                                                     PlaybackSourceType.SEARCH,
                                                     "addons:search",
                                                 ),
@@ -2397,7 +2393,7 @@ private fun ShiftApp(
                                     SegmentedControl(
                                         options = listOf(
                                             stringResource(R.string.library),
-                                            stringResource(R.string.search_source_addons),
+                                            stringResource(R.string.search_source_servers),
                                         ),
                                         selectedIndex = searchSource.ordinal,
                                         onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
@@ -2577,7 +2573,7 @@ private fun ShiftApp(
                                     if (searchSource == SearchSource.LIBRARY) {
                                         SharedRes.string.search_library_hint
                                     } else {
-                                        SharedRes.string.search_addons_hint
+                                        SharedRes.string.search_servers_hint
                                     },
                                 ),
                             )
@@ -4048,10 +4044,6 @@ private fun ShiftApp(
             )
         }
 
-        if (importingSources) {
-            BulkSourceImportDialog(onDismiss = { importingSources = false })
-        }
-
         editingSource?.let { config ->
             SourceEditorAlert(
                 config = config,
@@ -4062,25 +4054,6 @@ private fun ShiftApp(
                     editingSource = null
                 },
                 scope = scope,
-            )
-        }
-
-        choosingSourceQuality?.let { config ->
-            ChoiceAlert(
-                title = stringResource(R.string.audio_quality),
-                message = null,
-                options = config.qualityOptions,
-                selected = config.activeQuality,
-                label = { it?.label.orEmpty() },
-                onSelect = { option ->
-                    // Off the stored config, not the one this list opened with:
-                    // a probe may have refreshed it since.
-                    SourceRegistry.config(config.id)?.let {
-                        SourceRegistry.update(it.copy(pickedQuality = option?.value))
-                    }
-                    choosingSourceQuality = null
-                },
-                onDismiss = { choosingSourceQuality = null },
             )
         }
 
@@ -4129,22 +4102,6 @@ private fun ShiftApp(
         // Over the page and its frosted bars, under nothing but the alerts.
         DacVolumeHud()
 
-        addonLeftOutOfDownload?.let { (addon, why) ->
-            InfoAlert(
-                title = stringResource(R.string.download_addon_left_out_title, addon),
-                description = when (why) {
-                    SourceRegistry.DownloadExclusion.DOWNLOADS_NOT_ALLOWED ->
-                        stringResource(R.string.download_addon_not_allowed, addon)
-                    SourceRegistry.DownloadExclusion.NEEDS_LOSSLESS_OUTPUT ->
-                        stringResource(R.string.download_addon_needs_lossless_output, addon)
-                },
-                onDismiss = { addonLeftOutOfDownload = null },
-                // A download can be asked for from the player or from either
-                // menu, and each is a window of its own over this one. Drawn
-                // here, the alert opened behind whichever it was.
-                inOwnWindow = playerRaised || songActions != null || browseActions != null,
-            )
-        }
 
     }
     }
@@ -4209,7 +4166,6 @@ private fun ProfileSheetHost(
  * function holds and what it hands the pages in one go have to fit in 240.
  */
 private class AppChromeModals {
-    var addonLeftOutOfDownload by mutableStateOf<Pair<String, SourceRegistry.DownloadExclusion>?>(null)
     var editingPartyServer by mutableStateOf(false)
     var editingSignatureApi by mutableStateOf(false)
     var librarySortMenuOpen by mutableStateOf(false)
@@ -4312,8 +4268,6 @@ private class AppChromeModals {
 
     var showLyricsOffset by mutableStateOf(false)
     var editingSource by mutableStateOf<SourceConfig?>(null)
-    var importingSources by mutableStateOf(false)
-    var choosingSourceQuality by mutableStateOf<SourceConfig?>(null)
     var confirmBitPerfect by mutableStateOf<BitPerfectMode?>(null)
     var confirmFixedVolume by mutableStateOf(false)
     val driveAlerts = DriveBackupAlerts()
@@ -4431,8 +4385,6 @@ private fun SettingsAndIntegrationRoute(
             AppRoute.Sources -> SourcesScreen(
                 contentPadding = contentPadding,
                 onEditSource = { editingSource = it },
-                onImportSources = { importingSources = true },
-                onChooseSourceQuality = { choosingSourceQuality = it },
                 onEditWebDav = { showWebDavEditor = true },
                 onEditSmb = { showSmbEditor = true },
             )
@@ -4503,12 +4455,6 @@ private fun SettingsAndIntegrationRoute(
     }
 }
 
-/**
- * The addon exclusions already explained this session, as `configId:reason` —
- * see [SourceRegistry.addonsLeftOutOfDownloads]. Process-wide rather than
- * remembered by the composition, so turning the phone doesn't say it again.
- */
-private val explainedDownloadExclusions = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
 /** UIKit's sheet curve: leaves at once, settles long — a sheet let go of, not pushed. */
 private val OnboardingDismissEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
@@ -4916,8 +4862,6 @@ private fun openLocalFolderFor(viewModel: MainViewModel, song: Song) {
 @Composable
 private fun rememberDownloadStarter(
     context: android.content.Context,
-    explainedDownloadExclusions: MutableSet<String>,
-    onAddonLeftOut: (Pair<String, SourceRegistry.DownloadExclusion>) -> Unit,
 ): (List<Song>) -> Unit {
     var downloadPending by remember { mutableStateOf<List<Song>>(emptyList()) }
     val notifyPermission = rememberLauncherForActivityResult(
@@ -4936,7 +4880,6 @@ private fun rememberDownloadStarter(
                 .show()
         }
     }
-    val onAddonLeftOutState by androidx.compose.runtime.rememberUpdatedState(onAddonLeftOut)
     return remember(context) {
         { requested ->
             val songs = app.shift.player.download.DownloadPathTemplate.prepareForDownload(
@@ -4968,11 +4911,6 @@ private fun rememberDownloadStarter(
                     storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 } else {
                     Downloads.enqueueBatch(context, songs, null)
-                }
-                if (!songs.all { Downloads.servableFromCache(it.videoId) }) {
-                    SourceRegistry.addonsLeftOutOfDownloads()
-                        .firstOrNull { (config, why) -> explainedDownloadExclusions.add("${config.id}:$why") }
-                        ?.let { (config, why) -> onAddonLeftOutState(config.displayName to why) }
                 }
             }
             when {

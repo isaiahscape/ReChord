@@ -341,7 +341,6 @@
     <string name="sleep_timer">טיימר שינה</string>
     <string name="sleep_timer_custom">מותאם אישית</string>
     <string name="start_sleep_timer">הפעל טיימר</string>
-    <string name="sources_no_lossless">שום מקור מופעל אינו יכול לספק שמע ללא אובדן נתונים. הוסף מודול מותאם אישית כדי להפעיל קבצים זמינים ללא אובדן נתונים ללא המרה.</string>
     <string name="sources_order_footer">אם למקור אין רצועה, Shift מנסה את הבא. תוספים נבדקים מלמעלה למטה.</string>
     <string name="sources_order_header">מקורות, נוסו בסדר זה</string>
     <string name="sources_quality_capped">חיבור זה מוגדר מתחת לאיכות גבוהה, ולכן השידורים מומרים כדי להתאים למגבלה. הורדות אינן מושפעות.</string>
@@ -650,11 +649,8 @@
 
 
 
-    <string name="add_addon">הוסף תוסף</string>
 
-    <string name="add_addon_detail">חבר את Shift לשרת תוספים</string>
 
-    <string name="addon_url_description">הדבק את כתובת ה-URL של התוסף — תיקיית שורש או manifest.json.</string>
 
 
     <string name="automix_mode_balanced">מאוזן</string>
@@ -1029,13 +1025,8 @@
 
 
 
-    <string name="source_needs_lossless_output">דורש פלט ללא אובדן · השתמשו במכשיר שתומך באודיו ללא אובדן</string>
-    <string name="source_needs_lossless_bt_codec">דורש פלט ללא אובדן · ה‑Bluetooth משתמש ב‑%1$s; השתמשו במכשיר שתומך באודיו ללא אובדן</string>
-    <string name="source_needs_lossless_bt_unknown">דורש פלט ללא אובדן · לא ניתן לדעת באיזה קודק Bluetooth נעשה שימוש</string>
     <string name="source_downloads_on">הורדות מותרות</string>
     <string name="source_downloads_off">הזרמה בלבד</string>
-    <string name="lossless_output_permission">בדיקת קודק Bluetooth</string>
-    <string name="lossless_output_permission_detail">אפשרו מכשירים בקרבת מקום כדי שאוזניות LDAC או LHDC יפתחו תוספים ללא אובדן</string>
     <string name="cached_songs">שירים במטמון</string>
     <string name="cached_songs_subtitle">שירים מתוספים במטמון השירים</string>
     <string name="cached_songs_empty">אין עדיין שירים במטמון. שירים שתנגן מתוסף יופיעו כאן.</string>
@@ -1050,8 +1041,6 @@
     <string name="clear_song_cache_title">לנקות את מטמון השירים?</string>
     <string name="clear_song_cache_warning">כל השירים במטמון יימחקו ותיקיית השירים במטמון תתרוקן. הם יוזרמו שוב בפעם הבאה שתנגן אותם.</string>
     <string name="local_playlist_subtitle">%1$d שירים · במכשיר זה</string>
-    <string name="lossless_output_permission_denied">הרשאת מכשירים בקרבת מקום כבויה</string>
-    <string name="lossless_output_permission_denied_detail">הקישו לפתיחת ההגדרות ולאישור מכשירים בקרבת מקום — בלעדיה לא נוכל לזהות את מקודד ה-Bluetooth שלכם</string>
     <string name="recent_album">אלבום אחרון</string>
     <string name="spotify_import_empty_playlist">אין שירים בפלייליסט זה</string>
     <string name="artist_signatures">חתימות של אמנים</string>
@@ -1060,8 +1049,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">לא מוגדר — הקש כדי להגדיר את כתובת ה-API</string>
     <string name="artist_signatures_test_failed">לא ניתן היה להתחבר ל-API בכתובת זו</string>
-    <string name="search_source_addons">תוספים</string>
-    <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
+    <string name="search_source_servers">שרתים</string>
+    <string name="search_servers_none">עדיין לא הוגדר שרת. אפשר להוסיף Jellyfin או Plex בהגדרות ← מקורות.</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
     <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
     <string name="not_enough_this_week">השמיעו עוד כמה שירים השבוע כדי לפתוח את ה-Replay שלכם.</string>
@@ -1125,9 +1114,6 @@
     <string name="saved_on_this_device">נשמר במכשיר הזה</string>
     <string name="direct_source_stream_in_party">כבוי בזמן מסיבת Listen Together</string>
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
-    <string name="download_addon_left_out_title">מוריד בלי %1$s</string>
-    <string name="download_addon_not_allowed">%1$s לא מאפשר הורדות, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
-    <string name="download_addon_needs_lossless_output">%1$s מספק מוזיקה רק כשמחוברות אוזניות חוטיות, USB או ברמת LDAC. ההורדות מדלגות עליו עד שיתחברו אוזניות כאלה, ולכן השירים שלך נשמרים מהמקורות האחרים שלך.</string>
     <string name="app_background">רקע</string>
     <string name="app_background_subtitle">בכל מקום חוץ ממתנגן כעת</string>
     <string name="app_background_colourful">צבעוני</string>
@@ -1636,7 +1622,6 @@
     <string name="song_info_section_source">מקור</string>
     <string name="song_info_title">כותרת</string>
     <string name="song_info_artist">אמן</string>
-    <string name="source_addon_named">%1$s (תוסף)</string>
     <string name="source_server_named">%1$s ב-%2$s</string>
     <string name="add_jellyfin">הוספת שרת Jellyfin</string>
     <string name="add_jellyfin_detail">התחבר לשרת Jellyfin שלך והפעל את המוזיקה שלו</string>

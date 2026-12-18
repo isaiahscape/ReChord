@@ -127,9 +127,9 @@
     <string name="search_hint">Artists, Songs, Lyrics and More</string>
     <string name="search_library_empty">Search the songs in your Library.</string>
     <string name="search_library_hint">Songs, Artists and Albums</string>
-    <string name="search_addons_hint">Search your addons</string>
-    <string name="search_addons_empty">Search every enabled addon at once. Tracks play straight from the addon.</string>
-    <string name="search_addons_no_results">No addon has “%1$s”.</string>
+    <string name="search_servers_hint">Search your servers</string>
+    <string name="search_servers_empty">Search every Jellyfin and Plex server you added at once. Tracks play straight from your server.</string>
+    <string name="search_servers_no_results">No server has “%1$s”.</string>
     <string name="search_library_no_results">Nothing in Library matches “%1$s”.</string>
     <string name="selected">Selected</string>
     <string name="share">Share</string>

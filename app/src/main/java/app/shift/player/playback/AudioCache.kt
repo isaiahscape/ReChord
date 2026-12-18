@@ -247,11 +247,7 @@ object AudioCache {
                 val source = uri.getQueryParameter("s")
                 val track = uri.getQueryParameter("t")
                 if (source != null && track != null) {
-                    // A stereo row picked by hand gets an entry of its own: the
-                    // shared one may hold the Atmos mix the addon used to send
-                    // for it — see [SourceResolver.MIX_PARAM].
-                    val stereo = uri.getQueryParameter(SourceResolver.MIX_PARAM) == SourceResolver.MIX_STEREO
-                    if (stereo) "$source|$track#stereo" else "$source|$track"
+                    "$source|$track"
                 } else {
                     null
                 }
@@ -503,7 +499,7 @@ object AudioCache {
             val lastUsed = entries.maxOf { it.touched }
             val complete = entries.any { it.complete }
             val noted = notedSongs[mediaId]
-            val fromAddon = SourceRegistry.parseTrackKey(mediaId) != null
+            val fromServer = SourceRegistry.parseTrackKey(mediaId) != null
             CachedSong(
                 song = Song(
                     videoId = mediaId,
@@ -516,7 +512,7 @@ object AudioCache {
                     // it costs on disk, and — when only part of it is there —
                     // that it will need a connection to play to the end.
                     downloadFormat = listOfNotNull(
-                        "Addon".takeIf { fromAddon },
+                        "Server".takeIf { fromServer },
                         formatBytes(bytes),
                         appContext.getString(R.string.cached_song_partial).takeUnless { complete },
                     ).joinToString(" · "),

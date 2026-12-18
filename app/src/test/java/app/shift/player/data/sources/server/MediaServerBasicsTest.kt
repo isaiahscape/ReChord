@@ -56,10 +56,10 @@ class MediaServerBasicsTest {
     }
 
     @Test
-    fun `sources stored before media servers existed still read`() {
-        val old = """[{"id":"a","kind":"ADDON","label":"Old","baseUrl":"https://addon.example.com","enabled":true}]"""
+    fun `a server stored before the newer fields existed still reads`() {
+        val old = """[{"id":"a","kind":"JELLYFIN","label":"Old","baseUrl":"https://jf.example.com","enabled":true}]"""
         val read = SourceRegistry.decodeStored(old).single()
-        assertEquals(SourceKind.ADDON, read.kind)
+        assertEquals(SourceKind.JELLYFIN, read.kind)
         assertNull(read.serverId)
         assertTrue(read.reportPlays)
         assertTrue(read.allowRelay)

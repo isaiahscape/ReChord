@@ -133,6 +133,9 @@
     <string name="member_since">Anggota sejak</string>
     <string name="search_library_empty">Cari lagu di Perpustakaan Anda.</string>
     <string name="search_library_hint">Lagu, Artis, dan Album</string>
+    <string name="search_servers_hint">Cari server Anda</string>
+    <string name="search_servers_empty">Cari semua server Jellyfin dan Plex yang Anda tambahkan sekaligus. Lagu diputar langsung dari server Anda.</string>
+    <string name="search_servers_no_results">Tidak ada server yang cocok dengan “%1$s”.</string>
     <string name="search_library_no_results">Tidak ada di Perpustakaan yang cocok dengan “%1$s”.</string>
     <string name="listen_together_subtitle">Bagikan kode dan putar musik yang sama, serempak</string>
     <string name="now_playing_layout">Tata letak pemutar</string>

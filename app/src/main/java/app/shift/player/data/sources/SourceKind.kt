@@ -22,21 +22,6 @@ enum class SourceKind(
     val canServeLossless: Boolean,
 ) {
     /**
-     * An addon server the user pointed at themselves: `/manifest.json`,
-     * `/search`, `/stream`, JSON both ways. There is no code to download and
-     * nothing to sandbox. Any number may be configured, asked in the order the
-     * user put them in.
-     */
-    ADDON(
-        label = "Addon",
-        detail = "An addon server you host or were given a link to. Searched and streamed over " +
-            "plain HTTP — no code is downloaded or run.",
-        labels = listOf("FLAC", "Lossless", "Hi-Res"),
-        needsServer = true,
-        canServeLossless = true,
-    ),
-
-    /**
      * A Jellyfin server the user signed in to. Browsed, searched and streamed
      * with the account's own access token; the stored file is played as it is
      * whenever it fits the quality asked for. See
@@ -64,6 +49,6 @@ enum class SourceKind(
     ),
     ;
 
-    /** Whether this kind is a media server the user signs in to, rather than an addon. */
+    /** Whether this kind is a media server the user signs in to. Every kind is, today; kept as the question callers ask. */
     val isMediaServer: Boolean get() = this == JELLYFIN || this == PLEX
 }

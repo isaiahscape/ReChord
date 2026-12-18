@@ -373,7 +373,6 @@
     <string name="sleep_timer">Minuteur de veille</string>
     <string name="sleep_timer_custom">Personnalisé</string>
     <string name="start_sleep_timer">Démarrer le minuteur</string>
-    <string name="sources_no_lossless">Aucune source activée ne peut fournir de l\'audio sans perte. Ajoutez un module personnalisé pour lire les fichiers sans perte disponibles sans transcodage.</string>
     <string name="sources_order_footer">Si une source n\'a pas un titre ou est inaccessible, Shift essaie la suivante. Les extensions sont essayées de haut en bas.</string>
     <string name="sources_order_header">Sources, testées dans cet ordre</string>
     <string name="sources_quality_capped">Cette connexion est réglée en dessous de la qualité Élevée, les flux sont donc transcodés pour respecter cette limite. Les téléchargements ne sont pas concernés.</string>
@@ -649,11 +648,8 @@
 
 
 
-    <string name="add_addon">Ajouter une extension</string>
 
-    <string name="add_addon_detail">Pointez Shift vers un serveur d\'extension hébergé ou partagé</string>
 
-    <string name="addon_url_description">Collez l\'URL de l\'extension — racine ou manifest.json. Shift lira ce qu\'il peut rechercher et diffuser.</string>
 
 
     <string name="automix_mode_balanced">Équilibré</string>
@@ -1028,13 +1024,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Nécessite une sortie sans perte · utilisez un appareil compatible sans perte</string>
-    <string name="source_needs_lossless_bt_codec">Nécessite une sortie sans perte · le Bluetooth utilise %1$s ; utilisez un appareil compatible sans perte</string>
-    <string name="source_needs_lossless_bt_unknown">Nécessite une sortie sans perte · impossible de savoir quel codec Bluetooth est utilisé</string>
     <string name="source_downloads_on">Téléchargements autorisés</string>
     <string name="source_downloads_off">Streaming uniquement</string>
-    <string name="lossless_output_permission">Vérifier le codec Bluetooth</string>
-    <string name="lossless_output_permission_detail">Autorisez Appareils à proximité pour qu\'un casque LDAC ou LHDC débloque les modules sans perte</string>
     <string name="cached_songs">Titres en cache</string>
     <string name="cached_songs_subtitle">Titres d\'extensions dans le cache audio</string>
     <string name="cached_songs_empty">Aucun titre en cache pour l’instant. Les titres lus depuis une extension apparaîtront ici.</string>
@@ -1049,8 +1040,6 @@
     <string name="clear_song_cache_title">Vider le cache audio ?</string>
     <string name="clear_song_cache_warning">Tous les titres en cache seront supprimés et le dossier des titres en cache sera vidé. Ils seront à nouveau diffusés en streaming à la prochaine lecture.</string>
     <string name="local_playlist_subtitle">%1$d titres · Sur cet appareil</string>
-    <string name="lossless_output_permission_denied">L\'autorisation Appareils à proximité est désactivée</string>
-    <string name="lossless_output_permission_denied_detail">Touchez pour ouvrir les paramètres et autoriser Appareils à proximité — sans elle, votre codec Bluetooth ne peut pas être lu</string>
     <string name="recent_album">Album récent</string>
     <string name="spotify_import_empty_playlist">Aucun titre dans cette playlist</string>
     <string name="artist_signatures">Signatures d\'artistes</string>
@@ -1059,8 +1048,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Non configuré — touchez pour définir l\'URL de l\'API</string>
     <string name="artist_signatures_test_failed">Impossible de joindre l\'API à cette URL</string>
-    <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
+    <string name="search_source_servers">Serveurs</string>
+    <string name="search_servers_none">Aucun serveur n\'est encore configuré. Ajoutez Jellyfin ou Plex dans Paramètres → Sources.</string>
     <string name="show_queue_history">Afficher l\'historique de la file</string>
     <string name="show_queue_history_subtitle">Affiche jusqu\'à 25 titres déjà écoutés au-dessus de « En cours de lecture » dans la file</string>
     <string name="not_enough_this_week">Écoutez encore quelques titres cette semaine pour débloquer votre Replay.</string>
@@ -1124,9 +1113,6 @@
     <string name="saved_on_this_device">Enregistrée sur cet appareil</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une fête Listen Together</string>
     <string name="direct_source_stream">Flux direct depuis la source</string>
-    <string name="download_addon_left_out_title">Téléchargement sans %1$s</string>
-    <string name="download_addon_not_allowed">%1$s n\'autorise pas les téléchargements : vos titres sont donc enregistrés depuis vos autres sources.</string>
-    <string name="download_addon_needs_lossless_output">%1$s ne diffuse de la musique que lorsqu\'un casque filaire, USB ou de classe LDAC est connecté. Les téléchargements l\'ignorent tant qu\'aucun ne l\'est : vos titres sont donc enregistrés depuis vos autres sources.</string>
     <string name="app_background">Arrière-plan</string>
     <string name="app_background_subtitle">Partout sauf dans Lecture en cours</string>
     <string name="app_background_colourful">Coloré</string>
@@ -1635,7 +1621,6 @@
     <string name="song_info_section_source">Source</string>
     <string name="song_info_title">Titre</string>
     <string name="song_info_artist">Artiste</string>
-    <string name="source_addon_named">%1$s (extension)</string>
     <string name="source_server_named">%1$s sur %2$s</string>
     <string name="add_jellyfin">Ajouter un serveur Jellyfin</string>
     <string name="add_jellyfin_detail">Connectez-vous à votre propre serveur Jellyfin et écoutez sa musique</string>

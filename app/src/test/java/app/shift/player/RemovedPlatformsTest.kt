@@ -70,8 +70,6 @@ class RemovedPlatformsTest {
             "$APP/auth/RetiredLogins.kt" to "spotify.com",
             // Skips the source kinds an earlier version stored.
             "$APP/data/sources/SourceRegistry.kt" to "saavn",
-            // A comment quoting what an add-on answered.
-            "$APP/data/sources/addon/AddonModels.kt" to "tidal.com",
             // Plex sign-in and finding the account's servers; music never comes from it.
             "$APP/data/sources/server/plex/PlexAuth.kt" to "plex.tv",
             // Sizes the covers saved with older history and downloads.

@@ -133,6 +133,9 @@
     <string name="member_since">สมาชิกตั้งแต่</string>
     <string name="search_library_empty">ค้นหาเพลงในคลังเพลงของคุณ</string>
     <string name="search_library_hint">เพลง ศิลปิน และอัลบั้ม</string>
+    <string name="search_servers_hint">ค้นหาในเซิร์ฟเวอร์ของคุณ</string>
+    <string name="search_servers_empty">ค้นหาในเซิร์ฟเวอร์ Jellyfin และ Plex ทั้งหมดที่คุณเพิ่มไว้พร้อมกัน เพลงจะเล่นตรงจากเซิร์ฟเวอร์ของคุณ</string>
+    <string name="search_servers_no_results">ไม่มีเซิร์ฟเวอร์ที่ตรงกับ “%1$s”</string>
     <string name="search_library_no_results">ไม่มีอะไรในคลังเพลงตรงกับ “%1$s”</string>
     <string name="listen_together_subtitle">แชร์รหัสแล้วเล่นเพลงเดียวกันพร้อมกัน</string>
     <string name="now_playing_layout">รูปแบบหน้ากำลังเล่น</string>

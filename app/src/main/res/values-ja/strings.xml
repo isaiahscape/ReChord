@@ -360,7 +360,6 @@
     <string name="sleep_timer">スリープタイマー</string>
     <string name="sleep_timer_custom">カスタム</string>
     <string name="start_sleep_timer">タイマーを開始</string>
-    <string name="sources_no_lossless">有効なソースの中にロスレスオーディオを提供できるものがありません。トランスコードなしでロスレスファイルを再生するにはカスタムモジュールを追加してください。</string>
     <string name="sources_order_footer">ソースにトラックがない、またはアクセスできない場合、Shiftは次のソースを試します。アドオンは上から順に試されます。</string>
     <string name="sources_order_header">ソース（この順番で試行）</string>
     <string name="sources_quality_capped">この接続は「高音質」より低く設定されているため、ストリームはその上限に合わせてトランスコードされます。ダウンロードには影響しません。</string>
@@ -701,11 +700,8 @@
         <item quantity="other">%1$d 曲</item>
     </plurals>
 
-    <string name="add_addon">アドオンを追加</string>
 
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Shift に指定します</string>
 
-    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。Shift が検索および再生できる曲を読み取ります。</string>
 
     <string name="automix_mode_balanced">バランス</string>
 
@@ -1007,13 +1003,8 @@
 
 
 
-    <string name="source_needs_lossless_output">ロスレス出力が必要 · ロスレス対応のデバイスを使用してください</string>
-    <string name="source_needs_lossless_bt_codec">ロスレス出力が必要 · Bluetoothは%1$sです。ロスレス対応のデバイスを使用してください</string>
-    <string name="source_needs_lossless_bt_unknown">ロスレス出力が必要 · 使用中のBluetoothコーデックを判別できません</string>
     <string name="source_downloads_on">ダウンロード可</string>
     <string name="source_downloads_off">ストリーミングのみ</string>
-    <string name="lossless_output_permission">Bluetoothコーデックを確認</string>
-    <string name="lossless_output_permission_detail">付近のデバイスを許可すると、LDACまたはLHDCのヘッドホンでロスレス専用アドオンを使えます</string>
     <string name="cached_songs">キャッシュ済みの曲</string>
     <string name="cached_songs_subtitle">曲キャッシュ内のアドオンの曲</string>
     <string name="cached_songs_empty">キャッシュ済みの曲はまだありません。アドオンで再生した曲がここに表示されます。</string>
@@ -1028,8 +1019,6 @@
     <string name="clear_song_cache_title">曲キャッシュを消去しますか？</string>
     <string name="clear_song_cache_warning">キャッシュ済みの曲はすべて削除され、キャッシュ済みの曲フォルダは空になります。次回再生時に再びストリーミングされます。</string>
     <string name="local_playlist_subtitle">%1$d 曲 · この端末内</string>
-    <string name="lossless_output_permission_denied">近くのデバイスの権限がオフです</string>
-    <string name="lossless_output_permission_denied_detail">タップして設定を開き、「近くのデバイス」を許可してください — 許可しないと Bluetooth コーデックを読み取れません</string>
     <string name="recent_album">最近のアルバム</string>
     <string name="spotify_import_empty_playlist">このプレイリストに曲はありません</string>
     <string name="artist_signatures">アーティストの署名</string>
@@ -1038,8 +1027,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">未設定 — APIのURLを設定するにはタップしてください</string>
     <string name="artist_signatures_test_failed">そのURLでAPIに到達できませんでした</string>
-    <string name="search_source_addons">アドオン</string>
-    <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
+    <string name="search_source_servers">サーバー</string>
+    <string name="search_servers_none">サーバーはまだ設定されていません。設定 → ソースで Jellyfin か Plex を追加してください。</string>
     <string name="show_queue_history">キューの履歴を表示</string>
     <string name="show_queue_history_subtitle">キューの「再生中」の上に、再生済みの曲を最大25曲表示します</string>
     <string name="not_enough_this_week">今週もう少し曲を再生するとReplayが解放されます。</string>
@@ -1103,9 +1092,6 @@
     <string name="saved_on_this_device">このデバイスに保存</string>
     <string name="direct_source_stream_in_party">Listen Together パーティー中はオフ</string>
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
-    <string name="download_addon_left_out_title">%1$sを使わずにダウンロード中</string>
-    <string name="download_addon_not_allowed">%1$sはダウンロードを許可していないため、曲は他のソースから保存されます。</string>
-    <string name="download_addon_needs_lossless_output">%1$sは有線、USB、またはLDACクラスのヘッドホンが接続されているときのみ音楽を提供します。接続されるまでダウンロードでは使用されないため、曲は他のソースから保存されます。</string>
     <string name="app_background">背景</string>
     <string name="app_background_subtitle">再生中画面以外のすべての画面</string>
     <string name="app_background_colourful">カラフル</string>
@@ -1607,7 +1593,6 @@
     <string name="song_info_section_source">ソース</string>
     <string name="song_info_title">タイトル</string>
     <string name="song_info_artist">アーティスト</string>
-    <string name="source_addon_named">%1$s（アドオン）</string>
     <string name="source_server_named">%1$s（%2$s）</string>
     <string name="add_jellyfin">Jellyfin サーバーを追加</string>
     <string name="add_jellyfin_detail">自分の Jellyfin サーバーにサインインして、その音楽を再生します</string>

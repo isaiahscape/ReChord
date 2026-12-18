@@ -23,11 +23,8 @@
     <string name="downloads">Downloads</string>
     <string name="downloaded_songs">Downloaded songs</string>
     <string name="local_music">Library</string>
-    <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
-    <string name="download_addon_left_out_title">Downloading without %1$s</string>
-    <string name="download_addon_not_allowed">%1$s doesn\'t allow downloads, so your songs are being saved from your other sources instead.</string>
-    <string name="download_addon_needs_lossless_output">%1$s only serves music while wired, USB or LDAC-class headphones are connected. Downloads skip it until one is, so your songs are being saved from your other sources instead.</string>
+    <string name="search_source_servers">Servers</string>
+    <string name="search_servers_none">No server is set up yet. Add Jellyfin or Plex in Settings → Sources.</string>
     <string name="audio_files_on_device">Audio files on device</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">New playlist</string>
@@ -360,8 +357,6 @@
     <string name="activity_name_message">What follows the verb on the profile. Leave it empty to use %1$s.</string>
     <string name="activity_playing">Playing</string>
     <string name="activity_watching">Watching</string>
-    <string name="add_addon">Add an addon</string>
-    <string name="add_addon_detail">Point Shift at an addon server you host or were given a link to</string>
     <string name="add_to_queue">Add to queue</string>
     <string name="after_this_song">After this song</string>
     <string name="api_token">API token</string>
@@ -533,7 +528,6 @@
     <string name="listenbrainz_token_description">Paste your ListenBrainz user token to enable scrobbling.</string>
     <string name="listening_history">Listening history</string>
     <string name="lyrics_sources_order">Drag to reorder sources. Order breaks ties between equally suitable lyrics.</string>
-    <string name="addon_url_description">Paste the addon’s URL — either its root or its manifest.json. Shift reads what it can search and stream, then asks it for tracks over plain HTTP.</string>
     <string name="name">Name</string>
     <string name="no_playlists_yet">No playlists yet. Use the row above to create one.</string>
     <string name="no_tracks_here">No tracks here</string>
@@ -574,7 +568,6 @@
     <string name="sleep_timer">Sleep timer</string>
     <string name="sleep_timer_custom">Custom</string>
     <string name="start_sleep_timer">Start timer</string>
-    <string name="sources_no_lossless">No enabled source can provide lossless audio. Add an addon to play lossless files without transcoding.</string>
     <string name="sources_order_footer">If a source does not have a track or cannot be reached, Shift tries the next one. Add-ons are tried from top to bottom.</string>
     <string name="sources_order_header">Sources, tried in this order</string>
     <string name="sources_quality_capped">This connection is set below High quality, so streams are transcoded to fit that limit. Downloads are unaffected.</string>
@@ -977,15 +970,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Needs a lossless output · use a lossless supported device</string>
-    <string name="source_needs_lossless_bt_codec">Needs a lossless output · Bluetooth is on %1$s; use a lossless supported device</string>
-    <string name="source_needs_lossless_bt_unknown">Needs a lossless output · can’t tell which Bluetooth codec is in use</string>
     <string name="source_downloads_on">Downloads allowed</string>
     <string name="source_downloads_off">Streaming only</string>
-    <string name="lossless_output_permission">Check Bluetooth codec</string>
-    <string name="lossless_output_permission_denied">Nearby devices permission is off</string>
-    <string name="lossless_output_permission_denied_detail">Tap to open Settings and allow Nearby devices — without it we can’t read your Bluetooth codec</string>
-    <string name="lossless_output_permission_detail">Allow Nearby devices so LDAC, LHDC or Samsung UHQ headphones can unlock lossless-only addons</string>
     <string name="cached_songs">Cached songs</string>
     <string name="cached_songs_subtitle">Add-on songs in the song cache</string>
     <string name="cached_songs_empty">No cached songs yet. Songs you play from an add-on will show up here.</string>
@@ -1480,7 +1466,6 @@
     <string name="song_info_section_source">Source</string>
     <string name="song_info_title">Title</string>
     <string name="song_info_artist">Artist</string>
-    <string name="source_addon_named">%1$s (add-on)</string>
     <string name="source_server_named">%1$s on %2$s</string>
     <string name="add_jellyfin">Add a Jellyfin server</string>
     <string name="add_jellyfin_detail">Sign in to your own Jellyfin server and play its music</string>

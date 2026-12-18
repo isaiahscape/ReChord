@@ -388,7 +388,6 @@
     <string name="sleep_timer">Uyku zamanlayıcısı</string>
     <string name="sleep_timer_custom">Özel</string>
     <string name="start_sleep_timer">Zamanlayıcıyı başlat</string>
-    <string name="sources_no_lossless">Etkin hiçbir kaynak kayıpsız ses sağlayamıyor. Yeniden kodlama yapmadan mevcut kayıpsız dosyaları çalmak için özel bir modül ekleyin.</string>
     <string name="sources_order_footer">Bir kaynakta parça yoksa veya ulaşılamıyorsa Shift bir sonrakini dener. Eklentiler yukarıdan aşağıya denenir.</string>
     <string name="sources_order_header">Kaynaklar, bu sırayla denenir</string>
     <string name="sources_quality_capped">Bu bağlantı Yüksek kalitenin altına ayarlandığından, akışlar bu sınıra uyacak şekilde yeniden kodlanır. İndirmeler etkilenmez.</string>
@@ -656,11 +655,8 @@
 
 
 
-    <string name="add_addon">Eklenti ekle</string>
 
-    <string name="add_addon_detail">Shift\'i barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin</string>
 
-    <string name="addon_url_description">Eklentinin URL\'sini yapıştırın — kök dizin veya manifest.json. Shift arama ve oynatma yeteneklerini okur.</string>
 
 
     <string name="blur_unfocused_lyrics">Odaklanmamış şarkı sözlerini bulanıklaştır</string>
@@ -984,13 +980,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Kayıpsız çıkış gerekir · kayıpsız sesi destekleyen bir cihaz kullanın</string>
-    <string name="source_needs_lossless_bt_codec">Kayıpsız çıkış gerekir · Bluetooth %1$s kullanıyor; kayıpsız sesi destekleyen bir cihaz kullanın</string>
-    <string name="source_needs_lossless_bt_unknown">Kayıpsız çıkış gerekir · hangi Bluetooth kodeğinin kullanıldığı anlaşılamıyor</string>
     <string name="source_downloads_on">İndirmeye izin veriliyor</string>
     <string name="source_downloads_off">Yalnızca akış</string>
-    <string name="lossless_output_permission">Bluetooth kodeğini kontrol et</string>
-    <string name="lossless_output_permission_detail">LDAC veya LHDC kulaklıkların kayıpsız eklentileri açabilmesi için Yakındaki cihazlar iznini verin</string>
     <string name="cached_songs">Önbellekteki şarkılar</string>
     <string name="cached_songs_subtitle">Şarkı önbelleğindeki eklenti şarkıları</string>
     <string name="cached_songs_empty">Henüz önbellekte şarkı yok. Bir eklentiden çaldığın şarkılar burada görünecek.</string>
@@ -1005,8 +996,6 @@
     <string name="clear_song_cache_title">Şarkı önbelleği temizlensin mi?</string>
     <string name="clear_song_cache_warning">Önbellekteki tüm şarkılar silinecek ve önbellekteki şarkılar klasörü boşaltılacak. Bir sonraki çalışta yeniden akışla oynatılacaklar.</string>
     <string name="local_playlist_subtitle">%1$d şarkı · Bu cihazda</string>
-    <string name="lossless_output_permission_denied">Yakındaki cihazlar izni kapalı</string>
-    <string name="lossless_output_permission_denied_detail">Ayarlar’ı açmak ve Yakındaki cihazlara izin vermek için dokunun — olmadan Bluetooth kodunuzu okuyamayız</string>
     <string name="recent_album">Son albüm</string>
     <string name="spotify_import_empty_playlist">Bu çalma listesinde şarkı yok</string>
     <string name="song_info">Şarkı Bilgisi</string>
@@ -1018,8 +1007,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Yapılandırılmadı — API URL\'sini ayarlamak için dokunun</string>
     <string name="artist_signatures_test_failed">Bu URL\'de API\'ye ulaşılamadı</string>
-    <string name="search_source_addons">Eklentiler</string>
-    <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
+    <string name="search_source_servers">Sunucular</string>
+    <string name="search_servers_none">Henüz sunucu ayarlanmadı. Ayarlar → Kaynaklar bölümünden Jellyfin veya Plex ekleyin.</string>
     <string name="show_queue_history">Sıra geçmişini göster</string>
     <string name="show_queue_history_subtitle">Sırada “Şimdi çalıyor” öğesinin üstünde daha önce çalınan en fazla 25 şarkıyı gösterir</string>
     <string name="not_enough_this_week">Replay’inizin kilidini açmak için bu hafta birkaç şarkı daha dinleyin.</string>
@@ -1080,9 +1069,6 @@
     <string name="saved_on_this_device">Bu cihaza kaydedildi</string>
     <string name="direct_source_stream_in_party">Listen Together partisi sırasında kapalı</string>
     <string name="direct_source_stream">Doğrudan kaynak akışı</string>
-    <string name="download_addon_left_out_title">%1$s olmadan indiriliyor</string>
-    <string name="download_addon_not_allowed">%1$s indirmeye izin vermiyor, bu yüzden şarkılarınız diğer kaynaklarınızdan kaydediliyor.</string>
-    <string name="download_addon_needs_lossless_output">%1$s yalnızca kablolu, USB veya LDAC sınıfı kulaklık bağlıyken müzik sunar. Biri bağlanana kadar indirmeler onu atlar, bu yüzden şarkılarınız diğer kaynaklarınızdan kaydediliyor.</string>
     <string name="app_background">Arka plan</string>
     <string name="app_background_subtitle">Şu an çalıyor dışındaki her yer</string>
     <string name="app_background_colourful">Renkli</string>
@@ -1591,7 +1577,6 @@
     <string name="song_info_section_source">Kaynak</string>
     <string name="song_info_title">Başlık</string>
     <string name="song_info_artist">Sanatçı</string>
-    <string name="source_addon_named">%1$s (eklenti)</string>
     <string name="source_server_named">%1$s (%2$s)</string>
     <string name="add_jellyfin">Bir Jellyfin sunucusu ekle</string>
     <string name="add_jellyfin_detail">Kendi Jellyfin sunucunuza giriş yapın ve müziğini çalın</string>

@@ -360,7 +360,6 @@
     <string name="sleep_timer">睡眠定时器</string>
     <string name="sleep_timer_custom">自定义</string>
     <string name="start_sleep_timer">开始计时</string>
-    <string name="sources_no_lossless">已启用的来源均无法提供无损音频。添加自定义模块即可播放可用的无损文件，而无需转码。</string>
     <string name="sources_order_footer">如果某个来源没有该曲目或无法访问，Shift 会尝试下一个来源。插件会由上到下依次尝试。</string>
     <string name="sources_order_header">来源，按此顺序尝试</string>
     <string name="sources_quality_capped">此连接的设置低于高品质，因此串流会被转码以符合该限制，下载不受影响。</string>
@@ -629,11 +628,8 @@
 
 
 
-    <string name="add_addon">添加插件</string>
 
-    <string name="add_addon_detail">将 Shift 指向你自建或获取链接的插件服务器</string>
 
-    <string name="addon_url_description">粘贴插件网址 — 根目录或 manifest.json 均可。Shift 会读取其搜索和流式播放内容，并通过标准 HTTP 请求曲目。</string>
 
 
     <string name="automix_mode_balanced">均衡</string>
@@ -1006,13 +1002,8 @@
 
 
 
-    <string name="source_needs_lossless_output">需要无损输出 · 请使用支持无损的设备</string>
-    <string name="source_needs_lossless_bt_codec">需要无损输出 · 蓝牙当前为 %1$s；请使用支持无损的设备</string>
-    <string name="source_needs_lossless_bt_unknown">需要无损输出 · 无法识别正在使用的蓝牙编解码器</string>
     <string name="source_downloads_on">允许下载</string>
     <string name="source_downloads_off">仅限在线播放</string>
-    <string name="lossless_output_permission">检查蓝牙编解码器</string>
-    <string name="lossless_output_permission_detail">允许“附近的设备”权限，LDAC 或 LHDC 耳机即可解锁仅限无损的插件</string>
     <string name="cached_songs">已缓存的歌曲</string>
     <string name="cached_songs_subtitle">歌曲缓存中的插件歌曲</string>
     <string name="cached_songs_empty">还没有已缓存的歌曲。你从插件播放的歌曲会显示在这里。</string>
@@ -1027,12 +1018,10 @@
     <string name="clear_song_cache_title">清除歌曲缓存？</string>
     <string name="clear_song_cache_warning">所有已缓存的歌曲都将被删除，已缓存歌曲文件夹也会被清空。下次播放时会重新在线播放。</string>
     <string name="local_playlist_subtitle">%1$d 首歌曲 · 本设备上</string>
-    <string name="lossless_output_permission_denied">附近设备权限未开启</string>
-    <string name="lossless_output_permission_denied_detail">点按以打开设置并允许「附近设备」——没有它就无法读取你的蓝牙编解码器</string>
     <string name="recent_album">最近的专辑</string>
     <string name="spotify_import_empty_playlist">此播放列表中没有歌曲</string>
-    <string name="search_source_addons">插件</string>
-    <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
+    <string name="search_source_servers">服务器</string>
+    <string name="search_servers_none">尚未设置任何服务器。请在“设置 → 来源”中添加 Jellyfin 或 Plex。</string>
     <string name="show_queue_history">显示队列历史</string>
     <string name="show_queue_history_subtitle">在队列中“正在播放”上方显示最多 25 首已播放的歌曲</string>
     <string name="not_enough_this_week">本周再多播放几首歌曲即可解锁你的 Replay。</string>
@@ -1102,9 +1091,6 @@
     <string name="saved_on_this_device">已保存在此设备上</string>
     <string name="direct_source_stream_in_party">在 Listen Together 派对中时关闭</string>
     <string name="direct_source_stream">直接从来源串流</string>
-    <string name="download_addon_left_out_title">正在下载（不使用 %1$s）</string>
-    <string name="download_addon_not_allowed">%1$s 不允许下载，因此你的歌曲将从其他来源保存。</string>
-    <string name="download_addon_needs_lossless_output">%1$s 仅在连接有线、USB 或 LDAC 级耳机时提供音乐。在连接此类耳机前，下载会跳过它，因此你的歌曲将从其他来源保存。</string>
     <string name="app_background">背景</string>
     <string name="app_background_subtitle">正在播放以外的所有界面</string>
     <string name="app_background_colourful">彩色</string>
@@ -1606,7 +1592,6 @@
     <string name="song_info_section_source">来源</string>
     <string name="song_info_title">标题</string>
     <string name="song_info_artist">艺人</string>
-    <string name="source_addon_named">%1$s（插件）</string>
     <string name="source_server_named">%1$s（%2$s）</string>
     <string name="add_jellyfin">添加 Jellyfin 服务器</string>
     <string name="add_jellyfin_detail">登录你自己的 Jellyfin 服务器，播放其中的音乐</string>

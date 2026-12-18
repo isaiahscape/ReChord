@@ -43,7 +43,7 @@ internal object PartyTracks {
 
     private const val TAG = "PartyTracks"
     private const val MATCH_CANDIDATES = 15
-    private const val ADDON_TIMEOUT_MS = 12_000L
+    private const val SERVER_TIMEOUT_MS = 12_000L
 
     /** The application context, which is never outlived. */
     @SuppressLint("StaticFieldLeak")
@@ -57,19 +57,19 @@ internal object PartyTracks {
     )
 
     private val lookups = object : PartyTrackResolver.Lookups {
-        override fun sameAddon(track: PartyTrack): Song? {
-            val (config, trackId) =
-                PartyTrackKeys.localAddon(track.videoId, SourceRegistry.configs.value) ?: return null
-            if (SourceRegistry.active().none { it.configId == config.id }) return null
+        override fun sameServer(track: PartyTrack): Song? {
+            // Among the enabled ones only: two accounts on one server may both be set up.
+            val enabled = SourceRegistry.active().mapNotNull { SourceRegistry.config(it.configId) }
+            val (config, trackId) = PartyTrackKeys.localServer(track.videoId, enabled) ?: return null
             return placeholder(track).copy(videoId = SourceRegistry.trackKey(config.id, trackId))
         }
 
-        override suspend fun addons(target: TrackMatcher.Target): List<Song> = coroutineScope {
+        override suspend fun servers(target: TrackMatcher.Target): List<Song> = coroutineScope {
             val request = SourceResolver.requestForNow()
             SourceRegistry.active()
                 .map { source ->
                     async {
-                        withTimeoutOrNull(ADDON_TIMEOUT_MS) { searchAddon(source, target, request) }.orEmpty()
+                        withTimeoutOrNull(SERVER_TIMEOUT_MS) { searchServer(source, target, request) }.orEmpty()
                     }
                 }
                 .awaitAll()
@@ -205,7 +205,7 @@ internal object PartyTracks {
 
     // ------------------------------------------------------------- lookups --
 
-    private suspend fun searchAddon(
+    private suspend fun searchServer(
         source: MusicSource,
         target: TrackMatcher.Target,
         request: StreamRequest,
@@ -216,7 +216,7 @@ internal object PartyTracks {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                Log.w(TAG, "an add-on could not be searched: ${failure.javaClass.simpleName}")
+                Log.w(TAG, "a server could not be searched: ${failure.javaClass.simpleName}")
                 return emptyList()
             }
             val matches = PartyTrackResolver.matching(rows, target)

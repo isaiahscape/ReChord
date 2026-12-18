@@ -67,7 +67,7 @@ fun SearchScreen(
     onSongLongPress: (Song) -> Unit,
     onSongSwipe: (Song) -> Unit,
     /** Whether the page is showing the enabled addons' combined results rather than the library's. */
-    searchingAddons: Boolean,
+    searchingServers: Boolean,
     /** The chosen source's tracks; null until there is something to answer. */
     results: UiState<List<Song>>?,
     /** Words searched for before, newest first; shown while the field is empty. */
@@ -118,7 +118,7 @@ fun SearchScreen(
                 query = query.trim(),
                 results = results,
                 keys = keys,
-                addons = searchingAddons,
+                addons = searchingServers,
                 history = history,
                 onHistoryClick = onHistoryClick,
                 onHistoryRemove = onHistoryRemove,
@@ -157,7 +157,7 @@ private fun LazyListScope.searchResults(
             recentSearches(history, onHistoryClick, onHistoryRemove, onHistoryClear)
         } else item(key = "library:empty") {
             MessageState(
-                stringResource(if (addons) Res.string.search_addons_empty else Res.string.search_library_empty),
+                stringResource(if (addons) Res.string.search_servers_empty else Res.string.search_library_empty),
             )
         }
         UiState.Loading -> songListSkeleton(keyPrefix = "skeleton:search:library")
@@ -166,7 +166,7 @@ private fun LazyListScope.searchResults(
             item(key = "library:no-match") {
                 MessageState(
                     if (addons) {
-                        stringResource(Res.string.search_addons_no_results, query)
+                        stringResource(Res.string.search_servers_no_results, query)
                     } else {
                         stringResource(Res.string.search_library_no_results, query)
                     },

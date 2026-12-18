@@ -511,15 +511,23 @@ class SourcesTest {
     }
 
     @Test
-    fun `addons switched off are left out of playback and downloads`() {
-        val disabled = SourceConfig(kind = SourceKind.ADDON, baseUrl = "https://disabled.example", enabled = false)
-        val first = SourceConfig(kind = SourceKind.ADDON, baseUrl = "https://first.example")
-        val second = SourceConfig(kind = SourceKind.ADDON, baseUrl = "https://second.example")
-
-        assertEquals(
-            listOf(first.id, second.id),
-            SourceRegistry.enabledConfigs(listOf(disabled, first, second)).map { it.id },
-        )
+    fun `servers switched off or signed out of are left out of playback and downloads`() {
+        val disabled = SourceConfig(kind = SourceKind.JELLYFIN, baseUrl = "https://disabled.example", enabled = false)
+        val first = SourceConfig(kind = SourceKind.JELLYFIN, baseUrl = "https://first.example")
+        val second = SourceConfig(kind = SourceKind.PLEX, baseUrl = "https://second.example")
+        val signedOut = SourceConfig(kind = SourceKind.JELLYFIN, baseUrl = "https://signed-out.example")
+        val session = app.shift.player.data.sources.server.ServerSession("t", "u", "anna", "s")
+        listOf(disabled, first, second).forEach {
+            app.shift.player.data.sources.server.MediaServerTokens.putForTest(it.id, session)
+        }
+        try {
+            assertEquals(
+                listOf(first.id, second.id),
+                SourceRegistry.enabledConfigs(listOf(disabled, first, second, signedOut)).map { it.id },
+            )
+        } finally {
+            app.shift.player.data.sources.server.MediaServerTokens.clearForTest()
+        }
     }
 
     @Test
@@ -870,7 +878,7 @@ class SourcesTest {
         override val displayName: String,
         private val answerAfterMs: Long,
         private val format: StreamFormat?,
-        override val kind: SourceKind = SourceKind.ADDON,
+        override val kind: SourceKind = SourceKind.JELLYFIN,
         private val candidates: List<Song>? = null,
     ) : MusicSource {
         override val configId = displayName
@@ -924,7 +932,7 @@ class SourcesTest {
     ) : MusicSource {
         override val displayName = "Soundlink"
         override val configId = displayName
-        override val kind = SourceKind.ADDON
+        override val kind = SourceKind.JELLYFIN
 
         override suspend fun health() = SourceHealth.Ok()
 

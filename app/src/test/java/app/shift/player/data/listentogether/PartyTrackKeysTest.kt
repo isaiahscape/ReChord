@@ -15,43 +15,46 @@ import org.junit.Test
 class PartyTrackKeysTest {
 
     private val address = "https://addon.example.org/user-token-123456"
-    private val mine = SourceConfig(id = "config-a", kind = SourceKind.ADDON, baseUrl = address)
-    private val theirs = SourceConfig(id = "config-b", kind = SourceKind.ADDON, baseUrl = address)
+    // Two accounts on one Jellyfin server, reached at different addresses.
+    private val mine = SourceConfig(id = "config-a", kind = SourceKind.JELLYFIN, baseUrl = address, serverId = "server-1")
+    private val theirs = SourceConfig(id = "config-b", kind = SourceKind.JELLYFIN, baseUrl = "http://192.168.1.5:8096", serverId = "server-1")
+    private val identity = PartyTrackKeys.identityOf(mine)
 
     private fun song(id: String, title: String = "Song", artist: String = "Artist", duration: String? = "3:05") =
         Song(videoId = id, title = title, artist = artist, thumbnailUrl = null, durationText = duration)
 
-    private fun addonSong(config: SourceConfig, trackId: String) = song(SourceRegistry.trackKey(config.id, trackId))
+    private fun serverSong(config: SourceConfig, trackId: String) = song(SourceRegistry.trackKey(config.id, trackId))
 
     @Test
-    fun `two devices with the same add-on build the same key and each finds its own add-on`() {
-        val sent = PartyTrackKeys.encode(addonSong(mine, "track:42/é"), listOf(mine))
+    fun `two devices on the same server build the same key and each finds its own account`() {
+        val sent = PartyTrackKeys.encode(serverSong(mine, "track:42/é"), listOf(mine))
 
-        assertEquals(sent, PartyTrackKeys.encode(addonSong(theirs, "track:42/é"), listOf(theirs)))
-        assertEquals(theirs to "track:42/é", PartyTrackKeys.localAddon(sent, listOf(theirs)))
+        assertEquals(sent, PartyTrackKeys.encode(serverSong(theirs, "track:42/é"), listOf(theirs)))
+        assertEquals(theirs to "track:42/é", PartyTrackKeys.localServer(sent, listOf(theirs)))
     }
 
     @Test
-    fun `an address typed two ways is one add-on`() {
-        val key = PartyTrackKeys.addonKey("https://addon.example.org/Path", "1")
+    fun `a server without an id is known by its address, typed any way`() {
+        fun keyAt(url: String) = PartyTrackKeys.sourceKey(PartyTrackKeys.identityOf(SourceConfig(kind = SourceKind.JELLYFIN, baseUrl = url)), "1")
+        val key = keyAt("https://addon.example.org/Path")
 
-        assertEquals(key, PartyTrackKeys.addonKey("HTTPS://Addon.Example.org:443/Path/manifest.json", "1"))
-        assertEquals(key, PartyTrackKeys.addonKey("https://addon.example.org/Path/", "1"))
-        assertNotEquals(key, PartyTrackKeys.addonKey("https://addon.example.org/path", "1"))
+        assertEquals(key, keyAt("HTTPS://Addon.Example.org:443/Path"))
+        assertEquals(key, keyAt("https://addon.example.org/Path/"))
+        assertNotEquals(key, keyAt("https://addon.example.org/path"))
     }
 
     @Test
-    fun `another add-on does not answer for the key`() {
-        val sent = PartyTrackKeys.encode(addonSong(mine, "42"), listOf(mine))
-        val other = theirs.copy(baseUrl = "https://elsewhere.example.org")
+    fun `another server does not answer for the key`() {
+        val sent = PartyTrackKeys.encode(serverSong(mine, "42"), listOf(mine))
+        val other = theirs.copy(serverId = "server-2")
 
-        assertNull(PartyTrackKeys.localAddon(sent, listOf(other)))
+        assertNull(PartyTrackKeys.localServer(sent, listOf(other)))
     }
 
     @Test
     fun `no key holds an address, a path or a config id`() {
         val songs = listOf(
-            addonSong(mine, "42"),
+            serverSong(mine, "42"),
             song("smb:192.168.1.20/music/Private/Song.flac"),
             song("webdav:https://me:secret@nas.example.org/dav/Song.flac"),
             song("content://media/external/audio/media/77"),
@@ -81,25 +84,25 @@ class PartyTrackKeysTest {
 
     @Test
     fun `keys fit the server's limit, and an id that does not or is an address is never sent`() {
-        val longest = addonSong(mine, "x".repeat(400))
-        val url = addonSong(mine, "https://private.example.org/a.flac?token=1")
-        val encodedUrl = addonSong(mine, "https%3A%2F%2Fprivate.example.org")
+        val longest = serverSong(mine, "x".repeat(400))
+        val url = serverSong(mine, "https://private.example.org/a.flac?token=1")
+        val encodedUrl = serverSong(mine, "https%3A%2F%2Fprivate.example.org")
 
         listOf(longest, url, encodedUrl).forEach {
             val key = PartyTrackKeys.encode(it, listOf(mine))
             assertTrue(key.startsWith(PartyTrackKeys.METADATA_PREFIX))
             assertTrue(key.toByteArray().size <= PartyTrackKeys.MAX_LENGTH)
         }
-        assertTrue(PartyTrackKeys.addonKey(address, "a".repeat(66))!!.length <= PartyTrackKeys.MAX_LENGTH)
+        assertTrue(PartyTrackKeys.sourceKey(identity, "a".repeat(66))!!.length <= PartyTrackKeys.MAX_LENGTH)
     }
 
     @Test
     fun `an add-on id that holds a path or a token is never sent`() {
         listOf("/home/bob/Music/x.flac", "%2Fhome%2Fbob", "C:\\Music\\x.flac", "42?format=flac", "42&token=abc").forEach {
-            assertNull(it, PartyTrackKeys.addonKey(address, it))
+            assertNull(it, PartyTrackKeys.sourceKey(identity, it))
         }
         listOf("42", "album/7/track/3", "monkey-12").forEach {
-            assertNotNull(it, PartyTrackKeys.addonKey(address, it))
+            assertNotNull(it, PartyTrackKeys.sourceKey(identity, it))
         }
     }
 

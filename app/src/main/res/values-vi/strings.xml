@@ -249,8 +249,6 @@
     <string name="activity_name_message">Nội dung theo sau động từ trên hồ sơ. Để trống để sử dụng %1$s.</string>
     <string name="activity_playing">Đang phát</string>
     <string name="activity_watching">Đang xem</string>
-    <string name="add_addon">Thêm tiện ích mở rộng</string>
-    <string name="add_addon_detail">Trỏ Shift tới máy chủ tiện ích bạn tự lưu trữ hoặc được chia sẻ liên kết</string>
     <string name="add_to_queue">Thêm vào hàng đợi</string>
     <string name="after_this_song">Sau bài hát này</string>
     <string name="api_token">Mã token API</string>
@@ -349,7 +347,6 @@
     <string name="listenbrainz_token_description">Dán token người dùng ListenBrainz của bạn để bật tính năng scrobbling.</string>
     <string name="listening_history">Lịch sử nghe</string>
     <string name="lyrics_sources_order">Kéo để sắp xếp lại các nguồn. Thứ tự quyết định khi các bản lời phù hợp như nhau.</string>
-    <string name="addon_url_description">Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. Shift sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn.</string>
     <string name="name">Tên</string>
     <string name="no_playlists_yet">Chưa có danh sách phát nào. Dùng hàng bên trên để tạo danh sách phát.</string>
     <string name="no_tracks_here">Không có bản nhạc nào ở đây</string>
@@ -390,7 +387,6 @@
     <string name="sleep_timer">Hẹn giờ tắt</string>
     <string name="sleep_timer_custom">Tùy chỉnh</string>
     <string name="start_sleep_timer">Bắt đầu hẹn giờ</string>
-    <string name="sources_no_lossless">Không có nguồn nào được bật có thể cung cấp âm thanh Lossless. Hãy thêm tiện ích mở rộng để phát các tệp Lossless mà không cần chuyển mã.</string>
     <string name="sources_order_footer">Nếu một nguồn không có bản nhạc hoặc không thể kết nối, Shift sẽ thử nguồn tiếp theo. Các tiện ích mở rộng được thử từ trên xuống dưới.</string>
     <string name="sources_order_header">Các nguồn nhạc, được thử theo thứ tự này</string>
     <string name="sources_quality_capped">Kết nối này được đặt dưới chất lượng Cao, vì vậy luồng phát sẽ được chuyển mã để phù hợp giới hạn đó. Việc tải xuống không bị ảnh hưởng.</string>
@@ -946,13 +942,8 @@
     <string name="listen_together_status_all_offline">Cả máy chủ tùy chỉnh và máy chủ mặc định đều ngoại tuyến</string>
     <string name="listen_together_top_bar_fallback">Dự phòng · %1$s</string>
 
-    <string name="source_needs_lossless_output">Cần đầu ra lossless · hãy dùng thiết bị hỗ trợ lossless</string>
-    <string name="source_needs_lossless_bt_codec">Cần đầu ra lossless · Bluetooth đang dùng %1$s; hãy dùng thiết bị hỗ trợ lossless</string>
-    <string name="source_needs_lossless_bt_unknown">Cần đầu ra lossless · không xác định được codec Bluetooth đang dùng</string>
     <string name="source_downloads_on">Cho phép tải xuống</string>
     <string name="source_downloads_off">Chỉ phát trực tuyến</string>
-    <string name="lossless_output_permission">Kiểm tra codec Bluetooth</string>
-    <string name="lossless_output_permission_detail">Cho phép Thiết bị lân cận để tai nghe LDAC hoặc LHDC mở khóa addon lossless</string>
     <string name="cached_songs">Bài hát đã lưu bộ nhớ đệm</string>
     <string name="cached_songs_subtitle">Bài hát từ tiện ích mở rộng trong bộ nhớ đệm</string>
     <string name="cached_songs_empty">Chưa có bài hát nào trong bộ nhớ đệm. Bài hát bạn phát từ tiện ích mở rộng sẽ hiện ở đây.</string>
@@ -967,8 +958,6 @@
     <string name="clear_song_cache_title">Xóa bộ nhớ đệm bài hát?</string>
     <string name="clear_song_cache_warning">Tất cả bài hát trong bộ nhớ đệm sẽ bị xóa và thư mục bài hát trong bộ nhớ đệm sẽ trống. Chúng sẽ được phát trực tuyến lại vào lần phát tiếp theo.</string>
     <string name="local_playlist_subtitle">%1$d bài hát · Trên thiết bị này</string>
-    <string name="lossless_output_permission_denied">Quyền thiết bị gần đang tắt</string>
-    <string name="lossless_output_permission_denied_detail">Nhấn để mở Cài đặt và cho phép Thiết bị gần — thiếu quyền này chúng tôi không đọc được bộ giải mã Bluetooth của bạn</string>
     <string name="recent_album">Album gần đây</string>
     <string name="spotify_import_empty_playlist">Không có bài hát trong danh sách phát này</string>
     <string name="artist_signatures">Chữ ký nghệ sĩ</string>
@@ -977,8 +966,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Chưa được định cấu hình — nhấn để đặt URL API</string>
     <string name="artist_signatures_test_failed">Không thể kết nối tới API tại URL này</string>
-    <string name="search_source_addons">Addon</string>
-    <string name="search_addons_none">Chưa bật addon nào. Hãy thêm một addon trong Cài đặt → Nguồn.</string>
+    <string name="search_source_servers">Máy chủ</string>
+    <string name="search_servers_none">Chưa thiết lập máy chủ nào. Hãy thêm Jellyfin hoặc Plex trong Cài đặt → Nguồn nhạc.</string>
     <string name="show_queue_history">Hiện lịch sử hàng đợi</string>
     <string name="show_queue_history_subtitle">Hiện tối đa 25 bài đã phát phía trên “Đang phát” trong hàng đợi</string>
     <string name="not_enough_this_week">Hãy nghe thêm vài bài trong tuần này để mở khóa Replay của bạn.</string>
@@ -1042,9 +1031,6 @@
     <string name="saved_on_this_device">Đã lưu trên thiết bị này</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong bữa tiệc Listen Together</string>
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
-    <string name="download_addon_left_out_title">Đang tải xuống không dùng %1$s</string>
-    <string name="download_addon_not_allowed">%1$s không cho phép tải xuống, nên bài hát của bạn được lưu từ các nguồn khác.</string>
-    <string name="download_addon_needs_lossless_output">%1$s chỉ phát nhạc khi có tai nghe có dây, USB hoặc chuẩn LDAC được kết nối. Lượt tải xuống sẽ bỏ qua nó cho đến khi có tai nghe như vậy, nên bài hát của bạn được lưu từ các nguồn khác.</string>
     <string name="app_background">Nền</string>
     <string name="app_background_subtitle">Mọi nơi trừ màn hình Đang phát</string>
     <string name="app_background_colourful">Nhiều màu</string>
@@ -1546,7 +1532,6 @@
     <string name="song_info_section_source">Nguồn</string>
     <string name="song_info_title">Tiêu đề</string>
     <string name="song_info_artist">Nghệ sĩ</string>
-    <string name="source_addon_named">%1$s (tiện ích mở rộng)</string>
     <string name="source_server_named">%1$s trên %2$s</string>
     <string name="add_jellyfin">Thêm máy chủ Jellyfin</string>
     <string name="add_jellyfin_detail">Đăng nhập vào máy chủ Jellyfin của riêng bạn và phát nhạc của máy chủ đó</string>

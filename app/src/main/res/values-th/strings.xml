@@ -375,7 +375,6 @@
     <string name="sleep_timer">ตัวจับเวลาปิดเพลง</string>
     <string name="sleep_timer_custom">กำหนดเอง</string>
     <string name="start_sleep_timer">เริ่มตั้งเวลา</string>
-    <string name="sources_no_lossless">ไม่มีแหล่งข้อมูลที่เปิดใช้งานสามารถให้เสียงแบบไม่สูญเสียคุณภาพได้ เพิ่มแอดออนเพื่อเล่นไฟล์ไม่สูญเสียคุณภาพโดยไม่ต้องแปลงไฟล์</string>
     <string name="sources_order_footer">หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ Shift จะลองแหล่งถัดไป ระบบจะลองแอดออนจากบนลงล่าง</string>
     <string name="sources_order_header">แหล่งข้อมูล เรียงตามลำดับที่ลอง</string>
     <string name="sources_quality_capped">การเชื่อมต่อนี้ตั้งไว้ต่ำกว่าคุณภาพสูง สตรีมจึงถูกแปลงให้พอดีกับขีดจำกัดนั้น การดาวน์โหลดไม่ได้รับผลกระทบ</string>
@@ -785,9 +784,7 @@
 
     <string name="player_theme_legacy_subtitle">Brings back the drifting colour blobs behind the player from v1.5</string>
 
-    <string name="add_addon">Add an addon</string>
 
-    <string name="add_addon_detail">Point Shift at an addon server you host or were given a link to</string>
 
     <string name="translation_language">Translation language</string>
 
@@ -875,7 +872,6 @@
     </plurals>
     <string name="party_queue_full">คิวเต็มแล้ว (ปาร์ตี้มีได้สูงสุด %d เพลง)</string>
 
-    <string name="addon_url_description">Paste the addon’s URL — either its root or its manifest.json. Shift reads what it can search and stream, then asks it for tracks over plain HTTP.</string>
 
     <string name="sort_date_added_oldest">Date added (oldest first)</string>
 
@@ -1012,13 +1008,8 @@
 
 
 
-    <string name="source_needs_lossless_output">ต้องใช้เอาต์พุตแบบ lossless · ใช้อุปกรณ์ที่รองรับ lossless</string>
-    <string name="source_needs_lossless_bt_codec">ต้องใช้เอาต์พุตแบบ lossless · Bluetooth ใช้ %1$s อยู่ ใช้อุปกรณ์ที่รองรับ lossless</string>
-    <string name="source_needs_lossless_bt_unknown">ต้องใช้เอาต์พุตแบบ lossless · ไม่ทราบว่ากำลังใช้ตัวแปลงสัญญาณ Bluetooth ใด</string>
     <string name="source_downloads_on">อนุญาตให้ดาวน์โหลด</string>
     <string name="source_downloads_off">สตรีมมิงเท่านั้น</string>
-    <string name="lossless_output_permission">ตรวจสอบตัวแปลงสัญญาณ Bluetooth</string>
-    <string name="lossless_output_permission_detail">อนุญาตอุปกรณ์ใกล้เคียงเพื่อให้หูฟัง LDAC หรือ LHDC ปลดล็อกส่วนเสริมแบบ lossless</string>
     <string name="cached_songs">เพลงในแคช</string>
     <string name="cached_songs_subtitle">เพลงจากแอดออนในแคชเพลง</string>
     <string name="cached_songs_empty">ยังไม่มีเพลงในแคช เพลงที่คุณเล่นจากแอดออนจะแสดงที่นี่</string>
@@ -1033,8 +1024,6 @@
     <string name="clear_song_cache_title">ล้างแคชเพลงใช่ไหม</string>
     <string name="clear_song_cache_warning">เพลงในแคชทั้งหมดจะถูกลบและโฟลเดอร์เพลงในแคชจะว่างเปล่า เพลงจะสตรีมใหม่ในครั้งถัดไปที่เล่น</string>
     <string name="local_playlist_subtitle">%1$d เพลง · ในเครื่องนี้</string>
-    <string name="lossless_output_permission_denied">สิทธิ์อุปกรณ์ใกล้เคียงปิดอยู่</string>
-    <string name="lossless_output_permission_denied_detail">แตะเพื่อเปิดการตั้งค่าและอนุญาตอุปกรณ์ใกล้เคียง — หากไม่มีจะอ่านโคเดกบลูทูธของคุณไม่ได้</string>
     <string name="recent_album">อัลบั้มล่าสุด</string>
     <string name="spotify_import_empty_playlist">ไม่มีเพลงในเพลย์ลิสต์นี้</string>
     <string name="artist_signatures">ลายเซ็นศิลปิน</string>
@@ -1043,8 +1032,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">ยังไม่ได้กำหนดค่า — แตะเพื่อตั้งค่า URL API</string>
     <string name="artist_signatures_test_failed">ไม่สามารถเข้าถึง API ที่ URL นี้ได้</string>
-    <string name="search_source_addons">แอดออน</string>
-    <string name="search_addons_none">ยังไม่ได้เปิดใช้แอดออน เพิ่มได้ที่ การตั้งค่า → แหล่งที่มา</string>
+    <string name="search_source_servers">เซิร์ฟเวอร์</string>
+    <string name="search_servers_none">ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ เพิ่ม Jellyfin หรือ Plex ได้ที่ การตั้งค่า → แหล่งข้อมูล</string>
     <string name="show_queue_history">แสดงประวัติคิว</string>
     <string name="show_queue_history_subtitle">แสดงเพลงที่เล่นไปแล้วสูงสุด 25 เพลงเหนือ “กำลังเล่น” ในคิว</string>
     <string name="not_enough_this_week">ฟังเพลงอีกสักหน่อยในสัปดาห์นี้เพื่อปลดล็อก Replay ของคุณ</string>
@@ -1108,9 +1097,6 @@
     <string name="saved_on_this_device">บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ Listen Together</string>
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
-    <string name="download_addon_left_out_title">กำลังดาวน์โหลดโดยไม่ใช้ %1$s</string>
-    <string name="download_addon_not_allowed">%1$s ไม่อนุญาตให้ดาวน์โหลด เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
-    <string name="download_addon_needs_lossless_output">%1$s ให้บริการเพลงเฉพาะเมื่อเชื่อมต่อหูฟังแบบมีสาย USB หรือระดับ LDAC เท่านั้น การดาวน์โหลดจะข้ามไปจนกว่าจะเชื่อมต่อ เพลงของคุณจึงถูกบันทึกจากแหล่งอื่นแทน</string>
     <string name="app_background">พื้นหลัง</string>
     <string name="app_background_subtitle">ทุกหน้ายกเว้นกำลังเล่น</string>
     <string name="app_background_colourful">มีสีสัน</string>
@@ -1612,7 +1598,6 @@
     <string name="song_info_section_source">แหล่งที่มา</string>
     <string name="song_info_title">ชื่อเพลง</string>
     <string name="song_info_artist">ศิลปิน</string>
-    <string name="source_addon_named">%1$s (ส่วนเสริม)</string>
     <string name="source_server_named">%1$s บน %2$s</string>
     <string name="add_jellyfin">เพิ่มเซิร์ฟเวอร์ Jellyfin</string>
     <string name="add_jellyfin_detail">ลงชื่อเข้าใช้เซิร์ฟเวอร์ Jellyfin ของคุณเองและเล่นเพลงจากเซิร์ฟเวอร์นั้น</string>

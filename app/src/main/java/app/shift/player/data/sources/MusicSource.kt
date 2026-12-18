@@ -73,7 +73,6 @@ data class TrackSearchQuery(
     val text: String,
     val title: String? = null,
     val artist: String? = null,
-    val addonQuery: String = text,
 )
 
 /**

@@ -420,7 +420,8 @@ fun SettingsScreen(
                 row(
                     sourceTitle,
                     sourceSubtitle,
-                    "addon",
+                    "jellyfin",
+                    "plex",
                     "lossless",
                     "webdav",
                     "smb",
@@ -485,7 +486,7 @@ fun SettingsScreen(
                 header = stringResource(R.string.audio_quality),
             ) {
                 val directSourceTitle = stringResource(R.string.direct_source_stream)
-                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", "source") {
+                row(directSourceTitle, "server", "direct", "prefetch", "read-ahead", "source") {
                     // Off for the length of a party: holding every fetch until a
                     // track is about to play would leave this phone behind the
                     // others at each sync — see [DirectSourceGate.isActive].

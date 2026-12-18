@@ -90,8 +90,8 @@ internal fun listeningHistory(months: Sequence<StoredBucket>, limit: Int): List<
 }
 
 /**
- * Whether Download has anything to fetch [song] with: it is a row of an add-on
- * that is switched on and whose manifest allows downloads, and is not a file
+ * Whether Download has anything to fetch [song] with: it is a row of a server
+ * that is switched on and lets this account download, and is not a file
  * already.
  */
 internal fun canDownload(song: Song): Boolean {

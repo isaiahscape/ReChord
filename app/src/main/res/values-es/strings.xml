@@ -382,7 +382,6 @@
     <string name="sleep_timer">Temporizador</string>
     <string name="sleep_timer_custom">Personalizado</string>
     <string name="start_sleep_timer">Iniciar temporizador</string>
-    <string name="sources_no_lossless">Ninguna fuente activa ofrece audio sin pérdida. Agrega un módulo personalizado para reproducir archivos sin pérdida disponibles sin transcodificarlos.</string>
     <string name="sources_order_footer">Si una fuente no tiene una canción o no responde, Shift prueba la siguiente. Los complementos se prueban de arriba abajo.</string>
     <string name="sources_order_header">Fuentes, en orden de prioridad</string>
     <string name="sources_quality_capped">Esta conexión está configurada por debajo de calidad Alta, así que el audio se transcodifica para respetar ese límite. Las descargas no cambian.</string>
@@ -655,11 +654,8 @@
         <item quantity="other">%1$d pistas</item>
     </plurals>
 
-    <string name="add_addon">Añadir un complemento</string>
 
-    <string name="add_addon_detail">Apunta Shift a un servidor de complementos que alojes o te hayan compartido</string>
 
-    <string name="addon_url_description">Pega la URL del complemento, ya sea la raíz o manifest.json. Shift leerá qué puede buscar y reproducir.</string>
 
 
     <string name="blur_unfocused_lyrics">Desenfocar letras no activas</string>
@@ -999,13 +995,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Necesita una salida sin pérdida · usa un dispositivo compatible con audio sin pérdida</string>
-    <string name="source_needs_lossless_bt_codec">Necesita una salida sin pérdida · el Bluetooth usa %1$s; usa un dispositivo compatible con audio sin pérdida</string>
-    <string name="source_needs_lossless_bt_unknown">Necesita una salida sin pérdida · no se puede saber qué códec Bluetooth se usa</string>
     <string name="source_downloads_on">Descargas permitidas</string>
     <string name="source_downloads_off">Solo streaming</string>
-    <string name="lossless_output_permission">Comprobar códec Bluetooth</string>
-    <string name="lossless_output_permission_detail">Permite Dispositivos cercanos para que los auriculares LDAC o LHDC desbloqueen los complementos sin pérdida</string>
     <string name="cached_songs">Canciones en caché</string>
     <string name="cached_songs_subtitle">Canciones de complementos en la caché de canciones</string>
     <string name="cached_songs_empty">Aún no hay canciones en caché. Las canciones que reproduzcas desde un complemento aparecerán aquí.</string>
@@ -1020,8 +1011,6 @@
     <string name="clear_song_cache_title">¿Borrar caché de canciones?</string>
     <string name="clear_song_cache_warning">Se eliminarán todas las canciones en caché y la carpeta de canciones en caché quedará vacía. Se volverán a transmitir la próxima vez que las reproduzcas.</string>
     <string name="local_playlist_subtitle">%1$d canciones · En este dispositivo</string>
-    <string name="lossless_output_permission_denied">El permiso de dispositivos cercanos está desactivado</string>
-    <string name="lossless_output_permission_denied_detail">Toca para abrir Ajustes y permitir dispositivos cercanos; sin él no podemos leer tu códec Bluetooth</string>
     <string name="recent_album">Álbum reciente</string>
     <string name="spotify_import_empty_playlist">No hay canciones en esta playlist</string>
     <string name="artist_signatures">Firmas de artistas</string>
@@ -1030,8 +1019,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Sin configurar — toca para establecer la URL de la API</string>
     <string name="artist_signatures_test_failed">No se pudo contactar con la API en esa URL</string>
-    <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">No hay addons activados. Añade uno en Ajustes → Fuentes.</string>
+    <string name="search_source_servers">Servidores</string>
+    <string name="search_servers_none">Aún no hay ningún servidor. Añade Jellyfin o Plex en Ajustes → Fuentes.</string>
     <string name="show_queue_history">Mostrar historial de la cola</string>
     <string name="show_queue_history_subtitle">Muestra hasta 25 canciones reproducidas antes de «Reproduciendo ahora» en la cola</string>
     <string name="not_enough_this_week">Escucha unas cuantas canciones más esta semana para desbloquear tu Replay.</string>
@@ -1095,9 +1084,6 @@
     <string name="saved_on_this_device">Guardada en este dispositivo</string>
     <string name="direct_source_stream_in_party">Desactivado mientras estás en una fiesta de Listen Together</string>
     <string name="direct_source_stream">Transmisión directa desde la fuente</string>
-    <string name="download_addon_left_out_title">Descargando sin %1$s</string>
-    <string name="download_addon_not_allowed">%1$s no permite descargas, así que tus canciones se guardan desde tus otras fuentes.</string>
-    <string name="download_addon_needs_lossless_output">%1$s solo sirve música con auriculares con cable, USB o de clase LDAC conectados. Las descargas lo omiten hasta que conectes unos, así que tus canciones se guardan desde tus otras fuentes.</string>
     <string name="app_background">Fondo</string>
     <string name="app_background_subtitle">En todo menos en Reproduciendo</string>
     <string name="app_background_colourful">Colorido</string>
@@ -1606,7 +1592,6 @@
     <string name="song_info_section_source">Origen</string>
     <string name="song_info_title">Título</string>
     <string name="song_info_artist">Artista</string>
-    <string name="source_addon_named">%1$s (complemento)</string>
     <string name="source_server_named">%1$s en %2$s</string>
     <string name="add_jellyfin">Añadir un servidor de Jellyfin</string>
     <string name="add_jellyfin_detail">Inicia sesión en tu propio servidor de Jellyfin y reproduce su música</string>

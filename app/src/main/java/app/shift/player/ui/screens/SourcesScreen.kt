@@ -15,7 +15,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import app.shift.player.playback.audio.LosslessOutput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Column
@@ -82,13 +81,11 @@ import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.smb.SmbRepository
 import app.shift.player.data.webdav.WebDavRepository
 import app.shift.player.data.settings.AudioQuality
-import app.shift.player.data.sources.AddonSource
 import app.shift.player.data.sources.SourceConfig
 import app.shift.player.data.sources.SourceHealth
 import app.shift.player.data.sources.SourceKind
 import app.shift.player.data.sources.SourceRegistry
 import app.shift.player.data.sources.server.MediaServerTokens
-import app.shift.player.ui.components.AddonEditorAlert
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,10 +93,10 @@ import kotlinx.coroutines.withContext
 /**
  * Where the app is allowed to get audio from.
  *
- * The addons a user added, tried in the order they put them in, and the file
+ * The Jellyfin and Plex servers a user signed in to, tried in the order they put them in, and the file
  * servers that hold their own library. Nothing on this screen downloads code,
  * and nothing on it can teach the app a new way to behave after it has shipped
- * — an addon answers questions with JSON, and this app is the only thing here
+ * — a server answers questions with JSON, and this app is the only thing here
  * running anything.
  */
 @Composable
@@ -117,10 +114,6 @@ fun SourcesScreen(
      * and the mini player.
      */
     onEditSource: (SourceConfig) -> Unit,
-    /** Opens the bulk addon importer above the haze-backed page. */
-    onImportSources: () -> Unit,
-    /** Asks the activity to open an addon's quality list — raised for the same reason as [onEditSource]. */
-    onChooseSourceQuality: (SourceConfig) -> Unit,
     /**
      * Asks the activity to open the WebDAV editor — raised for the same
      * reason as [onEditSource]: the frosted alert cannot be drawn from inside
@@ -146,43 +139,20 @@ fun SourcesScreen(
 
     /** Last known reachability per source, filled in as the probes come back. */
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
-    val losslessOutput by LosslessOutput.state.collectAsStateWithLifecycle()
 
-    // Every source that has a server to reach is probed, so an addon gets a
-    // reachability line — which is the only feedback that a URL just pasted in
-    // was any good, and the only place a manifest that fails validation gets to
-    // say why. Except an addon waiting on a lossless output: it is not to be
-    // contacted at all until one is connected, and connecting one re-runs this.
+    // Every signed-in server is probed, so each row gets a reachability line:
+    // the only feedback that an address or a sign-in is any good.
     val probeKey = configs.filter { it.kind.needsServer }
         .joinToString {
             // A new sign-in to the same account changes only the session, so its hash is part of the key.
-            "${it.id}@${it.baseUrl}@${it.checkValidLossless}@${MediaServerTokens.session(it.id)?.token.hashCode()}"
-        } + "@${losslessOutput.capable}"
+            "${it.id}@${it.baseUrl}@${MediaServerTokens.session(it.id)?.token.hashCode()}"
+        }
     LaunchedEffect(probeKey) {
-        configs.filter { it.kind.needsServer && it.isComplete && !it.awaitsLosslessOutput }.forEach { config ->
+        configs.filter { it.kind.needsServer && it.isComplete }.forEach { config ->
             val source = SourceRegistry.instance(config.id) ?: return@forEach
             health[config.id] = withContext(Dispatchers.IO) {
                 runCatching { source.health() }
                     .getOrElse { SourceHealth.Unreachable(it.message ?: "Failed") }
-            }
-            // An addon names itself, so the row takes that name rather than a
-            // hostname — and rather than a field asking the user to make one up.
-            //
-            // Written here, off the probe that has just fetched the manifest
-            // anyway, because this is the one place that both talks to every
-            // configured source and is allowed to change what is stored. It
-            // settles after one pass: the next probe finds the label already
-            // equal and writes nothing, so there is no loop between this and
-            // the [configs] it is reading. A rename on the addon's side is
-            // picked up the next time this screen is opened.
-            if (source is AddonSource) {
-                val named = withContext(Dispatchers.IO) { runCatching { source.manifestName() }.getOrNull() }
-                if (named != null && named != config.label) {
-                    // Off the stored config, not the one this pass started with:
-                    // the probe above may have just refreshed it, and the user
-                    // may have picked a quality in the meantime.
-                    SourceRegistry.config(config.id)?.let { SourceRegistry.update(it.copy(label = named)) }
-                }
             }
         }
     }
@@ -192,7 +162,6 @@ fun SourcesScreen(
 
     /** Whether the ceiling in force right now would cap a lossless stream anyway. */
     val cappedByQuality = ceiling != AudioQuality.LOSSLESS
-    val anyLosslessSource = configs.any { it.enabled && it.isComplete && it.kind.canServeLossless }
 
     Column(
         modifier = modifier
@@ -209,37 +178,23 @@ fun SourcesScreen(
                 if (cappedByQuality) {
                     append("\n\n")
                     append(stringResource(R.string.sources_quality_capped))
-                } else if (!anyLosslessSource) {
-                    append("\n\n")
-                    append(stringResource(R.string.sources_no_lossless))
                 }
             },
         ) {
-            ReorderableAddons(
-                addons = configs,
-                onReorder = { SourceRegistry.reorderAddons(it.map(SourceConfig::id)) },
+            ReorderableSources(
+                sources = configs,
+                onReorder = { SourceRegistry.reorder(it.map(SourceConfig::id)) },
                 row = { position, config, handle ->
                     SourceRow(
                         position = position,
                         config = config,
                         health = health[config.id],
-                        awaitingOutput = if (config.enabled && config.awaitsLosslessOutput) losslessOutput else null,
                         onClick = { onEditSource(config) },
-                        onChooseQuality = { onChooseSourceQuality(config) },
                         onToggle = { enabled -> SourceRegistry.setEnabled(config.id, enabled) },
                         handle = handle,
                     )
                 },
             )
-
-            // The one shut-out an addon can't tell apart from "not lossless":
-            // headphones on LDAC, LHDC or SSC UHQ whose codec Android won't name without
-            // the Nearby devices permission. Offered only then, and only from
-            // here, where the reason for asking is on screen.
-            val waiting = configs.any { it.enabled && it.awaitsLosslessOutput }
-            if (waiting && losslessOutput.bluetoothCodecUnknown) {
-                BluetoothCodecPermissionRow()
-            }
 
             AddSourceRow(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.JELLYFIN)) },
@@ -251,18 +206,6 @@ fun SourcesScreen(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.PLEX)) },
                 title = stringResource(R.string.add_plex),
                 detail = stringResource(R.string.add_plex_detail),
-            )
-            CardGap()
-            AddSourceRow(
-                onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
-                title = stringResource(R.string.add_addon),
-                detail = stringResource(R.string.add_addon_detail),
-            )
-            CardGap()
-            AddSourceRow(
-                onClick = onImportSources,
-                title = "Import addons in bulk",
-                detail = "Paste multiple addon URLs, one per line",
             )
         }
 
@@ -400,7 +343,7 @@ private fun RemoteLibrarySection(
 }
 
 /**
- * The addon rows, draggable by their handles to set which is asked first.
+ * The server rows, draggable by their handles to set which is asked first.
  *
  * The mechanics are [LyricsSourcesDialog][app.shift.player.ui.components.LyricsSourcesDialog]'s,
  * because that list solved the same problem first and its notes are worth
@@ -414,29 +357,29 @@ private fun RemoteLibrarySection(
  * [detectDragGestures] there consumes the vertical drag before the scroll
  * container sees it, while a drag anywhere on the row would make the list
  * impossible to scroll past. And the order is only written back when the
- * gesture ends: [SourceRegistry.reorderAddons] persists to encrypted prefs and
+ * gesture ends: [SourceRegistry.reorder] persists to encrypted prefs and
  * rebuilds the source instances, which is not work to do on every frame of a
  * drag.
  *
- * No handle is drawn for a single addon. There is nothing to reorder, and a
+ * No handle is drawn for a single server. There is nothing to reorder, and a
  * grip that cannot move anything is a control that lies.
  */
 @Composable
-private fun ReorderableAddons(
-    addons: List<SourceConfig>,
+private fun ReorderableSources(
+    sources: List<SourceConfig>,
     onReorder: (List<SourceConfig>) -> Unit,
     row: @Composable (Int, SourceConfig, (@Composable () -> Unit)?) -> Unit,
 ) {
-    if (addons.isEmpty()) return
-    if (addons.size == 1) {
-        row(1, addons.first(), null)
+    if (sources.isEmpty()) return
+    if (sources.size == 1) {
+        row(1, sources.first(), null)
         // The same trailing rule the reorderable rows below emit, so the row
         // that follows this block is separated whichever branch drew it.
         CardGap()
         return
     }
 
-    var liveOrder by remember(addons) { mutableStateOf(addons) }
+    var liveOrder by remember(sources) { mutableStateOf(sources) }
     var dragged by remember { mutableStateOf<String?>(null) }
 
     /** Distance the finger has covered since this gesture began, in pixels. */
@@ -446,9 +389,9 @@ private fun ReorderableAddons(
     var startIndex by remember { mutableIntStateOf(0) }
 
     // Each row's height — the row plus its trailing gap, measured off the
-    // wrapper holding both — by addon id. Per row rather than one shared pitch,
+    // wrapper holding both — by config id. Per row rather than one shared pitch,
     // because a row's status line wraps to as many lines as its message needs,
-    // so an addon with an error stands taller than its neighbours. Frozen for
+    // so a server with an error stands taller than its neighbours. Frozen for
     // the duration of a gesture so a relayout mid-drag cannot move the
     // boundaries the drag is being measured against underneath it.
     val heights = remember { mutableStateMapOf<String, Float>() }
@@ -463,7 +406,7 @@ private fun ReorderableAddons(
 
     liveOrder.forEachIndexed { index, config ->
         // Keyed on the config's id so this composable — gesture and all —
-        // follows that addon from slot to slot. Matched by position instead,
+        // follows that server from slot to slot. Matched by position instead,
         // the first swap would change the key under the finger, restart the
         // `pointerInput` coroutine mid-gesture, and stall the drag one swap
         // after it started.
@@ -571,7 +514,7 @@ private fun ReorderableAddons(
                                             dragged = null
                                             totalDrag = 0f
                                             slotShift = 0f
-                                            liveOrder = addons
+                                            liveOrder = sources
                                         },
                                     )
                                 },
@@ -644,85 +587,6 @@ private fun AddSourceRow(onClick: () -> Unit, title: String, detail: String) {
     }
 }
 
-/**
- * Asks for Nearby devices so the Bluetooth codec can be read — the only way an
- * LDAC, LHDC or SSC UHQ headset qualifies for an addon's `checkValidLossless`. Draws
- * nothing where the permission does not exist (before Android 12) or is
- * already granted, since asking again would do nothing.
- */
-@Composable
-private fun BluetoothCodecPermissionRow() {
-    val context = LocalContext.current
-    val permission = "android.permission.BLUETOOTH_CONNECT"
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-    fun isGranted() =
-        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-    var granted by remember { mutableStateOf(isGranted()) }
-    var denied by remember { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        granted = ok
-        denied = !ok
-        if (ok) LosslessOutput.refresh()
-    }
-    // Back from system Settings, where it may have been switched on.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        val now = isGranted()
-        if (now && !granted) LosslessOutput.refresh()
-        granted = now
-        if (now) denied = false
-    }
-    // Asked as soon as the screen shows the shut-out it would fix, and again
-    // on every later visit, since this row is composed afresh each time. After
-    // a second refusal Android answers without a dialog, which lands in
-    // [denied] and the Settings prompt below.
-    LaunchedEffect(Unit) {
-        if (!isGranted()) ask.launch(permission)
-    }
-    if (granted) return
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                if (denied) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                            .setData(Uri.fromParts("package", context.packageName, null)),
-                    )
-                } else {
-                    ask.launch(permission)
-                }
-            }
-            .heightIn(min = 60.dp)
-            .padding(horizontal = ROW_INSET, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Spacer(Modifier.width(24.dp))
-        Icon(
-            imageVector = SfIcons.Bluetooth,
-            contentDescription = null,
-            tint = if (denied) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(ICON_SIZE),
-        )
-        Spacer(Modifier.width(ICON_GAP))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(
-                    if (denied) R.string.lossless_output_permission_denied else R.string.lossless_output_permission,
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (denied) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = stringResource(
-                    if (denied) R.string.lossless_output_permission_denied_detail else R.string.lossless_output_permission_detail,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    CardGap()
-}
 
 @Composable
 private fun SourceRow(
@@ -730,21 +594,16 @@ private fun SourceRow(
     config: SourceConfig,
     health: SourceHealth?,
     onClick: () -> Unit,
-    onChooseQuality: () -> Unit,
     onToggle: (Boolean) -> Unit,
-    /** On, but its addon needs a lossless output and this is what is connected instead. Null when not waiting. */
-    awaitingOutput: LosslessOutput.State? = null,
     /**
      * The drag grip, for a row whose position is the user's to set. Passed in
      * rather than drawn here because the gesture belongs to the list that knows
-     * the other rows — see [ReorderableAddons].
+     * the other rows — see [ReorderableSources].
      */
     handle: (@Composable () -> Unit)? = null,
 ) {
-    // Dimmed for the same reason an off source is: it is not in the walk. The
-    // switch stays where the user left it, so the row reads "on, but not
-    // today" rather than "off".
-    val dimmed = !config.enabled || awaitingOutput != null
+    // Dimmed while off: it is not in the walk.
+    val dimmed = !config.enabled
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -783,64 +642,10 @@ private fun SourceRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // Read off the stored manifest, so it can still be set while the
-            // addon is down or waiting on a lossless output. One line whatever
-            // the label's length, so it adds the same height to every addon;
-            // the full label is in the list it opens.
-            val quality = config.activeQuality
-            if (config.isComplete && quality != null) {
-                Row(
-                    modifier = Modifier
-                        .clickable(
-                            onClickLabel = stringResource(R.string.audio_quality),
-                            onClick = onChooseQuality,
-                        )
-                        .padding(vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = SfIcons.Tune,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = quality.label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Spacer(Modifier.width(2.dp))
-                    Icon(
-                        imageVector = SfIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(10.dp),
-                    )
-                }
-            }
             Text(
-                // Waiting on an output outranks the health line: a source that
-                // isn't going to be asked at all is not usefully described by
-                // whether its server answered a probe.
-                text = when {
-                    awaitingOutput != null -> when {
-                        awaitingOutput.bluetoothCodecUnknown ->
-                            stringResource(R.string.source_needs_lossless_bt_unknown)
-                        awaitingOutput.bluetoothCodec != null ->
-                            stringResource(R.string.source_needs_lossless_bt_codec, awaitingOutput.bluetoothCodec)
-                        else -> stringResource(R.string.source_needs_lossless_output)
-                    }
-                    else -> config.statusLine(health)
-                },
+                text = config.statusLine(health),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
-                    // A warning, not a fault: the addon is fine, the output is
-                    // what has to change — but it is something to act on.
-                    awaitingOutput != null -> MaterialTheme.colorScheme.error
                     // Only a rejection is coloured, and only when it is what
                     // the line actually says. A server that is merely down
                     // will be up again without anyone doing anything, and
@@ -850,10 +655,10 @@ private fun SourceRow(
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 // No line limit: an error is only useful read in full, so the
-                // row grows to fit it. [ReorderableAddons] measures each row's
+                // row grows to fit it. [ReorderableSources] measures each row's
                 // own height, so a tall row still drags correctly.
             )
-            // The addon's own `allowDownloads`, on a line of its own and both
+            // The server's own download policy, on a line of its own and both
             // ways round, so whether downloads come from it is answered here
             // rather than found out from where a downloaded file came from.
             // Read off the stored manifest, so it holds while the server is
@@ -916,14 +721,7 @@ private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
 }
 
 /**
- * Add or edit a source that has an address.
- *
- * Test is offered rather than required: a server that happens to be asleep is
- * still worth saving, and refusing to store it until it answers would make
- * setting one up from a coffee shop impossible. What Test does buy is the
- * difference between "not answering" and "answering, but not with something
- * this app can use" — a manifest missing the `stream` resource is a mistake
- * worth hearing about before the first track rather than after it.
+ * Add or edit a source: each kind of server signs in through its own editor.
  */
 @Composable
 internal fun SourceEditorAlert(
@@ -933,242 +731,8 @@ internal fun SourceEditorAlert(
     onDelete: () -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
-    // A media server signs in rather than identifying a URL; its own editor.
-    if (config.kind == SourceKind.PLEX) {
-        PlexServerEditor(config, onDismiss, onSaved, onDelete, scope)
-        return
+    when (config.kind) {
+        SourceKind.PLEX -> PlexServerEditor(config, onDismiss, onSaved, onDelete, scope)
+        SourceKind.JELLYFIN -> MediaServerEditor(config, onDismiss, onSaved, onDelete, scope)
     }
-    if (config.kind.isMediaServer) {
-        MediaServerEditor(config, onDismiss, onSaved, onDelete, scope)
-        return
-    }
-    val isNew = SourceRegistry.config(config.id) == null
-    var baseUrl by remember { mutableStateOf(config.baseUrl) }
-    var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
-    var statusIsGood by remember { mutableStateOf(false) }
-
-    val connected = stringResource(R.string.connected)
-    val unreadable = stringResource(R.string.source_unrecognised)
-    val alreadyAdded = stringResource(R.string.source_already_added)
-
-    /**
-     * Identify what is at the URL, then say so.
-     *
-     * Both buttons run this — the only difference is whether a success is then
-     * stored. Testing and saving asking the *same* question is the point: a
-     * Save that skipped identification could store a config whose kind was
-     * guessed, and the guess is exactly what this screen no longer makes.
-     */
-    fun run(thenSave: Boolean) {
-        busy = true
-        status = null
-        scope.launch {
-            val identified = withContext(Dispatchers.IO) {
-                runCatching { SourceRegistry.identify(baseUrl.trim(), config.takeUnless { isNew }) }
-                    .getOrElse { Result.failure(it) }
-            }
-            val found = identified.getOrNull()
-            if (found == null) {
-                statusIsGood = false
-                status = identified.exceptionOrNull()?.message ?: unreadable
-                busy = false
-                return@launch
-            }
-
-            // Already here? Checked against the *identified* base rather than
-            // the typed text, so an addon's root and its manifest.json are
-            // recognised as the one source they are — which is the whole reason
-            // this runs after identification and not before it. Reported on
-            // Test as well as Save: finding out by pressing Test beats finding
-            // out by ending up with the same catalogue searched twice on every
-            // track.
-            SourceRegistry.duplicateOf(found.baseUrl, exceptId = config.id.takeUnless { isNew })
-                ?.let { existing ->
-                    statusIsGood = false
-                    status = String.format(alreadyAdded, existing.displayName)
-                    busy = false
-                    return@launch
-                }
-
-            // Identified, and now asked whether it actually works. The two are
-            // different questions: a manifest can be perfectly well formed and
-            // its server still be refusing every search.
-            val health = withContext(Dispatchers.IO) {
-                runCatching { SourceRegistry.probeCandidate(found) }
-                    .getOrElse { SourceHealth.Unreachable(it.message ?: "Failed") }
-            }
-            statusIsGood = health.isOk
-            status = when (health) {
-                is SourceHealth.Ok -> listOfNotNull(
-                    connected,
-                    found.kind.label,
-                    health.detail,
-                ).joinToString(" · ")
-                is SourceHealth.Rejected -> health.reason
-                is SourceHealth.Unreachable -> health.reason
-            }
-            busy = false
-
-            // Saved even when the probe came back unhappy, but only once the
-            // format is known: a server that is asleep is still worth storing —
-            // that was true before and is why Test was never mandatory — while
-            // a URL nothing can be made of is not.
-            if (thenSave) {
-                if (isNew) SourceRegistry.add(found) else SourceRegistry.update(found)
-                onSaved()
-            }
-        }
-    }
-
-    AddonEditorAlert(
-        title = if (isNew) {
-            stringResource(R.string.add_addon)
-        } else {
-            config.displayName
-        },
-        description = stringResource(R.string.addon_url_description),
-        urlValue = baseUrl,
-        // A result describes the address it was run against, so the moment that
-        // address is edited it stops being true and is cleared. Left up, it
-        // would report "Connected" over a URL nobody has tried.
-        onUrlChange = { baseUrl = it; status = null },
-        urlPlaceholder = "https://my-addon.example.com",
-        status = status,
-        statusIsGood = statusIsGood,
-        testing = busy,
-        canSubmit = baseUrl.isNotBlank(),
-        onTest = { run(thenSave = false) },
-        onSave = { run(thenSave = true) },
-        onRemove = if (isNew) null else onDelete,
-        onDismiss = onDismiss,
-    )
-}
-
-
-/**
- * Batch counterpart to [SourceEditorAlert]. Each URL follows the same identify
- * and duplicate checks as adding a single addon; failures never block the next
- * entry. The dialog stays open with a per-line report so nothing is silently
- * ignored. Run from the activity root, outside the page's haze source.
- */
-@Composable
-internal fun BulkSourceImportDialog(onDismiss: () -> Unit) {
-    var urls by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf("") }
-    var summary by remember { mutableStateOf("") }
-    var failures by remember { mutableStateOf<List<String>>(emptyList()) }
-    val scope = rememberCoroutineScope()
-    val entries = urls.lineSequence().map { it.trim() }
-        .filter { it.isNotBlank() && !it.startsWith("#") }.toList()
-
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Import addons in bulk") },
-        text = {
-            Column {
-                Text(
-                    "Paste one addon URL per line. Each source is checked before it is added. " +
-                        "Existing addons are skipped and the order you paste is preserved.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(12.dp))
-                SoftTextField(
-                    value = urls,
-                    onValueChange = {
-                        urls = it
-                        summary = ""
-                        failures = emptyList()
-                    },
-                    label = { Text("Addon URLs") },
-                    placeholder = { Text("https://addon-one.example.com\nhttps://addon-two.example.com") },
-                    minLines = 5,
-                    maxLines = 8,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "${entries.size} URLs · Maximum 50 per import",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (busy) {
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(progress, style = MaterialTheme.typography.bodySmall)
-                }
-                if (summary.isNotBlank()) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(summary, style = MaterialTheme.typography.bodyMedium)
-                    failures.take(8).forEach { failure ->
-                        Text(
-                            failure,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3,
-                        )
-                    }
-                    if (failures.size > 8) {
-                        Text(
-                            "…and ${failures.size - 8} more",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !busy && entries.isNotEmpty(),
-                onClick = {
-                    if (entries.size > 50) {
-                        summary = "Please import no more than 50 URLs at a time."
-                        failures = emptyList()
-                    } else {
-                        val batch = entries.toList()
-                        busy = true
-                        summary = ""
-                        failures = emptyList()
-                        scope.launch {
-                            var added = 0
-                            var skipped = 0
-                            val errors = mutableListOf<String>()
-                            val seen = mutableSetOf<String>()
-                            batch.forEachIndexed { index, url ->
-                                progress = "Checking ${index + 1} of ${batch.size}"
-                                // Avoid a duplicate network request for identical pasted lines.
-                                if (!seen.add(url)) {
-                                    skipped++
-                                    return@forEachIndexed
-                                }
-                                val found = withContext(Dispatchers.IO) {
-                                    runCatching { SourceRegistry.identify(url) }
-                                        .getOrElse { Result.failure(it) }
-                                }
-                                val config = found.getOrNull()
-                                if (config == null) {
-                                    errors += "Line ${index + 1}: ${found.exceptionOrNull()?.message ?: "Unrecognized source"}"
-                                } else if (SourceRegistry.duplicateOf(config.baseUrl) != null) {
-                                    skipped++
-                                } else {
-                                    SourceRegistry.add(config)
-                                    added++
-                                }
-                            }
-                            summary = "Added $added · Skipped $skipped duplicates · ${errors.size} failed"
-                            failures = errors
-                            busy = false
-                        }
-                    }
-                },
-            ) { Text("Import") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) {
-                Text(if (summary.isBlank()) "Cancel" else "Done")
-            }
-        },
-    )
 }

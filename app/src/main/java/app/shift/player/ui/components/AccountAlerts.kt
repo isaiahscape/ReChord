@@ -368,7 +368,7 @@ fun ServerEditorHost(
 }
 
 /**
- * Add or edit a source that has an address — the addon editor.
+ * Edit one address: the Listen Together server, the signature service.
  *
  * The same frosted card every other alert in this app uses, rather than the
  * Material `AlertDialog` this replaced. That one put a filled `OutlinedTextField`
@@ -376,19 +376,13 @@ fun ServerEditorHost(
  * else looks like that, and it read as a stock widget dropped into somebody
  * else's design.
  *
- * One field and up to four stacked actions. There is deliberately no name
- * field: an addon states its own name in its manifest, so asking the user to
- * invent one is asking for information the addon is about to supply anyway —
- * and a blank field would leave the row showing a bare hostname next to a
- * perfectly good published name.
- *
  * [status] is the one thing here that no other alert in the file needs:
  * testing an address has *three* outcomes rather than the usual two, and "it
  * answered, but not with something this app can use" is the one worth reading
  * — so a result replaces the description in place, coloured by [statusIsGood].
  */
 @Composable
-fun AddonEditorAlert(
+fun AddressEditorAlert(
     title: String,
     description: String,
     urlValue: String,

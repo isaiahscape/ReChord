@@ -34,8 +34,8 @@ class PartyTrackResolverTest {
     ) = PartyTrackResolver(
         map,
         object : PartyTrackResolver.Lookups {
-            override fun sameAddon(track: PartyTrack) = same
-            override suspend fun addons(target: TrackMatcher.Target): List<Song> {
+            override fun sameServer(track: PartyTrack) = same
+            override suspend fun servers(target: TrackMatcher.Target): List<Song> {
                 asked += "addons"
                 return addons
             }

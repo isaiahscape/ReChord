@@ -133,6 +133,9 @@
     <string name="member_since">חבר מאז</string>
     <string name="search_library_empty">מחפש את השירים בספרייה שלכם.</string>
     <string name="search_library_hint">שירים, אמנים ואלבומים</string>
+    <string name="search_servers_hint">חיפוש בשרתים שלך</string>
+    <string name="search_servers_empty">חיפוש בכל שרתי Jellyfin ו-Plex שהוספת בבת אחת. הרצועות מתנגנות ישירות מהשרת שלך.</string>
+    <string name="search_servers_no_results">אף שרת לא תואם ל-„%1$s”.</string>
     <string name="search_library_no_results">אין דבר בספרייה שתואם ל-„%1$s”.</string>
     <string name="listen_together_subtitle">שתפו קוד ונגנו את אותה מוזיקה, יחד</string>
     <string name="now_playing_layout">פריסת הנגן</string>

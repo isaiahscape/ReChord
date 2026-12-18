@@ -17,14 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import app.shift.player.data.TrackLog
-import app.shift.player.data.sources.addon.AddonClient
-import app.shift.player.data.sources.addon.AddonException
-import app.shift.player.data.sources.addon.AddonQualityOption
-import app.shift.player.data.sources.addon.DetectedFormat
-import app.shift.player.data.sources.addon.SourceFormats
-import app.shift.player.playback.audio.LosslessOutput
 import kotlinx.coroutines.flow.MutableStateFlow
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -51,27 +44,15 @@ data class SourceConfig(
     val baseUrl: String = "",
     val enabled: Boolean = true,
     /**
-     * The addon's `allowDownloads`, as its manifest last said. Stored rather
-     * than asked each time so the answer is there without a request — see
-     * [checkValidLossless] for why that matters.
+     * Whether the server lets this account download files (Jellyfin's user
+     * policy). A download walks only the sources that allow it.
+     *
+     * Entries stored by older versions may also carry an addon's manifest
+     * policy (`checkValidLossless`, `qualityOptions`, `pickedQuality`); those
+     * keys are ignored on reading.
      */
     val allowDownloads: Boolean = true,
-    /**
-     * The addon's `checkValidLossless`, as its manifest last said. Has to be
-     * stored: the promise is that a gated addon is not contacted at all while
-     * no lossless output is connected, and asking it for its manifest would
-     * already break that. Refreshed whenever the manifest is next read.
-     */
-    val checkValidLossless: Boolean = false,
-    /**
-     * The addon's `quality` choices, as its manifest last said. Stored for the
-     * same reason as [checkValidLossless]: the editor has to be able to list
-     * them for a gated addon without contacting it.
-     */
-    val qualityOptions: List<AddonQualityOption> = emptyList(),
-    /** Which of [qualityOptions] the user chose, or null for the first one listed. */
-    val pickedQuality: String? = null,
-    /** A media server's own id (Jellyfin `Id`, Plex `machineIdentifier`). Null for addons. */
+    /** A media server's own id (Jellyfin `Id`, Plex `machineIdentifier`). */
     val serverId: String? = null,
     /** The account signed in on a media server, shown on the sources screen. Never a password. */
     val userName: String? = null,
@@ -80,20 +61,10 @@ data class SourceConfig(
     /** Whether a Plex server may be reached through Plex's relay when nothing direct answers. */
     val allowRelay: Boolean = true,
 ) {
-    /** The entry of [qualityOptions] in force: the pick while the addon still lists it, else its first. */
-    val activeQuality: AddonQualityOption?
-        get() = qualityOptions.firstOrNull { it.value == pickedQuality } ?: qualityOptions.firstOrNull()
-
-    /** Whether this source is shut out right now because it needs an output that isn't connected. */
-    val awaitsLosslessOutput: Boolean
-        get() = checkValidLossless && !LosslessOutput.capable
-
-    /** What the manifest last said, without the parts of the config the user set. */
+    /** This config without the switches a source reads live, which change nothing about where it points. */
     internal fun withPolicyOf(other: SourceConfig) =
         copy(
             allowDownloads = other.allowDownloads,
-            checkValidLossless = other.checkValidLossless,
-            qualityOptions = other.qualityOptions,
             // Read live by the play reporter; switching it is no reason to drop a warm source.
             reportPlays = other.reportPlays,
         )
@@ -118,7 +89,7 @@ data class SourceConfig(
 
 /**
  * The user's own sources, asked in the order they put them in. None ships with
- * the app: with no addon configured the list is empty and only local files,
+ * the app: with no server configured the list is empty and only local files,
  * network shares and downloads play.
  */
 object SourceRegistry {
@@ -173,7 +144,7 @@ object SourceRegistry {
      * Decodes a stored source list one entry at a time rather than as a
      * single list, so one entry naming a kind this build no longer has doesn't
      * take every other entry down with it. A strict `List<SourceConfig>` decode
-     * fails whole: one bad enum value and the user's real, working addons are
+     * fails whole: one bad enum value and the user's real, working sources are
      * silently gone along with it.
      */
     internal fun decodeStored(raw: String): List<SourceConfig> {
@@ -188,85 +159,21 @@ object SourceRegistry {
     }
 
     /**
-     * The enabled sources, in the user's order. Both playback and downloads
-     * start here, so turning an addon off excludes it from both.
+     * The enabled, signed-in sources, in the user's order. Both playback and
+     * downloads start here, so turning a server off excludes it from both.
      *
      * The connection's quality ceiling does not appear here: it decides which
-     * *tier* a source is asked for — see [SourceResolver.requestForNow] — and an
-     * addon can serve the lower ones as well as lossless.
+     * *tier* a source is asked for — see [SourceResolver.requestForNow].
      */
-    fun active(): List<MusicSource> {
-        return enabledConfigs(configs.value)
-            .filterNot { it.awaitsLosslessOutput }
-            .mapNotNull { instances[it.id] }
-    }
+    fun active(): List<MusicSource> =
+        enabledConfigs(configs.value).mapNotNull { instances[it.id] }
 
     /**
-     * [active], minus the addons whose manifest said `allowDownloads: 0`. A
-     * download walks this instead, so the next source in line serves it.
+     * [active], minus the servers whose account may not download. A download
+     * walks this instead, so the next source in line serves it.
      */
     fun activeForDownload(): List<MusicSource> =
         active().filter { config(it.configId)?.allowDownloads != false }
-
-    /** Why an enabled addon has no part in downloads right now — see [addonsLeftOutOfDownloads]. */
-    enum class DownloadExclusion {
-        /** Its manifest says `allowDownloads: 0`. */
-        DOWNLOADS_NOT_ALLOWED,
-
-        /** It asks for a lossless output (`checkValidLossless`) and none is connected. */
-        NEEDS_LOSSLESS_OUTPUT,
-    }
-
-    /**
-     * The enabled addons [activeForDownload] leaves out, and why.
-     *
-     * Both are the addon's own rules. The second is the one that catches people out — the phone speaker and
-     * ordinary Bluetooth don't count as lossless outputs.
-     */
-    fun addonsLeftOutOfDownloads(): List<Pair<SourceConfig, DownloadExclusion>> =
-        enabledConfigs(configs.value)
-            .mapNotNull { config ->
-                when {
-                    !config.allowDownloads -> config to DownloadExclusion.DOWNLOADS_NOT_ALLOWED
-                    config.awaitsLosslessOutput -> config to DownloadExclusion.NEEDS_LOSSLESS_OUTPUT
-                    else -> null
-                }
-            }
-
-    /**
-     * Records what an addon's manifest said about downloads, lossless output
-     * and its quality choices, if it changed.
-     *
-     * Does not rebuild the source the way an edit does — see [configuredBy] —
-     * because nothing about where it points has changed, and this is called
-     * from inside that source's own requests.
-     */
-    fun updatePolicy(
-        configId: String,
-        allowDownloads: Boolean,
-        checkValidLossless: Boolean,
-        qualityOptions: List<AddonQualityOption>,
-    ) {
-        val current = config(configId) ?: return
-        if (current.allowDownloads == allowDownloads &&
-            current.checkValidLossless == checkValidLossless &&
-            current.qualityOptions == qualityOptions
-        ) return
-        TrackLog.d(
-            TAG,
-            "${current.displayName}: manifest allowDownloads=$allowDownloads " +
-                "checkValidLossless=$checkValidLossless qualityOptions=${qualityOptions.map { it.value }}",
-        )
-        publish(
-            configs.value.map { item ->
-                if (item.id == configId) item.copy(
-                    allowDownloads = allowDownloads,
-                    checkValidLossless = checkValidLossless,
-                    qualityOptions = qualityOptions,
-                ) else item
-            },
-        )
-    }
 
     /** The common eligibility gate used by playback and download source walks. */
     internal fun enabledConfigs(configs: List<SourceConfig>): List<SourceConfig> =
@@ -288,21 +195,14 @@ object SourceRegistry {
     /**
      * The config as it should be stored, rather than as it was typed.
      *
-     * Only the URL has anything to tidy: the two forms
-     * people paste — the addon's root and its `manifest.json` — address the
-     * same server, and storing them as typed makes two configs that behave
-     * identically look different on screen and compare unequal in
-     * [configuredBy], which would rebuild a warm source over a cosmetic edit.
-     * Normalising here rather than in the editor keeps it true for every caller
-     * and not just the one with a text field.
+     * Only the address has anything to tidy: a server typed as `host:8096`,
+     * with a trailing slash or pasted from a browser's address bar is one
+     * server, and storing it as typed would make two equal configs compare
+     * unequal in [configuredBy], rebuilding a warm source over a cosmetic edit.
      */
     private fun SourceConfig.tidied(): SourceConfig =
         copy(
-            baseUrl = if (kind.isMediaServer) {
-                MediaServerHttp.normalizeBase(baseUrl)
-            } else {
-                AddonClient.normalizeBase(baseUrl)
-            },
+            baseUrl = MediaServerHttp.normalizeBase(baseUrl),
         )
 
     fun remove(configId: String) {
@@ -358,24 +258,24 @@ object SourceRegistry {
     }
 
     /**
-     * Puts the addons in [orderedIds], which is the order they will be asked in.
+     * Puts the sources in [orderedIds], which is the order they will be asked in.
      *
      * The stored list *is* the priority order and needs no rank field to carry
      * it: [active] walks it as it is held here.
      *
-     * Ids that name nothing are dropped and addons the caller forgot to mention
-     * are appended, so a list that has moved on since the drag started — an
-     * addon removed on another screen, say — reorders what it can rather than
+     * Ids that name nothing are dropped and sources the caller forgot to mention
+     * are appended, so a list that has moved on since the drag started — a
+     * server removed on another screen, say — reorders what it can rather than
      * deleting the rest.
      */
-    fun reorderAddons(orderedIds: List<String>) {
-        val addons = configs.value
-        if (addons.size < 2) return
-        val byId = addons.associateBy { it.id }
+    fun reorder(orderedIds: List<String>) {
+        val stored = configs.value
+        if (stored.size < 2) return
+        val byId = stored.associateBy { it.id }
         val moved = orderedIds.mapNotNull(byId::get)
-        val missed = addons.filterNot { config -> moved.any { it.id == config.id } }
+        val missed = stored.filterNot { config -> moved.any { it.id == config.id } }
         val reordered = moved + missed
-        if (reordered.map { it.id } == addons.map { it.id }) return
+        if (reordered.map { it.id } == stored.map { it.id }) return
         publish(reordered)
     }
 
@@ -391,18 +291,11 @@ object SourceRegistry {
             val existing = previous[config.id]?.takeIf { config.id !in rebuild && it.configuredBy(config) }
             config.id to (existing ?: build(config))
         }
-        // Whatever the rebuild above left behind, told so. An addon that was
-        // edited or removed is holding a manifest, a set of search answers and
-        // a handful of stream URLs that all describe the server it used to
-        // point at, and its client's own scope keeps them alive whether or not
-        // anything still references the source. Serving one of those afterwards
-        // would be answering a question about the old address with the new one
-        // selected.
+        // Whatever the rebuild above left behind, told so: a server that was
+        // edited or removed is holding tracks and lyrics that describe where it
+        // used to point.
         previous.values.filterNot { it in instances.values }.forEach { dropped ->
-            when (dropped) {
-                is AddonSource -> dropped.release()
-                is MediaServerSource -> dropped.release()
-            }
+            (dropped as? MediaServerSource)?.release()
         }
         if (persist && ::prefs.isInitialized) {
             prefs.edit()
@@ -411,91 +304,7 @@ object SourceRegistry {
         }
     }
 
-    /**
-     * Works out what is at [url] and returns a config that speaks to it, or a
-     * refusal saying what was found instead.
-     *
-     * Pasting an addon's root or its `manifest.json` both end here. Anything
-     * recognised but unplayable — a module index, an extension registry, a
-     * manifest that cannot search — comes back as a failure carrying a line
-     * written for the person reading it.
-     *
-     * [existing] is carried through so editing a saved source keeps its id and
-     * its on/off state; a new source gets a fresh config.
-     */
-    suspend fun identify(url: String, existing: SourceConfig? = null): Result<SourceConfig> {
-        val detected = SourceFormats.identify(url).getOrElse { return Result.failure(it) }
-        return when (detected) {
-            is DetectedFormat.Addon -> Result.success(
-                (existing ?: SourceConfig(kind = SourceKind.ADDON)).copy(
-                    kind = SourceKind.ADDON,
-                    baseUrl = detected.baseUrl,
-                    label = detected.manifest.displayName,
-                    allowDownloads = detected.manifest.downloadsAllowed,
-                    checkValidLossless = detected.manifest.requiresLosslessOutput,
-                    qualityOptions = detected.manifest.qualityOptions,
-                    // The address may now name a different addon, whose list
-                    // this pick was never on.
-                    pickedQuality = existing?.pickedQuality?.takeIf { picked ->
-                        detected.manifest.qualityOptions.any { it.value == picked }
-                    },
-                ),
-            )
-            is DetectedFormat.Unsupported -> Result.failure(AddonException(detected.reason))
-        }
-    }
-
-    /**
-     * The already-configured source pointing at [url], if there is one.
-     *
-     * Compared after [identify] has run rather than on the raw text, which is
-     * what makes this catch the cases worth catching: an addon's root and its
-     * `manifest.json` are the same server typed two ways, and both normalise to
-     * one base before they reach here. A trailing slash, a `MANIFEST.JSON`, and
-     * a host in a different case are all the same source too.
-     *
-     * [exceptId] is the source being edited, which is not its own duplicate —
-     * without it, saving an existing addon without touching its URL would
-     * refuse itself.
-     */
-    fun duplicateOf(url: String, exceptId: String? = null): SourceConfig? {
-        val wanted = canonicalUrl(url)
-        if (wanted.isEmpty()) return null
-        return configs.value.firstOrNull { it.id != exceptId && canonicalUrl(it.baseUrl) == wanted }
-    }
-
-    /**
-     * A URL reduced to the form two spellings of the same address share.
-     *
-     * Scheme and host are lowercased because they are case-insensitive; the
-     * path deliberately is not, because on this protocol the path can carry a
-     * user's token and two tokens differing only in case are two different
-     * credentials. Falls back to the trimmed text when the URL will not parse,
-     * so a malformed entry still compares equal to itself.
-     */
-    private fun canonicalUrl(raw: String): String {
-        val trimmed = raw.trim().trimEnd('/')
-        val parsed = trimmed.toHttpUrlOrNull() ?: return trimmed
-        val path = parsed.encodedPath.trimEnd('/')
-        val query = parsed.encodedQuery?.let { "?$it" }.orEmpty()
-        return "${parsed.scheme}://${parsed.host}${if (parsed.port != defaultPort(parsed.scheme)) ":${parsed.port}" else ""}$path$query"
-    }
-
-    private fun defaultPort(scheme: String) = if (scheme == "https") 443 else 80
-
-    /**
-     * Health-checks a config that hasn't been saved — what the editor's Test
-     * button asks.
-     *
-     * Built fresh and thrown away rather than routed through [instances],
-     * which hold the *stored* config: testing one of those would report on the
-     * old address, which is precisely the state the user is in the middle of
-     * correcting.
-     */
-    suspend fun probeCandidate(config: SourceConfig): SourceHealth = build(config).health()
-
     private fun build(config: SourceConfig): MusicSource = when (config.kind) {
-        SourceKind.ADDON -> AddonSource(config)
         SourceKind.JELLYFIN -> MediaServerSource(
             config,
             JellyfinClient(
@@ -561,7 +370,7 @@ object SourceRegistry {
             .toString()
 
     /** Kinds earlier versions stored and this one has no [SourceKind] for. */
-    private val RETIRED_KINDS = setOf("YOUTUBE", "JIOSAAVN", "MODULE", "CUSTOM_MODULE")
+    private val RETIRED_KINDS = setOf("YOUTUBE", "JIOSAAVN", "MODULE", "CUSTOM_MODULE", "ADDON")
 
     private const val KEY_SOURCES = "sources"
     private const val PREFIX = "src:"

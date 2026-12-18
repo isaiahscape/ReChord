@@ -133,6 +133,9 @@
     <string name="member_since">Участник с</string>
     <string name="search_library_empty">Поиск треков в библиотеке.</string>
     <string name="search_library_hint">Треки, исполнители и альбомы</string>
+    <string name="search_servers_hint">Поиск по вашим серверам</string>
+    <string name="search_servers_empty">Ищите сразу на всех добавленных серверах Jellyfin и Plex. Треки воспроизводятся прямо с вашего сервера.</string>
+    <string name="search_servers_no_results">Ни один сервер не совпадает с «%1$s».</string>
     <string name="search_library_no_results">В библиотеке нет ничего, совпадающего с «%1$s».</string>
     <string name="listen_together_subtitle">Поделитесь кодом и слушайте одну музыку синхронно</string>
     <string name="now_playing_layout">Вид проигрывателя</string>

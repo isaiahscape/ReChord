@@ -661,9 +661,8 @@ private const val EXTRA_DURATION = "shift.durationText"
 private const val EXTRA_EXPLICIT = "shift.explicit"
 
 /**
- * @see Song.sourceQuality — carried so an addon row rebuilt from the queue
- * (a restore, a reorder) keeps the `&mix=` its first item had; see
- * [SourceResolver.MIX_PARAM].
+ * @see Song.sourceQuality — carried so a row rebuilt from the queue (a restore,
+ * a reorder) keeps the quality badge its first item had.
  */
 private const val EXTRA_SOURCE_QUALITY = "shift.sourceQuality"
 private const val EXTRA_SOURCE_HI_RES = "shift.sourceHiRes"
@@ -729,16 +728,6 @@ private fun Song.matchQuery(): String = buildString {
     if (isVideo) append("&m=1")
 }
 
-/**
- * `&mix=` on every addon row, naming the mix its search answer said it is, so
- * its play asks for that row and nothing else — see [SourceResolver.MIX_PARAM].
- * Empty for every other source.
- */
-private fun Song.pickedMixQuery(configId: String): String {
-    if (SourceRegistry.config(configId) == null) return ""
-    return "&${SourceResolver.MIX_PARAM}=${SourceResolver.mixOf(sourceQuality)}"
-}
-
 fun Song.toMediaItem(): MediaItem {
     val sourceTrack = SourceRegistry.parseTrackKey(videoId)
     // A row from search or a playlist carries no file of its own, but the track
@@ -776,7 +765,7 @@ fun Song.toMediaItem(): MediaItem {
         // current item, so reaching back for the session's metadata isn't an
         // option either.
         sourceTrack != null -> SourceRegistry.trackUri(sourceTrack.first, sourceTrack.second)
-            .let { "$it${matchQuery()}${pickedMixQuery(sourceTrack.first)}" }
+            .let { "$it${matchQuery()}" }
         // An online id from an earlier version with no file behind it. Nothing
         // resolves it any more: the player reports it unavailable and moves on.
         else -> "shift://watch?v=$videoId${matchQuery()}"

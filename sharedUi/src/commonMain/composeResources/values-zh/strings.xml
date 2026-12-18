@@ -133,6 +133,9 @@
     <string name="member_since">加入时间</string>
     <string name="search_library_empty">搜索资料库中的歌曲。</string>
     <string name="search_library_hint">歌曲、艺人和专辑</string>
+    <string name="search_servers_hint">搜索你的服务器</string>
+    <string name="search_servers_empty">一次搜索你添加的所有 Jellyfin 和 Plex 服务器。曲目将直接从你的服务器播放。</string>
+    <string name="search_servers_no_results">没有与「%1$s」匹配的服务器。</string>
     <string name="search_library_no_results">资料库中没有与「%1$s」匹配的内容。</string>
     <string name="listen_together_subtitle">分享一个代码，同步播放同一首音乐</string>
     <string name="now_playing_layout">正在播放布局</string>

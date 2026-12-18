@@ -40,6 +40,5 @@ object MediaServerIds {
     private fun prefix(kind: SourceKind) = when (kind) {
         SourceKind.JELLYFIN -> "jf"
         SourceKind.PLEX -> "px"
-        SourceKind.ADDON -> "ad"
     }
 }

@@ -133,6 +133,9 @@
     <string name="member_since">Membre depuis</string>
     <string name="search_library_empty">Recherche les titres de votre Bibliothèque.</string>
     <string name="search_library_hint">Titres, artistes et albums</string>
+    <string name="search_servers_hint">Rechercher dans vos serveurs</string>
+    <string name="search_servers_empty">Recherchez en une fois sur tous les serveurs Jellyfin et Plex que vous avez ajoutés. Les titres sont lus directement depuis votre serveur.</string>
+    <string name="search_servers_no_results">Aucun serveur ne correspond à « %1$s ».</string>
     <string name="search_library_no_results">Rien dans la Bibliothèque ne correspond à « %1$s ».</string>
     <string name="listen_together_subtitle">Partagez un code et écoutez la même musique, en même temps</string>
     <string name="now_playing_layout">Disposition du lecteur</string>

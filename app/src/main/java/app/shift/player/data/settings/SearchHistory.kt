@@ -37,21 +37,21 @@ object SearchHistory {
     private val _addonRecent = MutableStateFlow<List<String>>(emptyList())
 
     /**
-     * What was typed into the Addons search, most recent first. Text only: an
-     * addon search has no entity worth remembering, and re-running the words
+     * What was typed into the Servers search, most recent first. Text only: an
+     * server search has no entity worth remembering, and re-running the words
      * is what a tap on it should do.
      */
-    val addonRecent: StateFlow<List<String>> = _addonRecent.asStateFlow()
+    val recent: StateFlow<List<String>> = _addonRecent.asStateFlow()
 
-    fun recordAddonQuery(query: String) {
+    fun recordQuery(query: String) {
         val text = query.trim()
         if (text.isEmpty()) return
         saveAddon((listOf(text) + _addonRecent.value.filterNot { it.equals(text, ignoreCase = true) }).take(MAX_ENTRIES))
     }
 
-    fun removeAddonQuery(query: String) = saveAddon(_addonRecent.value.filterNot { it == query })
+    fun removeQuery(query: String) = saveAddon(_addonRecent.value.filterNot { it == query })
 
-    fun clearAddonQueries() = saveAddon(emptyList())
+    fun clearQueries() = saveAddon(emptyList())
 
     private fun saveAddon(value: List<String>) {
         _addonRecent.value = value

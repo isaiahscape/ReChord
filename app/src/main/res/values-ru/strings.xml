@@ -388,7 +388,6 @@
     <string name="sleep_timer">Таймер сна</string>
     <string name="sleep_timer_custom">Свой</string>
     <string name="start_sleep_timer">Запустить таймер</string>
-    <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
     <string name="sources_order_footer">Если у источника нет трека или он недоступен, Shift пробует следующий. Плагины проверяются сверху вниз.</string>
     <string name="sources_order_header">Источники, пробуются в этом порядке</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
@@ -673,11 +672,8 @@
 
 
 
-    <string name="add_addon">Добавить плагин</string>
 
-    <string name="add_addon_detail">Подключите Shift к серверу плагина</string>
 
-    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. Shift считает доступные треки.</string>
 
 
     <string name="automix_mode_balanced">Сбалансированный</string>
@@ -1056,13 +1052,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Нужен выход без потерь · используйте устройство с поддержкой звука без потерь</string>
-    <string name="source_needs_lossless_bt_codec">Нужен выход без потерь · Bluetooth работает на %1$s; используйте устройство с поддержкой звука без потерь</string>
-    <string name="source_needs_lossless_bt_unknown">Нужен выход без потерь · не удаётся определить используемый Bluetooth-кодек</string>
     <string name="source_downloads_on">Загрузки разрешены</string>
     <string name="source_downloads_off">Только стриминг</string>
-    <string name="lossless_output_permission">Проверить Bluetooth-кодек</string>
-    <string name="lossless_output_permission_detail">Разрешите доступ к устройствам поблизости, чтобы наушники LDAC или LHDC открыли аддоны без потерь</string>
     <string name="cached_songs">Кэшированные треки</string>
     <string name="cached_songs_subtitle">Треки из плагинов в кэше треков</string>
     <string name="cached_songs_empty">Кэшированных треков пока нет. Здесь появятся треки, которые вы слушаете из плагина.</string>
@@ -1077,8 +1068,6 @@
     <string name="clear_song_cache_title">Очистить кэш треков?</string>
     <string name="clear_song_cache_warning">Все кэшированные треки будут удалены, а папка кэшированных треков опустеет. При следующем воспроизведении они снова будут загружаться потоком.</string>
     <string name="local_playlist_subtitle">%1$d треков · На этом устройстве</string>
-    <string name="lossless_output_permission_denied">Разрешение «Устройства поблизости» выключено</string>
-    <string name="lossless_output_permission_denied_detail">Нажмите, чтобы открыть настройки и разрешить «Устройства поблизости» — без него мы не сможем определить ваш кодек Bluetooth</string>
     <string name="recent_album">Недавний альбом</string>
     <string name="spotify_import_empty_playlist">В этом плейлисте нет треков</string>
     <string name="artist_signatures">Подписи исполнителей</string>
@@ -1087,8 +1076,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Не настроено — нажмите, чтобы задать URL API</string>
     <string name="artist_signatures_test_failed">Не удалось связаться с API по этому URL</string>
-    <string name="search_source_addons">Аддоны</string>
-    <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>
+    <string name="search_source_servers">Серверы</string>
+    <string name="search_servers_none">Серверы ещё не настроены. Добавьте Jellyfin или Plex в Настройки → Источники.</string>
     <string name="show_queue_history">Показывать историю очереди</string>
     <string name="show_queue_history_subtitle">Показывать в очереди до 25 ранее прослушанных треков над текущим</string>
     <string name="not_enough_this_week">Послушайте на этой неделе ещё несколько треков, чтобы открыть свой Replay.</string>
@@ -1152,9 +1141,6 @@
     <string name="saved_on_this_device">Сохранено на этом устройстве</string>
     <string name="direct_source_stream_in_party">Отключено во время вечеринки Listen Together</string>
     <string name="direct_source_stream">Прямой поток из источника</string>
-    <string name="download_addon_left_out_title">Загрузка без %1$s</string>
-    <string name="download_addon_not_allowed">%1$s не разрешает загрузки, поэтому треки сохраняются из других ваших источников.</string>
-    <string name="download_addon_needs_lossless_output">%1$s отдаёт музыку, только когда подключены проводные, USB или LDAC-наушники. Пока их нет, загрузки его пропускают, поэтому треки сохраняются из других ваших источников.</string>
     <string name="app_background">Фон</string>
     <string name="app_background_subtitle">Везде, кроме экрана «Сейчас играет»</string>
     <string name="app_background_colourful">Цветной</string>
@@ -1677,7 +1663,6 @@
     <string name="song_info_section_source">Источник</string>
     <string name="song_info_title">Название</string>
     <string name="song_info_artist">Исполнитель</string>
-    <string name="source_addon_named">%1$s (дополнение)</string>
     <string name="source_server_named">%1$s на %2$s</string>
     <string name="add_jellyfin">Добавить сервер Jellyfin</string>
     <string name="add_jellyfin_detail">Войдите на свой сервер Jellyfin и слушайте его музыку</string>

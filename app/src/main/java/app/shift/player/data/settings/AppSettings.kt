@@ -43,14 +43,12 @@ import java.io.File
  * of the connection in force; the switches on the Sources screen are the
  * user's standing choice. Storing the first in the second lost the second.
  *
- * Add-ons are permitted on every rung. They are the only online source there
+ * Media servers are permitted on every rung. They are the only online source there
  * is, so refusing one would leave nothing to play rather than something
- * smaller; the ceiling reaches them as the bitrate asked for instead — see
+ * smaller; the ceiling reaches them as the bitrate they transcode to — see
  * [SourceResolver.requestForNow][app.shift.player.data.sources.SourceResolver.requestForNow].
  */
 fun AudioQuality.permits(kind: SourceKind): Boolean = when (kind) {
-    SourceKind.ADDON -> true
-    // Same reasoning: the cap reaches a media server as the bitrate it transcodes to.
     SourceKind.JELLYFIN, SourceKind.PLEX -> true
 }
 

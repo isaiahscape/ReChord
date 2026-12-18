@@ -133,6 +133,9 @@
     <string name="member_since">登録日</string>
     <string name="search_library_empty">ライブラリ内の曲を検索します。</string>
     <string name="search_library_hint">曲・アーティスト・アルバム</string>
+    <string name="search_servers_hint">サーバーを検索</string>
+    <string name="search_servers_empty">追加したすべての Jellyfin と Plex サーバーをまとめて検索します。トラックはサーバーから直接再生されます。</string>
+    <string name="search_servers_no_results">「%1$s」に一致するサーバーはありません。</string>
     <string name="search_library_no_results">ライブラリに「%1$s」に一致するものはありません。</string>
     <string name="listen_together_subtitle">コードを共有して、同じ音楽を同時に再生</string>
     <string name="now_playing_layout">再生画面のレイアウト</string>

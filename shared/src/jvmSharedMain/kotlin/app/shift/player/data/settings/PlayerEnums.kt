@@ -15,8 +15,8 @@ enum class AudioQuality(
 ) {
     LOW(64, "Low", "~64 kbps · smallest download", "29 MB/hr"),
     MEDIUM(Int.MAX_VALUE, "Medium", "Best lossy copy available", "77 MB/hr"),
-    HIGH(Int.MAX_VALUE, "High", "Up to 320 kbps from your addons", "144 MB/hr"),
-    LOSSLESS(Int.MAX_VALUE, "Lossless", "Your addons, bit-exact where available", "300+ MB/hr"),
+    HIGH(Int.MAX_VALUE, "High", "Up to 320 kbps from your servers", "144 MB/hr"),
+    LOSSLESS(Int.MAX_VALUE, "Lossless", "Your servers, bit-exact where available", "300+ MB/hr"),
     ;
 }
 

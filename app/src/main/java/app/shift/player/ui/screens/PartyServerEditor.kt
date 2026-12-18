@@ -14,7 +14,7 @@ import app.shift.player.R
 import app.shift.player.data.listentogether.ListenTogether
 import app.shift.player.data.listentogether.ServerConnectionState
 import app.shift.player.data.listentogether.ServerUrlValidationResult
-import app.shift.player.ui.components.AddonEditorAlert
+import app.shift.player.ui.components.AddressEditorAlert
 import kotlinx.coroutines.launch
 
 /**
@@ -103,7 +103,7 @@ fun PartyServerEditor(onDismiss: () -> Unit) {
         }
     }
 
-    AddonEditorAlert(
+    AddressEditorAlert(
         title = stringResource(R.string.listen_together_custom_server),
         description = stringResource(R.string.listen_together_custom_server_footer),
         urlValue = input,

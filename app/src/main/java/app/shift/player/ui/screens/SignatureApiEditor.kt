@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.shift.player.R
 import app.shift.player.data.canvas.ArtistSignatureRepository
 import app.shift.player.data.settings.AppSettings
-import app.shift.player.ui.components.AddonEditorAlert
+import app.shift.player.ui.components.AddressEditorAlert
 import kotlinx.coroutines.launch
 
 /**
@@ -60,7 +60,7 @@ fun SignatureApiEditor(onDismiss: () -> Unit) {
         onDismiss()
     }
 
-    AddonEditorAlert(
+    AddressEditorAlert(
         title = stringResource(R.string.artist_signatures_url),
         description = stringResource(R.string.artist_signatures_subtitle),
         urlValue = input,

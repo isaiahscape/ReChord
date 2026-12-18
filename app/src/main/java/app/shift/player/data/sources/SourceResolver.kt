@@ -89,63 +89,31 @@ object SourceResolver {
             configId = configId,
             trackId = trackId,
             target = targetIn(uri),
-            pickedMix = uri.getQueryParameter(MIX_PARAM),
         )
     }
 
     /**
-     * `&mix=` on an addon row's playback URI: which mix the row itself was,
-     * [MIX_ATMOS] or [MIX_STEREO] as its search answer tagged it, or [MIX_ANY]
-     * when it said neither.
-     *
-     * Addon rows are picked by hand from the Addons search, then replayed from
-     * history or a playlist, and the marker keeps that play to the row the
-     * listener chose rather than its Atmos sibling. Absent on rows saved before
-     * it existed, which take whichever mix the addon thinks best.
-     */
-    const val MIX_PARAM = "mix"
-    const val MIX_STEREO = "stereo"
-    const val MIX_ATMOS = "atmos"
-    const val MIX_ANY = "any"
-
-    /** The [MIX_PARAM] value for an addon row whose search answer tagged it [sourceQuality]. */
-    fun mixOf(sourceQuality: String?): String = when (sourceQuality) {
-        null -> MIX_ANY
-        SourceTiers.DOLBY -> MIX_ATMOS
-        else -> MIX_STEREO
-    }
-
-    /**
-     * The stream for downloading a source row as itself — a track picked from
-     * the Addons search, or one queued from such a pick — or null when its
-     * source can't serve it now.
-     *
-     * The row itself or nothing: matching it by title across other addons could
-     * file a different copy, or the Atmos mix of a stereo pick. Same rules as
-     * [resolve]'s pinned play, minus a source whose manifest forbids downloads.
+     * The stream for downloading a source row as itself, or null when its
+     * source can't serve it now. The row itself or nothing: matching it by
+     * title elsewhere could file a different copy. Same rules as [resolve]'s
+     * pinned play, minus a server that doesn't allow this account downloads.
      */
     suspend fun forDownloadOfRow(
         configId: String,
         trackId: String,
-        sourceQuality: String?,
         request: StreamRequest = requestForDownload(),
     ): SourceStream? {
         val source = SourceRegistry.activeForDownload().firstOrNull { it.configId == configId } ?: return null
-        return streamRow(source, trackId, request, mixOf(sourceQuality))
+        return streamRow(source, trackId, request)
     }
 
-    /** The stream for [trackId] from the very source it came from — see [MIX_PARAM]. */
+    /** The stream for [trackId] from the very source it came from. */
     private suspend fun streamRow(
         source: MusicSource,
         trackId: String,
         request: StreamRequest,
-        mix: String?,
     ): SourceStream? = attempt(source) {
-        if (source is AddonSource) {
-            source.stream(trackId, request, stereoOnly = mix == MIX_STEREO)
-        } else {
-            source.stream(trackId, request)
-        }
+        source.stream(trackId, request)
     }?.copy(sourceConfigId = source.configId)
 
     /**
@@ -174,7 +142,6 @@ object SourceResolver {
         configId: String,
         trackId: String,
         target: TrackMatcher.Target,
-        pickedMix: String? = null,
     ): SourceStream? {
         val request = requestForNow()
         val active = SourceRegistry.active()
@@ -182,7 +149,7 @@ object SourceResolver {
         // for rows already sitting in the queue too.
         val pinned = active.firstOrNull { it.configId == configId }
         if (pinned != null) {
-            streamRow(pinned, trackId, request, pickedMix)?.let { return it }
+            streamRow(pinned, trackId, request)?.let { return it }
         }
 
         // Last resort. A track whose own source is down is still a track the
@@ -200,19 +167,12 @@ object SourceResolver {
         return stream
     }
 
-    private val addonTitleSeparators = Regex("[^\\p{L}\\p{M}\\p{N}]+")
-
     internal fun matchQueries(target: TrackMatcher.Target): List<TrackSearchQuery> {
         val titleQuery = TrackMatcher.titleQuery(target)
-        val fullTitleQuery = target.title.lowercase().replace(addonTitleSeparators, " ").trim()
         return TrackMatcher.queries(target).mapIndexed { index, query ->
             when {
                 index == 0 -> TrackSearchQuery(query, title = target.title, artist = target.artist)
-                query == titleQuery -> TrackSearchQuery(
-                    query,
-                    title = target.title,
-                    addonQuery = fullTitleQuery.ifBlank { query }.takeIf { it.length <= 200 } ?: query,
-                )
+                query == titleQuery -> TrackSearchQuery(query, title = target.title)
                 else -> TrackSearchQuery(query)
             }
         }

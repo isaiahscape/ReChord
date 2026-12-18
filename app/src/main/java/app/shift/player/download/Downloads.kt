@@ -1887,9 +1887,9 @@ object Downloads {
     /**
      * Where this download's bytes are coming from.
      *
-     * The source the row came from — the Addons search, or anything queued from
+     * The source the row came from — the Servers search, or anything queued from
      * it — asked for that row; see [SourceResolver.forDownloadOfRow]. When it has
-     * nothing to give, the same recording from another addon that allows
+     * nothing to give, the same recording from another server that allows
      * downloads; see [fromOthers]. A row that came from no source, such as
      * one kept from a version with an online catalogue, has nowhere to be
      * fetched from and fails with a reason the listener can read.
@@ -2004,7 +2004,6 @@ object Downloads {
             SourceResolver.forDownloadOfRow(
                 configId,
                 trackId,
-                track.sourceQuality,
                 SourceResolver.requestForDownload(quality),
             )
         } catch (e: CancellationException) {

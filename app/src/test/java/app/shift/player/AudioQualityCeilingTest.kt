@@ -17,9 +17,9 @@ import org.junit.Test
 class AudioQualityCeilingTest {
 
     @Test
-    fun `an addon may play at every quality`() {
+    fun `a media server may play at every quality`() {
         AudioQuality.entries.forEach { ceiling ->
-            assertTrue("$ceiling refused an addon", ceiling.permits(SourceKind.ADDON))
+            SourceKind.entries.forEach { kind -> assertTrue("$ceiling refused $kind", ceiling.permits(kind)) }
         }
     }
 

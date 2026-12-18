@@ -26,8 +26,8 @@ class Issue39PlaybackMismatchTest {
         private val url: String = "https://example.com/audio.flac",
     ) : MusicSource {
         override val configId: String = "fake-addon"
-        override val kind: SourceKind = SourceKind.ADDON
-        override val displayName: String = "FakeAddon"
+        override val kind: SourceKind = SourceKind.JELLYFIN
+        override val displayName: String = "FakeServer"
 
         override suspend fun health(): SourceHealth = SourceHealth.Ok()
 

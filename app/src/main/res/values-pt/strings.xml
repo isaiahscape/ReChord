@@ -342,7 +342,6 @@
     <string name="sleep_timer">Temporizador de sono</string>
     <string name="sleep_timer_custom">Personalizado</string>
     <string name="start_sleep_timer">Iniciar temporizador</string>
-    <string name="sources_no_lossless">Nenhuma fonte habilitada pode fornecer áudio lossless. Adicione um módulo personalizado para tocar arquivos lossless sem transcodificação.</string>
     <string name="sources_order_footer">Se uma fonte não tiver a faixa, o Shift tenta a próxima. As extensões são testadas de cima para baixo.</string>
     <string name="sources_order_header">Fontes, tentadas nesta ordem</string>
     <string name="sources_quality_capped">Esta conexão está definida abaixo de Alta qualidade, então os fluxos são transcodificados. Downloads não são afetados.</string>
@@ -650,11 +649,8 @@
 
 
 
-    <string name="add_addon">Adicionar extensão</string>
 
-    <string name="add_addon_detail">Aponte o Shift para um servidor de extensão que você hospeda ou recebeu um link</string>
 
-    <string name="addon_url_description">Cole a URL da extensão — raiz ou manifest.json. O Shift lerá os conteúdos disponíveis.</string>
 
 
     <string name="automix_mode_balanced">Equilibrado</string>
@@ -1029,13 +1025,8 @@
 
 
 
-    <string name="source_needs_lossless_output">Precisa de uma saída sem perdas · use um dispositivo compatível com áudio sem perdas</string>
-    <string name="source_needs_lossless_bt_codec">Precisa de uma saída sem perdas · o Bluetooth está em %1$s; use um dispositivo compatível com áudio sem perdas</string>
-    <string name="source_needs_lossless_bt_unknown">Precisa de uma saída sem perdas · não é possível saber qual codec Bluetooth está em uso</string>
     <string name="source_downloads_on">Downloads permitidos</string>
     <string name="source_downloads_off">Somente streaming</string>
-    <string name="lossless_output_permission">Verificar codec Bluetooth</string>
-    <string name="lossless_output_permission_detail">Permita Dispositivos por perto para que fones LDAC ou LHDC liberem os complementos sem perdas</string>
     <string name="cached_songs">Músicas em cache</string>
     <string name="cached_songs_subtitle">Músicas de extensões no cache de músicas</string>
     <string name="cached_songs_empty">Ainda não há músicas em cache. As músicas que você tocar de uma extensão aparecerão aqui.</string>
@@ -1050,8 +1041,6 @@
     <string name="clear_song_cache_title">Limpar cache de músicas?</string>
     <string name="clear_song_cache_warning">Todas as músicas em cache serão excluídas e a pasta de músicas em cache ficará vazia. Elas serão transmitidas novamente na próxima vez que você tocar.</string>
     <string name="local_playlist_subtitle">%1$d músicas · Neste dispositivo</string>
-    <string name="lossless_output_permission_denied">A permissão de Dispositivos próximos está desativada</string>
-    <string name="lossless_output_permission_denied_detail">Toque para abrir Configurações e permitir Dispositivos próximos — sem ela não conseguimos ler o seu codec Bluetooth</string>
     <string name="recent_album">Álbum recente</string>
     <string name="spotify_import_empty_playlist">Nenhuma música nesta playlist</string>
     <string name="artist_signatures">Assinaturas de artistas</string>
@@ -1060,8 +1049,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">Não configurado — toque para definir a URL da API</string>
     <string name="artist_signatures_test_failed">Não foi possível alcançar a API nesse URL</string>
-    <string name="search_source_addons">Addons</string>
-    <string name="search_addons_none">Nenhum addon ativado. Adicione um em Configurações → Fontes.</string>
+    <string name="search_source_servers">Servidores</string>
+    <string name="search_servers_none">Nenhum servidor configurado ainda. Adicione Jellyfin ou Plex em Configurações → Fontes.</string>
     <string name="show_queue_history">Mostrar histórico da fila</string>
     <string name="show_queue_history_subtitle">Mostra até 25 músicas já tocadas acima de «Tocando agora» na fila</string>
     <string name="not_enough_this_week">Ouça mais algumas músicas esta semana para desbloquear seu Replay.</string>
@@ -1125,9 +1114,6 @@
     <string name="saved_on_this_device">Salva neste dispositivo</string>
     <string name="direct_source_stream_in_party">Desativado durante uma festa do Listen Together</string>
     <string name="direct_source_stream">Transmissão direta da fonte</string>
-    <string name="download_addon_left_out_title">Baixando sem %1$s</string>
-    <string name="download_addon_not_allowed">%1$s não permite downloads, então suas músicas estão sendo salvas das suas outras fontes.</string>
-    <string name="download_addon_needs_lossless_output">%1$s só envia música com fones com fio, USB ou de classe LDAC conectados. Os downloads o ignoram até que um esteja conectado, então suas músicas estão sendo salvas das suas outras fontes.</string>
     <string name="app_background">Fundo</string>
     <string name="app_background_subtitle">Em todas as telas, exceto Tocando agora</string>
     <string name="app_background_colourful">Colorido</string>
@@ -1636,7 +1622,6 @@
     <string name="song_info_section_source">Origem</string>
     <string name="song_info_title">Título</string>
     <string name="song_info_artist">Artista</string>
-    <string name="source_addon_named">%1$s (extensão)</string>
     <string name="source_server_named">%1$s em %2$s</string>
     <string name="add_jellyfin">Adicionar um servidor Jellyfin</string>
     <string name="add_jellyfin_detail">Entre no seu próprio servidor Jellyfin e toque a música dele</string>

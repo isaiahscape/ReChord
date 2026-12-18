@@ -11,10 +11,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 
 /**
- * Finds this device's own copy of a party track: the same add-on, then the
- * other add-ons, then each library in turn.
+ * Finds this device's own copy of a party track: the same server, then the
+ * other servers, then each library in turn.
  *
- * Add-on and library answers are matched on title, artist and length. An id
+ * Server and library answers are matched on title, artist and length. An id
  * this version did not write is matched the same way and never fetched.
  */
 internal class PartyTrackResolver(
@@ -23,20 +23,20 @@ internal class PartyTrackResolver(
 ) {
     /** Where copies come from. Separate so the order can be tested without a network. */
     interface Lookups {
-        /** The row for [wireId] on the very add-on it names, or null without that add-on. */
-        fun sameAddon(track: PartyTrack): Song?
+        /** The row for [wireId] on the very server it names, or null without that server. */
+        fun sameServer(track: PartyTrack): Song?
 
-        /** Rows of the enabled add-ons that are [target], best first. */
-        suspend fun addons(target: TrackMatcher.Target): List<Song>
+        /** Rows of the enabled servers that are [target], best first. */
+        suspend fun servers(target: TrackMatcher.Target): List<Song>
 
         /** The device library, then SMB, then WebDAV. Each is listed once per party at most. */
         val libraries: List<PartyLibrary>
     }
 
-    /** What is known without asking anybody: an earlier answer, or the same add-on. */
+    /** What is known without asking anybody: an earlier answer, or the same server. */
     fun known(track: PartyTrack): Song? {
         map.resolvedSong(track.videoId)?.let { return it }
-        val song = lookups.sameAddon(track) ?: return null
+        val song = lookups.sameServer(track) ?: return null
         if (song.videoId in map.rejectedFor(track.videoId)) return null
         map.remember(track.videoId, song)
         return song
@@ -60,7 +60,7 @@ internal class PartyTrackResolver(
         if (track.title.isBlank()) return null
         val target = targetOf(track)
         val rejected = map.rejectedFor(track.videoId)
-        lookups.addons(target).firstOrNull { it.videoId !in rejected }?.let { return it }
+        lookups.servers(target).firstOrNull { it.videoId !in rejected }?.let { return it }
         for (library in lookups.libraries) {
             bestIn(library.songs(), target, rejected)?.let { return it }
         }

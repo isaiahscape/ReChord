@@ -53,8 +53,8 @@ import app.shift.player.ui.tv.dialogs.TvSongMenu
 import app.shift.player.ui.tv.theme.TvDimensions
 
 /**
- * Search over the music on this device and, when an add-on is switched on, over
- * the add-ons. The library answers as the query is typed; add-ons are asked
+ * Search over the music on this device and, when a server is switched on, over
+ * the servers. The library answers as the query is typed; servers are asked
  * when it is submitted.
  */
 @Composable
@@ -68,11 +68,11 @@ fun TvSearchScreen(
     val query by viewModel.query.collectAsState()
     val source by viewModel.searchSource.collectAsState()
     val libraryResults by viewModel.libraryResults.collectAsState()
-    val addonResults by viewModel.addonResults.collectAsState()
+    val serverResults by viewModel.serverResults.collectAsState()
     val history by viewModel.searchHistory.collectAsState()
     val sourceConfigs by SourceRegistry.configs.collectAsState()
     val scanMode by AppSettings.localMusicScanMode.collectAsState()
-    val hasAddons = remember(sourceConfigs) { SourceRegistry.enabledConfigs(sourceConfigs).isNotEmpty() }
+    val hasServers = remember(sourceConfigs) { SourceRegistry.enabledConfigs(sourceConfigs).isNotEmpty() }
     val keyboard = LocalSoftwareKeyboardController.current
     var menuSong by remember { mutableStateOf<Song?>(null) }
     val play = rememberTvPlay(mediaController, onNavigateToNowPlaying)
@@ -81,14 +81,14 @@ fun TvSearchScreen(
     val listState = rememberLazyListState()
     TvChromeScrollEffect(listState)
 
-    LaunchedEffect(hasAddons, source) {
-        if (!hasAddons && source == SearchSource.ADDONS) viewModel.setSearchSource(SearchSource.LIBRARY)
+    LaunchedEffect(hasServers, source) {
+        if (!hasServers && source == SearchSource.SERVERS) viewModel.setSearchSource(SearchSource.LIBRARY)
     }
     LaunchedEffect(source, scanMode, access.granted) {
         if (source == SearchSource.LIBRARY) viewModel.loadLibrarySongs()
     }
 
-    val results = if (source == SearchSource.LIBRARY) libraryResults else addonResults
+    val results = if (source == SearchSource.LIBRARY) libraryResults else serverResults
 
     LazyColumn(
         state = listState,
@@ -113,7 +113,7 @@ fun TvSearchScreen(
                     },
                     modifier = Modifier.widthIn(max = 576.dp),
                 )
-                if (hasAddons) {
+                if (hasServers) {
                     Spacer(modifier = Modifier.height(14.dp))
                     TvSegmented(
                         options = SearchSource.entries.map { it.label },
@@ -198,7 +198,7 @@ fun TvSearchScreen(
 private val SearchSource.label: String
     get() = when (this) {
         SearchSource.LIBRARY -> "Library"
-        SearchSource.ADDONS -> "Add-ons"
+        SearchSource.SERVERS -> "Servers"
     }
 
 /** Before a search: the words searched for lately, with a Clear on the heading. */

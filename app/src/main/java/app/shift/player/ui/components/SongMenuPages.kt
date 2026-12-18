@@ -198,11 +198,7 @@ private fun sourceName(song: Song): String = when {
     else -> SourceRegistry.parseTrackKey(song.videoId)
         ?.let { (configId, _) -> SourceRegistry.config(configId) }
         ?.let { config ->
-            if (config.kind.isMediaServer) {
-                stringResource(R.string.source_server_named, config.kind.label, config.displayName)
-            } else {
-                stringResource(R.string.source_addon_named, config.displayName)
-            }
+            stringResource(R.string.source_server_named, config.kind.label, config.displayName)
         }
         ?: if (song.localUri != null) stringResource(R.string.source_this_device) else stringResource(R.string.song_info_unavailable)
 }

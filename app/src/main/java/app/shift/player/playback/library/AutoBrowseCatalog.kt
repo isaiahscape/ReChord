@@ -171,7 +171,7 @@ internal class AutoBrowseCatalog(
             val device = async { searchDevice(safeQuery) }
             val addons = SourceRegistry.active().map { addon ->
                 async {
-                    withTimeoutOrNull(ADDON_SEARCH_TIMEOUT_MS) {
+                    withTimeoutOrNull(SERVER_SEARCH_TIMEOUT_MS) {
                         try {
                             addon.search(safeQuery)
                         } catch (cancelled: CancellationException) {
@@ -240,7 +240,7 @@ internal class AutoBrowseCatalog(
 
     private companion object {
         /** How long a car's search waits for one add-on before answering without it. */
-        const val ADDON_SEARCH_TIMEOUT_MS = 3_500L
+        const val SERVER_SEARCH_TIMEOUT_MS = 3_500L
     }
 }
 

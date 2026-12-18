@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
 /**
- * Direct Source Stream asks an addon for a track only when that track is about
+ * Direct Source Stream asks a server for a track only when that track is about
  * to be heard: the one playing, or the next one once the player is ready for
  * it. Everything else the player prepares early waits here, so a long queue
  * never turns into a burst of stream requests for tracks that may be skipped.
@@ -19,7 +19,7 @@ object DirectSourceGate {
     private const val TAG = "Shift"
 
     /**
-     * Whether Direct Source Stream is on *and* has an addon to stream from.
+     * Whether Direct Source Stream is on *and* has a server to stream from.
      *
      * Never during a Listen Together party: a party seeks every member to the
      * host's position and expects the track to be there, and a fetch held
