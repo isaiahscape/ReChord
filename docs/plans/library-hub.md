@@ -1,6 +1,6 @@
 # Library: short category list, no Play / Shuffle, Recently Added grid
 
-Status: built, pushed for CI. Not yet compiled or run locally (see Open).
+Status: built and pushed. GitHub Actions passed on b8007038 (Shift Check, Shift Preview APK, TV). Not run on a device (see Open).
 Gap Audit: passed (5/5 checks).
 
 ## What changed
@@ -58,8 +58,8 @@ No new strings, no new cache.
 
 ## Open
 
-- Not compiled or run locally, at the user's request: GitHub Actions compiles, runs the unit tests (`DexRegisterBudgetTest` for the one new local in `DetailScreen`) and builds the preview.
-- Not checked on the emulator or a physical device.
+- Not compiled or run locally, at the user's request. GitHub Actions did it on b8007038: Shift Check (compile, unit tests, DEX register budget), Shift Preview APK (`Shift-Preview-v1.2.0-b38-20261218-arm64.apk`) and TV all passed.
+- Not checked on the emulator or a physical device: nobody has looked at the page on a screen yet.
 
 ## Known limits
 
