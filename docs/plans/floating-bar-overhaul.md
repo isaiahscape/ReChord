@@ -1,6 +1,6 @@
 # The floating bars, redrawn
 
-Status: built and pushed. GitHub Actions passed on 138c6d3d for the first version; Search was then split into a button of its own at the user's request and pushed for CI again. Not seen on a screen (see Open).
+Status: built and pushed. GitHub Actions passed on 138c6d3d for the first version; Search was then split into a button of its own at the user's request, which passed on eb23ac0a (Shift Check, Shift Preview APK). Not seen on a screen (see Open).
 Source: a picture from the user of the bars as they should look. Built from it without a plan round, at the user's request.
 
 ## What changed
