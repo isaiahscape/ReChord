@@ -672,7 +672,8 @@ private fun ShiftApp(
     }
 
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !onboardingVisible,
+        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !yearStoryOpen &&
+            !onboardingVisible,
     )
 
     // The top bar's icon is the quiet, always-there nudge; this is the
