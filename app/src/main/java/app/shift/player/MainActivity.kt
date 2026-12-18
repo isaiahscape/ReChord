@@ -345,6 +345,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import app.shift.player.ui.components.FloatingBarAutoHide
+import app.shift.player.ui.components.drivesFloatingBar
 import app.shift.player.ui.components.TopBarProfileButton
 import app.shift.player.ui.screens.ProfileActions
 import app.shift.player.ui.screens.ProfileSheet
@@ -2836,7 +2837,7 @@ private fun ShiftApp(
                     if (route != null || detail != null) return
                     if (selectedTab == TAB_SEARCH) return
                     haptics.play(Haptic.Select)
-                    // On its way to the top, where the bar stays.
+                    // Asked for by the bar itself: it waits from here.
                     FloatingBarAutoHide.show()
                     scrollJob?.cancel()
                     scrollJob = scrollScope.launch {
@@ -4958,17 +4959,17 @@ private fun PageDestinationSlot(
     // edge-to-edge and stay padded strictly clear of landscape cutouts/nav bars.
     val managesOwnHorizontalInsets = destination is AppDestination.Release ||
         (destination as? AppDestination.Tab)?.index == TAB_LOCAL
-    // A page arrives with the navigation bar up, and its scrolling is what
-    // takes the bar away and brings it back: see [FloatingBarAutoHide]. Up
-    // again too whenever this page becomes the one on show: uncovered by the
-    // page or the player that was over it, or the app coming back to it.
+    // A page arrives with the navigation bar up, for as long as the bar stays
+    // anywhere, and its scrolling is what brings the bar back: see
+    // [FloatingBarAutoHide]. Up again too whenever this page becomes the one on
+    // show: uncovered by the page or the player over it, or the app coming back.
     LaunchedEffect(key, barsMotion) { if (barsMotion) FloatingBarAutoHide.show() }
     CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
         if (destination is AppDestination.Tab) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .nestedScroll(FloatingBarAutoHide.connection)
+                    .drivesFloatingBar()
                     .background(MaterialTheme.colorScheme.background)
                     .then(
                         if (managesOwnHorizontalInsets) Modifier
@@ -4982,7 +4983,7 @@ private fun PageDestinationSlot(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .nestedScroll(FloatingBarAutoHide.connection)
+                    .drivesFloatingBar()
                     .background(MaterialTheme.colorScheme.background)
                     .windowInsetsPadding(app.shift.player.ui.components.horizontalSafeInsets),
             ) {
@@ -4993,7 +4994,7 @@ private fun PageDestinationSlot(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .nestedScroll(FloatingBarAutoHide.connection)
+                    .drivesFloatingBar()
                     .background(MaterialTheme.colorScheme.background)
                     .then(
                         if (managesOwnHorizontalInsets) Modifier

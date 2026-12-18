@@ -1,24 +1,28 @@
 package app.shift.player.ui.components
 
 import android.os.SystemClock
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Velocity
 import kotlin.math.abs
 
 /**
- * Whether the navigation bar is up, as the scrolling of the page under it
- * leaves it: gone a little after the page has been scrolled down, back the
- * moment it is scrolled toward its top, and never gone from the top itself.
+ * Whether the navigation bar is up. It goes a little after it came up or the
+ * page last moved, wherever on the page that leaves it, the top included, and
+ * is back the moment the page is scrolled or pulled toward its top.
  *
- * It is only ever taken away by a scroll, so a page that cannot scroll keeps
- * it: there would be no gesture left to bring it back. The mini player is not
- * its business and stays where it is.
+ * The mini player is not its business and stays where it is.
  *
  * [now] is the clock the wait is counted on, in milliseconds.
  */
@@ -28,21 +32,13 @@ internal class BarAutoHide(internal val now: () -> Long) {
     var visible by mutableStateOf(true)
         private set
 
-    /** Whether the bar is to go once [HIDE_AFTER_MS] have passed since [lastScrollAt]. */
+    /** Whether the bar is to go once [HIDE_AFTER_MS] have passed since [lastMovedAt]. */
     var pending by mutableStateOf(false)
         private set
 
-    /** When the page last moved. Read by the wait, never in composition. */
-    var lastScrollAt = 0L
+    /** When the bar came up or the page last moved. Read by the wait, never in composition. */
+    var lastMovedAt = 0L
         private set
-
-    /**
-     * How far down the page has been taken since it arrived or was last known
-     * to be at its top, by what its scrolling has told. A page that arrives
-     * part way down counts from where it stands, which errs toward the bar
-     * staying.
-     */
-    private var depth = 0f
 
     /** Watches the page's scrolling and takes none of it. */
     val connection = object : NestedScrollConnection {
@@ -64,31 +60,17 @@ internal class BarAutoHide(internal val now: () -> Long) {
      */
     fun onScrolled(consumedY: Float, leftoverY: Float) {
         when {
-            // Asked for more than the page had above it: this is its top.
-            leftoverY > SLOP -> show()
-            consumedY > SLOP -> {
-                depth = (depth - consumedY).coerceAtLeast(0f)
-                // Back where it started is the top as far as can be told, with
-                // nothing left over to say so.
-                if (depth <= SLOP) {
-                    show()
-                } else {
-                    visible = true
-                    owe()
-                }
-            }
-            consumedY < -SLOP -> {
-                depth -= consumedY
-                owe()
-            }
+            // Toward the top, or asked for more than the page had above it.
+            consumedY > SLOP || leftoverY > SLOP -> show()
+            // Down the page: the bar, if it is up, waits from here.
+            consumedY < -SLOP -> owe()
         }
     }
 
-    /** Up, and staying up until the page is scrolled down again. */
+    /** Up, to go again after the wait. */
     fun show() {
         visible = true
-        pending = false
-        depth = 0f
+        owe()
     }
 
     /** Takes the bar away if that is still owed. */
@@ -98,13 +80,18 @@ internal class BarAutoHide(internal val now: () -> Long) {
         pending = false
     }
 
+    /** Leaves the bar as it is and owes nothing, until the page moves again. */
+    fun keep() {
+        pending = false
+    }
+
     private fun owe() {
-        lastScrollAt = now()
+        lastMovedAt = now()
         pending = true
     }
 
     companion object {
-        /** How long the bar stays once the page has stopped moving. */
+        /** How long the bar stays once it is up and the page is still. */
         const val HIDE_AFTER_MS = 3_000L
 
         /** Less than this is a finger resting, not a scroll. */
@@ -114,3 +101,35 @@ internal class BarAutoHide(internal val now: () -> Long) {
 
 /** The one the app's pages and its bars share. */
 internal val FloatingBarAutoHide = BarAutoHide(SystemClock::uptimeMillis)
+
+/**
+ * Has this page's scrolling take the navigation bar away and bring it back.
+ *
+ * A finger drawn down the page brings the bar back too, whether or not anything
+ * under it scrolls: a page with nothing to scroll says nothing through its
+ * scrolling, and the bar must never be out of reach. Watched on the way down to
+ * the page and left for it, so no gesture of the page's is taken.
+ */
+internal fun Modifier.drivesFloatingBar(bar: BarAutoHide = FloatingBarAutoHide): Modifier =
+    nestedScroll(bar.connection).pointerInput(bar) {
+        val far = viewConfiguration.touchSlop * PULL_SLOPS
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var across = 0f
+            var downward = 0f
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed) break
+                across += change.position.x - change.previousPosition.x
+                downward += change.position.y - change.previousPosition.y
+                if (downward > far && downward > abs(across)) {
+                    bar.show()
+                    across = 0f
+                    downward = 0f
+                }
+            }
+        }
+    }
+
+/** How many touch slops a finger travels down before it counts as a pull, not a tap that slid. */
+private const val PULL_SLOPS = 2f

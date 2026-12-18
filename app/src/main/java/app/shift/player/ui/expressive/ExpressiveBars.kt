@@ -140,9 +140,9 @@ internal class MiniPlayerControls(
  * The floating navigation bar and the mini player over it, both in the colours
  * of the cover. [sideBySide] puts them in one row on a wide, short window.
  *
- * The navigation bar comes and goes with the page's scrolling (see
- * [BarAutoHide]) and is not drawn at all where [showTabs] is false. The mini
- * player stays, and takes the room the bar leaves.
+ * The navigation bar goes when it has stood a while and comes back with the
+ * page's scrolling (see [BarAutoHide]), and is not drawn at all where
+ * [showTabs] is false. The mini player stays, and takes the room the bar leaves.
  */
 @Composable
 internal fun ExpressiveBars(
@@ -225,8 +225,8 @@ internal fun ExpressiveBars(
 
 /**
  * Whether the navigation bar is up: never where it is not [allowed], and
- * otherwise as the page's scrolling leaves it. Counts out the wait a scroll
- * starts, and composes its caller again only when the bar comes or goes.
+ * otherwise until it has stood for a while with the page still. Counts out
+ * that wait, and composes its caller again only when the bar comes or goes.
  */
 @Composable
 private fun tabsShown(allowed: Boolean): Boolean {
@@ -237,13 +237,13 @@ private fun tabsShown(allowed: Boolean): Boolean {
         // Every scroll moves the time it is counted from, so it is read again
         // after each sleep rather than once.
         while (true) {
-            val left = bar.lastScrollAt + BarAutoHide.HIDE_AFTER_MS - bar.now()
+            val left = bar.lastMovedAt + BarAutoHide.HIDE_AFTER_MS - bar.now()
             if (left <= 0L) break
             delay(left)
         }
         // Someone finding their way by touch needs the tabs where they were.
         val byTouch = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        if (byTouch) bar.show() else bar.hide()
+        if (byTouch) bar.keep() else bar.hide()
     }
     return allowed && bar.visible
 }
