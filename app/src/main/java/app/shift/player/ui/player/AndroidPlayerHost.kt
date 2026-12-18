@@ -37,6 +37,7 @@ import app.shift.player.data.listentogether.ListenTogether
 import app.shift.player.data.lyrics.LyricLine
 import app.shift.player.data.lyrics.LyricsTranslation
 import app.shift.player.data.model.Song
+import app.shift.player.ui.applemusic.SongMotionArt
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.data.settings.NowPlayingLayout
 import app.shift.player.data.settings.LastPlayerScreen
@@ -313,7 +314,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     @Composable
     override fun CoverMotion(song: Song?, tall: Boolean, alignment: Alignment, modifier: Modifier) =
-        app.shift.player.ui.applemusic.SongMotionArt(song, tall, alignment, modifier)
+        SongMotionArt(song, tall, alignment, modifier)
 
     @Composable
     override fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) =

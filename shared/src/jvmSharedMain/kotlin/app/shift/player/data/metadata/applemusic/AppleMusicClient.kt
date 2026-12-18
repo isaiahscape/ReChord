@@ -11,15 +11,18 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
+/** A response longer than its cap. */
+internal class BodyTooLarge(capBytes: Long) : IOException("body over $capBytes bytes")
+
 /**
  * The one place Shift talks to Apple Music, read-only and without any token or
  * sign-in: the public iTunes Search/Lookup API and the public Apple Music web
  * pages. Nothing here is ever streamed or played (`RemovedPlatformsTest`
  * allows these hosts in this file only).
  *
- * Returns `null` for "Apple has nothing" (404, no results) and throws
+ * Returns `null` for "Apple has nothing" (404, no results, a body past its cap) and throws
  * [AmTransientException] for anything that may pass: offline, timeout,
- * rate limit, server error, an oversized body. A 429 or 403 also holds every
+ * rate limit, server error. A 429 or 403 also holds every
  * further request back for a while, so a busy page cannot hammer Apple.
  */
 class AppleMusicClient internal constructor(
@@ -88,7 +91,12 @@ class AppleMusicClient internal constructor(
         try {
             http.newCall(request).execute().use { response ->
                 when (response.code) {
-                    200 -> readCapped(response.body.byteStream(), capBytes).toString(Charsets.UTF_8)
+                    // A body past the cap will be as big next time: "nothing here", not a retry.
+                    200 -> try {
+                        readCapped(response.body.byteStream(), capBytes).toString(Charsets.UTF_8)
+                    } catch (e: BodyTooLarge) {
+                        null
+                    }
                     404 -> null
                     429 -> {
                         val retry = response.header("Retry-After")?.trim()?.toLongOrNull()?.coerceIn(1, 3600) ?: DEFAULT_RETRY_SEC
@@ -130,7 +138,7 @@ class AppleMusicClient internal constructor(
                 val read = input.read(buffer)
                 if (read < 0) break
                 total += read
-                if (total > capBytes) throw AmTransientException("body over $capBytes bytes")
+                if (total > capBytes) throw BodyTooLarge(capBytes)
                 out.write(buffer, 0, read)
             }
             return out.toByteArray()

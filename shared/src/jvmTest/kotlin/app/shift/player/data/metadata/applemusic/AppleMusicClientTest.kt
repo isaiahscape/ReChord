@@ -101,7 +101,7 @@ class AppleMusicClientTest {
 
     @Test
     fun `bodies over the cap are rejected, not truncated`() {
-        assertFailsWith<AmTransientException> {
+        assertFailsWith<BodyTooLarge> {
             AppleMusicClient.readCapped(ByteArrayInputStream(ByteArray(2048)), 1024)
         }
         assertTrue(AppleMusicClient.readCapped(ByteArrayInputStream(ByteArray(1024)), 1024).size == 1024)

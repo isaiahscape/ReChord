@@ -19,9 +19,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import app.shift.player.data.Http
@@ -64,18 +67,23 @@ import java.io.File
  * Apple Music motion art for the playing song's album, over Now Playing's
  * cover. Looks the album up (cached) and draws [MotionArtVideo]; nothing at all
  * when the song has no album, the album has no motion art, or it may not play.
+ * Asks Apple nothing while animated covers are off for the connection in use.
  */
 @Composable
 fun SongMotionArt(song: Song?, tall: Boolean, alignment: Alignment, modifier: Modifier) {
     val enabled by AppSettings.appleMusicInfo.collectAsStateWithLifecycle()
+    val wifi by AppSettings.motionArtQualityWifi.collectAsStateWithLifecycle()
+    val cellular by AppSettings.motionArtQualityCellular.collectAsStateWithLifecycle()
+    val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
+    val wanted = enabled && MotionArtQuality.forConnection(metered, wifi, cellular) != MotionArtQuality.OFF
     val album = song?.albumName?.trim().orEmpty()
     val artist = song?.artist?.trim().orEmpty()
-    val motion by produceState<AmMotionArt?>(null, album, artist, enabled) {
+    val motion by produceState<AmMotionArt?>(null, album, artist, wanted) {
         value = null
-        if (!enabled || album.isEmpty() || artist.isEmpty()) return@produceState
+        if (!wanted || album.isEmpty() || artist.isEmpty()) return@produceState
         val storefront = AppleMusicRepository.storefrontFor()
-        value = AppleMusicRepository.cachedAlbum(album, artist, storefront)?.motion
-            ?: AppleMusicRepository.album(album, artist, storefront)?.motion
+        value = AppleMusicRepository.cachedMotion(album, artist, storefront)
+            ?: AppleMusicRepository.motion(album, artist, storefront)
     }
     val art = motion ?: return
     MotionArtVideo(art = art, tall = tall, alignment = alignment, modifier = modifier)
@@ -84,9 +92,10 @@ fun SongMotionArt(song: Song?, tall: Boolean, alignment: Alignment, modifier: Mo
 /**
  * Plays [art] silently and in a loop where it may: see [MotionArtGate]. Draws
  * nothing until the first frame is on screen (the still cover underneath shows
- * meanwhile), and nothing when it is smaller than [MIN_SIDE_PX] — a docked
- * thumbnail is not worth a video. Never takes audio focus and has no audio
- * track: the music output is never touched.
+ * meanwhile). Starts only once it is at least [MIN_SIDE_PX], and pauses (rather
+ * than going away) whenever it is smaller, so a cover shrinking into the mini
+ * player doesn't rebuild its player on the way. Never takes audio focus and
+ * has no audio track: the music output is never touched.
  */
 @Composable
 fun MotionArtVideo(art: AmMotionArt, tall: Boolean, alignment: Alignment, modifier: Modifier) {
@@ -104,15 +113,46 @@ fun MotionArtVideo(art: AmMotionArt, tall: Boolean, alignment: Alignment, modifi
     val exclusive = output.bitPerfect || output.dacLimited || usbPath == UsbPath.BITPERFECT || usbPath == UsbPath.DIRECT
     if (!MotionArtGate.shouldPlay(enabled, quality, batterySaver, reduceAnimation, exclusive)) return
 
+    val url = if (tall) art.tallHls ?: art.squareHls else art.squareHls
     BoxWithConstraints(modifier) {
         val sidePx = with(LocalDensity.current) { maxOf(maxWidth, maxHeight).roundToPx() }
-        if (sidePx < MIN_SIDE_PX) return@BoxWithConstraints
-        MotionArtSurface(
-            url = if (tall) art.tallHls ?: art.squareHls else art.squareHls,
-            limits = quality.limits(sidePx),
-            playing = lifecycle.isAtLeast(Lifecycle.State.RESUMED),
-            topAligned = alignment == Alignment.TopCenter,
-        )
+        val bigEnough = sidePx >= MIN_SIDE_PX
+        // One player per video: a new address gets a new surface and player together.
+        key(url) {
+            // Once started it stays, paused while small; until then nothing loads.
+            var started by remember { mutableStateOf(false) }
+            LaunchedEffect(bigEnough) { if (bigEnough) started = true }
+            if (started || bigEnough) {
+                MotionArtSurface(
+                    url = url,
+                    limits = quality.limits(sidePx.coerceAtLeast(MIN_SIDE_PX)),
+                    playing = bigEnough && lifecycle.isAtLeast(Lifecycle.State.RESUMED),
+                    topAligned = alignment == Alignment.TopCenter,
+                )
+            }
+        }
+    }
+}
+
+/** A player and the surface it draws to, bound whichever of them comes first. */
+private class MotionArtBinding(topAligned: Boolean) {
+    val crop = CenterCrop(topAligned)
+    var player: ExoPlayer? = null
+        set(value) {
+            field = value
+            bind()
+        }
+    var view: TextureView? = null
+        set(value) {
+            field = value
+            crop.view = value
+            bind()
+        }
+
+    private fun bind() {
+        val p = player ?: return
+        val v = view ?: return
+        p.setVideoTextureView(v)
     }
 }
 
@@ -120,12 +160,16 @@ fun MotionArtVideo(art: AmMotionArt, tall: Boolean, alignment: Alignment, modifi
 @Composable
 private fun MotionArtSurface(url: String, limits: MotionArtLimits, playing: Boolean, topAligned: Boolean) {
     val context = LocalContext.current.applicationContext
-    var firstFrame by remember(url) { mutableStateOf(false) }
-    var failed by remember(url) { mutableStateOf(false) }
-    val player = remember(url) { MotionArtPlayers.create(context) }
-    val crop = remember(player) { CenterCrop(topAligned) }
+    var firstFrame by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val binding = remember { MotionArtBinding(topAligned) }
+    val currentLimits by rememberUpdatedState(limits)
+    val currentPlaying by rememberUpdatedState(playing)
 
-    DisposableEffect(player) {
+    // Built and released by the effect, never inside remember: an abandoned
+    // composition then cannot leak a player.
+    DisposableEffect(url) {
+        val player = MotionArtPlayers.create(context)
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 firstFrame = true
@@ -136,42 +180,51 @@ private fun MotionArtSurface(url: String, limits: MotionArtLimits, playing: Bool
             }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
-                crop.video(videoSize.width, videoSize.height)
+                binding.crop.video(videoSize.width, videoSize.height)
             }
         }
         player.addListener(listener)
+        player.applyLimits(currentLimits)
+        player.playWhenReady = currentPlaying
         player.setMediaItem(MediaItem.fromUri(url))
         player.prepare()
+        binding.player = player
         onDispose {
+            binding.player = null
             player.removeListener(listener)
             player.release()
         }
     }
-    LaunchedEffect(player, limits) {
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setMaxVideoSize(limits.maxSidePx, limits.maxSidePx)
-            .setMaxVideoBitrate(limits.maxBitrate)
-            .build()
+    // Later changes; the effect above applied the values it was created with.
+    LaunchedEffect(limits) { binding.player?.applyLimits(limits) }
+    LaunchedEffect(playing) { binding.player?.playWhenReady = playing }
+    LaunchedEffect(topAligned) {
+        binding.crop.topAligned = topAligned
+        binding.crop.apply()
     }
-    LaunchedEffect(player, playing) { player.playWhenReady = playing }
-    LaunchedEffect(topAligned) { crop.topAligned = topAligned }
 
     if (failed) return
     val alpha by animateFloatAsState(if (firstFrame) 1f else 0f, tween(FADE_MS), label = "motion-art")
     AndroidView(
         factory = { ctx ->
             TextureView(ctx).also { view ->
-                crop.view = view
-                view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> crop.apply() }
-                player.setVideoTextureView(view)
+                view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> binding.crop.apply() }
+                binding.view = view
             }
         },
         onRelease = { view ->
-            player.clearVideoTextureView(view)
-            crop.view = null
+            binding.player?.clearVideoTextureView(view)
+            binding.view = null
         },
         modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
     )
+}
+
+private fun ExoPlayer.applyLimits(limits: MotionArtLimits) {
+    trackSelectionParameters = trackSelectionParameters.buildUpon()
+        .setMaxVideoSize(limits.maxSidePx, limits.maxSidePx)
+        .setMaxVideoBitrate(limits.maxBitrate)
+        .build()
 }
 
 /** Fills the view with the video, cropping the overflow, centred or from the top. */
@@ -254,6 +307,15 @@ internal object MotionArtPlayers {
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         val player = ExoPlayer.Builder(context)
             .setMediaSourceFactory(HlsMediaSource.Factory(source))
+            // A short loop needs seconds, not the default minute of buffer: caps
+            // memory at a few MB per player even at 4K bitrates.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(2_000, 8_000, 1_000, 1_000)
+                    .setTargetBufferBytes(8 * 1024 * 1024)
+                    .setPrioritizeTimeOverSizeThresholds(false)
+                    .build(),
+            )
             .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ false)
             .setHandleAudioBecomingNoisy(false)
             .setWakeMode(C.WAKE_MODE_NONE)

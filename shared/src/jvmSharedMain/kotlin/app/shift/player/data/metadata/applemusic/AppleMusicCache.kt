@@ -110,6 +110,9 @@ class AppleMusicCache(
             deferred.complete(stale)
             return stale
         } finally {
+            // An Error (out of memory, say) skips every catch above: never leave
+            // the callers waiting on this load hanging.
+            if (!deferred.isCompleted) deferred.completeExceptionally(Retry())
             synchronized(inFlight) { if (inFlight[key] === deferred) inFlight.remove(key) }
         }
     }

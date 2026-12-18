@@ -28,10 +28,11 @@ class AppleMusicParserTest {
     }
 
     @Test
-    fun `no exact artist falls back to the first result`() {
-        val list = AppleMusicParser.parseArtists(artistJson("Someone", "Other"))
-        assertEquals("Someone", AppleMusicParser.bestArtist("Nobody", list)?.name)
+    fun `an artist Apple does not know matches nobody`() {
+        val list = AppleMusicParser.parseArtists(artistJson("Someone", "Other", "Band (UK)"))
+        assertNull(AppleMusicParser.bestArtist("Nobody", list))
         assertNull(AppleMusicParser.bestArtist("Nobody", emptyList()))
+        assertEquals("Band (UK)", AppleMusicParser.bestArtist("Band", list)?.name)
     }
 
     @Test

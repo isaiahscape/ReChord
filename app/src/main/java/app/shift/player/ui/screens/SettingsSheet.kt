@@ -1,5 +1,6 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.ui.applemusic.MotionArtPlayers
 import app.shift.player.playback.smart.AutomixPack
 import app.shift.player.ui.expressive.ExpressiveChoice
 import app.shift.player.ui.expressive.SoftTextField
@@ -2924,9 +2925,12 @@ private class SettingsSearch(
 /**
  * Apple Music artist and album info, and the two animated-cover quality rows
  * under it. Kept out of [SettingsScreen] so its collectors and lambdas don't
- * count against that composable's register budget.
+ * count against that composable's register budget. Non-restartable, as
+ * [SearchableSettingsGroup] explains: restarted alone it would add rows that
+ * nothing redraws.
  */
 @Composable
+@NonRestartableComposable
 private fun SettingsGroupScope.appleMusicRows(onOpenChoice: (SettingsChoiceKind) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val enabled by AppSettings.appleMusicInfo.collectAsStateWithLifecycle()
@@ -2935,7 +2939,7 @@ private fun SettingsGroupScope.appleMusicRows(onOpenChoice: (SettingsChoiceKind)
     val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
     val toggle = { on: Boolean ->
         AppSettings.setAppleMusicInfo(on)
-        if (!on) app.shift.player.ui.applemusic.MotionArtPlayers.clear(context)
+        if (!on) MotionArtPlayers.clear(context)
     }
     val infoTitle = stringResource(R.string.apple_music_info)
     row(infoTitle, "apple music", "biography", "artist", "album", "notes", "label", "top songs", "animated cover", "motion art") {

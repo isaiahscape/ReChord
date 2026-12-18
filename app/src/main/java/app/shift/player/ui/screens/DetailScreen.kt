@@ -1,5 +1,7 @@
 package app.shift.player.ui.screens
 
+import app.shift.player.data.metadata.applemusic.AppleMusicParser
+import app.shift.player.data.metadata.applemusic.AmMotionArt
 import app.shift.player.ui.LocalPages
 import app.shift.player.ui.components.uniqueKeys
 
@@ -1776,7 +1778,7 @@ private fun ReleaseHeader(
     page: DetailPage,
     palette: ArtworkPalette,
     /** Apple Music motion art for this release, played over the sleeve where it may. */
-    motion: app.shift.player.data.metadata.applemusic.AmMotionArt? = null,
+    motion: AmMotionArt? = null,
     sleeveSize: Dp,
     /**
      * Runs the sleeve the page's width off the top of the screen, dissolving
@@ -3529,7 +3531,7 @@ private fun Modifier.fullBleedDissolve(): Modifier = this
         )
     }
 
-private val GENERIC_ARTIST_NAMES = app.shift.player.data.metadata.applemusic.AppleMusicParser.GENERIC_ARTIST_NAMES
+private val GENERIC_ARTIST_NAMES = AppleMusicParser.GENERIC_ARTIST_NAMES
 
 /**
  * Carousels of albums, artists or playlists, each a heading with "Show all"

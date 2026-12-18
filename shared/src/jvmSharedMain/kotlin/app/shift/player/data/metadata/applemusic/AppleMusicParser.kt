@@ -99,10 +99,17 @@ object AppleMusicParser {
         AmArtist(id = id, name = name, genre = result.str("primaryGenreName"))
     }
 
-    /** Exact normalized name first, else iTunes' own relevance order. */
+    /**
+     * The artist [query] names: the same normalized name, else the same base
+     * name ("Band" for "Band (UK)"). Never just iTunes' first result: an artist
+     * Apple doesn't know would get somebody else's biography and photo.
+     */
     fun bestArtist(query: String, candidates: List<AmArtist>): AmArtist? {
         val wanted = normalize(query)
-        return candidates.firstOrNull { normalize(it.name) == wanted } ?: candidates.firstOrNull()
+        candidates.firstOrNull { normalize(it.name) == wanted }?.let { return it }
+        val wantedBase = normalize(baseName(query))
+        if (wantedBase.isEmpty()) return null
+        return candidates.firstOrNull { normalize(baseName(it.name)) == wantedBase }
     }
 
     fun parseAlbums(body: String): List<AmAlbum> = results(body).mapNotNull { result ->

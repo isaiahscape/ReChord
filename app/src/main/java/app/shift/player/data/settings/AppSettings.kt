@@ -1,5 +1,6 @@
 package app.shift.player.data.settings
 
+import app.shift.player.data.metadata.applemusic.AppleMusicRepository
 import app.shift.player.data.LegacyNames
 import app.shift.player.data.webdav.update
 import android.content.Context
@@ -2077,7 +2078,7 @@ object AppSettings {
     fun setAppleMusicInfo(value: Boolean) {
         appleMusicInfo.value = value
         prefs.edit().putBoolean(KEY_APPLE_MUSIC_INFO, value).apply()
-        if (!value) app.shift.player.data.metadata.applemusic.AppleMusicRepository.clear()
+        if (!value) AppleMusicRepository.clear()
     }
 
     fun setMotionArtQualityWifi(value: MotionArtQuality) {

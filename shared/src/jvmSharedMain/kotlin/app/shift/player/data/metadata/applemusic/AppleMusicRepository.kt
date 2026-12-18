@@ -108,6 +108,21 @@ object AppleMusicRepository {
         }
     }
 
+    /**
+     * Only the album's motion art, for Now Playing: resolves the album and reads
+     * its page, without the track list the album page needs.
+     */
+    suspend fun motion(album: String, artist: String, storefront: String): AmMotionArt? = withContext(Dispatchers.IO) {
+        val match = resolveAlbum(album, artist, storefront) ?: return@withContext null
+        albumPage(match.id, storefront)?.motion
+    }
+
+    /** Motion art memory already holds for this album, or null. */
+    fun cachedMotion(album: String, artist: String, storefront: String): AmMotionArt? {
+        val match = cache.peek<AmAlbum>(albumKey(album, artist, storefront)) ?: return null
+        return cache.peek<AmAlbumPage>(pageKey(match.id, storefront))?.motion
+    }
+
     /** What memory already holds for this album, for the page's first frame. */
     fun cachedAlbum(album: String, artist: String, storefront: String): AmAlbumData? {
         val match = cache.peek<AmAlbum>(albumKey(album, artist, storefront)) ?: return null
