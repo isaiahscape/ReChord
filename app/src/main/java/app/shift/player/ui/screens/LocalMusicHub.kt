@@ -96,7 +96,6 @@ import app.shift.player.ui.components.listCard
 import app.shift.player.ui.components.SongRow
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.components.thumbnailBorder
-import app.shift.player.ui.components.topBarContentPadding
 import app.shift.player.data.settings.HubCategories
 import androidx.compose.runtime.getValue
 import app.shift.player.ui.theme.ArtworkPalette
@@ -138,24 +137,6 @@ internal fun computeLocalHubSearch(
         playlists = matchedPlaylists,
         folders = matchedFolders,
         songs = matchedSongs,
-    )
-}
-
-/**
- * Library's heading: Home's, in Home's place under the top bar. The page has
- * no sleeve and nothing of its own to play, so the name is all its header is.
- */
-@Composable
-internal fun LibraryHubTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .padding(top = topBarContentPadding())
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
     )
 }
 

@@ -7,10 +7,10 @@ Gap Audit: passed (5/5 checks).
 
 ### 1. Header (hub layout of `local:all` only)
 
-- `DetailScreen.kt`, `item(key = "header")`: the hub draws `LibraryHubTitle(page.title)` in place of `ReleaseHeader`.
-- `LocalMusicHub.kt`, `LibraryHubTitle`: Home's heading (`LibraryScreen.kt`, `displayLarge`, `PAGE_GUTTER`, 8dp), started at `topBarContentPadding()` as Home's list is.
+- `DetailScreen.kt`, `item(key = "header")`: the hub draws its name alone in place of `ReleaseHeader` (`LibraryListHeader`, see 4).
+- The name is Home's heading (`LibraryScreen.kt`, `displayLarge`, `PAGE_GUTTER`, 8dp), started at `topBarContentPadding()` as Home's list is.
 - `DetailScreen.kt`, search-open effect: the `HEADER_COLLAPSE_MS` wait is skipped on the hub, which has no pills to fold.
-- `ReleaseHeader` is untouched: the Tabs layout, category pages, Downloads, albums and playlists keep Play / Shuffle.
+- Albums, playlists, artists and folders keep `ReleaseHeader` and its Play / Shuffle pills. The Tabs layout, category pages and Downloads followed in part 4.
 - `MainActivity.kt` is untouched. Its `DETAIL_TITLE_DROP` threshold only feeds the bar's collapsing title, which is commented out in `FrostedTopBar.kt`.
 
 ### 2. Default categories
@@ -45,6 +45,21 @@ Backup: both keys are ordinary prefs in `exportPrefs()`. An older backup restore
 - `sharedUi/.../ShelfCards.kt`: `SectionHeader` is public (was `internal`), so `:app` uses Home's own heading.
 
 No new strings, no new cache.
+
+### 4. Library's other list pages (second change)
+
+Pages: `local:all` (hub and Tabs layout), the twelve `local:cat:<TAB>` pages, `local:downloads`. One predicate, `DetailPage.isLibraryList()` in `DetailScreen.kt`.
+
+- `DetailScreen.kt`, `LibraryListHeader`: the name as above (`headlineMedium` in compact landscape), then, on a list of songs, one line: "51 songs · 3h 13m" and two 48dp icon-only buttons, Shuffle and Play.
+  - Track-list category (Songs, Hi-Res, Recently Added, Recently Played, Most Played): count line and buttons.
+  - Group category (Playlists, Artists, Albums, Album Artists, Genres, Years, Folders): the name only. Play / Shuffle there played the whole library; the Songs page still does.
+  - Tabs layout and Downloads: the count line on every tab, so the header keeps its height; buttons on the track-list tabs.
+  - While a search is open the buttons fade out in place (the search field has its own), so nothing under the header moves and the `HEADER_COLLAPSE_MS` wait is skipped on these pages.
+- `ActionPill(iconOnly = true)`: the same colours, press shape and haptic as the labelled pills, as a circle.
+- `ReleaseHeader` loses `showSleeve`, which was false only for these pages.
+- `localBestCover` is null for these pages: Downloads is no longer tinted from a cover it does not show.
+- `LibraryHubTitle` (`LocalMusicHub.kt`) is gone; the hub uses `LibraryListHeader` with no count and no buttons.
+- Not covered, unchanged: Cached songs, WebDAV, SMB and media-server pages.
 
 ## Tests
 

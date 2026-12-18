@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -630,8 +631,9 @@ fun DetailScreen(
             LocalGroups.latestUniqueCovers(src, newestFirst = false, byDateAdded = isLocalDirectory, limit = 4)
         } else emptyList()
     }
-    val localBestCover = remember(isLocalDeviceRoot, isLocalCategory, page.thumbnailUrl, rawSongs) {
-        if (isLocalDeviceRoot || isLocalCategory || page.thumbnailUrl != null) null
+    // Library's own lists show no sleeve, so none of their covers colours the page.
+    val localBestCover = remember(page.browseId, page.thumbnailUrl, rawSongs) {
+        if (page.isLibraryList() || page.thumbnailUrl != null) null
         else LocalGroups.bestCover(rawSongs)
     }
     val detailArtworkUrl = if (collageCovers.isNotEmpty()) collageCovers.first()
@@ -797,8 +799,8 @@ fun DetailScreen(
             focusSearch = true
             // A local page folds its Play and Shuffle away as the search opens:
             // let that finish, or the scroll chases a header still changing height.
-            // Library's front page has none to fold.
-            if (localPage && !isLocalHub && !reduceAnimation) delay(HEADER_COLLAPSE_MS)
+            // Library's own lists keep theirs: their buttons fade where they stand.
+            if (localPage && !page.isLibraryList() && !reduceAnimation) delay(HEADER_COLLAPSE_MS)
             activeDetailListState.animateScrollToItem(SEARCH_ITEM_INDEX, -searchStop)
         } else {
             query = ""
@@ -1147,10 +1149,23 @@ fun DetailScreen(
                             contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                         ) {
             item(key = "header") {
-                if (isLocalHub) {
-                    // Library's front page is a list of ways in: a name, and no
-                    // sleeve or Play and Shuffle over it.
-                    LibraryHubTitle(page.title)
+                if (page.isLibraryList()) {
+                    // Library's front page is a list of ways in and has only its
+                    // name. A list of songs under it says how many, with Shuffle
+                    // and Play beside the count; a search has both in its field.
+                    val trackList = !isLocalHub && folderState?.tab?.isTrackList == true
+                    val plays = trackList && songs.isNotEmpty() && !searching
+                    LibraryListHeader(
+                        title = page.title,
+                        palette = palette,
+                        compact = isCompactLandscape,
+                        // On a page with tabs the line stays on every one of them,
+                        // and it stands empty while the list is read, so the
+                        // header is as tall whichever is open and whenever.
+                        songs = songs.takeIf { !isLocalHub && (trackList || (folder?.tabs?.size ?: 0) > 1) },
+                        onPlay = if (plays) ({ onPlay(songs) }) else null,
+                        onShuffle = if (plays) ({ onShuffle(songs) }) else null,
+                    )
                 } else if (localArtistPage) {
                     ArtistHeader(
                         page = page,
@@ -1165,7 +1180,6 @@ fun DetailScreen(
                         palette = palette,
                         sleeveSize = sleeveSize,
                         fullBleed = fullBleedSleeve,
-                        showSleeve = !isLocalDeviceRoot && !isLocalCategory,
                         compactLandscape = isCompactLandscape && folder != null,
                         collageCovers = collageCovers,
                         songs = folderTree?.allRecursiveSongs ?: songs,
@@ -1771,6 +1785,101 @@ fun DetailScreen(
 }
 }
 
+/** Library's own lists: its front page, a category of it, and Downloads. None has a sleeve. */
+private fun DetailPage.isLibraryList(): Boolean =
+    browseId == "local:all" || browseId == "local:downloads" ||
+        LocalFolderTab.fromCategoryBrowseId(browseId) != null
+
+/** Shuffle and Play beside a list's count: a thumb's width, and no more of the line than that. */
+private val LIBRARY_ACTION_SIZE = 48.dp
+
+/**
+ * The head of one of Library's lists: its name, written as Home writes its
+ * greeting and in its place under the top bar. A list of songs says how many
+ * and how long under it, with Shuffle and Play at the end of that line; a list
+ * of albums or artists has nothing of its own to count or play.
+ */
+@Composable
+private fun LibraryListHeader(
+    title: String,
+    palette: ArtworkPalette,
+    /** A phone on its side: a smaller name, so the list under it keeps most of the little height there is. */
+    compact: Boolean,
+    /** What the line under the name counts; empty keeps the line's room and says nothing. Null leaves the line out. */
+    songs: List<Song>?,
+    /** Null on a list that is not of songs, and while a search has them in its field. */
+    onPlay: (() -> Unit)?,
+    onShuffle: (() -> Unit)?,
+) {
+    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = topBarContentPadding())
+            .padding(horizontal = PAGE_GUTTER, vertical = if (compact) 2.dp else 8.dp),
+    ) {
+        Text(
+            text = title,
+            style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displayLarge,
+            color = palette.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (songs != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = LIBRARY_ACTION_SIZE),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    // Nothing counted is nothing said: "0 songs" is what a list
+                    // still being read would claim.
+                    text = if (songs.isEmpty()) {
+                        ""
+                    } else {
+                        listOfNotNull(
+                            pluralStringResource(R.plurals.song_count_plural, songs.size, songs.size),
+                            songs.playtime(),
+                        ).joinToString(" · ")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onBackgroundVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                // Faded where they stand: the line is as tall without them, so
+                // nothing under it moves when a search takes them.
+                AnimatedVisibility(
+                    visible = onPlay != null && onShuffle != null,
+                    enter = if (reduceAnimation) EnterTransition.None else fadeIn(tween(180)),
+                    exit = if (reduceAnimation) ExitTransition.None else fadeOut(tween(140)),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ActionPill(
+                            icon = ShiftIcons.Shuffle,
+                            label = stringResource(R.string.shuffle),
+                            onClick = { onShuffle?.invoke() },
+                            filled = false,
+                            palette = palette,
+                            size = LIBRARY_ACTION_SIZE,
+                            iconOnly = true,
+                        )
+                        ActionPill(
+                            icon = ShiftIcons.Play,
+                            label = stringResource(R.string.play),
+                            onClick = { onPlay?.invoke() },
+                            filled = true,
+                            palette = palette,
+                            size = LIBRARY_ACTION_SIZE,
+                            iconOnly = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * An album or playlist, laid out as Apple Music does: the sleeve framed in the
  * middle of the page, the title, credit and meta under it, then Shuffle, a
@@ -1794,7 +1903,6 @@ private fun ReleaseHeader(
      * one. Everything under it is unchanged.
      */
     fullBleed: Boolean,
-    showSleeve: Boolean,
     collageCovers: List<String> = emptyList(),
     songs: List<Song>,
     onPlay: () -> Unit,
@@ -1835,9 +1943,9 @@ private fun ReleaseHeader(
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
-    val bleed = showSleeve && fullBleed && page.thumbnailUrl != null && !artFailed
+    val bleed = fullBleed && page.thumbnailUrl != null && !artFailed
 
-    if (compactLandscape && showSleeve && page.browseId.startsWith("local:")) {
+    if (compactLandscape && page.browseId.startsWith("local:")) {
         val sideSleeveSize = 96.dp
         val buttonSize = 42.dp
         Row(
@@ -1999,7 +2107,7 @@ private fun ReleaseHeader(
                     )
                 }
             }
-        } else if (showSleeve) Box(
+        } else Box(
             Modifier
                 .size(sleeveSize)
                 .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
@@ -2065,7 +2173,7 @@ private fun ReleaseHeader(
             }
         }
 
-        Spacer(Modifier.height(if (showSleeve) 20.dp else if (compactLandscape) 4.dp else 8.dp))
+        Spacer(Modifier.height(20.dp))
         Text(
             text = page.title,
             style = if (compactLandscape) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.headlineMediumEmphasized,
@@ -2725,6 +2833,8 @@ private fun ActionPill(
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
     horizontalPadding: Dp = 24.dp,
+    /** A circle of [size] holding the icon alone, with [label] read out in its place. */
+    iconOnly: Boolean = false,
 ) {
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
@@ -2741,6 +2851,7 @@ private fun ActionPill(
     }
     Row(
         modifier = modifier
+            .then(if (iconOnly) Modifier.width(size) else Modifier)
             .height(size)
             .clip(pressShape(interaction, resting = size / 2, pressed = 14.dp))
             .background(fill)
@@ -2748,23 +2859,25 @@ private fun ActionPill(
                 haptics.play(Haptic.Resume)
                 onClick()
             }
-            .padding(horizontal = horizontalPadding),
+            .padding(horizontal = if (iconOnly) 0.dp else horizontalPadding),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null,
+            contentDescription = label.takeIf { iconOnly },
             tint = content,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(if (iconOnly) 20.dp else 18.dp),
         )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = content,
-            maxLines = 1,
-        )
+        if (!iconOnly) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = content,
+                maxLines = 1,
+            )
+        }
     }
 }
 
