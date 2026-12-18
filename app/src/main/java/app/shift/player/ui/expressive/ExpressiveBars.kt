@@ -1,13 +1,22 @@
 package app.shift.player.ui.expressive
 
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +67,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -74,9 +84,11 @@ import app.shift.player.R
 import app.shift.player.data.model.Song
 import app.shift.player.data.settings.AppSettings
 import app.shift.player.playback.PlaybackPosition
+import app.shift.player.ui.components.BarAutoHide
 import app.shift.player.ui.components.BottomTab
 import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.FadingLine
+import app.shift.player.ui.components.FloatingBarAutoHide
 import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.MiniPlayerArtwork
 import app.shift.player.ui.components.MiniPlayerNextGlyph
@@ -92,6 +104,7 @@ import app.shift.player.ui.player.rememberPlayerPlayPauseMotion
 import app.shift.player.ui.player.rememberPlayerSkipMotion
 import app.shift.player.ui.theme.CoverColors
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Either side of the floating bar and the mini player. */
@@ -126,6 +139,10 @@ internal class MiniPlayerControls(
 /**
  * The floating navigation bar and the mini player over it, both in the colours
  * of the cover. [sideBySide] puts them in one row on a wide, short window.
+ *
+ * The navigation bar comes and goes with the page's scrolling (see
+ * [BarAutoHide]) and is not drawn at all where [showTabs] is false. The mini
+ * player stays, and takes the room the bar leaves.
  */
 @Composable
 internal fun ExpressiveBars(
@@ -135,32 +152,100 @@ internal fun ExpressiveBars(
     onActiveTabTap: () -> Unit,
     mini: MiniPlayerControls,
     sideBySide: Boolean,
+    /** False on Settings and the pages opened from it, which are left by going back. */
+    showTabs: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberCoverColors(mini.song)
+    val tabsUp = tabsShown(showTabs)
+    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val frame = modifier
         .fillMaxWidth()
         .windowInsetsPadding(floatingBarInsets)
         .padding(start = BARS_GUTTER, end = BARS_GUTTER, bottom = BARS_LIFT)
+    // The gap to the mini player goes and comes with the bar, as padding on it:
+    // spacing between the two would stay behind when the bar has gone. Unclipped,
+    // or the bar's shadow would be cut square while it folds.
     if (sideBySide && mini.song != null) {
         Row(
             modifier = frame,
-            horizontalArrangement = Arrangement.spacedBy(BARS_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors)
+            AnimatedVisibility(
+                visible = tabsUp,
+                enter = if (reduceAnimation) {
+                    EnterTransition.None
+                } else {
+                    expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), clip = false) +
+                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+                },
+                exit = if (reduceAnimation) {
+                    ExitTransition.None
+                } else {
+                    shrinkHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), clip = false) +
+                        fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
+                },
+            ) {
+                NavigationPill(
+                    tabs, selectedIndex, onTabSelected, onActiveTabTap, colors,
+                    Modifier.padding(end = BARS_GAP),
+                )
+            }
             ExpressiveMiniPlayer(mini.song, mini, colors, Modifier.weight(1f))
         }
     } else {
         Column(
             modifier = frame,
-            verticalArrangement = Arrangement.spacedBy(BARS_GAP),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             mini.song?.let { ExpressiveMiniPlayer(it, mini, colors, Modifier.fillMaxWidth()) }
-            NavigationPill(tabs, selectedIndex, onTabSelected, onActiveTabTap, colors)
+            AnimatedVisibility(
+                visible = tabsUp,
+                enter = if (reduceAnimation) {
+                    EnterTransition.None
+                } else {
+                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), clip = false) +
+                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+                },
+                exit = if (reduceAnimation) {
+                    ExitTransition.None
+                } else {
+                    shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), clip = false) +
+                        fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec())
+                },
+            ) {
+                NavigationPill(
+                    tabs, selectedIndex, onTabSelected, onActiveTabTap, colors,
+                    Modifier.padding(top = if (mini.song != null) BARS_GAP else 0.dp),
+                )
+            }
         }
     }
+}
+
+/**
+ * Whether the navigation bar is up: never where it is not [allowed], and
+ * otherwise as the page's scrolling leaves it. Counts out the wait a scroll
+ * starts, and composes its caller again only when the bar comes or goes.
+ */
+@Composable
+private fun tabsShown(allowed: Boolean): Boolean {
+    val bar = FloatingBarAutoHide
+    val context = LocalContext.current
+    LaunchedEffect(bar.pending) {
+        if (!bar.pending) return@LaunchedEffect
+        // Every scroll moves the time it is counted from, so it is read again
+        // after each sleep rather than once.
+        while (true) {
+            val left = bar.lastScrollAt + BarAutoHide.HIDE_AFTER_MS - bar.now()
+            if (left <= 0L) break
+            delay(left)
+        }
+        // Someone finding their way by touch needs the tabs where they were.
+        val byTouch = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+        if (byTouch) bar.show() else bar.hide()
+    }
+    return allowed && bar.visible
 }
 
 /** A floating slab in [color], read as it is drawn. */
