@@ -56,11 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-/**
- * Same UIAlertController shape as [UpdateAvailableDialog] — frosted card,
- * hairline rules, full-width stacked actions — but with a text field for the
- * one bit of input this alert needs.
- */
+/** The ListenBrainz token, in the app's alert: a headline, a field, Cancel and Save. */
 @Composable
 fun ListenBrainzTokenAlert(
     tokenInput: String,
@@ -69,25 +65,11 @@ fun ListenBrainzTokenAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.listenbrainz_token),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.listenbrainz_token_description),
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(
+            title = stringResource(R.string.listenbrainz_token),
+            message = stringResource(R.string.listenbrainz_token_description),
+        )
+        AlertBody {
             PillTextField(
                 value = tokenInput,
                 onValueChange = onTokenInputChange,
@@ -96,10 +78,10 @@ fun ListenBrainzTokenAlert(
                 keyboardActions = KeyboardActions(onDone = { onSave() }),
             )
         }
-        AlertRule()
-        AlertAction(label = stringResource(R.string.save), emphasised = true, onClick = onSave)
-        AlertRule()
-        AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss)
+        AlertButtons {
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, closes = true)
+            AlertAction(label = stringResource(R.string.save), emphasised = true, onClick = onSave)
+        }
     }
 }
 
@@ -121,25 +103,12 @@ fun DiscordTokenAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.discord_token),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = error ?: stringResource(R.string.discord_token_description),
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(
+            title = stringResource(R.string.discord_token),
+            message = error ?: stringResource(R.string.discord_token_description),
+            messageColor = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AlertBody {
             PillTextField(
                 value = tokenInput,
                 onValueChange = onTokenInputChange,
@@ -150,20 +119,21 @@ fun DiscordTokenAlert(
                 keyboardActions = KeyboardActions(onDone = { if (tokenInput.isNotBlank()) onSave() }),
             )
         }
-        AlertRule()
-        AlertAction(
-            label = if (loading) stringResource(R.string.checking) else stringResource(R.string.save),
-            emphasised = true,
-            onClick = onSave,
-            enabled = !loading && tokenInput.isNotBlank(),
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.cancel),
-            emphasised = false,
-            onClick = onDismiss,
-            enabled = !loading,
-        )
+        AlertButtons {
+            AlertAction(
+                label = stringResource(R.string.cancel),
+                emphasised = false,
+                onClick = onDismiss,
+                enabled = !loading,
+                closes = true,
+            )
+            AlertAction(
+                label = if (loading) stringResource(R.string.checking) else stringResource(R.string.save),
+                emphasised = true,
+                onClick = onSave,
+                enabled = !loading && tokenInput.isNotBlank(),
+            )
+        }
     }
 }
 
@@ -184,29 +154,12 @@ fun TextValueAlert(
     onDismiss: () -> Unit,
     /** False greys Save out — for a field that isn't worth saving empty. */
     saveEnabled: Boolean = true,
-    /** A third action between Save and Cancel, for a value that can be cleared. */
+    /** A third action beside Save and Cancel, for a value that can be cleared. */
     onRemove: (() -> Unit)? = null,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = message,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(title = title, message = message)
+        AlertBody {
             PillTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -215,19 +168,13 @@ fun TextValueAlert(
                 keyboardActions = KeyboardActions(onDone = { onSave() }),
             )
         }
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.save),
-            emphasised = true,
-            onClick = onSave,
-            enabled = saveEnabled,
-        )
-        if (onRemove != null) {
-            AlertRule()
-            AlertAction(label = stringResource(R.string.remove), emphasised = false, onClick = onRemove)
+        AlertButtons {
+            if (onRemove != null) {
+                AlertAction(label = stringResource(R.string.remove), emphasised = false, destructive = true, onClick = onRemove, closes = true)
+            }
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, closes = true)
+            AlertAction(label = stringResource(R.string.save), emphasised = true, onClick = onSave, enabled = saveEnabled)
         }
-        AlertRule()
-        AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss)
     }
 }
 
@@ -246,10 +193,9 @@ data class EditorField(
 )
 
 /**
- * The shape every server editor in this app shares: a centered title, the
- * last test result in place of the description, the fields, then Test above
- * Save above Cancel — plus an optional destructive row between Save and
- * Cancel for an entry that can also be removed.
+ * The shape every server editor in this app shares: a headline, the last test
+ * result in place of the description, the fields, then Cancel, Test and Save —
+ * plus an optional red Remove for an entry that can also be removed.
  */
 @Composable
 fun ServerEditorAlert(
@@ -270,29 +216,16 @@ fun ServerEditorAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = { if (!testing) onDismiss() }) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = status ?: description,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = when {
-                    status == null -> MaterialTheme.colorScheme.onSurface
-                    statusIsGood -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.error
-                },
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(
+            title = title,
+            message = status ?: description,
+            messageColor = when {
+                status == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                statusIsGood -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.error
+            },
+        )
+        AlertBody {
             fields.forEachIndexed { index, field ->
                 if (index > 0) Spacer(Modifier.height(8.dp))
                 PillTextField(
@@ -311,40 +244,39 @@ fun ServerEditorAlert(
                 )
             }
         }
-        AlertRule()
-        // Above Save rather than beside it: an address is worth checking before
-        // it is stored, and a row of three cramped buttons is what the Material
-        // dialog did badly.
-        AlertAction(
-            label = if (testing) stringResource(R.string.testing) else stringResource(R.string.test),
-            emphasised = false,
-            onClick = onTest,
-            enabled = canSubmit && !testing,
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.save),
-            emphasised = true,
-            onClick = onSave,
-            enabled = canSubmit && !testing,
-        )
-        if (onRemove != null && removeLabel != null) {
-            AlertRule()
+        // Test sits beside Save: an address is worth checking before it is
+        // stored. The row wraps where four labels don't fit on one line.
+        AlertButtons {
+            if (onRemove != null && removeLabel != null) {
+                AlertAction(
+                    label = removeLabel,
+                    emphasised = false,
+                    destructive = true,
+                    onClick = onRemove,
+                    enabled = !testing,
+                    closes = true,
+                )
+            }
             AlertAction(
-                label = removeLabel,
+                label = stringResource(R.string.cancel),
                 emphasised = false,
-                destructive = true,
-                onClick = onRemove,
+                onClick = onDismiss,
                 enabled = !testing,
+                closes = true,
+            )
+            AlertAction(
+                label = if (testing) stringResource(R.string.testing) else stringResource(R.string.test),
+                emphasised = false,
+                onClick = onTest,
+                enabled = canSubmit && !testing,
+            )
+            AlertAction(
+                label = stringResource(R.string.save),
+                emphasised = true,
+                onClick = onSave,
+                enabled = canSubmit && !testing,
             )
         }
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.cancel),
-            emphasised = false,
-            onClick = onDismiss,
-            enabled = !testing,
-        )
     }
 }
 
@@ -520,61 +452,32 @@ fun WebDavConflictAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.webdav_conflict_title, fileName),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.webdav_conflict_message),
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-        }
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_keep_both),
-            emphasised = true,
-            onClick = onKeepBoth,
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_overwrite),
-            emphasised = false,
-            onClick = onOverwrite,
-        )
-        AlertRule()
-        AlertAction(
-            label = stringResource(R.string.webdav_skip),
-            emphasised = false,
-            onClick = onSkip,
+        AlertHeader(
+            title = stringResource(R.string.webdav_conflict_title, fileName),
+            message = stringResource(R.string.webdav_conflict_message),
         )
         if (showApplyToAll) {
-            AlertRule()
-            ChoiceRow(
-                label = stringResource(R.string.webdav_apply_to_all),
-                detail = null,
-                checked = applyToAll,
-                onClick = { onApplyToAllChange(!applyToAll) },
-            )
+            AlertBody {
+                AlertChoiceRow(
+                    label = stringResource(R.string.webdav_apply_to_all),
+                    detail = null,
+                    checked = applyToAll,
+                    onClick = { onApplyToAllChange(!applyToAll) },
+                    first = true,
+                    last = true,
+                )
+            }
+        }
+        // Keeping both leads, as the main action: overwriting destroys the server copy.
+        AlertButtons {
+            AlertAction(label = stringResource(R.string.webdav_skip), emphasised = false, onClick = onSkip, closes = true)
+            AlertAction(label = stringResource(R.string.webdav_overwrite), emphasised = false, destructive = true, onClick = onOverwrite, closes = true)
+            AlertAction(label = stringResource(R.string.webdav_keep_both), emphasised = true, onClick = onKeepBoth, closes = true)
         }
     }
 }
 
-/**
- * A two-action confirmation using the same frosted UIAlertController shell as
- * the addon editor. Kept here so warnings opened from settings do not fall back
- * to a visually unrelated Material dialog.
- */
+/** A two-action confirmation, in the same alert as the rest of the app's. */
 @Composable
 fun ConfirmationAlert(
     title: String,
@@ -584,30 +487,11 @@ fun ConfirmationAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = description,
-                modifier = Modifier.padding(top = 4.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(title = title, message = description)
+        AlertButtons {
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, closes = true)
+            AlertAction(label = confirmLabel, emphasised = true, onClick = onConfirm, closes = true)
         }
-        AlertRule()
-        AlertAction(label = confirmLabel, emphasised = true, onClick = onConfirm)
-        AlertRule()
-        AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss)
     }
 }
 
@@ -654,35 +538,15 @@ private fun InfoAlertFrame(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = description,
-                modifier = Modifier.padding(top = 4.dp),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
+        AlertHeader(title = title, message = description)
+        AlertButtons {
+            AlertAction(label = stringResource(android.R.string.ok), emphasised = true, onClick = onDismiss, closes = true)
         }
-        AlertRule()
-        AlertAction(label = stringResource(android.R.string.ok), emphasised = true, onClick = onDismiss)
     }
 }
 
 /**
- * Single-select list, ticked like [LyricsSourcesDialog] rather than with radio
- * buttons — same reasoning: a column of Material radios would be the one
- * Material thing left on an otherwise Apple-shaped alert.
+ * Single-select list on joined rows, ticked like [LyricsSourcesDialog].
  *
  * Picking commits immediately and closes, so there is no Save action to reach
  * for; Cancel is the only one, and it's the dismiss.
@@ -699,125 +563,23 @@ fun <T> ChoiceAlert(
     onDismiss: () -> Unit,
 ) {
     AlertScaffold(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 19.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            if (message != null) {
-                Text(
-                    text = message,
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
+        AlertHeader(title = title, message = message)
+        val exit = LocalAlertExit.current
+        AlertBody {
+            options.forEachIndexed { index, option ->
+                AlertChoiceRow(
+                    label = label(option),
+                    detail = detail(option),
+                    checked = option == selected,
+                    // The tick moves, then the alert goes.
+                    onClick = { if (exit != null) exit { onSelect(option) } else onSelect(option) },
+                    first = index == 0,
+                    last = index == options.lastIndex,
                 )
             }
         }
-        options.forEach { option ->
-            AlertRule()
-            ChoiceRow(
-                label = label(option),
-                detail = detail(option),
-                checked = option == selected,
-                onClick = { onSelect(option) },
-            )
+        AlertButtons {
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, closes = true)
         }
-        AlertRule()
-        AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss)
-    }
-}
-
-@Composable
-private fun ChoiceRow(
-    label: String,
-    detail: String?,
-    checked: Boolean,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ACTION_HEIGHT)
-            // iOS washes the whole row instead of drawing a ripple inside it.
-            .background(
-                if (pressed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f) else Color.Transparent,
-            )
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (detail != null) {
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                )
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        if (checked) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.selected),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(19.dp),
-            )
-        }
-    }
-}
-
-/** The scrim + frosted card frame shared by every UIAlertController-style dialog. */
-@Composable
-internal fun AlertScaffold(
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val shape = RoundedCornerShape(ALERT_CORNER)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SCRIM_COLOR)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .width(ALERT_WIDTH)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .verticalScroll(rememberScrollState())
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = {},
-                ),
-            content = content,
-        )
     }
 }

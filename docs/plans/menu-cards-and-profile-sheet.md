@@ -132,5 +132,10 @@ Gap Audit: passed (5/5 checks) — callers (TopBar, songMenuBody, HeldContextMen
 - Audio output: the fixed bottom band (navigation inset + 20 dp outside the scroll) moved inside the scroll as navigation inset + 8 dp.
 - Audio pipeline page restyled: one card per stage (24 dp corners, 40 dp round icon well, sentence-case title), readings as label over value, fidelity score in `CircularWavyProgressIndicator` with a filled chip, deductions as joined rows with a "−n" pill. Kept the player's white-on-frost palette and no `ui.expressive` import.
 
+### Round 3: alerts to Material Expressive (user-approved)
+- New `ui/components/AlertParts.kt`: `AlertScaffold` (28 dp card, 280–560 dp wide, scales + fades in on a spring and back out before it is removed; plain fades with Reduce animation; `LocalAlertExit` lets buttons and choices play the exit first), `AlertHeader` (left-aligned headline + message), `AlertBody`, `AlertButtons` (end-aligned wrapping row), `AlertAction` (filled main pill, text pills, red destructive; `closes = true` animates out), `AlertChoiceRow` (joined rows with a tick).
+- Rebuilt on them: ListenBrainz token, Discord token, text value (Discord name/buttons, backup rename), server editors (WebDAV, SMB, add-on, party server, signature API), WebDAV conflict, confirmations (bit-perfect USB, fixed USB volume, backup), info (add-on left out), choice alerts (Discord ×3, MainActivity ×1), App language, Translation language, Lyrics sources (drag-to-reorder kept), Update available (wavy progress bar).
+- Left alone: stock Material `AlertDialog`s in Settings, and the player's Cast card.
+
 ### Open
 - Hands-on check of the preview APK against the recordings (no emulator on this PC); `assembleDevRelease -PshiftArm64Only=true` not run separately; push to `main` only after the user says so (it publishes a release).

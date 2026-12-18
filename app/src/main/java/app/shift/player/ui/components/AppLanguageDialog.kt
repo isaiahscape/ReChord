@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -80,136 +81,55 @@ fun languageDisplayNameRes(languageTag: String): Int {
 private val LANGUAGE_LIST_MAX_HEIGHT = 340.dp
 
 /**
- * Same frosted iOS alert as [LyricsSourcesDialog], but single-select rather
- * than checkable — there's no order or multiple-participation question here,
- * just one active language, so tapping a row applies it and closes the sheet
- * immediately rather than waiting on a separate Done action.
+ * The app's alert, single-select: one active language, so tapping a row ticks
+ * it, the alert goes, and the language applies.
  */
 @Composable
 fun AppLanguageDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
-    val shape = RoundedCornerShape(ALERT_CORNER)
     // Full script tag (zh-Hant / zh-Hans preserved); legacy bare "zh" reads as Simplified.
     val currentLanguage = app.shift.player.data.LocaleTags.normalizeAppTag(
         AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
             ?: Locale.getDefault().toLanguageTag(),
     )
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SCRIM_COLOR)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .width(ALERT_WIDTH)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                // Swallows the tap before it reaches the scrim behind, so
-                // touching the card itself never dismisses it.
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = {},
-                ),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(R.string.app_language),
-                    modifier = Modifier,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.W600,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.app_language_description),
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
-            // Capped and scrolled rather than laid out at full height, same as
-            // [TranslationLanguageDialog] — sixteen rows is short enough not
-            // to need that dialog's filter field, but still taller than the
-            // card should get to stay centred on a phone.
-            val maxListHeight = minOf(
-                LANGUAGE_LIST_MAX_HEIGHT,
-                (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.48f).coerceAtLeast(120.dp),
-            )
-            LazyColumn(modifier = Modifier.heightIn(max = maxListHeight)) {
-                items(SUPPORTED_LANGUAGES, key = { it.tag }) { language ->
-                    AlertRule()
-                    LanguageRow(
-                        language = language,
-                        selected = app.shift.player.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
-                        onClick = {
-                            AppCompatDelegate.setApplicationLocales(
-                                LocaleListCompat.forLanguageTags(language.tag),
-                            )
-                            onDismiss()
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageRow(language: AppLanguage, selected: Boolean, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ACTION_HEIGHT)
-            .background(
-                if (pressed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f) else Color.Transparent,
-            )
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(language.nameRes),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
+    AlertScaffold(onDismiss = onDismiss, modifier = modifier, scrollable = false) {
+        AlertHeader(
+            title = stringResource(R.string.app_language),
+            message = stringResource(R.string.app_language_description),
         )
-        if (selected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(19.dp),
-            )
+        val exit = LocalAlertExit.current
+        // Capped and scrolled so the card stays on screen on a short phone.
+        val maxListHeight = minOf(
+            LANGUAGE_LIST_MAX_HEIGHT,
+            (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.48f).coerceAtLeast(120.dp),
+        )
+        LazyColumn(
+            modifier = Modifier
+                .heightIn(max = maxListHeight)
+                .padding(horizontal = DIALOG_PADDING),
+        ) {
+            itemsIndexed(SUPPORTED_LANGUAGES, key = { _, language -> language.tag }) { index, language ->
+                AlertChoiceRow(
+                    label = stringResource(language.nameRes),
+                    detail = null,
+                    checked = app.shift.player.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
+                    onClick = {
+                        val apply = {
+                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
+                            onDismiss()
+                        }
+                        if (exit != null) exit(apply) else apply()
+                    },
+                    first = index == 0,
+                    last = index == SUPPORTED_LANGUAGES.lastIndex,
+                )
+            }
+        }
+        AlertButtons {
+            AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onDismiss, closes = true)
         }
     }
 }
-

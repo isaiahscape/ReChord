@@ -60,12 +60,8 @@ import app.shift.player.ui.theme.PlayerTheme
 /**
  * Which lyric databases the player is allowed to ask.
  *
- * Same frosted iOS alert as [UpdateAvailableDialog], down to the shared
- * [ALERT_WIDTH]/[ALERT_CORNER] metrics and hairline [AlertRule]s, with the
- * action rows swapped for checkable ones. Checkmarks rather than Material
- * checkboxes: that is what a multiple-selection list looks like in this
- * lineage, and a column of square boxes would be the one Material thing left
- * on an otherwise Apple-shaped alert.
+ * The app's alert ([AlertScaffold]) with the sources on joined rows, each
+ * ticked when it is used.
  *
  * The order shown is the order they are tried, and it is the user's to set:
  * drag a row by its handle to move it, which reorders independently of
@@ -87,61 +83,11 @@ private fun LyricsSourcesDialogContent(
 ) {
     val selected by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val savedOrder by AppSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
-    val shape = RoundedCornerShape(ALERT_CORNER)
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SCRIM_COLOR)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
-            )
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(min = ALERT_WIDTH, max = 320.dp)
-                .fillMaxWidth(0.88f)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                // Swallows the tap before it reaches the scrim behind, so
-                // touching the card itself never dismisses it.
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = {},
-                ),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(R.string.lyrics_sources),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.W600,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.lyrics_sources_order),
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
+    AlertScaffold(onDismiss = onDismiss, modifier = modifier, scrollable = false) {
+        AlertHeader(
+            title = stringResource(R.string.lyrics_sources),
+            message = stringResource(R.string.lyrics_sources_order),
+        )
             // Capped and scrolled rather than laid out at full height: there
             // are enough providers now that the card ran off both ends of a
             // phone, taking Reset and Done with it. Still a plain Column
@@ -167,14 +113,13 @@ private fun LyricsSourcesDialogContent(
                 },
             )
 
-            AlertRule()
+        AlertButtons {
             AlertAction(
                 label = stringResource(R.string.reset_to_default),
                 emphasised = false,
                 onClick = AppSettings::resetLyricsSourceSettings,
             )
-            AlertRule()
-            AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
+            AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss, closes = true)
         }
     }
 }
@@ -322,6 +267,7 @@ private fun ReorderableSourceList(
     Column(
         modifier = Modifier
             .heightIn(max = dynamicMaxHeight)
+            .padding(horizontal = DIALOG_PADDING)
             .clipToBounds()
             // Measured outside [verticalScroll] on purpose: inside it, this
             // would report the full, unclipped height of every row stacked up
@@ -375,27 +321,39 @@ private fun ReorderableSourceList(
                             }
                         },
                 ) {
-                    AlertRule()
+                    // Joined rows: large corners round the group, small ones
+                    // between; the gap lives inside the row so the drag's
+                    // pitch still measures one whole row.
+                    val firstRow = liveOrder.firstOrNull() == source
+                    val lastRow = liveOrder.lastOrNull() == source
+                    val top = if (firstRow) 20.dp else 4.dp
+                    val bottom = if (lastRow) 20.dp else 4.dp
                     Row(
                         modifier = Modifier
+                            .padding(bottom = if (lastRow) 0.dp else 2.dp)
                             .fillMaxWidth()
-                            .heightIn(min = ACTION_HEIGHT)
+                            .clip(RoundedCornerShape(top, top, bottom, bottom))
+                            .background(
+                                if (dragging) MaterialTheme.colorScheme.secondaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            )
+                            .heightIn(min = 56.dp)
                             .clickable(
                                 enabled = toggleable,
-                                indication = null,
                                 interactionSource = remember { MutableInteractionSource() },
+                                indication = androidx.compose.material3.ripple(),
                                 onClick = { onToggle(source) },
                             )
-                            .padding(start = 4.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+                            .padding(start = 4.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DragHandle,
                             contentDescription = stringResource(R.string.drag_to_reorder),
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
-                                .padding(horizontal = 6.dp)
-                                .size(18.dp)
+                                .padding(horizontal = 8.dp)
+                                .size(22.dp)
                                 // A constant key on purpose — see the note above.
                                 // The row this coroutine belongs to is now pinned
                                 // by [key], so nothing about a reorder should ever
@@ -433,7 +391,7 @@ private fun ReorderableSourceList(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 text = source.label,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                                style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                                     .copy(alpha = if (toggleable) 1f else 0.5f),
                                 maxLines = 1,
@@ -441,8 +399,8 @@ private fun ReorderableSourceList(
                             )
                             Text(
                                 text = source.detail,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -453,7 +411,7 @@ private fun ReorderableSourceList(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = stringResource(R.string.enabled),
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(19.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                         }
                     }
