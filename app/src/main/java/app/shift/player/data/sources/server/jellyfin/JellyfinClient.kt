@@ -10,6 +10,7 @@ import app.shift.player.data.sources.server.MediaServerHttp
 import app.shift.player.data.sources.server.PlayReport
 import app.shift.player.data.sources.server.PlayState
 import app.shift.player.data.sources.server.ServerBrowsePage
+import app.shift.player.data.sources.server.ServerCodecs
 import app.shift.player.data.sources.server.ServerFolder
 import app.shift.player.data.sources.server.ServerInfo
 import app.shift.player.data.sources.server.ServerMedia
@@ -17,7 +18,6 @@ import app.shift.player.data.sources.server.ServerSession
 import app.shift.player.data.sources.server.ServerStreamPlan
 import app.shift.player.data.sources.server.ServerTrack
 import kotlinx.serialization.KSerializer
-import java.util.Locale
 
 /**
  * One signed-in account on a Jellyfin server.
@@ -220,7 +220,7 @@ class JellyfinClient(
     private fun originalUrl(track: ServerTrack, withToken: Boolean): String =
         MediaServerHttp.url(
             baseUrl,
-            if (withToken) "Audio/${track.id}/stream${castExtension(track)}" else "Audio/${track.id}/stream",
+            if (withToken) "Audio/${track.id}/stream${ServerCodecs.castExtension(track)}" else "Audio/${track.id}/stream",
             mapOf(
                 "static" to "true",
                 "deviceId" to session.deviceId,
@@ -288,7 +288,7 @@ class JellyfinClient(
             if (item.type != null && item.type != "Audio") return null
             val source = item.mediaSources.firstOrNull()
             val audio = source?.mediaStreams?.firstOrNull { it.type == "Audio" }
-            val codec = codecOf(audio?.codec, source?.container)
+            val codec = ServerCodecs.codecOf(audio?.codec, source?.container)
             val bitrate = audio?.bitRate ?: source?.bitrate
             return ServerTrack(
                 id = id,
@@ -312,43 +312,6 @@ class JellyfinClient(
                     )
                 },
             )
-        }
-
-        /**
-         * The stored file's codec, as [StreamFormat] names it.
-         *
-         * The audio stream's own codec wins: an `.m4a` holds either AAC or
-         * ALAC, and only the codec tells lossless from lossy. Jellyfin names
-         * MP4 containers as a list (`mov,mp4,m4a,3gp,3g2,mj2`); with no codec
-         * to go on, that reads as `m4a`, which is ranked as lossy rather than
-         * claimed lossless.
-         */
-        fun codecOf(audioCodec: String?, container: String?): String? {
-            audioCodec?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }?.let { codec ->
-                return when (codec) {
-                    "mp4a" -> "aac"
-                    else -> codec
-                }
-            }
-            val parts = container?.lowercase(Locale.ROOT)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
-                ?: return null
-            return when {
-                parts.any { it in MP4_CONTAINERS } -> "m4a"
-                else -> parts.first()
-            }
-        }
-
-        private val MP4_CONTAINERS = setOf("m4a", "mp4", "m4b", "mov")
-
-        /** The stored file's extension for a Cast URL, so the receiver is told its type. */
-        fun castExtension(track: ServerTrack): String = when (track.media?.codec) {
-            "flac" -> ".flac"
-            "mp3" -> ".mp3"
-            "wav" -> ".wav"
-            "ogg", "opus", "vorbis" -> ".ogg"
-            // AAC and ALAC both live in MP4; Cast reads `.m4a` as audio/mp4.
-            "alac", "aac", "m4a" -> ".m4a"
-            else -> ""
         }
 
         /** Jellyfin counts time in 100 ns ticks. */

@@ -41,6 +41,12 @@ data class ServerSession(
      * another account's on the same phone.
      */
     val deviceId: String = "",
+    /**
+     * Every address the server can be reached at, when an account service
+     * listed them (Plex). The one in use is the config's `baseUrl`; the rest
+     * are tried when it stops answering. Empty for an address the user typed.
+     */
+    val connections: List<ServerConnection> = emptyList(),
 )
 
 /** One audio track, as the server describes it. */
@@ -54,6 +60,8 @@ data class ServerTrack(
     /** The key [MediaServerClient.artworkUrl] takes, or null when the server has no picture. */
     val imageKey: String?,
     val media: ServerMedia?,
+    /** The server's own handle on the stored file, where it has one (Plex's part key). */
+    val streamKey: String? = null,
 )
 
 /** The stored file behind a track, when the server says. */
@@ -116,4 +124,16 @@ class MediaServerException(
     val rejected: Boolean = false,
     /** The server answered that the item does not exist. */
     val notFound: Boolean = false,
+    /** The HTTP status the server answered with; null when it could not be reached at all. */
+    val httpStatus: Int? = null,
 ) : Exception(message)
+
+/** One address a server can be reached at, as its account service lists it. */
+@Serializable
+data class ServerConnection(
+    val uri: String,
+    /** On the same network as the server when it was listed. */
+    val local: Boolean = false,
+    /** Through the server maker's relay: slow, and tried last. */
+    val relay: Boolean = false,
+)

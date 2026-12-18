@@ -246,11 +246,11 @@ class JellyfinSourceTest {
 
     @Test
     fun `the codec comes from the audio stream, and an MP4 container alone reads as m4a`() {
-        assertEquals("alac", JellyfinClient.codecOf("ALAC", "mov,mp4,m4a"))
-        assertEquals("aac", JellyfinClient.codecOf("mp4a", "m4a"))
-        assertEquals("m4a", JellyfinClient.codecOf(null, "mov,mp4,m4a,3gp,3g2,mj2"))
-        assertEquals("flac", JellyfinClient.codecOf(null, "flac"))
-        assertNull(JellyfinClient.codecOf(null, null))
+        assertEquals("alac", ServerCodecs.codecOf("ALAC", "mov,mp4,m4a"))
+        assertEquals("aac", ServerCodecs.codecOf("mp4a", "m4a"))
+        assertEquals("m4a", ServerCodecs.codecOf(null, "mov,mp4,m4a,3gp,3g2,mj2"))
+        assertEquals("flac", ServerCodecs.codecOf(null, "flac"))
+        assertNull(ServerCodecs.codecOf(null, null))
     }
 
     @Test

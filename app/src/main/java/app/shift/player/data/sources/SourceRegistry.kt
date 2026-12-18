@@ -11,6 +11,7 @@ import app.shift.player.data.sources.server.MediaServerSource
 import app.shift.player.data.sources.server.MediaServerTokens
 import app.shift.player.data.sources.server.ServerSession
 import app.shift.player.data.sources.server.jellyfin.JellyfinClient
+import app.shift.player.data.sources.server.plex.PlexClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -503,6 +504,18 @@ object SourceRegistry {
                 // refusal, so the screen offers to sign in again.
                 MediaServerTokens.session(config.id) ?: ServerSession("", "", "", config.serverId.orEmpty()),
                 BuildConfig.VERSION_NAME,
+            ),
+        )
+        SourceKind.PLEX -> MediaServerSource(
+            config,
+            PlexClient(
+                config.baseUrl,
+                // Signed out, or a server that lets this network in without one:
+                // no token, so the server decides.
+                MediaServerTokens.session(config.id)
+                    ?: ServerSession("", "", "", config.serverId.orEmpty(), deviceId = MediaServerTokens.installId),
+                BuildConfig.VERSION_NAME,
+                allowRelay = config.allowRelay,
             ),
         )
     }

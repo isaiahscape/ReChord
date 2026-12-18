@@ -58,6 +58,8 @@ class RemovedPlatformsTest {
             "tidal.com",
             "innertube",
             "newpipe",
+            // Allowed for Plex sign-in and server discovery only, in PlexAuth.
+            "plex.tv",
         )
 
         private const val APP = "app/src/main/java/app/shift/player"
@@ -70,6 +72,8 @@ class RemovedPlatformsTest {
             "$APP/data/sources/SourceRegistry.kt" to "saavn",
             // A comment quoting what an add-on answered.
             "$APP/data/sources/addon/AddonModels.kt" to "tidal.com",
+            // Plex sign-in and finding the account's servers; music never comes from it.
+            "$APP/data/sources/server/plex/PlexAuth.kt" to "plex.tv",
             // Sizes the covers saved with older history and downloads.
             "shared/src/commonMain/kotlin/app/shift/player/data/model/Models.kt" to "youtube.com",
         )

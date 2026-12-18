@@ -248,6 +248,12 @@ fun SourcesScreen(
             )
             CardGap()
             AddSourceRow(
+                onClick = { onEditSource(SourceConfig(kind = SourceKind.PLEX)) },
+                title = stringResource(R.string.add_plex),
+                detail = stringResource(R.string.add_plex_detail),
+            )
+            CardGap()
+            AddSourceRow(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
                 title = stringResource(R.string.add_addon),
                 detail = stringResource(R.string.add_addon_detail),
@@ -928,6 +934,10 @@ internal fun SourceEditorAlert(
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
     // A media server signs in rather than identifying a URL; its own editor.
+    if (config.kind == SourceKind.PLEX) {
+        PlexServerEditor(config, onDismiss, onSaved, onDelete, scope)
+        return
+    }
     if (config.kind.isMediaServer) {
         MediaServerEditor(config, onDismiss, onSaved, onDelete, scope)
         return

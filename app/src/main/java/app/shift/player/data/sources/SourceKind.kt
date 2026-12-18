@@ -49,8 +49,21 @@ enum class SourceKind(
         needsServer = true,
         canServeLossless = true,
     ),
+
+    /**
+     * A Plex Media Server, found by signing in with a Plex account or reached
+     * at an address with a server token. Music always comes from the server
+     * itself; see [PlexClient][app.shift.player.data.sources.server.plex.PlexClient].
+     */
+    PLEX(
+        label = "Plex",
+        detail = "Your own Plex Media Server. Shift signs in with your Plex account, or a server token, and plays your library from it.",
+        labels = listOf("FLAC", "Lossless", "Hi-Res"),
+        needsServer = true,
+        canServeLossless = true,
+    ),
     ;
 
     /** Whether this kind is a media server the user signs in to, rather than an addon. */
-    val isMediaServer: Boolean get() = this == JELLYFIN
+    val isMediaServer: Boolean get() = this == JELLYFIN || this == PLEX
 }

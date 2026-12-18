@@ -48,6 +48,13 @@ internal object MediaServerHttp {
         .callTimeout(30, TimeUnit.SECONDS)
         .build()
 
+    /** For probing an address: a dead one should cost seconds, not the full timeout. */
+    private val quickClient: OkHttpClient get() = client.newBuilder()
+        .connectTimeout(3, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .callTimeout(6, TimeUnit.SECONDS)
+        .build()
+
     /** [base] plus [path] and [query], with every value encoded. Null values are left out. */
     fun url(base: String, path: String, query: Map<String, String?> = emptyMap()): HttpUrl {
         val root = base.toHttpUrlOrNull() ?: throw MediaServerException("Not a server address")
@@ -57,16 +64,19 @@ internal object MediaServerHttp {
         return builder.build()
     }
 
-    suspend fun get(url: HttpUrl, headers: Map<String, String>): String = call(url, "GET", null, headers)
+    /** [quick]: a short limit, for trying which of a server's addresses answers. */
+    suspend fun get(url: HttpUrl, headers: Map<String, String>, quick: Boolean = false): String =
+        call(url, "GET", null, headers, if (quick) quickClient else client)
 
     suspend fun post(url: HttpUrl, headers: Map<String, String>, body: String? = null): String =
-        call(url, "POST", (body ?: "").toRequestBody(jsonType), headers)
+        call(url, "POST", (body ?: "").toRequestBody(jsonType), headers, client)
 
     private suspend fun call(
         start: HttpUrl,
         method: String,
         body: RequestBody?,
         headers: Map<String, String>,
+        using: OkHttpClient,
     ): String = withContext(Dispatchers.IO) {
         var url = start
         var redirects = 0
@@ -79,7 +89,7 @@ internal object MediaServerHttp {
                 .apply { headers.forEach { (k, v) -> header(k, v) } }
                 .build()
             val next = try {
-                client.newCall(request).execute().use { response ->
+                using.newCall(request).execute().use { response ->
                     when {
                         response.code in 300..399 -> {
                             val target = response.header("Location")?.let(url::resolve)
@@ -90,9 +100,9 @@ internal object MediaServerHttp {
                             target
                         }
                         response.code == 401 || response.code == 403 ->
-                            throw MediaServerException("Sign-in refused (HTTP ${response.code})", rejected = true)
-                        response.code == 404 -> throw MediaServerException("Not found (HTTP 404)", notFound = true)
-                        !response.isSuccessful -> throw MediaServerException("Server error (HTTP ${response.code})")
+                            throw MediaServerException("Sign-in refused (HTTP ${response.code})", rejected = true, httpStatus = response.code)
+                        response.code == 404 -> throw MediaServerException("Not found (HTTP 404)", notFound = true, httpStatus = 404)
+                        !response.isSuccessful -> throw MediaServerException("Server error (HTTP ${response.code})", httpStatus = response.code)
                         else -> return@withContext response.body
                             ?.byteStream()?.use { readBounded(it, MAX_BODY_BYTES) }
                             ?.toString(Charsets.UTF_8)

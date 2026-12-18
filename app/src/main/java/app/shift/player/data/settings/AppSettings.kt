@@ -51,7 +51,7 @@ import java.io.File
 fun AudioQuality.permits(kind: SourceKind): Boolean = when (kind) {
     SourceKind.ADDON -> true
     // Same reasoning: the cap reaches a media server as the bitrate it transcodes to.
-    SourceKind.JELLYFIN -> true
+    SourceKind.JELLYFIN, SourceKind.PLEX -> true
 }
 
 enum class DownloadSaveMode {

@@ -26,8 +26,20 @@ object MediaServerIds {
         return "${prefix(kind)}-$hex"
     }
 
+    /**
+     * The account id for a Plex server reached with a typed-in token, which
+     * has no account to name: the token's own fingerprint, so the same token
+     * gives the same config id again. Never the token itself.
+     */
+    fun tokenAccountId(token: String): String {
+        if (token.isBlank()) return "open"
+        val digest = MessageDigest.getInstance("SHA-256").digest("plex-token:$token".toByteArray())
+        return "t-" + digest.take(8).joinToString("") { "%02x".format(Locale.ROOT, it) }
+    }
+
     private fun prefix(kind: SourceKind) = when (kind) {
         SourceKind.JELLYFIN -> "jf"
+        SourceKind.PLEX -> "px"
         SourceKind.ADDON -> "ad"
     }
 }
