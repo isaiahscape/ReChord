@@ -4629,7 +4629,7 @@ private fun buildBottomTabs(
 ): List<BottomTab> = listOf(
     BottomTab(homeLabel, ShiftIcons.Home),
     BottomTab(localMusicLabel, ShiftIcons.TabLibrary),
-    BottomTab(searchLabel, ShiftIcons.TabSearch),
+    BottomTab(searchLabel, ShiftIcons.TabSearch, standsOut = true),
 )
 
 @Composable

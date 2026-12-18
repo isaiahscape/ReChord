@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
@@ -47,6 +46,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -91,7 +91,6 @@ import app.shift.player.ui.components.FadingLine
 import app.shift.player.ui.components.FloatingBarAutoHide
 import app.shift.player.ui.components.LIST_CARD_OUTER
 import app.shift.player.ui.components.MiniPlayerArtwork
-import app.shift.player.ui.components.MiniPlayerNextGlyph
 import app.shift.player.ui.components.MiniPlayerPull
 import app.shift.player.ui.components.floatingBarInsets
 import app.shift.player.ui.components.miniPlayerGestures
@@ -101,7 +100,6 @@ import app.shift.player.ui.haptics.rememberHaptics
 import app.shift.player.ui.player.PlayerDock
 import app.shift.player.ui.player.PlayerPlayPauseGlyph
 import app.shift.player.ui.player.rememberPlayerPlayPauseMotion
-import app.shift.player.ui.player.rememberPlayerSkipMotion
 import app.shift.player.ui.theme.CoverColors
 import kotlin.math.abs
 import kotlinx.coroutines.delay
@@ -231,7 +229,8 @@ internal fun ExpressiveBars(
 @Composable
 private fun tabsShown(allowed: Boolean): Boolean {
     val bar = FloatingBarAutoHide
-    val context = LocalContext.current
+    // Someone finding their way by touch needs the tabs where they were.
+    val byTouch = rememberTouchExploration()
     LaunchedEffect(bar.pending) {
         if (!bar.pending) return@LaunchedEffect
         // Every scroll moves the time it is counted from, so it is read again
@@ -241,11 +240,23 @@ private fun tabsShown(allowed: Boolean): Boolean {
             if (left <= 0L) break
             delay(left)
         }
-        // Someone finding their way by touch needs the tabs where they were.
-        val byTouch = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        if (byTouch) bar.keep() else bar.hide()
+        bar.hide()
     }
-    return allowed && bar.visible
+    return allowed && (bar.visible || byTouch)
+}
+
+/** Whether TalkBack's touch exploration is on, as it is switched. */
+@Composable
+private fun rememberTouchExploration(): Boolean {
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+    var on by remember(manager) { mutableStateOf(manager?.isTouchExplorationEnabled == true) }
+    DisposableEffect(manager) {
+        val listener = AccessibilityManager.TouchExplorationStateChangeListener { on = it }
+        manager?.addTouchExplorationStateChangeListener(listener)
+        onDispose { manager?.removeTouchExplorationStateChangeListener(listener) }
+    }
+    return on
 }
 
 /** A floating slab in [color], read as it is drawn. */
@@ -264,7 +275,9 @@ private val TAB_GLYPH = 24.dp
 
 /**
  * The tabs, in a bar only as wide as they are. The selected one opens into a
- * pill with its name; the others are a glyph.
+ * pill with its name, in the bar's strongest colour; the others are a glyph. A
+ * tab that stands out ([BottomTab.standsOut], Search) rests on a disc of its
+ * own, which the pill covers as it arrives.
  *
  * One number, where the pill is, drives all of it: the tabs either side of it
  * open and close by how near it is, and the pill lies across the two. It travels
@@ -297,12 +310,21 @@ private fun NavigationPill(
     val currentIndex by rememberUpdatedState(selectedIndex)
     val currentSelect by rememberUpdatedState(onTabSelected)
     val last = tabs.lastIndex
+    val halo = tabs.indexOfFirst { it.standsOut }
 
     Layout(
         content = {
+            // Faded out by how near the pill is, so the two are never both there.
             Box(
                 Modifier.drawBehind {
-                    drawRoundRect(colors.value.barPill, cornerRadius = CornerRadius(size.height / 2))
+                    if (halo < 0) return@drawBehind
+                    val away = abs(place.value - halo).coerceIn(0f, 1f)
+                    drawCircle(colors.value.barPill, alpha = away)
+                },
+            )
+            Box(
+                Modifier.drawBehind {
+                    drawRoundRect(colors.value.play, cornerRadius = CornerRadius(size.height / 2))
                 },
             )
             tabs.forEachIndexed { index, tab ->
@@ -353,7 +375,7 @@ private fun NavigationPill(
         val height = TAB_HEIGHT.roundToPx()
         val closed = TAB_CLOSED.roundToPx()
         val room = (constraints.maxWidth - closed * last).coerceAtLeast(closed)
-        val open = measurables.drop(1).map { it.maxIntrinsicWidth(height).coerceIn(closed, room) }
+        val open = measurables.drop(2).map { it.maxIntrinsicWidth(height).coerceIn(closed, room) }
         // The spring passes both ends; the tabs can't, so past them only the pill moves.
         val at = place.value.coerceIn(0f, last.toFloat())
         val widths = open.mapIndexed { index, width -> lerp(closed, width, (1f - abs(at - index)).coerceIn(0f, 1f)) }
@@ -363,9 +385,12 @@ private fun NavigationPill(
         val after = (before + 1).coerceAtMost(last)
         val between = at - before
         val pillX = lerp(starts[before], starts[after], between) + ((place.value - at) * closed).roundToInt()
-        val pill = measurables[0].measure(Constraints.fixed(lerp(open[before], open[after], between), height))
-        val placed = measurables.drop(1).mapIndexed { index, tab -> tab.measure(Constraints.fixed(widths[index], height)) }
+        val disc = measurables[0].measure(Constraints.fixed(closed, closed))
+        val pill = measurables[1].measure(Constraints.fixed(lerp(open[before], open[after], between), height))
+        val placed = measurables.drop(2).mapIndexed { index, tab -> tab.measure(Constraints.fixed(widths[index], height)) }
         layout(starts.last(), height) {
+            // As wide as a closed tab and a little taller than the row, into the bar's own padding.
+            if (halo >= 0) disc.placeRelative(starts[halo], (height - closed) / 2)
             pill.placeRelative(pillX, 0)
             placed.forEachIndexed { index, tab -> tab.placeRelative(starts[index], 0) }
         }
@@ -399,13 +424,13 @@ private fun NavigationTab(
     ) {
         Icon(
             painter = rememberVectorPainter(tab.icon),
-            tint = { lerp(colors.value.contentDim, colors.value.content, openness()) },
+            tint = { lerp(colors.value.contentDim, colors.value.onPlay, openness()) },
             contentDescription = null,
             modifier = Modifier.size(TAB_GLYPH),
         )
         Text(
             text = tab.label,
-            color = { colors.value.content },
+            color = { colors.value.onPlay },
             style = MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
             softWrap = false,
@@ -423,6 +448,13 @@ private val MINI_CORNER = LIST_CARD_OUTER
 private val MINI_SHAPE = RoundedCornerShape(MINI_CORNER)
 private val MINI_ART = 46.dp
 private val MINI_ART_CORNER = 10.dp
+private val MINI_PADDING = 10.dp
+
+/** The play button beside the card: as tall as the card is with its cover in it. */
+private val MINI_PLAY = MINI_ART + MINI_PADDING * 2
+
+/** How much of the card's line the wave has, to the name's one. */
+private const val MINI_WAVE_SHARE = 0.85f
 
 /**
  * The mini player as what the player grows out of and shrinks back into: says
@@ -470,64 +502,69 @@ private fun ExpressiveMiniPlayer(
 ) {
     val haptics = rememberHaptics()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val nextMotion = rememberPlayerSkipMotion(active = mini.active, reduceMotion = reduceAnimation)
     val playPauseMotion = rememberPlayerPlayPauseMotion(
         isPlaying = mini.isPlaying,
         active = mini.active && !mini.isLoading,
         reduceMotion = reduceAnimation,
     )
     val colors = colorState.value
-    Row(
-        modifier = modifier
-            // Ahead of the surface, so a pull lifts the whole of it.
-            .miniPlayerGestures(
-                pull = mini.pull,
-                onNext = {
-                    haptics.play(Haptic.SkipNext)
-                    mini.onNext()
-                },
-                onPrevious = {
-                    haptics.play(Haptic.SkipPrevious)
-                    mini.onPrevious()
-                },
-                locked = mini.locked,
-                onBlocked = mini.onBlocked,
-                lifts = mini.dock == null,
-            )
-            .playerDockBar(mini.dock) { colorState.value.mini }
-            .barSurface(MINI_SHAPE) { colorState.value.mini }
-            .clickable(onClick = mini.onExpand)
-            .padding(start = 11.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val artShape = RoundedCornerShape(MINI_ART_CORNER)
-        Box(
-            Modifier
-                .size(MINI_ART)
-                .playerDockArt(mini.dock, MINI_ART_CORNER)
-                .clip(artShape)
-                .background(colors.raised),
+    // The card says what is playing and how far in; the button beside it is a
+    // slab of its own, the strongest thing on the screen's foot. Skipping is a
+    // swipe along the card.
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                // Ahead of the surface, so a pull lifts the whole of it.
+                .miniPlayerGestures(
+                    pull = mini.pull,
+                    onNext = {
+                        haptics.play(Haptic.SkipNext)
+                        mini.onNext()
+                    },
+                    onPrevious = {
+                        haptics.play(Haptic.SkipPrevious)
+                        mini.onPrevious()
+                    },
+                    locked = mini.locked,
+                    onBlocked = mini.onBlocked,
+                    lifts = mini.dock == null,
+                )
+                .playerDockBar(mini.dock) { colorState.value.mini }
+                .barSurface(MINI_SHAPE) { colorState.value.mini }
+                .clickable(onClick = mini.onExpand)
+                .padding(start = 11.dp, end = 16.dp, top = MINI_PADDING, bottom = MINI_PADDING),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
+            val artShape = RoundedCornerShape(MINI_ART_CORNER)
+            Box(
+                Modifier
+                    .size(MINI_ART)
+                    .playerDockArt(mini.dock, MINI_ART_CORNER)
+                    .clip(artShape)
+                    .background(colors.raised),
+            ) {
+                MiniPlayerArtwork(song, mini.autoMixArtwork, dock = mini.dock)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                ExplicitSongTitle(
+                    song = song,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.content,
+                    badgeColor = colors.contentDim,
+                    fadeOverflow = true,
+                )
+                FadingLine(
+                    text = song.artist,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.contentDim,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            MiniProgress(mini, colors, still = reduceAnimation, modifier = Modifier.weight(MINI_WAVE_SHARE))
         }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            ExplicitSongTitle(
-                song = song,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.content,
-                badgeColor = colors.contentDim,
-                fadeOverflow = true,
-            )
-            FadingLine(
-                text = song.artist,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.contentDim,
-            )
-            Spacer(Modifier.height(3.dp))
-            MiniProgress(mini, colors, still = reduceAnimation)
-        }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(BARS_GAP))
         PlayButton(mini, colors, onTap = playPauseMotion::onTap) {
             PlayerPlayPauseGlyph(
                 motion = playPauseMotion,
@@ -537,35 +574,16 @@ private fun ExpressiveMiniPlayer(
                 pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
                 contentDescription = stringResource(if (mini.isPlaying) R.string.pause else R.string.play),
                 tint = colors.onPlay,
-                modifier = Modifier.size(28.dp),
-            )
-        }
-        Spacer(Modifier.width(2.dp))
-        // Faded and inert rather than gone while the host holds the controls.
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(
-                    enabled = !mini.locked,
-                    role = Role.Button,
-                    onClick = {
-                        haptics.play(Haptic.SkipNext)
-                        nextMotion.onTap()
-                        mini.onNext()
-                    },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            MiniPlayerNextGlyph(
-                motion = nextMotion,
-                tint = colors.content.copy(alpha = if (mini.locked) 0.3f else 1f),
+                modifier = Modifier.size(30.dp),
             )
         }
     }
 }
 
-/** Round at rest, squarer while a song plays, and squarer still under a finger. */
+/**
+ * A slab beside the mini player, as tall as it: round at rest, squarer while a
+ * song plays, and squarer still under a finger.
+ */
 @Composable
 private fun PlayButton(
     mini: MiniPlayerControls,
@@ -576,14 +594,15 @@ private fun PlayButton(
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val resting by animateFloatAsState(
-        targetValue = if (mini.isPlaying) 16f else 24f,
+        targetValue = if (mini.isPlaying) 20f else MINI_PLAY.value / 2,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "playCorner",
     )
-    val shape = pressShape(interaction, resting = resting.coerceAtLeast(0f).dp, pressed = 9.dp)
+    val shape = pressShape(interaction, resting = resting.coerceAtLeast(0f).dp, pressed = 12.dp)
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(MINI_PLAY)
+            .shadow(BARS_SHADOW, shape)
             .clip(shape)
             .background(colors.play)
             .clickable(
@@ -602,16 +621,14 @@ private fun PlayButton(
 }
 
 /**
- * How far into the song it is, under its name: a wave that runs while it plays
+ * How far into the song it is, beside its name: a wave that runs while it plays
  * and lies flat when it is paused. While the song is still on its way the wave
  * travels the line from end to end instead.
  */
 @Composable
-private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: Boolean) {
+private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: Boolean, modifier: Modifier = Modifier) {
     val stroke = with(LocalDensity.current) { Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round) }
-    val line = Modifier
-        .fillMaxWidth()
-        .height(10.dp)
+    val line = modifier.height(16.dp)
     // Nothing is left running behind the open player, or with animations off.
     if (mini.isLoading && mini.active && !still) {
         LinearWavyProgressIndicator(
@@ -646,4 +663,4 @@ private fun MiniProgress(mini: MiniPlayerControls, colors: CoverColors, still: B
     )
 }
 
-private val MINI_WAVE = 20.dp
+private val MINI_WAVE = 24.dp

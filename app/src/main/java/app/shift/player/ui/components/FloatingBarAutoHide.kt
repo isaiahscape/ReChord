@@ -18,9 +18,10 @@ import androidx.compose.ui.unit.Velocity
 import kotlin.math.abs
 
 /**
- * Whether the navigation bar is up. It goes a little after it came up or the
- * page last moved, wherever on the page that leaves it, the top included, and
- * is back the moment the page is scrolled or pulled toward its top.
+ * Whether the navigation bar is up. It goes as soon as the page is scrolled
+ * down, and a little after it came up if the page is left alone, wherever on
+ * the page that is, the top included. It is back the moment the page is
+ * scrolled or pulled toward its top.
  *
  * The mini player is not its business and stays where it is.
  *
@@ -39,6 +40,9 @@ internal class BarAutoHide(internal val now: () -> Long) {
     /** When the bar came up or the page last moved. Read by the wait, never in composition. */
     var lastMovedAt = 0L
         private set
+
+    /** How far down the page has gone since the bar came up or the page last went the other way. */
+    private var travelled = 0f
 
     /** Watches the page's scrolling and takes none of it. */
     val connection = object : NestedScrollConnection {
@@ -62,14 +66,23 @@ internal class BarAutoHide(internal val now: () -> Long) {
         when {
             // Toward the top, or asked for more than the page had above it.
             consumedY > SLOP || leftoverY > SLOP -> show()
-            // Down the page: the bar, if it is up, waits from here.
-            consumedY < -SLOP -> owe()
+            // Down the page: gone once that is a scroll and not a nudge.
+            consumedY < -SLOP -> {
+                travelled -= consumedY
+                if (travelled > HIDE_TRAVEL) {
+                    visible = false
+                    pending = false
+                } else if (visible) {
+                    owe()
+                }
+            }
         }
     }
 
     /** Up, to go again after the wait. */
     fun show() {
         visible = true
+        travelled = 0f
         owe()
     }
 
@@ -77,11 +90,6 @@ internal class BarAutoHide(internal val now: () -> Long) {
     fun hide() {
         if (!pending) return
         visible = false
-        pending = false
-    }
-
-    /** Leaves the bar as it is and owes nothing, until the page moves again. */
-    fun keep() {
         pending = false
     }
 
@@ -96,6 +104,9 @@ internal class BarAutoHide(internal val now: () -> Long) {
 
         /** Less than this is a finger resting, not a scroll. */
         private const val SLOP = 0.5f
+
+        /** How far down the page, in pixels, takes the bar away at once. */
+        private const val HIDE_TRAVEL = 48f
     }
 }
 

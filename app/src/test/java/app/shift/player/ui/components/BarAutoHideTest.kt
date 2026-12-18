@@ -30,13 +30,32 @@ class BarAutoHideTest {
     }
 
     @Test
-    fun `scrolling down leaves it up and starts the wait again`() {
+    fun `a nudge down leaves it up and starts the wait again`() {
         bar.show()
         clock = 2_500L
-        bar.onScrolled(consumedY = -40f, leftoverY = 0f)
+        bar.onScrolled(consumedY = -20f, leftoverY = 0f)
         assertTrue(bar.visible)
         assertTrue(bar.pending)
         assertEquals(2_500L, bar.lastMovedAt)
+    }
+
+    @Test
+    fun `scrolling down the page takes it away at once`() {
+        bar.show()
+        bar.onScrolled(consumedY = -30f, leftoverY = 0f)
+        assertTrue(bar.visible)
+        bar.onScrolled(consumedY = -30f, leftoverY = 0f)
+        assertFalse(bar.visible)
+        assertFalse(bar.pending)
+    }
+
+    @Test
+    fun `turning back before that counts the way down from nothing again`() {
+        bar.show()
+        bar.onScrolled(consumedY = -30f, leftoverY = 0f)
+        bar.onScrolled(consumedY = 5f, leftoverY = 0f)
+        bar.onScrolled(consumedY = -30f, leftoverY = 0f)
+        assertTrue(bar.visible)
     }
 
     @Test
@@ -68,18 +87,6 @@ class BarAutoHideTest {
         // Nothing above to scroll to: the drag is all left over.
         bar.onScrolled(consumedY = 0f, leftoverY = 30f)
         assertTrue(bar.visible)
-        assertTrue(bar.pending)
-    }
-
-    @Test
-    fun `kept, it stays up with nothing owed until the page moves`() {
-        bar.show()
-        bar.keep()
-        assertTrue(bar.visible)
-        assertFalse(bar.pending)
-        bar.hide()
-        assertTrue(bar.visible)
-        bar.onScrolled(consumedY = -10f, leftoverY = 0f)
         assertTrue(bar.pending)
     }
 
