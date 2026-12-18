@@ -717,6 +717,20 @@ object AppSettings {
      * lookup is skipped entirely — there is no hosted default.
      */
     val signatureApiEnabled = MutableStateFlow(false)
+
+    /**
+     * Artist and album info (biography, notes, label, top songs, similar
+     * artists) and animated covers from Apple Music's public catalogue, looked
+     * up by artist and album name. Read-only: nothing plays from Apple. On by
+     * default; off makes no Apple request at all and forgets what was cached.
+     */
+    val appleMusicInfo = MutableStateFlow(true)
+
+    /** Animated cover quality on an unmetered connection. */
+    val motionArtQualityWifi = MutableStateFlow(MotionArtQuality.DEFAULT_WIFI)
+
+    /** Animated cover quality on a metered connection; off unless asked for. */
+    val motionArtQualityCellular = MutableStateFlow(MotionArtQuality.DEFAULT_CELLULAR)
     val signatureApiUrl = MutableStateFlow("")
 
     /**
@@ -1297,6 +1311,11 @@ object AppSettings {
             reduceDynamicBlur.value = false
         }
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, false)
+        appleMusicInfo.value = prefs.getBoolean(KEY_APPLE_MUSIC_INFO, true)
+        motionArtQualityWifi.value =
+            MotionArtQuality.fromStored(prefs.getString(KEY_MOTION_ART_QUALITY_WIFI, null), MotionArtQuality.DEFAULT_WIFI)
+        motionArtQualityCellular.value =
+            MotionArtQuality.fromStored(prefs.getString(KEY_MOTION_ART_QUALITY_CELLULAR, null), MotionArtQuality.DEFAULT_CELLULAR)
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
@@ -2054,6 +2073,26 @@ object AppSettings {
         setLyricsSources(LyricsSource.offered.toSet())
         setLyricsSourceOrder(LyricsSource.offered)
     }
+
+    fun setAppleMusicInfo(value: Boolean) {
+        appleMusicInfo.value = value
+        prefs.edit().putBoolean(KEY_APPLE_MUSIC_INFO, value).apply()
+        if (!value) app.shift.player.data.metadata.applemusic.AppleMusicRepository.clear()
+    }
+
+    fun setMotionArtQualityWifi(value: MotionArtQuality) {
+        motionArtQualityWifi.value = value
+        prefs.edit().putString(KEY_MOTION_ART_QUALITY_WIFI, value.name).apply()
+    }
+
+    fun setMotionArtQualityCellular(value: MotionArtQuality) {
+        motionArtQualityCellular.value = value
+        prefs.edit().putString(KEY_MOTION_ART_QUALITY_CELLULAR, value.name).apply()
+    }
+
+    /** The animated cover quality for the connection in use now. */
+    fun effectiveMotionArtQuality(): MotionArtQuality =
+        MotionArtQuality.forConnection(meteredConnection.value, motionArtQualityWifi.value, motionArtQualityCellular.value)
 
     fun setSignatureApiEnabled(value: Boolean) {
         signatureApiEnabled.value = value
@@ -3145,6 +3184,9 @@ object AppSettings {
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"
     private const val KEY_AUTO_ROMANIZE_LYRICS = "auto_romanize_lyrics"
     private const val KEY_SIGNATURE_API_ENABLED = "signature_api_enabled"
+    private const val KEY_APPLE_MUSIC_INFO = "apple_music_info"
+    private const val KEY_MOTION_ART_QUALITY_WIFI = "motion_art_quality_wifi"
+    private const val KEY_MOTION_ART_QUALITY_CELLULAR = "motion_art_quality_cellular"
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"

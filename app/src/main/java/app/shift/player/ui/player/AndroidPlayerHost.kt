@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -309,6 +310,10 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     @Composable
     override fun FluidBackdrop(modifier: Modifier) = DiffuseBackdrop(modifier)
+
+    @Composable
+    override fun CoverMotion(song: Song?, tall: Boolean, alignment: Alignment, modifier: Modifier) =
+        app.shift.player.ui.applemusic.SongMotionArt(song, tall, alignment, modifier)
 
     @Composable
     override fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) =

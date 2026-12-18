@@ -200,3 +200,15 @@ The PC has no JDK, Android SDK or emulator, so all builds and tests run on GitHu
 3. **Offline, errors, cache hygiene:** transient failures (offline, timeout, 429/403, non-200) are never written to disk and live 30 s in memory; stale valid data is kept on refresh failure; throttle prevents hammering; `AppleMusicRepository.trimMemory()` wired into `ShiftApplication.trimUiCaches()` (next to :274); disk cache capped at 400 files in `cacheDir`.
 4. **Persistence, backup, localization:** one new boolean, auto-included in `exportPrefs()`/`importPrefs()`; cache schema version in the cache file; 11 new strings across all 19 locales checked by `LocaleStringsTest`; no data migration.
 5. **Safety and budgets:** URLs built with `HttpUrl.Builder`; HTML/JSON bodies size-capped; parser never throws; `Http.transportClient` (no WebDAV credential leaks to Apple); no tokens, no user data in requests beyond the artist/album name and storefront; no `PlaybackService` change; `DetailScreen` gets net zero or fewer locals (lookups grouped in one holder); bounded concurrency (two parallel requests per page); one shared video-only ExoPlayer with no audio renderer, released on trim, never created in bit-perfect mode.
+
+## Progress and differences from the plan (2026-12-18)
+
+Done: `:shared` client, parser, cache, repository and tests (CI green on run 50255184248); settings; phone artist/album section; album sleeve and Now Playing motion art; TV About card; strings; `RemovedPlatformsTest`; NOTICE, AGENTS.md and data-network rule.
+
+Differences:
+- The Apple pages' own structured data (`serialized-server-data`) is the primary source for bio, artist photo, similar artists, album notes and motion art; JSON-LD and Open Graph are only the biography/photo fallback. Language-independent, unlike Flick's "Similar Artists" label scan.
+- Settings sit in **Settings → Appearance**, beside the artist-signature and lyrics rows (that is where those already live), not in a new "Lyrics & info" group. The two quality rows appear only while the info switch is on.
+- Motion art: one small video-only ExoPlayer per visible cover (at most two at once: album page under Now Playing), created on show and released on hide, instead of one process-wide player; a single player can only draw to one surface. Video starts only when the cover is at least 240 px (a docked mini-player thumbnail never plays) and only while the screen is resumed. Now Playing gets it through a new `PlayerHost.CoverMotion` hook drawn inside `AutoMixPlayerCover`, so `NowPlayingScreen` only passes `song` (two named arguments, no new locals).
+- Similar artists are shown as plain chips, not links: checking whether each one exists in the library is left out.
+- `DiscordArtworkLookup.kt` already searched iTunes for Discord status covers before this change; the rule text and `RemovedPlatformsTest` allowlist now name it. Moving it onto `AppleMusicClient` is a possible follow-up.
+- `GENERIC_ARTIST_NAMES` in `DetailScreen.kt` now points at the one list in `AppleMusicParser`.

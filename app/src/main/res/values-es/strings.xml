@@ -1652,4 +1652,29 @@
     <string name="version_only">Versión %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift es software libre con licencia GPL-3.0.</string>
+    <string name="apple_music_info">Información de artistas y álbumes</string>
+    <string name="apple_music_info_subtitle">Biografías, notas de álbumes, canciones principales y portadas animadas de Apple Music</string>
+    <string name="apple_music_about">Acerca de</string>
+    <string name="apple_music_about_album">Acerca de este álbum</string>
+    <string name="apple_music_top_songs">Canciones principales</string>
+    <string name="apple_music_similar_artists">Artistas similares</string>
+    <string name="apple_music_released">Lanzado el %1$s</string>
+    <string name="apple_music_source">De Apple Music</string>
+    <string name="motion_art_wifi">Portadas animadas en Wi-Fi</string>
+    <string name="motion_art_cellular">Portadas animadas con datos móviles</string>
+    <string name="motion_art_quality_off">Desactivado</string>
+    <string name="motion_art_quality_data_saver">Ahorro de datos</string>
+    <string name="motion_art_quality_auto">Automático</string>
+    <string name="motion_art_quality_high">Alta</string>
+    <string name="motion_art_quality_maximum">Máxima</string>
+    <string name="motion_art_quality_off_detail">Solo portadas fijas</string>
+    <string name="motion_art_quality_data_saver_detail">Pequeña, hasta unos %1$d MB por minuto</string>
+    <string name="motion_art_quality_auto_detail">Ajustada a tu pantalla, hasta unos %1$d MB por minuto</string>
+    <string name="motion_art_quality_high_detail">Nítida, hasta unos %1$d MB por minuto</string>
+    <string name="motion_art_quality_maximum_detail">Hasta 4K, hasta unos %1$d MB por minuto</string>
+    <string name="motion_art_quality_footer">Las portadas animadas se reproducen sin sonido, solo en álbumes que Apple Music tenga animados. Cada una se descarga una vez y luego se reproduce desde tu teléfono. Se pausan durante la salida USB bit-perfect y con el ahorro de batería.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">%d canción más en este álbum</item>
+        <item quantity="other">%d canciones más en este álbum</item>
+    </plurals>
 </resources>

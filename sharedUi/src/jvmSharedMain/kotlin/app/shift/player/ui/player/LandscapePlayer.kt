@@ -286,6 +286,8 @@ internal fun LandscapeArtwork(
     nextCover: Any? = null,
     prevKey: String? = null,
     nextKey: String? = null,
+    /** The playing song, for the platform's animated cover. */
+    motionSong: Song? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(modifier = modifier) {
@@ -338,6 +340,7 @@ internal fun LandscapeArtwork(
             AutoMixPlayerCover(
                 art = art,
                 frames = autoMixFrames,
+                motionSong = motionSong,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {

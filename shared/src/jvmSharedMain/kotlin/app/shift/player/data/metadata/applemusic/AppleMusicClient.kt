@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The one place Shift talks to Apple Music, read-only and without any token or
- * sign-in: the public iTunes Search/Lookup API and the public music.apple.com
+ * sign-in: the public iTunes Search/Lookup API and the public Apple Music web
  * pages. Nothing here is ever streamed or played (`RemovedPlatformsTest`
  * allows these hosts in this file only).
  *

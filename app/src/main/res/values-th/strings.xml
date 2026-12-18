@@ -1658,4 +1658,28 @@
     <string name="version_only">เวอร์ชัน %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift เป็นซอฟต์แวร์เสรีภายใต้ใบอนุญาต GPL-3.0</string>
+    <string name="apple_music_info">ข้อมูลศิลปินและอัลบั้ม</string>
+    <string name="apple_music_info_subtitle">ประวัติ โน้ตอัลบั้ม เพลงยอดนิยม และปกเคลื่อนไหวจาก Apple Music</string>
+    <string name="apple_music_about">เกี่ยวกับ</string>
+    <string name="apple_music_about_album">เกี่ยวกับอัลบั้มนี้</string>
+    <string name="apple_music_top_songs">เพลงยอดนิยม</string>
+    <string name="apple_music_similar_artists">ศิลปินที่คล้ายกัน</string>
+    <string name="apple_music_released">เผยแพร่เมื่อ %1$s</string>
+    <string name="apple_music_source">จาก Apple Music</string>
+    <string name="motion_art_wifi">ปกเคลื่อนไหวผ่าน Wi-Fi</string>
+    <string name="motion_art_cellular">ปกเคลื่อนไหวผ่านเน็ตมือถือ</string>
+    <string name="motion_art_quality_off">ปิด</string>
+    <string name="motion_art_quality_data_saver">ประหยัดข้อมูล</string>
+    <string name="motion_art_quality_auto">อัตโนมัติ</string>
+    <string name="motion_art_quality_high">สูง</string>
+    <string name="motion_art_quality_maximum">สูงสุด</string>
+    <string name="motion_art_quality_off_detail">เฉพาะปกนิ่งเท่านั้น</string>
+    <string name="motion_art_quality_data_saver_detail">เล็ก ใช้ไม่เกินประมาณ %1$d MB ต่อนาที</string>
+    <string name="motion_art_quality_auto_detail">ปรับตามหน้าจอ ใช้ไม่เกินประมาณ %1$d MB ต่อนาที</string>
+    <string name="motion_art_quality_high_detail">คมชัด ใช้ไม่เกินประมาณ %1$d MB ต่อนาที</string>
+    <string name="motion_art_quality_maximum_detail">สูงสุดถึง 4K ใช้ไม่เกินประมาณ %1$d MB ต่อนาที</string>
+    <string name="motion_art_quality_footer">ปกเคลื่อนไหวจะเล่นโดยไม่มีเสียง และแสดงเฉพาะอัลบั้มที่ Apple Music มีปกเคลื่อนไหว แต่ละปกจะดาวน์โหลดหนึ่งครั้งแล้วเล่นจากโทรศัพท์ จะหยุดชั่วคราวระหว่างส่งออก USB แบบ bit-perfect และเมื่อเปิดโหมดประหยัดแบตเตอรี่</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">อีก %d เพลงในอัลบั้มนี้</item>
+    </plurals>
 </resources>

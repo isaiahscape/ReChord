@@ -1527,4 +1527,29 @@
     <string name="version_only">Version %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift is free software under the GPL-3.0 licence.</string>
+    <string name="apple_music_info">Artist and album info</string>
+    <string name="apple_music_info_subtitle">Biographies, album notes, top songs and animated covers from Apple Music</string>
+    <string name="apple_music_about">About</string>
+    <string name="apple_music_about_album">About this album</string>
+    <string name="apple_music_top_songs">Top songs</string>
+    <string name="apple_music_similar_artists">Similar artists</string>
+    <string name="apple_music_released">Released %1$s</string>
+    <string name="apple_music_source">From Apple Music</string>
+    <string name="motion_art_wifi">Animated covers on Wi-Fi</string>
+    <string name="motion_art_cellular">Animated covers on mobile data</string>
+    <string name="motion_art_quality_off">Off</string>
+    <string name="motion_art_quality_data_saver">Data saver</string>
+    <string name="motion_art_quality_auto">Auto</string>
+    <string name="motion_art_quality_high">High</string>
+    <string name="motion_art_quality_maximum">Maximum</string>
+    <string name="motion_art_quality_off_detail">Still covers only</string>
+    <string name="motion_art_quality_data_saver_detail">Small, up to about %1$d MB a minute</string>
+    <string name="motion_art_quality_auto_detail">Sized to your screen, up to about %1$d MB a minute</string>
+    <string name="motion_art_quality_high_detail">Sharp, up to about %1$d MB a minute</string>
+    <string name="motion_art_quality_maximum_detail">Up to 4K, up to about %1$d MB a minute</string>
+    <string name="motion_art_quality_footer">Animated covers play without sound, only for albums Apple Music has one for. Each one downloads once, then plays from your phone. They pause during bit-perfect USB output and in battery saver.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">%d more song on this album</item>
+        <item quantity="other">%d more songs on this album</item>
+    </plurals>
 </resources>

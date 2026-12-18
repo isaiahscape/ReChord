@@ -58,7 +58,7 @@ data class AmAlbum(
 
 /**
  * Apple's animated cover ("motion art") for an album: HLS playlists, video only.
- * Only `https://mvod.itunes.apple.com/…m3u8` addresses are ever stored.
+ * Only addresses [AppleMusicParser.motionUrl] accepts are ever stored.
  */
 @Serializable
 data class AmMotionArt(

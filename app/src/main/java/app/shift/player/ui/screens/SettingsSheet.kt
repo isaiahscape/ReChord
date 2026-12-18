@@ -183,6 +183,7 @@ import app.shift.player.ui.performance.supportedPerformanceRefreshRates
 import app.shift.player.data.NerdStats
 import app.shift.player.data.listentogether.ListenTogether
 import app.shift.player.data.settings.AppSettings
+import app.shift.player.data.settings.MotionArtQuality
 import app.shift.player.data.settings.OutputPcmMode
 import app.shift.player.data.settings.BitPerfectMode
 import app.shift.player.playback.AudioOutputStatus
@@ -1301,6 +1302,8 @@ fun SettingsScreen(
                         onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
                     )
                 }
+                // One call, no locals: the rows and their state live in appleMusicRows.
+                appleMusicRows(onOpenChoice)
                 val syncedLyricsTitle = stringResource(R.string.synced_lyrics)
                 // Carries the keywords of the rows that only appear once it is on,
                 // so searching "lrclib" or "translation" while off still finds the toggle.
@@ -2918,6 +2921,93 @@ private class SettingsSearch(
     }
 }
 
+/**
+ * Apple Music artist and album info, and the two animated-cover quality rows
+ * under it. Kept out of [SettingsScreen] so its collectors and lambdas don't
+ * count against that composable's register budget.
+ */
+@Composable
+private fun SettingsGroupScope.appleMusicRows(onOpenChoice: (SettingsChoiceKind) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val enabled by AppSettings.appleMusicInfo.collectAsStateWithLifecycle()
+    val wifi by AppSettings.motionArtQualityWifi.collectAsStateWithLifecycle()
+    val cellular by AppSettings.motionArtQualityCellular.collectAsStateWithLifecycle()
+    val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
+    val toggle = { on: Boolean ->
+        AppSettings.setAppleMusicInfo(on)
+        if (!on) app.shift.player.ui.applemusic.MotionArtPlayers.clear(context)
+    }
+    val infoTitle = stringResource(R.string.apple_music_info)
+    row(infoTitle, "apple music", "biography", "artist", "album", "notes", "label", "top songs", "animated cover", "motion art") {
+        SettingsRow(
+            icon = SfIcons.Info,
+            title = infoTitle,
+            subtitle = stringResource(R.string.apple_music_info_subtitle),
+            trailing = { ExpressiveSwitch(checked = enabled, onCheckedChange = toggle) },
+            onClick = { toggle(!enabled) },
+        )
+    }
+    if (!enabled) return
+    val wifiTitle = stringResource(R.string.motion_art_wifi)
+    row(wifiTitle, "animated cover", "motion art", "wi-fi", "video", divided = false) {
+        SettingsRow(
+            icon = SfIcons.Animation,
+            title = wifiTitle,
+            badge = stringResource(R.string.in_use).takeIf { metered == false },
+            value = wifi.localizedLabel(),
+            onClick = { onOpenChoice(SettingsChoiceKind.MOTION_ART_WIFI) },
+        )
+    }
+    val cellularTitle = stringResource(R.string.motion_art_cellular)
+    row(cellularTitle, "animated cover", "motion art", "mobile data", "cellular", divided = false) {
+        SettingsRow(
+            icon = SfIcons.SignalCellularAlt,
+            title = cellularTitle,
+            badge = stringResource(R.string.in_use).takeIf { metered != false },
+            value = cellular.localizedLabel(),
+            onClick = { onOpenChoice(SettingsChoiceKind.MOTION_ART_CELLULAR) },
+        )
+    }
+}
+
+@Composable
+private fun MotionArtQuality.localizedLabel(): String = stringResource(
+    when (this) {
+        MotionArtQuality.OFF -> R.string.motion_art_quality_off
+        MotionArtQuality.DATA_SAVER -> R.string.motion_art_quality_data_saver
+        MotionArtQuality.AUTO -> R.string.motion_art_quality_auto
+        MotionArtQuality.HIGH -> R.string.motion_art_quality_high
+        MotionArtQuality.MAXIMUM -> R.string.motion_art_quality_maximum
+    },
+)
+
+@Composable
+private fun MotionArtQuality.detail(): String = when (this) {
+    MotionArtQuality.OFF -> stringResource(R.string.motion_art_quality_off_detail)
+    MotionArtQuality.DATA_SAVER -> stringResource(R.string.motion_art_quality_data_saver_detail, megabytesPerMinute)
+    MotionArtQuality.AUTO -> stringResource(R.string.motion_art_quality_auto_detail, megabytesPerMinute)
+    MotionArtQuality.HIGH -> stringResource(R.string.motion_art_quality_high_detail, megabytesPerMinute)
+    MotionArtQuality.MAXIMUM -> stringResource(R.string.motion_art_quality_maximum_detail, megabytesPerMinute)
+}
+
+/** The animated-cover quality page, for Wi-Fi or for mobile data. */
+@Composable
+private fun MotionArtQualityChoice(wifi: Boolean, onChosen: () -> Unit) {
+    val wifiQuality by AppSettings.motionArtQualityWifi.collectAsStateWithLifecycle()
+    val cellularQuality by AppSettings.motionArtQualityCellular.collectAsStateWithLifecycle()
+    ChoiceGroup(
+        // Best first, as the audio quality pages list theirs.
+        options = MotionArtQuality.entries.reversed(),
+        selected = if (wifi) wifiQuality else cellularQuality,
+        label = { it.localizedLabel() },
+        detail = { it.detail() },
+        footer = stringResource(R.string.motion_art_quality_footer),
+    ) { quality ->
+        if (wifi) AppSettings.setMotionArtQualityWifi(quality) else AppSettings.setMotionArtQualityCellular(quality)
+        onChosen()
+    }
+}
+
 /** Collects the rows of one group that survived the search. */
 private class SettingsGroupScope(
     private val search: SettingsSearch,
@@ -3485,6 +3575,8 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     POSTER_LAYOUT_SETTINGS(R.string.now_playing_layout),
     VINYL_APPEARANCE(R.string.vinyl_appearance),
     LYRICS_STYLE(R.string.lyrics_style),
+    MOTION_ART_WIFI(R.string.motion_art_wifi),
+    MOTION_ART_CELLULAR(R.string.motion_art_cellular),
 }
 
 /** Every category with what it is set to now, and the watch where this build carries its app. */
@@ -4071,6 +4163,8 @@ fun SettingsChoicePage(
                     onSelect = AppSettings::setLyricsStyle,
                 )
             }
+            SettingsChoiceKind.MOTION_ART_WIFI, SettingsChoiceKind.MOTION_ART_CELLULAR ->
+                MotionArtQualityChoice(wifi = choice == SettingsChoiceKind.MOTION_ART_WIFI, onChosen = onChosen)
             SettingsChoiceKind.FONT -> {
                 val selected by AppSettings.appFont.collectAsStateWithLifecycle()
                 ChoiceGroup(

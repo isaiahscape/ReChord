@@ -1682,4 +1682,29 @@
     <string name="version_only">Versão %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">O Shift é um software livre sob a licença GPL-3.0.</string>
+    <string name="apple_music_info">Informações de artista e álbum</string>
+    <string name="apple_music_info_subtitle">Biografias, notas de álbum, músicas mais tocadas e capas animadas da Apple Music</string>
+    <string name="apple_music_about">Sobre</string>
+    <string name="apple_music_about_album">Sobre este álbum</string>
+    <string name="apple_music_top_songs">Músicas mais tocadas</string>
+    <string name="apple_music_similar_artists">Artistas semelhantes</string>
+    <string name="apple_music_released">Lançado em %1$s</string>
+    <string name="apple_music_source">Da Apple Music</string>
+    <string name="motion_art_wifi">Capas animadas no Wi-Fi</string>
+    <string name="motion_art_cellular">Capas animadas em dados móveis</string>
+    <string name="motion_art_quality_off">Desativado</string>
+    <string name="motion_art_quality_data_saver">Economia de dados</string>
+    <string name="motion_art_quality_auto">Automático</string>
+    <string name="motion_art_quality_high">Alta</string>
+    <string name="motion_art_quality_maximum">Máxima</string>
+    <string name="motion_art_quality_off_detail">Somente capas estáticas</string>
+    <string name="motion_art_quality_data_saver_detail">Pequena, até cerca de %1$d MB por minuto</string>
+    <string name="motion_art_quality_auto_detail">Ajustada à sua tela, até cerca de %1$d MB por minuto</string>
+    <string name="motion_art_quality_high_detail">Nítida, até cerca de %1$d MB por minuto</string>
+    <string name="motion_art_quality_maximum_detail">Até 4K, até cerca de %1$d MB por minuto</string>
+    <string name="motion_art_quality_footer">As capas animadas tocam sem som, somente em álbuns que a Apple Music tem com capa animada. Cada uma é baixada uma vez e depois toca do seu celular. Elas pausam durante a saída USB bit-perfect e no modo de economia de bateria.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">Mais %d música neste álbum</item>
+        <item quantity="other">Mais %d músicas neste álbum</item>
+    </plurals>
 </resources>

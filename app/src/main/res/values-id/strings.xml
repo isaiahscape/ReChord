@@ -1652,4 +1652,28 @@
     <string name="version_only">Versi %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift adalah perangkat lunak gratis di bawah lisensi GPL-3.0.</string>
+    <string name="apple_music_info">Info artis dan album</string>
+    <string name="apple_music_info_subtitle">Biografi, catatan album, lagu teratas, dan sampul animasi dari Apple Music</string>
+    <string name="apple_music_about">Tentang</string>
+    <string name="apple_music_about_album">Tentang album ini</string>
+    <string name="apple_music_top_songs">Lagu teratas</string>
+    <string name="apple_music_similar_artists">Artis serupa</string>
+    <string name="apple_music_released">Dirilis %1$s</string>
+    <string name="apple_music_source">Dari Apple Music</string>
+    <string name="motion_art_wifi">Sampul animasi lewat Wi-Fi</string>
+    <string name="motion_art_cellular">Sampul animasi lewat data seluler</string>
+    <string name="motion_art_quality_off">Nonaktif</string>
+    <string name="motion_art_quality_data_saver">Hemat data</string>
+    <string name="motion_art_quality_auto">Otomatis</string>
+    <string name="motion_art_quality_high">Tinggi</string>
+    <string name="motion_art_quality_maximum">Maksimum</string>
+    <string name="motion_art_quality_off_detail">Hanya sampul diam</string>
+    <string name="motion_art_quality_data_saver_detail">Kecil, hingga sekitar %1$d MB per menit</string>
+    <string name="motion_art_quality_auto_detail">Disesuaikan dengan layar Anda, hingga sekitar %1$d MB per menit</string>
+    <string name="motion_art_quality_high_detail">Tajam, hingga sekitar %1$d MB per menit</string>
+    <string name="motion_art_quality_maximum_detail">Hingga 4K, hingga sekitar %1$d MB per menit</string>
+    <string name="motion_art_quality_footer">Sampul animasi diputar tanpa suara, hanya untuk album yang punya sampul animasi di Apple Music. Setiap sampul diunduh sekali, lalu diputar dari ponsel Anda. Sampul dijeda saat output USB bit-perfect dan saat mode penghemat baterai aktif.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">%d lagu lain di album ini</item>
+    </plurals>
 </resources>

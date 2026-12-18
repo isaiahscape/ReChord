@@ -1,6 +1,7 @@
 package app.shift.player.ui.player
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.shift.player.data.listentogether.PartyMember
@@ -162,6 +163,14 @@ interface PlayerHost {
      */
     @Composable
     fun FluidBackdrop(modifier: Modifier) = Unit
+
+    /**
+     * An animated cover for [song]'s album, drawn over its still cover where
+     * this platform has one; nothing otherwise, or until its first frame.
+     * [tall] asks for the portrait variant, for the full-bleed banner.
+     */
+    @Composable
+    fun CoverMotion(song: Song?, tall: Boolean, alignment: Alignment, modifier: Modifier) = Unit
 
     /**
      * Whether lines can be put on a share card here. False hides the pick mode

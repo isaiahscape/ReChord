@@ -1592,4 +1592,28 @@
     <string name="version_only">Phiên bản %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift là phần mềm miễn phí theo giấy phép GPL-3.0.</string>
+    <string name="apple_music_info">Thông tin nghệ sĩ và album</string>
+    <string name="apple_music_info_subtitle">Tiểu sử, ghi chú album, bài hát hàng đầu và ảnh bìa động từ Apple Music</string>
+    <string name="apple_music_about">Giới thiệu</string>
+    <string name="apple_music_about_album">Giới thiệu về album này</string>
+    <string name="apple_music_top_songs">Bài hát hàng đầu</string>
+    <string name="apple_music_similar_artists">Nghệ sĩ tương tự</string>
+    <string name="apple_music_released">Phát hành %1$s</string>
+    <string name="apple_music_source">Từ Apple Music</string>
+    <string name="motion_art_wifi">Ảnh bìa động qua Wi-Fi</string>
+    <string name="motion_art_cellular">Ảnh bìa động qua dữ liệu di động</string>
+    <string name="motion_art_quality_off">Tắt</string>
+    <string name="motion_art_quality_data_saver">Tiết kiệm dữ liệu</string>
+    <string name="motion_art_quality_auto">Tự động</string>
+    <string name="motion_art_quality_high">Cao</string>
+    <string name="motion_art_quality_maximum">Tối đa</string>
+    <string name="motion_art_quality_off_detail">Chỉ ảnh bìa tĩnh</string>
+    <string name="motion_art_quality_data_saver_detail">Nhỏ, tối đa khoảng %1$d MB mỗi phút</string>
+    <string name="motion_art_quality_auto_detail">Vừa với màn hình, tối đa khoảng %1$d MB mỗi phút</string>
+    <string name="motion_art_quality_high_detail">Sắc nét, tối đa khoảng %1$d MB mỗi phút</string>
+    <string name="motion_art_quality_maximum_detail">Tối đa 4K, khoảng %1$d MB mỗi phút</string>
+    <string name="motion_art_quality_footer">Ảnh bìa động phát không có âm thanh, chỉ cho các album mà Apple Music có ảnh bìa động. Mỗi ảnh được tải xuống một lần, sau đó phát từ điện thoại. Chúng tạm dừng khi xuất USB bit-perfect và khi bật tiết kiệm pin.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">Còn %d bài hát khác trong album này</item>
+    </plurals>
 </resources>

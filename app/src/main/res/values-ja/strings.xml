@@ -1653,4 +1653,28 @@
     <string name="version_only">バージョン %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift は GPL-3.0 ライセンスのフリーソフトウェアです。</string>
+    <string name="apple_music_info">アーティストとアルバムの情報</string>
+    <string name="apple_music_info_subtitle">Apple Music のプロフィール、アルバムのノート、よく聴いた曲、アニメーションカバー</string>
+    <string name="apple_music_about">概要</string>
+    <string name="apple_music_about_album">このアルバムについて</string>
+    <string name="apple_music_top_songs">よく聴いた曲</string>
+    <string name="apple_music_similar_artists">関連アーティスト</string>
+    <string name="apple_music_released">%1$s リリース</string>
+    <string name="apple_music_source">Apple Music 提供</string>
+    <string name="motion_art_wifi">Wi-Fi でアニメーションカバー</string>
+    <string name="motion_art_cellular">モバイルデータでアニメーションカバー</string>
+    <string name="motion_art_quality_off">オフ</string>
+    <string name="motion_art_quality_data_saver">データセーバー</string>
+    <string name="motion_art_quality_auto">自動</string>
+    <string name="motion_art_quality_high">高</string>
+    <string name="motion_art_quality_maximum">最高</string>
+    <string name="motion_art_quality_off_detail">静止画のカバーのみ</string>
+    <string name="motion_art_quality_data_saver_detail">小さめ、1分あたり約 %1$d MB まで</string>
+    <string name="motion_art_quality_auto_detail">画面に合わせたサイズ、1分あたり約 %1$d MB まで</string>
+    <string name="motion_art_quality_high_detail">鮮明、1分あたり約 %1$d MB まで</string>
+    <string name="motion_art_quality_maximum_detail">4K まで、1分あたり約 %1$d MB まで</string>
+    <string name="motion_art_quality_footer">アニメーションカバーは音なしで再生され、Apple Music にアニメーションがあるアルバムだけに表示されます。各カバーは一度ダウンロードされ、その後スマホから再生されます。bit-perfect USB 出力中とバッテリーセーバー中は一時停止します。</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">このアルバムの残り %d 曲</item>
+    </plurals>
 </resources>

@@ -2505,6 +2505,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             art = art,
                             autoMixFrames = autoMixFrames,
                             artLoaded = coverLoaded(),
+                            motionSong = song,
                             sleeveShape = landscapeArtShape,
                             // Let go of on the way to the mini player, whose
                             // cover sits flat in its bar.
@@ -3355,6 +3356,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                 art = art,
                                 frames = autoMixFrames,
                                 alignment = if (heroMode) Alignment.TopCenter else Alignment.Center,
+                                motionSong = song,
+                                motionTall = heroMode,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .onSizeChanged { defaultCoverSwipe.artworkWidthPx = it.width.toFloat() }

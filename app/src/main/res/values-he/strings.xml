@@ -1682,4 +1682,31 @@
     <string name="version_only">גרסה %1$s</string>
     <string name="flavor_dev">פיתוח</string>
     <string name="about_licence_line">Shift היא תוכנה חופשית ברישיון GPL-3.0.</string>
+    <string name="apple_music_info">מידע על אמן ואלבום</string>
+    <string name="apple_music_info_subtitle">ביוגרפיות, הערות לאלבומים, שירים מובילים ועטיפות מונפשות מ-Apple Music</string>
+    <string name="apple_music_about">אודות</string>
+    <string name="apple_music_about_album">אודות האלבום הזה</string>
+    <string name="apple_music_top_songs">השירים המובילים</string>
+    <string name="apple_music_similar_artists">אמנים דומים</string>
+    <string name="apple_music_released">יצא לאור ב-%1$s</string>
+    <string name="apple_music_source">מ-Apple Music</string>
+    <string name="motion_art_wifi">עטיפות מונפשות ב-Wi-Fi</string>
+    <string name="motion_art_cellular">עטיפות מונפשות בנתונים סלולריים</string>
+    <string name="motion_art_quality_off">כבוי</string>
+    <string name="motion_art_quality_data_saver">חיסכון בנתונים</string>
+    <string name="motion_art_quality_auto">אוטומטי</string>
+    <string name="motion_art_quality_high">גבוהה</string>
+    <string name="motion_art_quality_maximum">מקסימלית</string>
+    <string name="motion_art_quality_off_detail">עטיפות סטטיות בלבד</string>
+    <string name="motion_art_quality_data_saver_detail">קטנה, עד כ-%1$d MB לדקה</string>
+    <string name="motion_art_quality_auto_detail">מותאמת למסך שלך, עד כ-%1$d MB לדקה</string>
+    <string name="motion_art_quality_high_detail">חדה, עד כ-%1$d MB לדקה</string>
+    <string name="motion_art_quality_maximum_detail">עד 4K, עד כ-%1$d MB לדקה</string>
+    <string name="motion_art_quality_footer">עטיפות מונפשות מתנגנות ללא קול, ורק לאלבומים שעבורם ל-Apple Music יש עטיפה כזו. כל אחת מורדת פעם אחת, ואז מתנגנת מהטלפון. הן נעצרות בזמן פלט USB bit-perfect ובמצב חיסכון בסוללה.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">עוד %d שיר באלבום הזה</item>
+        <item quantity="two">עוד %d שירים באלבום הזה</item>
+        <item quantity="many">עוד %d שירים באלבום הזה</item>
+        <item quantity="other">עוד %d שירים באלבום הזה</item>
+    </plurals>
 </resources>

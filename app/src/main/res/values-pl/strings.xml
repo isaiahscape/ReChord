@@ -1729,4 +1729,31 @@
     <string name="version_only">Wersja %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift to wolne oprogramowanie na licencji GPL-3.0.</string>
+    <string name="apple_music_info">Informacje o artyście i albumie</string>
+    <string name="apple_music_info_subtitle">Biografie, opisy albumów, top piosenek i animowane okładki z Apple Music</string>
+    <string name="apple_music_about">Informacje</string>
+    <string name="apple_music_about_album">O tym albumie</string>
+    <string name="apple_music_top_songs">Top piosenek</string>
+    <string name="apple_music_similar_artists">Podobni artyści</string>
+    <string name="apple_music_released">Wydano %1$s</string>
+    <string name="apple_music_source">Z Apple Music</string>
+    <string name="motion_art_wifi">Animowane okładki przez Wi-Fi</string>
+    <string name="motion_art_cellular">Animowane okładki przez dane komórkowe</string>
+    <string name="motion_art_quality_off">Wyłączone</string>
+    <string name="motion_art_quality_data_saver">Oszczędzanie danych</string>
+    <string name="motion_art_quality_auto">Automatycznie</string>
+    <string name="motion_art_quality_high">Wysoka</string>
+    <string name="motion_art_quality_maximum">Maksymalna</string>
+    <string name="motion_art_quality_off_detail">Tylko okładki statyczne</string>
+    <string name="motion_art_quality_data_saver_detail">Mała, do ok. %1$d MB na minutę</string>
+    <string name="motion_art_quality_auto_detail">Dopasowana do ekranu, do ok. %1$d MB na minutę</string>
+    <string name="motion_art_quality_high_detail">Ostra, do ok. %1$d MB na minutę</string>
+    <string name="motion_art_quality_maximum_detail">Do 4K, do ok. %1$d MB na minutę</string>
+    <string name="motion_art_quality_footer">Animowane okładki odtwarzane są bez dźwięku, tylko przy albumach, które mają je w Apple Music. Każda pobiera się raz, a potem odtwarza z telefonu. Wstrzymują się podczas wyjścia USB bit-perfect i w trybie oszczędzania baterii.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">%d kolejny utwór na tym albumie</item>
+        <item quantity="few">%d kolejne utwory na tym albumie</item>
+        <item quantity="many">%d kolejnych utworów na tym albumie</item>
+        <item quantity="other">%d kolejnych utworów na tym albumie</item>
+    </plurals>
 </resources>

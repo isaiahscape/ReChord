@@ -1652,4 +1652,28 @@
     <string name="version_only">版本 %1$s</string>
     <string name="flavor_dev">开发版</string>
     <string name="about_licence_line">Shift 是基于 GPL-3.0 许可证的免费软件。</string>
+    <string name="apple_music_info">艺人和专辑信息</string>
+    <string name="apple_music_info_subtitle">来自 Apple Music 的简介、专辑说明、热门歌曲和动态封面</string>
+    <string name="apple_music_about">关于</string>
+    <string name="apple_music_about_album">关于此专辑</string>
+    <string name="apple_music_top_songs">热门歌曲</string>
+    <string name="apple_music_similar_artists">相似艺人</string>
+    <string name="apple_music_released">发行于 %1$s</string>
+    <string name="apple_music_source">来自 Apple Music</string>
+    <string name="motion_art_wifi">Wi-Fi 下的动态封面</string>
+    <string name="motion_art_cellular">移动数据下的动态封面</string>
+    <string name="motion_art_quality_off">关闭</string>
+    <string name="motion_art_quality_data_saver">省流量</string>
+    <string name="motion_art_quality_auto">自动</string>
+    <string name="motion_art_quality_high">高</string>
+    <string name="motion_art_quality_maximum">最高</string>
+    <string name="motion_art_quality_off_detail">仅静态封面</string>
+    <string name="motion_art_quality_data_saver_detail">较小，每分钟最多约 %1$d MB</string>
+    <string name="motion_art_quality_auto_detail">根据屏幕调整，每分钟最多约 %1$d MB</string>
+    <string name="motion_art_quality_high_detail">清晰，每分钟最多约 %1$d MB</string>
+    <string name="motion_art_quality_maximum_detail">最高 4K，每分钟最多约 %1$d MB</string>
+    <string name="motion_art_quality_footer">动态封面无声播放，仅适用于 Apple Music 提供动态封面的专辑。每个封面只下载一次，之后从手机播放。在 bit-perfect USB 输出期间和省电模式下会暂停。</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">此专辑还有 %d 首歌曲</item>
+    </plurals>
 </resources>

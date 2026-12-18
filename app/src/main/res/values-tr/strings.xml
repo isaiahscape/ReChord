@@ -1637,4 +1637,29 @@
     <string name="version_only">Sürüm %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift, GPL-3.0 lisansı altında özgür bir yazılımdır.</string>
+    <string name="apple_music_info">Sanatçı ve albüm bilgileri</string>
+    <string name="apple_music_info_subtitle">Apple Music\'ten biyografiler, albüm notları, en çok dinlenen şarkılar ve hareketli kapaklar</string>
+    <string name="apple_music_about">Hakkında</string>
+    <string name="apple_music_about_album">Bu albüm hakkında</string>
+    <string name="apple_music_top_songs">En çok dinlenen şarkılar</string>
+    <string name="apple_music_similar_artists">Benzer sanatçılar</string>
+    <string name="apple_music_released">%1$s tarihinde yayımlandı</string>
+    <string name="apple_music_source">Apple Music\'ten</string>
+    <string name="motion_art_wifi">Wi-Fi\'de hareketli kapaklar</string>
+    <string name="motion_art_cellular">Mobil veride hareketli kapaklar</string>
+    <string name="motion_art_quality_off">Kapalı</string>
+    <string name="motion_art_quality_data_saver">Veri tasarrufu</string>
+    <string name="motion_art_quality_auto">Otomatik</string>
+    <string name="motion_art_quality_high">Yüksek</string>
+    <string name="motion_art_quality_maximum">En yüksek</string>
+    <string name="motion_art_quality_off_detail">Yalnızca sabit kapaklar</string>
+    <string name="motion_art_quality_data_saver_detail">Küçük, dakikada yaklaşık %1$d MB\'a kadar</string>
+    <string name="motion_art_quality_auto_detail">Ekranınıza göre ayarlanır, dakikada yaklaşık %1$d MB\'a kadar</string>
+    <string name="motion_art_quality_high_detail">Keskin, dakikada yaklaşık %1$d MB\'a kadar</string>
+    <string name="motion_art_quality_maximum_detail">4K\'ya kadar, dakikada yaklaşık %1$d MB\'a kadar</string>
+    <string name="motion_art_quality_footer">Hareketli kapaklar sessiz oynatılır ve yalnızca Apple Music\'te hareketli kapağı olan albümlerde görünür. Her biri bir kez indirilir, sonra telefondan oynatılır. Bit-perfect USB çıkışı sırasında ve pil tasarrufu modunda duraklatılır.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">Bu albümde %d şarkı daha</item>
+        <item quantity="other">Bu albümde %d şarkı daha</item>
+    </plurals>
 </resources>

@@ -1723,4 +1723,31 @@
     <string name="version_only">Версия %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift — свободное ПО под лицензией GPL-3.0.</string>
+    <string name="apple_music_info">Сведения об исполнителе и альбоме</string>
+    <string name="apple_music_info_subtitle">Биографии, описания альбомов, топ песен и анимированные обложки из Apple Music</string>
+    <string name="apple_music_about">Информация</string>
+    <string name="apple_music_about_album">Об этом альбоме</string>
+    <string name="apple_music_top_songs">Топ песен</string>
+    <string name="apple_music_similar_artists">Похожие исполнители</string>
+    <string name="apple_music_released">Выпущено %1$s</string>
+    <string name="apple_music_source">Из Apple Music</string>
+    <string name="motion_art_wifi">Анимированные обложки по Wi-Fi</string>
+    <string name="motion_art_cellular">Анимированные обложки по мобильной сети</string>
+    <string name="motion_art_quality_off">Выкл</string>
+    <string name="motion_art_quality_data_saver">Экономия данных</string>
+    <string name="motion_art_quality_auto">Авто</string>
+    <string name="motion_art_quality_high">Высокое</string>
+    <string name="motion_art_quality_maximum">Максимальное</string>
+    <string name="motion_art_quality_off_detail">Только статичные обложки</string>
+    <string name="motion_art_quality_data_saver_detail">Маленькое, до %1$d МБ в минуту</string>
+    <string name="motion_art_quality_auto_detail">Подбирается под экран, до %1$d МБ в минуту</string>
+    <string name="motion_art_quality_high_detail">Чёткое, до %1$d МБ в минуту</string>
+    <string name="motion_art_quality_maximum_detail">До 4K, до %1$d МБ в минуту</string>
+    <string name="motion_art_quality_footer">Анимированные обложки воспроизводятся без звука, только у альбомов, для которых Apple Music их предлагает. Каждая загружается один раз, потом играет с телефона. Они приостанавливаются при выводе USB bit-perfect и в режиме энергосбережения.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">Ещё %d песня в этом альбоме</item>
+        <item quantity="few">Ещё %d песни в этом альбоме</item>
+        <item quantity="many">Ещё %d песен в этом альбоме</item>
+        <item quantity="other">Ещё %d песен в этом альбоме</item>
+    </plurals>
 </resources>

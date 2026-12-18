@@ -1514,4 +1514,28 @@
     <string name="version_only">버전 %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift는 GPL-3.0 라이선스의 무료 소프트웨어입니다.</string>
+    <string name="apple_music_info">아티스트 및 앨범 정보</string>
+    <string name="apple_music_info_subtitle">Apple Music의 소개, 앨범 노트, 인기곡, 애니메이션 커버</string>
+    <string name="apple_music_about">정보</string>
+    <string name="apple_music_about_album">이 앨범 정보</string>
+    <string name="apple_music_top_songs">인기 음악</string>
+    <string name="apple_music_similar_artists">비슷한 아티스트</string>
+    <string name="apple_music_released">%1$s 발매</string>
+    <string name="apple_music_source">Apple Music 제공</string>
+    <string name="motion_art_wifi">Wi-Fi에서 애니메이션 커버</string>
+    <string name="motion_art_cellular">모바일 데이터에서 애니메이션 커버</string>
+    <string name="motion_art_quality_off">끔</string>
+    <string name="motion_art_quality_data_saver">데이터 절약</string>
+    <string name="motion_art_quality_auto">자동</string>
+    <string name="motion_art_quality_high">높음</string>
+    <string name="motion_art_quality_maximum">최대</string>
+    <string name="motion_art_quality_off_detail">정지 커버만 표시</string>
+    <string name="motion_art_quality_data_saver_detail">작게, 분당 약 %1$d MB까지</string>
+    <string name="motion_art_quality_auto_detail">화면에 맞게, 분당 약 %1$d MB까지</string>
+    <string name="motion_art_quality_high_detail">선명하게, 분당 약 %1$d MB까지</string>
+    <string name="motion_art_quality_maximum_detail">4K까지, 분당 약 %1$d MB까지</string>
+    <string name="motion_art_quality_footer">애니메이션 커버는 소리 없이 재생되며, Apple Music에 애니메이션 커버가 있는 앨범에만 적용됩니다. 각 커버는 한 번 다운로드된 뒤 휴대폰에서 재생됩니다. 비트퍼펙트 USB 출력 중과 배터리 절약 모드에서는 일시정지됩니다.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="other">이 앨범에 %d곡 더</item>
+    </plurals>
 </resources>

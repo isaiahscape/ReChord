@@ -1681,4 +1681,29 @@
     <string name="version_only">Version %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift est un logiciel libre sous licence GPL-3.0.</string>
+    <string name="apple_music_info">Infos sur l\'artiste et l\'album</string>
+    <string name="apple_music_info_subtitle">Biographies, notes d\'album, titres populaires et pochettes animées d\'Apple Music</string>
+    <string name="apple_music_about">À propos</string>
+    <string name="apple_music_about_album">À propos de cet album</string>
+    <string name="apple_music_top_songs">Meilleures chansons</string>
+    <string name="apple_music_similar_artists">Artistes similaires</string>
+    <string name="apple_music_released">Sorti le %1$s</string>
+    <string name="apple_music_source">Depuis Apple Music</string>
+    <string name="motion_art_wifi">Pochettes animées en Wi-Fi</string>
+    <string name="motion_art_cellular">Pochettes animées en données mobiles</string>
+    <string name="motion_art_quality_off">Désactivé</string>
+    <string name="motion_art_quality_data_saver">Économie de données</string>
+    <string name="motion_art_quality_auto">Automatique</string>
+    <string name="motion_art_quality_high">Élevée</string>
+    <string name="motion_art_quality_maximum">Maximale</string>
+    <string name="motion_art_quality_off_detail">Pochettes fixes uniquement</string>
+    <string name="motion_art_quality_data_saver_detail">Petite, jusqu\'à environ %1$d Mo par minute</string>
+    <string name="motion_art_quality_auto_detail">Adaptée à votre écran, jusqu\'à environ %1$d Mo par minute</string>
+    <string name="motion_art_quality_high_detail">Nette, jusqu\'à environ %1$d Mo par minute</string>
+    <string name="motion_art_quality_maximum_detail">Jusqu\'à 4K, jusqu\'à environ %1$d Mo par minute</string>
+    <string name="motion_art_quality_footer">Les pochettes animées sont lues sans son, uniquement pour les albums qui en ont une sur Apple Music. Chacune se télécharge une fois, puis se lit depuis votre téléphone. Elles se mettent en pause pendant la sortie USB bit-perfect et en mode économie de batterie.</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">%d autre titre sur cet album</item>
+        <item quantity="other">%d autres titres sur cet album</item>
+    </plurals>
 </resources>

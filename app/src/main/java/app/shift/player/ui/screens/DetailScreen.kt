@@ -176,6 +176,10 @@ import app.shift.player.data.canvas.ArtistSignature
 import app.shift.player.data.canvas.ArtistSignatureRepository
 import app.shift.player.data.canvas.SignatureInkTransformation
 import app.shift.player.data.model.BrowseType
+import app.shift.player.ui.applemusic.MotionArtVideo
+import app.shift.player.ui.applemusic.appleMusicInfoItems
+import app.shift.player.ui.applemusic.rememberAppleMusicInfo
+import app.shift.player.ui.applemusic.withAppleCover
 import app.shift.player.data.model.DetailPage
 import app.shift.player.data.model.CARD_ART_PX
 import app.shift.player.data.model.HEADER_ART_PX
@@ -610,7 +614,11 @@ fun DetailScreen(
     val localArtistFallbackCover = remember(localArtistPage, rawSongs) {
         if (localArtistPage) LocalGroups.bestCover(rawSongs) else null
     }
-    val effectiveLocalArtistHero = page.thumbnailUrl ?: localArtistFallbackCover
+    // Apple Music's artist and album info. One value here: its collectors and
+    // lookups live in rememberAppleMusicInfo (this composable is register-bound).
+    val appleInfo = rememberAppleMusicInfo(page, rawSongs, nameSettled, localArtistPage || page.type == BrowseType.ARTIST)
+    // An artist photo from Apple beats an album cover standing in for one.
+    val effectiveLocalArtistHero = page.thumbnailUrl ?: appleInfo.artistImage ?: localArtistFallbackCover
     val isLocalPlaylist = OfflinePlaylists.isOfflinePlaylist(page.browseId) && !OfflinePlaylists.isLikedPage(page.browseId)
     val isLocalDirectory = localDirectoryPath != null
     val hasCustomPlaylistCover = isLocalPlaylist && OfflinePlaylists.get(page.browseId)?.customCoverUrl() != null
@@ -1143,7 +1151,8 @@ fun DetailScreen(
                     )
                 } else {
                     ReleaseHeader(
-                        page = page,
+                        page = page.withAppleCover(appleInfo, rawSongs),
+                        motion = appleInfo.album?.motion,
                         palette = palette,
                         sleeveSize = sleeveSize,
                         fullBleed = fullBleedSleeve,
@@ -1480,6 +1489,11 @@ fun DetailScreen(
             if (!ServerPages.isServerPage(page.browseId)) {
                 sectionCarousels(displayedSections, sectionKeys, palette, onActiveShelfChange, handleSectionItemClick, handleSectionItemLongPress)
             }
+
+            // About, top songs and similar artists from Apple Music, last.
+            if (!searching) {
+                appleMusicInfoItems(appleInfo, rawSongs, palette, onSongClick)
+            }
                         }
                         }
                 }
@@ -1761,6 +1775,8 @@ fun DetailScreen(
 private fun ReleaseHeader(
     page: DetailPage,
     palette: ArtworkPalette,
+    /** Apple Music motion art for this release, played over the sleeve where it may. */
+    motion: app.shift.player.data.metadata.applemusic.AmMotionArt? = null,
     sleeveSize: Dp,
     /**
      * Runs the sleeve the page's width off the top of the screen, dissolving
@@ -1961,27 +1977,17 @@ private fun ReleaseHeader(
                     onState = { artFailed = it is AsyncImagePainter.State.Error },
                     modifier = Modifier
                         .matchParentSize()
-                        // The mask below erases part of what this layer drew,
-                        // which it can only do in a buffer of its own.
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            // The player banner's dissolve, along smootherstep so
-                            // neither end of it shows as a line.
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    colorStops = Array(FADE_CURVE_STOPS + 1) { i ->
-                                        val t = i / FADE_CURVE_STOPS.toFloat()
-                                        t to Color.Black.copy(alpha = 1f - smootherStep(t))
-                                    },
-                                    startY = size.height * (1f - FULL_BLEED_FADE_FRACTION),
-                                    endY = size.height,
-                                ),
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
+                        .fullBleedDissolve()
                         .background(palette.elevated),
                 )
+                if (motion != null) {
+                    MotionArtVideo(
+                        art = motion,
+                        tall = false,
+                        alignment = Alignment.Center,
+                        modifier = Modifier.matchParentSize().fullBleedDissolve(),
+                    )
+                }
             }
         } else if (showSleeve) Box(
             Modifier
@@ -2041,6 +2047,9 @@ private fun ReleaseHeader(
                             onState = { artFailed = it is AsyncImagePainter.State.Error },
                             modifier = Modifier.matchParentSize(),
                         )
+                    }
+                    if (motion != null) {
+                        MotionArtVideo(motion, tall = false, alignment = Alignment.Center, modifier = Modifier.matchParentSize())
                     }
                 }
             }
@@ -3496,16 +3505,31 @@ private fun List<Song>.playtime(): String? {
     }
 }
 
-private val GENERIC_ARTIST_NAMES = setOf(
-    "unknown",
-    "unknown artist",
-    "various",
-    "various artists",
-    "va",
-    "v.a.",
-    "v.a",
-    "<unknown>",
-)
+/**
+ * The full-bleed sleeve's dissolve into the page, as the player banner's:
+ * along smootherstep so neither end of it shows as a line. Shared by the
+ * cover and the motion art drawn over it.
+ */
+private fun Modifier.fullBleedDissolve(): Modifier = this
+    // The mask below erases part of what this layer drew,
+    // which it can only do in a buffer of its own.
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = Array(FADE_CURVE_STOPS + 1) { i ->
+                    val t = i / FADE_CURVE_STOPS.toFloat()
+                    t to Color.Black.copy(alpha = 1f - smootherStep(t))
+                },
+                startY = size.height * (1f - FULL_BLEED_FADE_FRACTION),
+                endY = size.height,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
+private val GENERIC_ARTIST_NAMES = app.shift.player.data.metadata.applemusic.AppleMusicParser.GENERIC_ARTIST_NAMES
 
 /**
  * Carousels of albums, artists or playlists, each a heading with "Show all"

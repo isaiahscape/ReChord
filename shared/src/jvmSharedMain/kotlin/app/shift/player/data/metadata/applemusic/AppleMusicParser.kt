@@ -19,7 +19,7 @@ import java.util.Locale
  * Pure parsing and matching for Apple Music metadata: no I/O, never throws.
  *
  * Two inputs: iTunes Search/Lookup JSON (names, ids, dates, label, covers,
- * songs) and the public music.apple.com pages, whose `serialized-server-data`
+ * songs) and the public Apple Music web pages, whose `serialized-server-data`
  * script carries the biography, artist photo, similar artists, album notes and
  * motion art in a structure that does not depend on the page's language.
  * JSON-LD and Open Graph tags are the fallback for the artist biography and
@@ -182,7 +182,7 @@ object AppleMusicParser {
         return SIZE_SEGMENT.replace(trimmed) { match -> "${size}x${size}bb.${match.groupValues[4]}" }
     }
 
-    // ── music.apple.com pages ────────────────────────────────────────────────
+    // ── Apple Music web pages ──────────────────────────────────────────────────
 
     private fun document(html: String): Document? = runCatching { Jsoup.parse(html) }.getOrNull()
 
@@ -256,7 +256,7 @@ object AppleMusicParser {
         return AmAlbumPage(notes = notes, motion = motion)
     }
 
-    /** Only `https://mvod.itunes.apple.com/….m3u8`; anything else is dropped. */
+    /** Only https addresses on [MOTION_HOST] ending in `.m3u8`; anything else is dropped. */
     fun motionUrl(raw: String?): String? {
         val url = raw?.trim()?.toHttpUrlOrNull() ?: return null
         if (url.scheme != "https" || url.host != MOTION_HOST) return null

@@ -156,8 +156,12 @@ object AppleMusicRepository {
     /** Low memory: drops the memory layer, keeps the disk copy for offline pages. */
     fun trimMemory() = cache.trimMemory()
 
-    /** The feature was turned off: forget everything. */
-    fun clear() = cache.clear()
+    /** The feature was turned off: forget everything (disk work off the caller's thread). */
+    fun clear() {
+        val current = cache
+        current.trimMemory()
+        kotlin.concurrent.thread(name = "apple-music-clear") { current.clear() }
+    }
 
     private fun storefronts(primary: String) =
         if (primary == FALLBACK_STOREFRONT) listOf(primary) else listOf(primary, FALLBACK_STOREFRONT)

@@ -1680,4 +1680,29 @@
     <string name="version_only">वर्शन %1$s</string>
     <string name="flavor_dev">Dev</string>
     <string name="about_licence_line">Shift एक फ़्री सॉफ़्टवेयर है, जो GPL-3.0 लाइसेंस के तहत है।</string>
+    <string name="apple_music_info">कलाकार और एल्बम की जानकारी</string>
+    <string name="apple_music_info_subtitle">Apple Music से जीवनी, एल्बम नोट्स, टॉप गाने और एनिमेटेड कवर</string>
+    <string name="apple_music_about">के बारे में</string>
+    <string name="apple_music_about_album">इस एल्बम के बारे में</string>
+    <string name="apple_music_top_songs">टॉप गाने</string>
+    <string name="apple_music_similar_artists">मिलते-जुलते कलाकार</string>
+    <string name="apple_music_released">%1$s को रिलीज़ हुआ</string>
+    <string name="apple_music_source">Apple Music से</string>
+    <string name="motion_art_wifi">Wi-Fi पर एनिमेटेड कवर</string>
+    <string name="motion_art_cellular">मोबाइल डेटा पर एनिमेटेड कवर</string>
+    <string name="motion_art_quality_off">बंद</string>
+    <string name="motion_art_quality_data_saver">डेटा सेवर</string>
+    <string name="motion_art_quality_auto">ऑटो</string>
+    <string name="motion_art_quality_high">हाई</string>
+    <string name="motion_art_quality_maximum">मैक्सिमम</string>
+    <string name="motion_art_quality_off_detail">सिर्फ़ स्थिर कवर</string>
+    <string name="motion_art_quality_data_saver_detail">छोटा, प्रति मिनट लगभग %1$d MB तक</string>
+    <string name="motion_art_quality_auto_detail">आपकी स्क्रीन के हिसाब से, प्रति मिनट लगभग %1$d MB तक</string>
+    <string name="motion_art_quality_high_detail">तेज़, प्रति मिनट लगभग %1$d MB तक</string>
+    <string name="motion_art_quality_maximum_detail">4K तक, प्रति मिनट लगभग %1$d MB तक</string>
+    <string name="motion_art_quality_footer">एनिमेटेड कवर बिना आवाज़ के चलते हैं, सिर्फ़ उन एल्बम के लिए जिनका Apple Music पर एनिमेटेड कवर है। हर कवर एक बार डाउनलोड होता है, फिर आपके फ़ोन से चलता है। बिट-परफ़ेक्ट USB आउटपुट और बैटरी सेवर के दौरान ये रुक जाते हैं।</string>
+    <plurals name="apple_music_more_tracks">
+        <item quantity="one">इस एल्बम पर %d और गाना</item>
+        <item quantity="other">इस एल्बम पर %d और गाने</item>
+    </plurals>
 </resources>
