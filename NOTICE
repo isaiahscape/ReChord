@@ -174,8 +174,8 @@ See native/third_party/README.md and app/src/main/cpp/dsd/dst/NOTICE.md:
 ================================================================================
 Fonts, Lyrics Animation & Community Providers
 ================================================================================
-  - Google Sans Flex and Inter Fonts — SIL Open Font License 1.1
-    (app/src/main/assets/OFL-GoogleSansFlex.txt, OFL-Inter.txt)
+  - Google Sans Flex Font — SIL Open Font License 1.1
+    (app/src/main/assets/OFL-GoogleSansFlex.txt)
   - Vazirmatn Font — SIL Open Font License 1.1
     (sharedUi/src/commonMain/composeResources/files/OFL-Vazirmatn.txt)
   - Lyrics animation reference: binimum/am-lyrics

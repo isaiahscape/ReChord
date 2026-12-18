@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Sans Flex at weight 400, for the views and canvases that take a font resource rather than a Compose FontFamily: the home-screen widgets and the shareable Replay poster. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font
+        android:font="@font/google_sans_flex"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        android:fontVariationSettings="&apos;wght&apos; 400" />
+</font-family>

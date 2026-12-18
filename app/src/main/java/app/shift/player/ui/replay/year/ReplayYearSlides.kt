@@ -313,11 +313,11 @@ private fun CoverWall(year: ReplayYear, start: Long, modifier: Modifier) {
 }
 
 /**
- * SF Pro's Heavy cut, for the year alone. The app's own family stops at Bold
+ * Google Sans Flex at its Heavy weight, for the year alone. The app's own family stops at Bold
  * (its W900 falls back to that), which is too light for the one word the
  * story opens on.
  */
-private val YearDigits = FontFamily(Font(R.font.sf_pro_display_heavy, FontWeight.W900))
+private val YearDigits = FontFamily(app.shift.player.ui.theme.cut(R.font.google_sans_flex, FontWeight.W900))
 
 private val WALL_COVER = 96.dp
 private val WALL_GAP = 10.dp

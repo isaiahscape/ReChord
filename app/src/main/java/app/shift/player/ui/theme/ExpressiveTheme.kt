@@ -87,16 +87,20 @@ private object StillMotionScheme : MotionScheme {
     override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = snap()
 }
 
+/**
+ * One weight of a variable font file: [weight] is the step the type scale
+ * asks for, [drawn] the weight the file is set to draw at it.
+ */
 @OptIn(ExperimentalTextApi::class)
-private fun cut(font: Int, weight: FontWeight) = Font(
+internal fun cut(font: Int, weight: FontWeight, drawn: FontWeight = weight) = Font(
     resId = font,
     weight = weight,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+    variationSettings = FontVariation.Settings(FontVariation.weight(drawn.weight)),
 )
 
 /**
- * Google Sans Flex: titles, names, buttons, tabs and menus. One file holds every
- * weight; scripts it lacks fall back to the phone's own font.
+ * Google Sans Flex: every word in the app, titles and running text alike. One
+ * file holds every weight; scripts it lacks fall back to the phone's own font.
  */
 val GoogleSansFlex = FontFamily(
     cut(R.font.google_sans_flex, FontWeight.W400),
@@ -106,19 +110,11 @@ val GoogleSansFlex = FontFamily(
     cut(R.font.google_sans_flex, FontWeight.W800),
 )
 
-/** Inter: running text and the small print, where it stays clearer. */
-val Inter = FontFamily(
-    cut(R.font.inter, FontWeight.W400),
-    cut(R.font.inter, FontWeight.W500),
-    cut(R.font.inter, FontWeight.W600),
-    cut(R.font.inter, FontWeight.W700),
-)
-
 private fun title(size: Int, line: Int, weight: FontWeight, spacing: Float = 0f) =
     styled(GoogleSansFlex, size, line, weight, spacing)
 
 private fun text(size: Int, line: Int, weight: FontWeight, spacing: Float = 0f) =
-    styled(Inter, size, line, weight, spacing)
+    styled(GoogleSansFlex, size, line, weight, spacing)
 
 private fun styled(family: FontFamily, size: Int, line: Int, weight: FontWeight, spacing: Float) = TextStyle(
     fontFamily = family,

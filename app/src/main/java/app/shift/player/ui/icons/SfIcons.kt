@@ -1,5 +1,80 @@
 package app.shift.player.ui.icons
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.BlurOff
+import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Cached
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Gradient
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.MusicOff
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.PlayCircleFilled
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.SlowMotionVideo
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SurroundSound
+import androidx.compose.material.icons.filled.SwitchAccount
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.filled.Waves
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorGroup
@@ -112,7 +187,7 @@ import com.composables.sfsymbols.monochrome.SFWrenchAndScrewdriver
 import com.composables.sfsymbols.monochrome.SFXmark
 
 /**
- * The SF Symbols the settings pages and the iOS-style menus draw, named for
+ * The icons the settings pages and the menus draw, named for
  * what they stand for here rather than for the symbol, so a call site reads
  * `SfIcons.Download` and the choice of symbol lives in one place.
  *
@@ -128,85 +203,88 @@ import com.composables.sfsymbols.monochrome.SFXmark
  */
 object SfIcons {
     // ---- Settings ----
-    val AccountPlaceholder: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPersonCropCircleFill) }
-    val Add: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPlus) }
-    val Animation: ImageVector by lazy { bold(SfSymbols.Monochrome.SFFigureWalkMotion) }
-    val Appearance: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPaintbrushPointed) }
-    val Apps: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSquareGrid2x2) }
+    // Material's filled icons, as the rest of the Material Expressive app draws
+    // them. The navigation glyphs (back, chevron, tick, drag handle) stay SF
+    // Symbols, matching the menus below.
+    val AccountPlaceholder: ImageVector get() = Icons.Filled.AccountCircle
+    val Add: ImageVector get() = Icons.Filled.Add
+    val Animation: ImageVector get() = Icons.AutoMirrored.Filled.DirectionsRun
+    val Appearance: ImageVector get() = Icons.Filled.Brush
+    val Apps: ImageVector get() = Icons.Filled.Apps
     val ArrowBack: ImageVector by lazy { bold(SfSymbols.Monochrome.SFChevronBackward) }
-    val AutoAwesome: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSparkles) }
-    val BarChart: ImageVector by lazy { bold(SfSymbols.Monochrome.SFChartBar) }
-    val Bluetooth: ImageVector by lazy { bold(SfSymbols.Monochrome.SFHeadphones) }
-    val BlurOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFDrop) }
-    val BlurOn: ImageVector by lazy { bold(SfSymbols.Monochrome.SFDropHalffull) }
-    val Brightness: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSunMax) }
-    val Cached: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowTrianglehead2Clockwise) }
+    val AutoAwesome: ImageVector get() = Icons.Filled.AutoAwesome
+    val BarChart: ImageVector get() = Icons.Filled.BarChart
+    val Bluetooth: ImageVector get() = Icons.Filled.Headphones
+    val BlurOff: ImageVector get() = Icons.Filled.BlurOff
+    val BlurOn: ImageVector get() = Icons.Filled.BlurOn
+    val Brightness: ImageVector get() = Icons.Filled.LightMode
+    val Cached: ImageVector get() = Icons.Filled.Cached
     val Check: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCheckmark) }
     val ChevronRight: ImageVector by lazy { bold(SfSymbols.Monochrome.SFChevronRight) }
-    val Clock: ImageVector by lazy { bold(SfSymbols.Monochrome.SFClock) }
-    val Cloud: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloud) }
-    val CloudUpload: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloudAndArrowUp) }
-    val Phone: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIphone) }
-    val CloudDone: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCheckmarkIcloud) }
-    val CloudOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloudSlash) }
-    val ContentCopy: ImageVector by lazy { bold(SfSymbols.Monochrome.SFDocumentOnDocument) }
-    val DeleteSweep: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTrash) }
-    val Dns: ImageVector by lazy { bold(SfSymbols.Monochrome.SFServerRack) }
-    val Download: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowDownCircle) }
+    val Clock: ImageVector get() = Icons.Filled.Schedule
+    val Cloud: ImageVector get() = Icons.Filled.Cloud
+    val CloudUpload: ImageVector get() = Icons.Filled.CloudUpload
+    val Phone: ImageVector get() = Icons.Filled.PhoneAndroid
+    val CloudDone: ImageVector get() = Icons.Filled.CloudDone
+    val CloudOff: ImageVector get() = Icons.Filled.CloudOff
+    val ContentCopy: ImageVector get() = Icons.Filled.ContentCopy
+    val DeleteSweep: ImageVector get() = Icons.Filled.DeleteSweep
+    val Dns: ImageVector get() = Icons.Filled.Dns
+    val Download: ImageVector get() = Icons.Filled.Download
     val DragHandle: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLine3Horizontal) }
-    val Draw: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPencilTip) }
-    val ErrorOutline: ImageVector by lazy { bold(SfSymbols.Monochrome.SFExclamationmarkCircle) }
-    val Extension: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPuzzlepieceExtension) }
-    val FileDownload: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowDownDocument) }
-    val FileDownloadOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFIcloudSlash) }
-    val FileUpload: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowUpDocument) }
-    val FilterAlt: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLine3HorizontalDecreaseCircle) }
-    val Folder: ImageVector by lazy { bold(SfSymbols.Monochrome.SFFolder) }
-    val Font: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTextformat) }
-    val FrameRate: ImageVector by lazy { bold(SfSymbols.Monochrome.SFStopwatch) }
-    val Fullscreen: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowUpLeftAndArrowDownRight) }
-    val Gradient: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCircleLefthalfFilled) }
-    val GraphicEq: ImageVector by lazy { bold(SfSymbols.Monochrome.SFWaveform) }
-    val Groups: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPerson2) }
-    val History: ImageVector by lazy { bold(SfSymbols.Monochrome.SFClockArrowTriangleheadCounterclockwiseRotate90) }
-    val Key: ImageVector by lazy { bold(SfSymbols.Monochrome.SFKey) }
-    val Label: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTag) }
-    val Language: ImageVector by lazy { bold(SfSymbols.Monochrome.SFGlobe) }
-    val LibraryMusic: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicNoteHouse) }
-    val LocalOffer: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTag) }
-    val Lock: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLock) }
-    val Login: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowRightCircle) }
-    val Logout: ImageVector by lazy { bold(SfSymbols.Monochrome.SFRectanglePortraitAndArrowRight) }
-    val Miscellaneous: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEllipsisCircle) }
-    val MotionPhotosOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFLivephotoSlash) }
-    val MusicNote: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicNote) }
-    val MusicOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicNoteSlash) }
-    val Notes: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTextAlignleft) }
-    val Performance: ImageVector by lazy { bold(SfSymbols.Monochrome.SFGaugeWithDotsNeedle67percent) }
-    val Person: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPerson) }
-    val PlayCircle: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPlayCircle) }
-    val PlaylistPlay: ImageVector by lazy { bold(SfSymbols.Monochrome.SFMusicNoteList) }
-    val RadioButtonChecked: ImageVector by lazy { bold(SfSymbols.Monochrome.SFRecordCircle) }
-    val Settings: ImageVector by lazy { bold(SfSymbols.Monochrome.SFGearshape) }
-    val Share: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSquareAndArrowUp) }
-    val ShowChart: ImageVector by lazy { bold(SfSymbols.Monochrome.SFChartLineUptrendXyaxis) }
-    val SignalCellularAlt: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCellularbars) }
-    val SmartButton: ImageVector by lazy { bold(SfSymbols.Monochrome.SFHandTap) }
-    val Storage: ImageVector by lazy { bold(SfSymbols.Monochrome.SFInternaldrive) }
-    val SurroundSound: ImageVector by lazy { bold(SfSymbols.Monochrome.SFHifispeaker) }
-    val SwitchAccount: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPersonCropCircle) }
-    val Translate: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCharacterBubble) }
-    val Tune: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSliderHorizontal3) }
-    val Usb: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCableConnector) }
-    val VisibilityOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEyeSlash) }
-    val VolumeOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSpeakerSlash) }
-    val VolumeUp: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSpeakerWave2) }
-    val Warning: ImageVector by lazy { bold(SfSymbols.Monochrome.SFExclamationmarkTriangle) }
-    val Watch: ImageVector by lazy { bold(SfSymbols.Monochrome.SFApplewatch) }
-    val Waves: ImageVector by lazy { bold(SfSymbols.Monochrome.SFWaterWaves) }
-    val WebAssetOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFRectangleSlash) }
-    val Wifi: ImageVector by lazy { bold(SfSymbols.Monochrome.SFWifi) }
-    val YourData: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArchivebox) }
+    val Draw: ImageVector get() = Icons.Filled.Edit
+    val ErrorOutline: ImageVector get() = Icons.Filled.Error
+    val Extension: ImageVector get() = Icons.Filled.Extension
+    val FileDownload: ImageVector get() = Icons.Filled.FileDownload
+    val FileDownloadOff: ImageVector get() = Icons.Filled.CloudOff
+    val FileUpload: ImageVector get() = Icons.Filled.FileUpload
+    val FilterAlt: ImageVector get() = Icons.Filled.FilterList
+    val Folder: ImageVector get() = Icons.Filled.Folder
+    val Font: ImageVector get() = Icons.Filled.TextFields
+    val FrameRate: ImageVector get() = Icons.Filled.Timer
+    val Fullscreen: ImageVector get() = Icons.Filled.Fullscreen
+    val Gradient: ImageVector get() = Icons.Filled.Gradient
+    val GraphicEq: ImageVector get() = Icons.Filled.GraphicEq
+    val Groups: ImageVector get() = Icons.Filled.Groups
+    val History: ImageVector get() = Icons.Filled.History
+    val Key: ImageVector get() = Icons.Filled.VpnKey
+    val Label: ImageVector get() = Icons.AutoMirrored.Filled.Label
+    val Language: ImageVector get() = Icons.Filled.Language
+    val LibraryMusic: ImageVector get() = Icons.Filled.LibraryMusic
+    val LocalOffer: ImageVector get() = Icons.Filled.LocalOffer
+    val Lock: ImageVector get() = Icons.Filled.Lock
+    val Login: ImageVector get() = Icons.AutoMirrored.Filled.Login
+    val Logout: ImageVector get() = Icons.AutoMirrored.Filled.Logout
+    val Miscellaneous: ImageVector get() = Icons.Filled.MoreHoriz
+    val MotionPhotosOff: ImageVector get() = Icons.Filled.SlowMotionVideo
+    val MusicNote: ImageVector get() = Icons.Filled.MusicNote
+    val MusicOff: ImageVector get() = Icons.Filled.MusicOff
+    val Notes: ImageVector get() = Icons.AutoMirrored.Filled.Notes
+    val Performance: ImageVector get() = Icons.Filled.Speed
+    val Person: ImageVector get() = Icons.Filled.Person
+    val PlayCircle: ImageVector get() = Icons.Filled.PlayCircleFilled
+    val PlaylistPlay: ImageVector get() = Icons.AutoMirrored.Filled.PlaylistPlay
+    val RadioButtonChecked: ImageVector get() = Icons.Filled.RadioButtonChecked
+    val Settings: ImageVector get() = Icons.Filled.Settings
+    val Share: ImageVector get() = Icons.Filled.Share
+    val ShowChart: ImageVector get() = Icons.AutoMirrored.Filled.ShowChart
+    val SignalCellularAlt: ImageVector get() = Icons.Filled.SignalCellularAlt
+    val SmartButton: ImageVector get() = Icons.Filled.TouchApp
+    val Storage: ImageVector get() = Icons.Filled.Storage
+    val SurroundSound: ImageVector get() = Icons.Filled.SurroundSound
+    val SwitchAccount: ImageVector get() = Icons.Filled.SwitchAccount
+    val Translate: ImageVector get() = Icons.Filled.Translate
+    val Tune: ImageVector get() = Icons.Filled.Tune
+    val Usb: ImageVector get() = Icons.Filled.Usb
+    val VisibilityOff: ImageVector get() = Icons.Filled.VisibilityOff
+    val VolumeOff: ImageVector get() = Icons.AutoMirrored.Filled.VolumeOff
+    val VolumeUp: ImageVector get() = Icons.AutoMirrored.Filled.VolumeUp
+    val Warning: ImageVector get() = Icons.Filled.Warning
+    val Watch: ImageVector get() = Icons.Filled.Watch
+    val Waves: ImageVector get() = Icons.Filled.Waves
+    val WebAssetOff: ImageVector get() = Icons.Filled.Block
+    val Wifi: ImageVector get() = Icons.Filled.Wifi
+    val YourData: ImageVector get() = Icons.Filled.Archive
 
     // ---- Menus ----
     val AddToPlaylist: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTextBadgePlus) }

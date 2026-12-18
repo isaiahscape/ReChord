@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -105,33 +104,27 @@ private val LightColors = lightColorScheme(
 )
 
 /**
- * SF Pro Display, the face Apple Music itself is set in, drawn one weight
- * lighter than it is asked for.
+ * Google Sans Flex, drawn one weight lighter than it is asked for.
  *
- * Measured against Apple Music's own screens, every weight here came out a
- * cut heavier than the same text there: its titles are Semibold where these
- * asked for Bold, its metadata Medium where these asked for Semibold. The
- * shift is made once, in the family, so it reaches the type scale and every
- * weight set in place alike and keeps the steps between them: Heavy draws
- * Bold, Bold draws Semibold, Semibold draws Medium, Medium draws Regular.
- * Regular stays Regular — no lighter cut is bundled, and Apple's body text is
- * Regular too. A FontWeight in this app therefore names the step it sits at in
- * the scale, not the cut it draws.
- *
- * Compose synthesises nothing, so a weight outside these falls back to the
- * nearest one listed.
+ * The type scale was set against Apple Music's screens, where every weight
+ * came out a step heavier than the same text there. The shift is made once,
+ * in the family, so it reaches the type scale and every weight set in place
+ * alike and keeps the steps between them: Heavy draws Bold, Bold draws
+ * Semibold, Semibold draws Medium, Medium draws Regular. Regular stays
+ * Regular. A FontWeight in this app therefore names the step it sits at in
+ * the scale, not the weight it draws. One variable file draws them all.
  */
-val SFProDisplay = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_regular, FontWeight.W500),
-    Font(R.font.sf_pro_display_medium, FontWeight.W600),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W700),
-    Font(R.font.sf_pro_display_bold, FontWeight.W800),
+val ShiftSans = FontFamily(
+    cut(R.font.google_sans_flex, FontWeight.W400),
+    cut(R.font.google_sans_flex, FontWeight.W500, drawn = FontWeight.W400),
+    cut(R.font.google_sans_flex, FontWeight.W600, drawn = FontWeight.W500),
+    cut(R.font.google_sans_flex, FontWeight.W700, drawn = FontWeight.W600),
+    cut(R.font.google_sans_flex, FontWeight.W800, drawn = FontWeight.W700),
 )
 
 /*
  * Letter spacing measured off Apple Music's own screens: the spacing the
- * bundled Display cut needs, at the weight it draws, to set a line to the
+ * font needs, at the weight it draws, to set a line to the
  * width Apple sets it. Apple sets text under 20pt in SF Pro Text, which is
  * spaced looser than Display, so the small sizes open up — about +0.25 to
  * +0.4 at 12 to 14 — and the spacing closes as the size grows, to just under
@@ -148,19 +141,18 @@ private val ShiftTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.3.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp, letterSpacing = 0.25.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp, letterSpacing = 0.3.sp),
-).withFamily(SFProDisplay)
+).withFamily(ShiftSans)
 
 /**
- * SF Pro Display as the app first shipped it, before [SFProDisplay] moved every
- * weight a cut lighter: each weight draws its own cut, Heavy included. Kept for
- * [AppFont.LEGACY].
+ * Google Sans Flex with each weight drawn as asked, Heavy included: the
+ * heavier look the app first shipped with. Kept for [AppFont.LEGACY].
  */
-val SFProDisplayLegacy = FontFamily(
-    Font(R.font.sf_pro_display_regular, FontWeight.W400),
-    Font(R.font.sf_pro_display_medium, FontWeight.W500),
-    Font(R.font.sf_pro_display_semibold, FontWeight.W600),
-    Font(R.font.sf_pro_display_bold, FontWeight.W700),
-    Font(R.font.sf_pro_display_heavy, FontWeight.W800),
+val ShiftSansLegacy = FontFamily(
+    cut(R.font.google_sans_flex, FontWeight.W400),
+    cut(R.font.google_sans_flex, FontWeight.W500),
+    cut(R.font.google_sans_flex, FontWeight.W600),
+    cut(R.font.google_sans_flex, FontWeight.W700),
+    cut(R.font.google_sans_flex, FontWeight.W800),
 )
 
 // Heavy, tight typography — the original scale [AppFont.LEGACY] restores.
@@ -174,7 +166,7 @@ private val LegacyTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp),
-).withFamily(SFProDisplayLegacy)
+).withFamily(ShiftSansLegacy)
 
 /** Applies [family] to every style in the scale, so nothing is left on Roboto. */
 private fun Typography.withFamily(family: FontFamily) = Typography(

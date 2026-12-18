@@ -1089,7 +1089,7 @@ fun SettingsScreen(
                     KeepScreenOnSettingsRow(keepScreenOnTitle)
                 }
                 val fontTitle = stringResource(R.string.font)
-                row(fontTitle, "typeface", "sf pro", "legacy") {
+                row(fontTitle, "typeface", "google sans", "legacy") {
                     SettingsRow(
                         icon = SfIcons.Font,
                         title = fontTitle,
