@@ -1,6 +1,6 @@
 # Alerts: the last plain parts made expressive
 
-Status: built, pushed for CI. Not seen on a screen.
+Status: built and pushed. GitHub Actions passed on e1ebb14c (Shift Check, Shift Preview APK). Not seen on a screen.
 Asked for after a check of the update pop-up found three parts still plain Material.
 
 ## What changed
