@@ -2,7 +2,16 @@ package app.shift.player.ui.expressive
 
 import android.content.Context
 import android.provider.Settings
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -23,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,7 +41,9 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
@@ -58,6 +70,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,6 +106,7 @@ import app.shift.player.ui.theme.ExpressiveTheme
 import app.shift.player.ui.theme.coverColors
 import app.shift.player.ui.utils.containSheetGestures
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -106,6 +120,12 @@ private val LocalMenuColors = staticCompositionLocalOf<State<CoverColors>?> { nu
  * lifted row or card, which says it already.
  */
 internal val LocalMenuHasHeader = staticCompositionLocalOf { false }
+
+/**
+ * Closes the whole menu, whatever page it is on: the ✕ at the end of a page's
+ * header. Null where the menu has no way to close itself from inside.
+ */
+internal val LocalMenuDismiss = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** The menu's colours, or the app's own for a row drawn away from a menu. */
 @Composable
@@ -127,6 +147,9 @@ private val MenuPanelCorner = GroupOuter + MenuPadding
 internal val MenuPanelShape: Shape = RoundedCornerShape(MenuPanelCorner)
 
 private val MenuMaxWidth = 420.dp
+
+/** A panel off a button never stands taller than this share of the window: a long menu scrolls. */
+internal const val MENU_MAX_HEIGHT_FRACTION = 0.62f
 private val MenuGutter = 16.dp
 private val WIDE_WINDOW = 600.dp
 
@@ -165,6 +188,7 @@ internal fun MenuPanel(
     content: @Composable () -> Unit,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val still = rememberMenuStill()
     ExpressiveTheme(dark) {
         val painted = colors()
         CompositionLocalProvider(
@@ -189,8 +213,11 @@ internal fun MenuPanel(
                     rowsModifier
                         .verticalScroll(rememberScrollState())
                         // A page of the menu taking the place of its rows, or a
-                        // row coming or going, rather than the panel jumping.
-                        .animateContentSize(MaterialTheme.motionScheme.defaultEffectsSpec())
+                        // row coming or going, rather than the panel jumping: the
+                        // card's height springs to its new content. A page's own
+                        // AnimatedContent snaps its size and leaves the motion here,
+                        // so the two never pull against each other.
+                        .animateContentSize(if (still) snap() else MenuMotion.defaultSpatialSpec())
                         .padding(MenuPadding),
                 ) {
                     content()
@@ -294,19 +321,21 @@ internal fun <T : Any> ExpressiveMenuPopover(
                         onClick = onDismiss,
                     ),
             )
-            MenuPanel(
-                colors = { colors(menuItem) },
-                header = true,
-                cutByCaller = true,
-                rowsModifier = Modifier.graphicsLayer {
-                    alpha = rows.value
-                    if (!still) {
-                        val offset = growth.rowsOffset(progress.value)
-                        translationX = offset.x
-                        translationY = offset.y
-                    }
-                },
-            ) { content(menuItem) }
+            CompositionLocalProvider(LocalMenuDismiss provides onDismiss) {
+                MenuPanel(
+                    colors = { colors(menuItem) },
+                    header = true,
+                    cutByCaller = true,
+                    rowsModifier = Modifier.graphicsLayer {
+                        alpha = rows.value
+                        if (!still) {
+                            val offset = growth.rowsOffset(progress.value)
+                            translationX = offset.x
+                            translationY = offset.y
+                        }
+                    },
+                ) { content(menuItem) }
+            }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
@@ -318,8 +347,11 @@ internal fun <T : Any> ExpressiveMenuPopover(
 
         val scrim = measurables[0].measure(Constraints.fixed(width, height))
         val panelWidth = (end - start).coerceIn(0, MenuMaxWidth.roundToPx())
+        // Capped short of the whole window, as the recordings' menu card is: a
+        // long menu scrolls inside it rather than reaching the status bar.
+        val panelMaxHeight = minOf(bottom - top, (height * MENU_MAX_HEIGHT_FRACTION).roundToInt()).coerceAtLeast(0)
         val panel = measurables[1].measure(
-            Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = (bottom - top).coerceAtLeast(0)),
+            Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = panelMaxHeight),
         )
         val anchorBounds = menuAnchor?.translate(-overlayOffset)
         val anchorCentre = anchorBounds?.center
@@ -571,37 +603,23 @@ internal fun MenuRow(
     }
 }
 
-/** The top of a page inside a menu: the way back, what it is, and a line about it. */
+/** The top of a page inside a menu: the way back, what it is, a line about it, and ✕ to close the menu. */
 @Composable
-internal fun MenuPageHeader(title: String, subtitle: String, onBack: () -> Unit) {
+internal fun MenuPageHeader(
+    title: String,
+    subtitle: String?,
+    onBack: () -> Unit,
+    onClose: (() -> Unit)? = LocalMenuDismiss.current,
+    trailing: @Composable () -> Unit = {},
+) {
     val colors = menuColors()
-    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 14.dp),
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(pressShape(interaction, resting = 24.dp, pressed = 14.dp))
-                .drawBehind { drawRect(colors.value.raised) }
-                .clickable(
-                    interactionSource = interaction,
-                    indication = ripple(),
-                    role = Role.Button,
-                    onClick = onBack,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = rememberVectorPainter(MenuIcons.Back),
-                tint = { colors.value.content },
-                contentDescription = stringResource(R.string.back),
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        MenuRoundButton(MenuIcons.Back, stringResource(R.string.back), onBack)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -612,11 +630,173 @@ internal fun MenuPageHeader(title: String, subtitle: String, onBack: () -> Unit)
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    color = { colors.value.contentDim },
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        trailing()
+        if (onClose != null) {
+            Spacer(Modifier.width(8.dp))
+            MenuRoundButton(MenuIcons.Close, stringResource(R.string.close), onClose)
+        }
+    }
+}
+
+/** A 48 dp round glyph button on a menu: back, close. */
+@Composable
+internal fun MenuRoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val colors = menuColors()
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(pressShape(interaction, resting = 24.dp, pressed = 14.dp))
+            .drawBehind { drawRect(colors.value.raised) }
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = rememberVectorPainter(icon),
+            tint = { colors.value.content },
+            contentDescription = description,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+/**
+ * One page of a menu taking the place of another, in the same card: the old
+ * one gone in 90 ms, the new one in over 220 ms after a 90 ms wait. The card's
+ * height is [MenuPanel]'s to spring, so the size here snaps. [growFrom] is where
+ * on the card a page grows out of, as a fraction of its height: the row that
+ * opened it. "Reduce animation" makes it a plain 120 ms fade.
+ */
+internal fun <S> AnimatedContentTransitionScope<S>.menuPageTransform(
+    still: Boolean,
+    growFrom: Float? = null,
+    shrinkTo: Float? = null,
+): ContentTransform {
+    if (still) {
+        return fadeIn(tween(120)) togetherWith fadeOut(tween(120)) using SizeTransform(clip = false) { _, _ -> snap() }
+    }
+    val enter = fadeIn(tween(MENU_PAGE_IN_MS, MENU_PAGE_OUT_MS)).let { fade ->
+        if (growFrom == null) fade else fade + scaleIn(
+            animationSpec = MenuMotion.defaultSpatialSpec(),
+            initialScale = 0.6f,
+            transformOrigin = TransformOrigin(0.5f, growFrom.coerceIn(0f, 1f)),
+        )
+    }
+    val exit = fadeOut(tween(MENU_PAGE_OUT_MS)).let { fade ->
+        if (shrinkTo == null) fade else fade + scaleOut(
+            animationSpec = MenuMotion.defaultSpatialSpec(),
+            targetScale = 0.6f,
+            transformOrigin = TransformOrigin(0.5f, shrinkTo.coerceIn(0f, 1f)),
+        )
+    }
+    return enter togetherWith exit using SizeTransform(clip = false) { _, _ -> snap() }
+}
+
+private const val MENU_PAGE_IN_MS = 220
+private const val MENU_PAGE_OUT_MS = 90
+
+/**
+ * Material's morphing spinner, for a page whose content is still loading. Only
+ * shows once loading has taken longer than 150 ms, so a quick local read never
+ * flashes it.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MenuLoading(modifier: Modifier = Modifier) {
+    val colors = menuColors()
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(150)
+        shown = true
+    }
+    Box(modifier.fillMaxWidth().heightIn(min = 96.dp), contentAlignment = Alignment.Center) {
+        if (shown) LoadingIndicator(color = colors.value.progress)
+    }
+}
+
+/** The small upper-case title over a group of a page's rows, like "PERFORMING ARTISTS". */
+@Composable
+internal fun MenuSectionLabel(text: String, modifier: Modifier = Modifier) {
+    val colors = menuColors()
+    Text(
+        text = text.uppercase(java.util.Locale.getDefault()),
+        color = { colors.value.contentDim },
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+/**
+ * A fact on an information page: its glyph in a 40 dp round well, the value,
+ * and a small label naming what the value is. Credits-style.
+ */
+@Composable
+internal fun MenuInfoRow(
+    icon: ImageVector,
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = menuColors()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(GroupInner))
+            .drawBehind { drawRect(colors.value.raised) }
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 58.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .drawBehind { drawRect(colors.value.container) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = rememberVectorPainter(icon),
+                tint = { colors.value.content },
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
-                text = subtitle,
+                text = value,
+                color = { colors.value.content },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = label,
                 color = { colors.value.contentDim },
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

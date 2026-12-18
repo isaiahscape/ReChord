@@ -1569,4 +1569,34 @@
         <item quantity="one">%1$d brano che ti piace</item>
         <item quantity="other">%1$d brani che ti piacciono</item>
     </plurals>
+    <string name="song_info_section_track">Brano</string>
+    <string name="song_info_section_source">Origine</string>
+    <string name="song_info_title">Titolo</string>
+    <string name="song_info_artist">Artista</string>
+    <string name="source_addon_named">%1$s (componente aggiuntivo)</string>
+    <string name="source_this_device">Questo dispositivo</string>
+    <string name="add_count">Aggiungi (%1$d)</string>
+    <string name="profile">Profilo</string>
+    <string name="edit_profile">Modifica profilo</string>
+    <string name="choose_photo">Scegli foto</string>
+    <string name="remove_photo">Rimuovi foto</string>
+    <string name="profile_photo_failed">Impossibile usare questa foto</string>
+    <string name="edit_name">Il tuo nome</string>
+    <string name="about_shift">Info su Shift</string>
+    <string name="shift_up_to_date">Shift è aggiornato</string>
+    <string name="checking_for_updates">Verifica degli aggiornamenti…</string>
+    <string name="update_available_version">Aggiornamento disponibile — v%1$s</string>
+    <string name="update_check_failed">Impossibile verificare gli aggiornamenti</string>
+    <string name="release_notes_unavailable">Impossibile caricare le novità</string>
+    <string name="earlier_updates">Aggiornamenti precedenti</string>
+    <string name="also_in_this_update">Incluso anche in questo aggiornamento</string>
+    <string name="updates">Aggiornamenti</string>
+    <string name="links">Link</string>
+    <string name="licence">Licenza</string>
+    <string name="view_on_github">Vedi su GitHub</string>
+    <string name="where_to_find_it">Dove trovarlo: %1$s</string>
+    <string name="version_and_build">Versione %1$s · build %2$s</string>
+    <string name="version_only">Versione %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift è software libero con licenza GPL-3.0.</string>
 </resources>

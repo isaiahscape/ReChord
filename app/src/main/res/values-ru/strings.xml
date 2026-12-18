@@ -1673,4 +1673,34 @@
         <item quantity="many">%1$d любимых треков</item>
         <item quantity="other">%1$d любимого трека</item>
     </plurals>
+    <string name="song_info_section_track">Трек</string>
+    <string name="song_info_section_source">Источник</string>
+    <string name="song_info_title">Название</string>
+    <string name="song_info_artist">Исполнитель</string>
+    <string name="source_addon_named">%1$s (дополнение)</string>
+    <string name="source_this_device">Это устройство</string>
+    <string name="add_count">Добавить (%1$d)</string>
+    <string name="profile">Профиль</string>
+    <string name="edit_profile">Изменить профиль</string>
+    <string name="choose_photo">Выбрать фото</string>
+    <string name="remove_photo">Удалить фото</string>
+    <string name="profile_photo_failed">Не удалось использовать это фото</string>
+    <string name="edit_name">Ваше имя</string>
+    <string name="about_shift">О Shift</string>
+    <string name="shift_up_to_date">Shift обновлён</string>
+    <string name="checking_for_updates">Проверка обновлений…</string>
+    <string name="update_available_version">Доступно обновление — v%1$s</string>
+    <string name="update_check_failed">Не удалось проверить обновления</string>
+    <string name="release_notes_unavailable">Не удалось загрузить список новинок</string>
+    <string name="earlier_updates">Предыдущие обновления</string>
+    <string name="also_in_this_update">Также в этом обновлении</string>
+    <string name="updates">Обновления</string>
+    <string name="links">Ссылки</string>
+    <string name="licence">Лицензия</string>
+    <string name="view_on_github">Открыть на GitHub</string>
+    <string name="where_to_find_it">Где найти: %1$s</string>
+    <string name="version_and_build">Версия %1$s · сборка %2$s</string>
+    <string name="version_only">Версия %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift — свободное ПО под лицензией GPL-3.0.</string>
 </resources>

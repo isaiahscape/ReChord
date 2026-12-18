@@ -199,4 +199,7 @@
         <item quantity="other">%1$d pistes</item>
     </plurals>
     <string name="player_add_to_playlist">Ajouter à la playlist</string>
+    <string name="back">Retour</string>
+    <string name="close">Fermer</string>
+    <string name="audio_pipeline_subtitle">Chemin du signal en direct, du décodeur à la sortie</string>
 </resources>

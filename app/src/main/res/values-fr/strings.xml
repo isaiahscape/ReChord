@@ -1631,4 +1631,34 @@
         <item quantity="one">%1$d chanson aimée</item>
         <item quantity="other">%1$d chansons aimées</item>
     </plurals>
+    <string name="song_info_section_track">Piste</string>
+    <string name="song_info_section_source">Source</string>
+    <string name="song_info_title">Titre</string>
+    <string name="song_info_artist">Artiste</string>
+    <string name="source_addon_named">%1$s (extension)</string>
+    <string name="source_this_device">Cet appareil</string>
+    <string name="add_count">Ajouter (%1$d)</string>
+    <string name="profile">Profil</string>
+    <string name="edit_profile">Modifier le profil</string>
+    <string name="choose_photo">Choisir une photo</string>
+    <string name="remove_photo">Supprimer la photo</string>
+    <string name="profile_photo_failed">Impossible d’utiliser cette photo</string>
+    <string name="edit_name">Votre nom</string>
+    <string name="about_shift">À propos de Shift</string>
+    <string name="shift_up_to_date">Shift est à jour</string>
+    <string name="checking_for_updates">Recherche de mises à jour…</string>
+    <string name="update_available_version">Mise à jour disponible — v%1$s</string>
+    <string name="update_check_failed">Impossible de rechercher les mises à jour</string>
+    <string name="release_notes_unavailable">Impossible de charger les nouveautés</string>
+    <string name="earlier_updates">Mises à jour précédentes</string>
+    <string name="also_in_this_update">Également dans cette mise à jour</string>
+    <string name="updates">Mises à jour</string>
+    <string name="links">Liens</string>
+    <string name="licence">Licence</string>
+    <string name="view_on_github">Voir sur GitHub</string>
+    <string name="where_to_find_it">Emplacement : %1$s</string>
+    <string name="version_and_build">Version %1$s · build %2$s</string>
+    <string name="version_only">Version %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift est un logiciel libre sous licence GPL-3.0.</string>
 </resources>

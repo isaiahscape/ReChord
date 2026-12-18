@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import app.shift.player.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
@@ -58,6 +59,19 @@ object AppUpdateChecker {
     private val _available = MutableStateFlow<UpdateInfo?>(null)
     val available = _available.asStateFlow()
 
+    /** Where the last check stands, for the profile sheet's updater row. */
+    sealed interface UpdateStatus {
+        data object Idle : UpdateStatus
+        data object Checking : UpdateStatus
+        data object UpToDate : UpdateStatus
+        data class Available(val info: UpdateInfo) : UpdateStatus
+        /** No answer: offline, a timeout, or a reply that wasn't a release. Never kept past the next check. */
+        data object Failed : UpdateStatus
+    }
+
+    private val _status = MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
+    val status = _status.asStateFlow()
+
     /** Where this update's APK download currently stands, for the dialog's progress row. */
     sealed interface DownloadState {
         data object Idle : DownloadState
@@ -73,29 +87,71 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
-    suspend fun check() = withContext(Dispatchers.IO) {
-        runCatching {
-            val request = Request.Builder().url(ProjectLinks.LATEST_RELEASE_API).build()
-            val body = Http.client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) null else response.body?.string()
-            } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val asset = selectUpdateApk(release, Build.SUPPORTED_ABIS.toList(), BuildConfig.UPDATE_APK_PREFIX)
-            val notes = release["body"]?.jsonPrimitive?.contentOrNull
-            val latest = tag.removePrefix("v")
-            if (isNewer(latest, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(
-                    version = latest,
-                    releaseUrl = url,
-                    apkUrl = asset?.url,
-                    apkSha256 = asset?.sha256,
-                    apkSize = asset?.size,
-                    notes = notes,
-                )
-            }
+    suspend fun check() = checkWith(
+        currentVersion = BuildConfig.VERSION_NAME,
+        supportedAbis = Build.SUPPORTED_ABIS.toList(),
+        prefix = BuildConfig.UPDATE_APK_PREFIX,
+    ) {
+        val request = Request.Builder().url(ProjectLinks.LATEST_RELEASE_API).build()
+        Http.client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) null else response.body?.string()
         }
+    }
+
+    /**
+     * One check, with the network call handed in so tests can stand in for it.
+     * A second call while one runs waits for nothing and does nothing.
+     */
+    internal suspend fun checkWith(
+        currentVersion: String,
+        supportedAbis: List<String>,
+        prefix: String,
+        fetch: suspend () -> String?,
+    ) {
+        // Atomic, so a tap and the launch check never run side by side.
+        while (true) {
+            val now = _status.value
+            if (now == UpdateStatus.Checking) return
+            if (_status.compareAndSet(now, UpdateStatus.Checking)) break
+        }
+        // Not cancelled with the screen that asked: a check given up half-way
+        // would leave the row on "Checking" for the rest of the session.
+        val outcome: UpdateStatus? = withContext(NonCancellable + Dispatchers.IO) {
+            runCatching<UpdateStatus?> {
+                val body = fetch() ?: return@runCatching null
+                val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching null
+                val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
+                val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
+                val asset = selectUpdateApk(release, supportedAbis, prefix)
+                val notes = release["body"]?.jsonPrimitive?.contentOrNull
+                val latest = tag.removePrefix("v")
+                if (isNewer(latest, currentVersion)) {
+                    UpdateStatus.Available(
+                        UpdateInfo(
+                            version = latest,
+                            releaseUrl = url,
+                            apkUrl = asset?.url,
+                            apkSha256 = asset?.sha256,
+                            apkSize = asset?.size,
+                            notes = notes,
+                        ),
+                    )
+                } else {
+                    UpdateStatus.UpToDate
+                }
+            }.getOrNull()
+        }
+        if (outcome is UpdateStatus.Available) _available.value = outcome.info
+        _status.value = outcome ?: UpdateStatus.Failed
+    }
+
+    /** This phone's main ABI, which names the APK split the updater looks for first. */
+    fun preferredAbi(): String = Build.SUPPORTED_ABIS.firstOrNull() ?: "universal"
+
+    /** Back to a fresh process's state, for tests. */
+    internal fun resetForTest() {
+        _status.value = UpdateStatus.Idle
+        _available.value = null
     }
 
     /**

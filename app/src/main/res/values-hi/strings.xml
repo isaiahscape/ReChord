@@ -1630,4 +1630,34 @@
         <item quantity="one">%1$d पसंदीदा गाना</item>
         <item quantity="other">%1$d पसंदीदा गाने</item>
     </plurals>
+    <string name="song_info_section_track">ट्रैक</string>
+    <string name="song_info_section_source">स्रोत</string>
+    <string name="song_info_title">शीर्षक</string>
+    <string name="song_info_artist">कलाकार</string>
+    <string name="source_addon_named">%1$s (ऐड-ऑन)</string>
+    <string name="source_this_device">यह डिवाइस</string>
+    <string name="add_count">जोड़ें (%1$d)</string>
+    <string name="profile">प्रोफ़ाइल</string>
+    <string name="edit_profile">प्रोफ़ाइल संपादित करें</string>
+    <string name="choose_photo">फ़ोटो चुनें</string>
+    <string name="remove_photo">फ़ोटो हटाएँ</string>
+    <string name="profile_photo_failed">वह फ़ोटो इस्तेमाल नहीं हो सकी</string>
+    <string name="edit_name">आपका नाम</string>
+    <string name="about_shift">Shift के बारे में</string>
+    <string name="shift_up_to_date">Shift अप टू डेट है</string>
+    <string name="checking_for_updates">अपडेट देखे जा रहे हैं…</string>
+    <string name="update_available_version">अपडेट उपलब्ध है — v%1$s</string>
+    <string name="update_check_failed">अपडेट की जाँच नहीं हो सकी</string>
+    <string name="release_notes_unavailable">नया क्या है, यह लोड नहीं हो सका</string>
+    <string name="earlier_updates">पिछले अपडेट</string>
+    <string name="also_in_this_update">इस अपडेट में भी</string>
+    <string name="updates">अपडेट</string>
+    <string name="links">लिंक</string>
+    <string name="licence">लाइसेंस</string>
+    <string name="view_on_github">GitHub पर देखें</string>
+    <string name="where_to_find_it">इसे यहाँ खोजें: %1$s</string>
+    <string name="version_and_build">वर्शन %1$s · बिल्ड %2$s</string>
+    <string name="version_only">वर्शन %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift एक फ़्री सॉफ़्टवेयर है, जो GPL-3.0 लाइसेंस के तहत है।</string>
 </resources>

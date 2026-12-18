@@ -1602,4 +1602,34 @@
     <plurals name="liked_count">
         <item quantity="other">%1$d lagu disukai</item>
     </plurals>
+    <string name="song_info_section_track">Lagu</string>
+    <string name="song_info_section_source">Sumber</string>
+    <string name="song_info_title">Judul</string>
+    <string name="song_info_artist">Artis</string>
+    <string name="source_addon_named">%1$s (add-on)</string>
+    <string name="source_this_device">Perangkat ini</string>
+    <string name="add_count">Tambahkan (%1$d)</string>
+    <string name="profile">Profil</string>
+    <string name="edit_profile">Edit profil</string>
+    <string name="choose_photo">Pilih foto</string>
+    <string name="remove_photo">Hapus foto</string>
+    <string name="profile_photo_failed">Foto itu tidak dapat digunakan</string>
+    <string name="edit_name">Nama Anda</string>
+    <string name="about_shift">Tentang Shift</string>
+    <string name="shift_up_to_date">Shift sudah versi terbaru</string>
+    <string name="checking_for_updates">Memeriksa pembaruan…</string>
+    <string name="update_available_version">Pembaruan tersedia — v%1$s</string>
+    <string name="update_check_failed">Tidak dapat memeriksa pembaruan</string>
+    <string name="release_notes_unavailable">Tidak dapat memuat yang baru</string>
+    <string name="earlier_updates">Pembaruan sebelumnya</string>
+    <string name="also_in_this_update">Juga ada di pembaruan ini</string>
+    <string name="updates">Pembaruan</string>
+    <string name="links">Tautan</string>
+    <string name="licence">Lisensi</string>
+    <string name="view_on_github">Lihat di GitHub</string>
+    <string name="where_to_find_it">Lokasi: %1$s</string>
+    <string name="version_and_build">Versi %1$s · build %2$s</string>
+    <string name="version_only">Versi %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift adalah perangkat lunak gratis di bawah lisensi GPL-3.0.</string>
 </resources>

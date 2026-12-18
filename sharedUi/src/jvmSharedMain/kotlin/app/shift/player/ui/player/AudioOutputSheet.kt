@@ -1,5 +1,14 @@
 package app.shift.player.ui.player
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -22,6 +32,7 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Earbuds
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -82,14 +93,17 @@ import kotlin.math.roundToInt
  * on a phone there are usually two, so a disclosure would cost a tap merely to
  * reveal a single row.
  */
+/** The drawer's two pages: where the music goes, and the whole chain it takes there. */
+private enum class OutputPage { Outputs, Pipeline }
+
 @Composable
 internal fun AudioOutputSheet(
     hazeState: HazeState,
     accountName: String?,
     onDismiss: () -> Unit,
-    onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
     onListenTogether: () -> Unit,
+    isPlaying: Boolean,
     castAllowed: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -99,65 +113,145 @@ internal fun AudioOutputSheet(
     val party by PlayerPlatform.host.party.collectAsStateWithLifecycle()
     // A watch comes and goes; ask again each time the drawer opens.
     LaunchedEffect(Unit) { PlayerPlatform.host.refreshWatchOutput() }
+    // The pipeline is a page of this drawer, Credits-style, rather than a card
+    // of its own over it: back returns to the outputs, ✕ closes the drawer.
+    var page by remember { mutableStateOf(OutputPage.Outputs) }
+    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    PlayerBackHandler(enabled = page == OutputPage.Pipeline) { page = OutputPage.Outputs }
 
     PlayerDrawer(
         hazeState = hazeState,
-        title = stringResource(Res.string.audio_output),
+        title = null,
         maxHeight = androidx.compose.ui.unit.Dp.Unspecified,
+        expandable = true,
         onDismiss = onDismiss,
         modifier = modifier,
     ) {
-        // Flat, with the playing one marked, rather than folded behind a
-        // chevron. There are two outputs on a phone most of the time; one
-        // of them is the answer and the other is the only alternative, so a
-        // disclosure control costs a tap to reveal a single row.
-        Column(
+        AnimatedContent(
+            targetState = page,
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            outputs.forEach { device ->
-                OutputRow(
-                    device = device,
-                    accountName = accountName,
-                    onSelect = { PlayerPlatform.host.selectAudioOutput(device.id) },
-                )
+            transitionSpec = {
+                if (reduceAnimation) {
+                    fadeIn(tween(120)) togetherWith fadeOut(tween(120)) using SizeTransform(clip = false) { _, _ -> snap() }
+                } else {
+                    // Out in 90 ms, in over 220 ms after it; the drawer's height springs between them.
+                    fadeIn(tween(220, 90)) togetherWith fadeOut(tween(90)) using
+                        SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow) }
+                }
+            },
+            label = "audioOutputPage",
+        ) { shown ->
+            when (shown) {
+                OutputPage.Pipeline -> Column(Modifier.fillMaxWidth()) {
+                    PipelinePageHeader(
+                        onBack = { page = OutputPage.Outputs },
+                        onClose = onDismiss,
+                    )
+                    AudioPipelineContent(isPlaying = isPlaying)
+                }
+                OutputPage.Outputs -> Column(Modifier.fillMaxWidth()) {
+                    PlayerDrawerTitle(
+                        stringResource(Res.string.audio_output),
+                        Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 14.dp),
+                    )
+                    // Flat, with the playing one marked, rather than folded behind a
+                    // chevron. There are two outputs on a phone most of the time; one
+                    // of them is the answer and the other is the only alternative, so a
+                    // disclosure control costs a tap to reveal a single row.
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        outputs.forEach { device ->
+                            OutputRow(
+                                device = device,
+                                accountName = accountName,
+                                onSelect = { PlayerPlatform.host.selectAudioOutput(device.id) },
+                            )
+                        }
+                        // One more place to send the music, listed with the others. The
+                        // receivers behind it are chosen in a popup of their own — there
+                        // can be any number of them, and they come and go while it is open.
+                        // The watch, when one with Shift on it is in reach: picked
+                        // directly, since there is only ever the one.
+                        if (watch.available || watch.active) {
+                            WatchRow(watch = watch, onClick = { PlayerPlatform.host.selectWatchOutput() })
+                        }
+                        if (cast.supported) {
+                            CastRow(
+                                cast = cast,
+                                enabled = castAllowed || cast.connectedName != null,
+                                onClick = onOpenCast,
+                            )
+                        }
+                        AudioOutputOptionRow(
+                            icon = Icons.Rounded.Groups,
+                            title = stringResource(Res.string.listen_together),
+                            subtitle = party.code?.takeIf { party.inParty }?.let {
+                                stringResource(Res.string.listen_together_in_party, it)
+                            } ?: stringResource(Res.string.listen_together_subtitle),
+                            onClick = onListenTogether,
+                        )
+                        PlayerPlatform.host.SpatialAudioControl()
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    VolumeRow(routeKey = outputs)
+
+                    Spacer(Modifier.height(6.dp))
+                    AudioPipelineRow(onClick = { page = OutputPage.Pipeline })
+                }
             }
-            // One more place to send the music, listed with the others. The
-            // receivers behind it are chosen in a popup of their own — there
-            // can be any number of them, and they come and go while it is open.
-            // The watch, when one with Shift on it is in reach: picked
-            // directly, since there is only ever the one.
-            if (watch.available || watch.active) {
-                WatchRow(watch = watch, onClick = { PlayerPlatform.host.selectWatchOutput() })
-            }
-            if (cast.supported) {
-                CastRow(
-                    cast = cast,
-                    enabled = castAllowed || cast.connectedName != null,
-                    onClick = onOpenCast,
-                )
-            }
-            AudioOutputOptionRow(
-                icon = Icons.Rounded.Groups,
-                title = stringResource(Res.string.listen_together),
-                subtitle = party.code?.takeIf { party.inParty }?.let {
-                    stringResource(Res.string.listen_together_in_party, it)
-                } ?: stringResource(Res.string.listen_together_subtitle),
-                onClick = onListenTogether,
-            )
-            PlayerPlatform.host.SpatialAudioControl()
         }
+    }
+}
 
-        Spacer(Modifier.height(10.dp))
-        VolumeRow(routeKey = outputs)
+/** ← · "Audio pipeline" and its line · ✕, at the top of the pipeline page. */
+@Composable
+private fun PipelinePageHeader(onBack: () -> Unit, onClose: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DrawerRoundButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.back), onBack)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            PlayerDrawerTitle(stringResource(Res.string.audio_pipeline))
+            Text(
+                text = stringResource(Res.string.audio_pipeline_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.6f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        DrawerRoundButton(Icons.Rounded.Close, stringResource(Res.string.close), onClose)
+    }
+}
 
-        Spacer(Modifier.height(6.dp))
-        AudioPipelineRow(onClick = onOpenPipeline)
+@Composable
+private fun DrawerRoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val haptics = rememberHaptics()
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.10f))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                haptics.play(Haptic.Select)
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
 
 /**
- * Drills into [app.shift.player.ui.components.AudioPipelineDialog] — the
+ * Opens the drawer's pipeline page — the
  * subtitle is the negotiated output itself, read live off
  * [AudioOutputStatus], so the row states what's actually leaving the phone
  * before anyone taps in for the rest of the chain.

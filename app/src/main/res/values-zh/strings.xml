@@ -1602,4 +1602,34 @@
     <plurals name="liked_count">
         <item quantity="other">%1$d 首喜欢的歌曲</item>
     </plurals>
+    <string name="song_info_section_track">曲目</string>
+    <string name="song_info_section_source">来源</string>
+    <string name="song_info_title">标题</string>
+    <string name="song_info_artist">艺人</string>
+    <string name="source_addon_named">%1$s（插件）</string>
+    <string name="source_this_device">本设备</string>
+    <string name="add_count">添加 (%1$d)</string>
+    <string name="profile">个人资料</string>
+    <string name="edit_profile">编辑个人资料</string>
+    <string name="choose_photo">选择照片</string>
+    <string name="remove_photo">移除照片</string>
+    <string name="profile_photo_failed">无法使用该照片</string>
+    <string name="edit_name">你的名字</string>
+    <string name="about_shift">关于 Shift</string>
+    <string name="shift_up_to_date">Shift 已是最新版本</string>
+    <string name="checking_for_updates">正在检查更新…</string>
+    <string name="update_available_version">有可用更新：v%1$s</string>
+    <string name="update_check_failed">无法检查更新</string>
+    <string name="release_notes_unavailable">无法加载新版本说明</string>
+    <string name="earlier_updates">早期更新</string>
+    <string name="also_in_this_update">本次更新还包括</string>
+    <string name="updates">更新</string>
+    <string name="links">链接</string>
+    <string name="licence">许可证</string>
+    <string name="view_on_github">在 GitHub 上查看</string>
+    <string name="where_to_find_it">位置：%1$s</string>
+    <string name="version_and_build">版本 %1$s · 构建 %2$s</string>
+    <string name="version_only">版本 %1$s</string>
+    <string name="flavor_dev">开发版</string>
+    <string name="about_licence_line">Shift 是基于 GPL-3.0 许可证的免费软件。</string>
 </resources>

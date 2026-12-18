@@ -1067,7 +1067,6 @@ private class NowPlayingArgs(
 )
 
 private class NowPlayingModals {
-    var showAudioPipeline by mutableStateOf(false)
     var showCast by mutableStateOf(false)
     var showAudioOutput by mutableStateOf(false)
     var showLyricsProviders by mutableStateOf(false)
@@ -1409,7 +1408,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     val currentLyricsOffsetOpen by rememberUpdatedState(lyricsOffsetOpen)
     val overlayOpen = remember {
         derivedStateOf {
-            currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput ||
+            currentMenuOpen() || showCast || showAudioOutput ||
                 showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
         }
     }
@@ -1478,8 +1477,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     PlayerBackHandler(enabled = showLyricsProviders) { showLyricsProviders = false }
 
     PlayerBackHandler(enabled = showListenTogetherMembers) { showListenTogetherMembers = false }
-
-    PlayerBackHandler(enabled = showAudioPipeline) { showAudioPipeline = false }
 
     PlayerBackHandler(enabled = showCast) { showCast = false }
 
@@ -1822,8 +1819,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             }
         }
     }
-    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked, queueOpen) {
-        if (showAudioPipeline || showCast || panelScrolling || queueOpen) return@pointerInput
+    val skipSwipeGesture = Modifier.pointerInput(showCast, panelScrolling, controlsLocked, queueOpen) {
+        if (showCast || panelScrolling || queueOpen) return@pointerInput
         var total = 0f
         var acceptsDrag = false
         detectHorizontalDragGestures(
@@ -1871,8 +1868,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     }
     val playerPanelGestures = Modifier
         .onGloballyPositioned { dismissBandSpace = it }
-        .pointerInput(showAudioPipeline, showCast, panelScrolling) {
-            if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
+        .pointerInput(showCast, panelScrolling) {
+            if (showCast || panelScrolling) return@pointerInput
             awaitEachGesture {
                 // Unconsumed on purpose, as the blanket version was:
                 // the collapsed sleeve's own clickable — the way back
@@ -1973,10 +1970,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 hazeState = playerHaze,
                 accountName = accountName,
                 onDismiss = { showAudioOutput = false },
-                onOpenPipeline = {
-                    showAudioOutput = false
-                    showAudioPipeline = true
-                },
+                isPlaying = isPlaying,
                 onOpenCast = { showCast = true },
                 // In a party the question is who is in it; its page is one tap further.
                 onListenTogether = {
@@ -1995,13 +1989,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 states = lyricsProviderStates,
                 onSelect = onSelectLyricsProvider,
                 onDismiss = { showLyricsProviders = false },
-            )
-        }
-        if (showAudioPipeline) {
-            AudioPipelineDialog(
-                hazeState = playerHaze,
-                isPlaying = isPlaying,
-                onDismiss = { showAudioPipeline = false },
             )
         }
         if (showCast) {
@@ -2751,7 +2738,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 // A subview replaces that hero with the blurred artwork backdrop, so it gets
                 // only a modest floor rather than an opaque status-bar surface.
                 val playerSubviewOpen = lyricsOpen || queueOpen || lyricsOffsetOpen ||
-                    showAudioPipeline || showCast || showAudioOutput || showLyricsProviders ||
+                    showCast || showAudioOutput || showLyricsProviders ||
                     lyricsShare != null
                 val topGradientAlpha = if (playerSubviewOpen) {
                     maxOf(artworkStatusScrimAlpha, SUBVIEW_STATUS_SCRIM_MIN_ALPHA)

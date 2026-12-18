@@ -201,4 +201,7 @@
         <item quantity="other">%1$d utworów</item>
     </plurals>
     <string name="player_add_to_playlist">Dodaj do playlisty</string>
+    <string name="back">Cofnij</string>
+    <string name="close">Zamknij</string>
+    <string name="audio_pipeline_subtitle">Ścieżka sygnału na żywo, od dekodera do wyjścia</string>
 </resources>

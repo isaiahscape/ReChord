@@ -198,4 +198,7 @@
         <item quantity="other">%1$d 首曲目</item>
     </plurals>
     <string name="player_add_to_playlist">新增到播放列表</string>
+    <string name="back">返回</string>
+    <string name="close">關閉</string>
+    <string name="audio_pipeline_subtitle">實時訊號路徑，從解碼器到輸出</string>
 </resources>

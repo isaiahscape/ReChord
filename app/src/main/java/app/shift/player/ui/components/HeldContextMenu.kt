@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -44,6 +45,7 @@ import androidx.compose.ui.util.lerp
 import app.shift.player.ui.player.PlayerBackHandler
 import app.shift.player.ui.expressive.ExpressiveMenuPopover
 import app.shift.player.ui.expressive.MenuMotion
+import app.shift.player.ui.expressive.LocalMenuDismiss
 import app.shift.player.ui.expressive.MenuPanel
 import app.shift.player.ui.expressive.rememberMenuStill
 import app.shift.player.ui.expressive.swallowTouches
@@ -198,7 +200,9 @@ internal fun <T : Any> HeldContextMenu(
                     )
                 }
             }
-            MenuPanel(colors = { colors(menuItem) }, header = false) { actions(menuItem) }
+            CompositionLocalProvider(LocalMenuDismiss provides onDismiss) {
+                MenuPanel(colors = { colors(menuItem) }, header = false) { actions(menuItem) }
+            }
         },
     ) { measurables, constraints ->
         val width = constraints.maxWidth

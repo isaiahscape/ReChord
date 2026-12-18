@@ -5,6 +5,14 @@ import androidx.compose.ui.layout.ContentScale
 import app.shift.player.R
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import app.shift.player.ui.expressive.menuPageTransform
+import app.shift.player.ui.expressive.rememberMenuStill
+import app.shift.player.ui.player.PlayerBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -74,7 +82,6 @@ import app.shift.player.ui.expressive.MenuStar
 import app.shift.player.ui.expressive.PlayerQuickActions
 import app.shift.player.ui.expressive.PlayerQuickRow
 import app.shift.player.ui.expressive.menuColors
-import app.shift.player.ui.theme.PlayerTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -120,7 +127,11 @@ internal fun SongActionsMenu(
      */
     onUploadToWebDav: (() -> Unit)? = null,
     onToggleLike: () -> Unit,
-    onAddToPlaylist: () -> Unit,
+    /**
+     * Said once the song has gone into a playlist from the menu's own Add to
+     * playlist page: the host closes the menu and shows [String].
+     */
+    onPlaylistNotice: (String) -> Unit,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -158,17 +169,125 @@ internal fun SongActionsMenu(
     /** Enters multi-select mode in the queue with this row checked. */
     onSelectSongs: (() -> Unit)? = null,
 ) {
-    var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
-    var pickingSleepTimer by remember { mutableStateOf(false) }
-    // A menu has no pages to swap, so Song Info opens as a dialog. Over the
-    // player it is one of the player's own and keeps the player's look.
-    if (showingSongInfo) {
-        if (onNowPlayingLayout != null) {
-            PlayerTheme { SongInfoDialog(song) { showingSongInfo = false } }
-        } else {
-            SongInfoDialog(song) { showingSongInfo = false }
+    // The menu's pages take the place of its rows inside the same card, the
+    // card's height springing to each: see [menuPageTransform].
+    var page by remember(song.videoId) { mutableStateOf(SongMenuPage.Rows) }
+    val playlistRow = remember { RowAnchor() }
+    val still = rememberMenuStill()
+    // Back from a page goes up a level; the menu's own handler closes it from the rows.
+    PlayerBackHandler(enabled = page != SongMenuPage.Rows) { page = page.parent() }
+
+    AnimatedContent(
+        targetState = page,
+        modifier = modifier.fillMaxWidth(),
+        transitionSpec = {
+            // Add to playlist grows out of its row and goes back into it.
+            val growing = initialState == SongMenuPage.Rows && targetState == SongMenuPage.AddToPlaylist
+            val shrinking = initialState == SongMenuPage.AddToPlaylist && targetState == SongMenuPage.Rows
+            menuPageTransform(
+                still = still,
+                growFrom = if (growing) playlistRow.measure() else null,
+                shrinkTo = if (shrinking) playlistRow.last else null,
+            )
+        },
+        label = "songMenuPage",
+    ) { shown ->
+        when (shown) {
+            SongMenuPage.SongInfo -> SongInfoPage(song, onBack = { page = SongMenuPage.Rows })
+            SongMenuPage.AddToPlaylist -> AddToPlaylistPage(song, onBack = { page = SongMenuPage.Rows }, onNotice = onPlaylistNotice)
+            SongMenuPage.SleepTimer -> SleepTimerPicker(
+                onBack = { page = SongMenuPage.Rows },
+                onCustom = { page = SongMenuPage.CustomSleepTimer },
+            )
+            SongMenuPage.CustomSleepTimer -> CustomSleepTimerPage(
+                initialMinutes = SleepTimer.minutes.value?.takeIf { it !in SleepTimer.PRESETS } ?: 90,
+                onBack = { page = SongMenuPage.SleepTimer },
+                onStart = { minutes ->
+                    SleepTimer.start(minutes)
+                    page = SongMenuPage.Rows
+                },
+            )
+            SongMenuPage.Rows -> Box(Modifier.onGloballyPositioned { playlistRow.box = it }) {
+                SongMenuRows(
+                    song = song,
+                    likeStatus = likeStatus,
+                    onPlayNext = onPlayNext,
+                    onAddToQueue = onAddToQueue,
+                    onDownload = onDownload,
+                    onUploadToWebDav = onUploadToWebDav,
+                    onToggleLike = onToggleLike,
+                    onOpenAlbum = onOpenAlbum,
+                    onOpenArtist = onOpenArtist,
+                    onRemoveFromPlaylist = onRemoveFromPlaylist,
+                    onRemoveFromCache = onRemoveFromCache,
+                    onRemoveFromLibrary = onRemoveFromLibrary,
+                    onEditTags = onEditTags,
+                    onChangeArtwork = onChangeArtwork,
+                    onOpenFolder = onOpenFolder,
+                    onDeleteFromDevice = onDeleteFromDevice,
+                    quick = quick,
+                    onCopyLog = onCopyLog,
+                    onLyricsOffset = onLyricsOffset,
+                    onNowPlayingLayout = onNowPlayingLayout,
+                    fromQueue = fromQueue,
+                    onSelectSongs = onSelectSongs,
+                    onPage = { page = it },
+                    playlistRowModifier = Modifier.onGloballyPositioned { playlistRow.row = it },
+                )
+            }
         }
     }
+}
+
+/**
+ * Where a row sits on the menu's rows, as a fraction of their height, for a
+ * page to grow out of it. Read when the page opens; kept for it to shrink back.
+ */
+private class RowAnchor {
+    var box: LayoutCoordinates? = null
+    var row: LayoutCoordinates? = null
+    var last: Float = 0.5f
+        private set
+
+    fun measure(): Float {
+        val box = box
+        val row = row
+        if (box != null && row != null && box.isAttached && row.isAttached && box.size.height > 0) {
+            val y = box.localPositionOf(row, Offset.Zero).y + row.size.height / 2f
+            last = (y / box.size.height).coerceIn(0f, 1f)
+        }
+        return last
+    }
+}
+
+/** The menu's rows: everything the song menu offers before any page is opened. */
+@Composable
+private fun SongMenuRows(
+    song: Song,
+    likeStatus: LikeStatus,
+    onPlayNext: () -> Unit,
+    onAddToQueue: () -> Unit,
+    onDownload: (() -> Unit)?,
+    onUploadToWebDav: (() -> Unit)?,
+    onToggleLike: () -> Unit,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onRemoveFromPlaylist: (() -> Unit)?,
+    onRemoveFromCache: (() -> Unit)?,
+    onRemoveFromLibrary: (() -> Unit)?,
+    onEditTags: (() -> Unit)?,
+    onChangeArtwork: (() -> Unit)?,
+    onOpenFolder: (() -> Unit)?,
+    onDeleteFromDevice: (() -> Unit)?,
+    quick: PlayerQuickActions?,
+    onCopyLog: (() -> Unit)?,
+    onLyricsOffset: (() -> Unit)?,
+    onNowPlayingLayout: (() -> Unit)?,
+    fromQueue: Boolean,
+    onSelectSongs: (() -> Unit)?,
+    onPage: (SongMenuPage) -> Unit,
+    playlistRowModifier: Modifier,
+) {
     val liked = likeStatus == LikeStatus.LIKE
     // A file on this device or a file server: what the device's playlists hold.
     val isOffline = song.localUri != null
@@ -177,13 +296,7 @@ internal fun SongActionsMenu(
     // Nothing to queue: an online song from an earlier version, with no copy here.
     val queueable = !fromQueue && !isUnavailable(song, saved.keys)
 
-    // The player's menu has the sleep timer, and swaps its rows for the picker in place.
-    if (pickingSleepTimer) {
-        SleepTimerPicker(onBack = { pickingSleepTimer = false })
-        return
-    }
-
-    Column(modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         val hasHeader = LocalMenuHasHeader.current
         if (hasHeader) {
             MenuHeader(
@@ -205,7 +318,7 @@ internal fun SongActionsMenu(
         quick?.let {
             PlayerQuickRow(
                 actions = it,
-                onSleepTimer = { pickingSleepTimer = true },
+                onSleepTimer = { onPage(SongMenuPage.SleepTimer) },
                 modifier = Modifier.padding(bottom = 10.dp),
             )
         }
@@ -223,7 +336,12 @@ internal fun SongActionsMenu(
                 )
             }
             if (isOffline) {
-                MenuRow(stringResource(R.string.add_to_playlist), MenuIcons.AddToPlaylist, onAddToPlaylist)
+                MenuRow(
+                    label = stringResource(R.string.add_to_playlist),
+                    icon = MenuIcons.AddToPlaylist,
+                    onClick = { onPage(SongMenuPage.AddToPlaylist) },
+                    modifier = playlistRowModifier,
+                )
             }
             onRemoveFromPlaylist?.let {
                 MenuRow(stringResource(R.string.remove_from_playlist), MenuIcons.RemoveFromPlaylist, it)
@@ -235,7 +353,7 @@ internal fun SongActionsMenu(
             DownloadRow(song, isOffline, onDownload)
             WebDavUploadRow(song, isOffline, onUploadToWebDav)
             GoToRows(song, onOpenAlbum, onOpenArtist, onOpenFolder)
-            MenuRow(stringResource(R.string.song_info), MenuIcons.Info, { showingSongInfo = true })
+            MenuRow(stringResource(R.string.song_info), MenuIcons.Info, { onPage(SongMenuPage.SongInfo) })
             // The player's own: about the track playing right now rather than
             // about the song as a thing in a library.
             onNowPlayingLayout?.let {
@@ -435,25 +553,12 @@ private fun WebDavUploadRow(
 
 /** End of track or a duration, plus a way out once one is running. */
 @Composable
-private fun SleepTimerPicker(onBack: () -> Unit) {
+private fun SleepTimerPicker(onBack: () -> Unit, onCustom: () -> Unit) {
     val chosen by SleepTimer.minutes.collectAsStateWithLifecycle()
     val afterTrack by SleepTimer.afterTrack.collectAsStateWithLifecycle()
     val countdown = sleepTimerCountdown()
     // A running timer no preset matches is a custom one: the row ticks and names it.
     val custom = chosen?.takeIf { it !in SleepTimer.PRESETS }
-    var pickingCustom by remember { mutableStateOf(false) }
-
-    if (pickingCustom) {
-        CustomSleepTimerPage(
-            initialMinutes = custom ?: 90,
-            onBack = { pickingCustom = false },
-            onStart = { minutes ->
-                SleepTimer.start(minutes)
-                onBack()
-            },
-        )
-        return
-    }
 
     Column(Modifier.fillMaxWidth()) {
         MenuPageHeader(
@@ -490,7 +595,7 @@ private fun SleepTimerPicker(onBack: () -> Unit) {
                     stringResource(R.string.sleep_timer_custom) + " · " + sleepDuration(it)
                 } ?: stringResource(R.string.sleep_timer_custom),
                 selected = custom != null,
-            ) { pickingCustom = true }
+            ) { onCustom() }
         }
         MenuGroup(Modifier.padding(top = 10.dp)) {
             val fadeOut by AppSettings.sleepTimerFadeOut.collectAsStateWithLifecycle()

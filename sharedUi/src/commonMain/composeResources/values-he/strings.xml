@@ -199,4 +199,7 @@
         <item quantity="other">%1$d רצועות</item>
     </plurals>
     <string name="player_add_to_playlist">הוספה לפלייליסט</string>
+    <string name="back">חזרה</string>
+    <string name="close">סגירה</string>
+    <string name="audio_pipeline_subtitle">נתיב האות בזמן אמת, מהמפענח ועד הפלט</string>
 </resources>

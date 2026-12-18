@@ -10,6 +10,10 @@ object ProjectLinks {
     const val MAINTAINERS = "$REPOSITORY/blob/main/MAINTAINERS.md"
     const val LATEST_RELEASE_API = "https://api.github.com/repos/$OWNER_AND_NAME/releases/latest"
 
+    /** The last six releases, newest first, for the profile sheet's What's new. */
+    const val RELEASES_API = "https://api.github.com/repos/$OWNER_AND_NAME/releases?per_page=6"
+    const val RELEASES = "$REPOSITORY/releases"
+
     /** The app that draws the fluid lyrics background. */
     const val DIFFUSE_RELEASES = "https://github.com/isaiahscape/diffuse/releases"
 }

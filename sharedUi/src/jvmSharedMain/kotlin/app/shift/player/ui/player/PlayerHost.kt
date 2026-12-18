@@ -120,9 +120,9 @@ interface PlayerHost {
     /** A short, non-blocking notice — a Toast on the phone. */
     fun showMessage(message: String)
 
-    /** The full signal-chain readout, opened from the output drawer. */
+    /** The full signal-chain readout: the body of the output drawer's pipeline page. */
     @Composable
-    fun AudioPipelineDialog(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit)
+    fun AudioPipelineContent(isPlaying: Boolean)
 
     /** The platform's existing spatial-audio setting, shown in the output drawer. */
     @Composable
@@ -395,5 +395,5 @@ internal fun rememberRemoteArtworkUrl(song: Song?): String? =
     PlayerPlatform.host.rememberRemoteArtworkUrl(song)
 
 @Composable
-internal fun AudioPipelineDialog(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit) =
-    PlayerPlatform.host.AudioPipelineDialog(hazeState, isPlaying, onDismiss)
+internal fun AudioPipelineContent(isPlaying: Boolean) =
+    PlayerPlatform.host.AudioPipelineContent(isPlaying)

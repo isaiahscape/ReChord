@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -54,6 +55,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -107,12 +110,20 @@ private const val DISMISS_DRAG_FRACTION = 0.25f
 @Composable
 fun PlayerDrawer(
     hazeState: HazeState,
-    title: String,
+    /** Null leaves the title to [content], which then draws its own with [PlayerDrawerTitle]. */
+    title: String?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     /** Air between the title and whatever the drawer opens with. */
     titleGap: Dp = 14.dp,
     maxHeight: Dp = 560.dp,
+    /**
+     * Opens at half the window, and a scroll or drag upward takes it to the
+     * full height before the rows scroll; pulled down from there it goes back
+     * to half, then away. [maxHeight] is then unused. Content shorter than half
+     * the window opens at its own height.
+     */
+    expandable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -136,6 +147,17 @@ fun PlayerDrawer(
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
 
+    // Expandable: half the window, or all of it. Only worth growing while the
+    // rows are taller than the drawer, i.e. while they can scroll.
+    val scroll = rememberScrollState()
+    var expanded by remember { mutableStateOf(false) }
+    val canGrow: () -> Boolean = { expandable && !expanded && scroll.maxValue > 0 }
+    val expansion by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0f,
+        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
+        label = "playerDrawerExpansion",
+    )
+
     // The drawer's rows scroll, and that scroll takes the finger before the
     // drag detector below ever sees it. So a pull down past the top of the
     // list moves the drawer itself — the way a sheet with a list in it
@@ -153,6 +175,11 @@ fun PlayerDrawer(
     val drawerScroll = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                // Pushed up at half height: the drawer grows before the rows scroll.
+                if (drag <= 0f && available.y < 0f && source == NestedScrollSource.UserInput && canGrow()) {
+                    expanded = true
+                    return Offset(0f, available.y)
+                }
                 if (drag <= 0f || available.y >= 0f) return Offset.Zero
                 val used = available.y.coerceAtLeast(-drag)
                 drag += used
@@ -160,7 +187,14 @@ fun PlayerDrawer(
             }
 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y > 0f) drag += available.y
+                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                    // Pulled down from the top of the rows at full height: back to half first.
+                    if (expanded) {
+                        expanded = false
+                        return available
+                    }
+                    drag += available.y
+                }
                 // Upward leftover is taken only as far as the drawer has already
                 // been dragged. Returning all of it would hand the player sheet
                 // — the very thing this connection is here to keep clear — the
@@ -186,7 +220,8 @@ fun PlayerDrawer(
         }
     }
 
-    Box(
+    val density = LocalDensity.current
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .containSheetGestures()
@@ -198,6 +233,15 @@ fun PlayerDrawer(
             ),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val topInset = with(density) {
+            WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(this).toDp()
+        }
+        val cap = if (expandable) {
+            val full = (this.maxHeight - topInset).coerceAtLeast(0.dp)
+            lerp(full * 0.5f, full, expansion)
+        } else {
+            maxHeight
+        }
         AnimatedVisibility(
             visible = shown,
             modifier = Modifier
@@ -218,7 +262,7 @@ fun PlayerDrawer(
             modifier = Modifier
                 // Capped so a phone full of rows scrolls inside the drawer
                 // rather than growing one into a full-screen page.
-                .heightIn(max = maxHeight)
+                .heightIn(max = cap)
                 // Capped before the fill, so [Modifier.fillMaxWidth] fills to
                 // the cap rather than to the window. Centred by the parent's
                 // own BottomCenter alignment once it is narrower.
@@ -244,13 +288,18 @@ fun PlayerDrawer(
                         onDragEnd = dismissOnRelease,
                         onDragCancel = { drag = 0f },
                     ) { _, delta ->
-                        drag = (drag + delta).coerceAtLeast(0f)
+                        when {
+                            // Up at half height grows it; down at full height brings it back to half.
+                            delta < 0f && drag <= 0f && canGrow() -> expanded = true
+                            delta > 0f && drag <= 0f && expanded -> expanded = false
+                            else -> drag = (drag + delta).coerceAtLeast(0f)
+                        }
                     }
                 }
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(horizontal = 16.dp)
                 .padding(top = 10.dp, bottom = 20.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // The grab handle every sheet here has, and the thing that says the
@@ -262,19 +311,27 @@ fun PlayerDrawer(
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.25f)),
             )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = Color.White,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, bottom = titleGap),
-            )
+            if (title != null) {
+                PlayerDrawerTitle(title, Modifier.fillMaxWidth().padding(start = 4.dp, bottom = titleGap))
+            }
             content()
         }
         }
     }
+}
+
+/** A drawer's title, for content that draws its own: see [PlayerDrawer]'s `title`. */
+@Composable
+fun PlayerDrawerTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge.copy(
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        color = Color.White,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }

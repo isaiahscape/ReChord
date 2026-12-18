@@ -1602,4 +1602,34 @@
         <item quantity="one">%1$d canción que te gusta</item>
         <item quantity="other">%1$d canciones que te gustan</item>
     </plurals>
+    <string name="song_info_section_track">Pista</string>
+    <string name="song_info_section_source">Origen</string>
+    <string name="song_info_title">Título</string>
+    <string name="song_info_artist">Artista</string>
+    <string name="source_addon_named">%1$s (complemento)</string>
+    <string name="source_this_device">Este dispositivo</string>
+    <string name="add_count">Añadir (%1$d)</string>
+    <string name="profile">Perfil</string>
+    <string name="edit_profile">Editar perfil</string>
+    <string name="choose_photo">Elegir foto</string>
+    <string name="remove_photo">Quitar foto</string>
+    <string name="profile_photo_failed">No se pudo usar esa foto</string>
+    <string name="edit_name">Tu nombre</string>
+    <string name="about_shift">Acerca de Shift</string>
+    <string name="shift_up_to_date">Shift está actualizado</string>
+    <string name="checking_for_updates">Buscando actualizaciones…</string>
+    <string name="update_available_version">Actualización disponible — v%1$s</string>
+    <string name="update_check_failed">No se pudieron buscar actualizaciones</string>
+    <string name="release_notes_unavailable">No se pudieron cargar las novedades</string>
+    <string name="earlier_updates">Actualizaciones anteriores</string>
+    <string name="also_in_this_update">También en esta actualización</string>
+    <string name="updates">Actualizaciones</string>
+    <string name="links">Enlaces</string>
+    <string name="licence">Licencia</string>
+    <string name="view_on_github">Ver en GitHub</string>
+    <string name="where_to_find_it">Dónde encontrarlo: %1$s</string>
+    <string name="version_and_build">Versión %1$s · compilación %2$s</string>
+    <string name="version_only">Versión %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift es software libre con licencia GPL-3.0.</string>
 </resources>

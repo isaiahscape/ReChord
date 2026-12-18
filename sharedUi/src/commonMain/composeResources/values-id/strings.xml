@@ -198,4 +198,7 @@
         <item quantity="other">%1$d lagu</item>
     </plurals>
     <string name="player_add_to_playlist">Tambahkan ke playlist</string>
+    <string name="back">Kembali</string>
+    <string name="close">Tutup</string>
+    <string name="audio_pipeline_subtitle">Jalur sinyal langsung, dari dekoder ke output</string>
 </resources>

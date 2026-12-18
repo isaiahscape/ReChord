@@ -1587,4 +1587,34 @@
         <item quantity="one">%1$d beğenilen şarkı</item>
         <item quantity="other">%1$d beğenilen şarkı</item>
     </plurals>
+    <string name="song_info_section_track">Parça</string>
+    <string name="song_info_section_source">Kaynak</string>
+    <string name="song_info_title">Başlık</string>
+    <string name="song_info_artist">Sanatçı</string>
+    <string name="source_addon_named">%1$s (eklenti)</string>
+    <string name="source_this_device">Bu cihaz</string>
+    <string name="add_count">Ekle (%1$d)</string>
+    <string name="profile">Profil</string>
+    <string name="edit_profile">Profili düzenle</string>
+    <string name="choose_photo">Fotoğraf seç</string>
+    <string name="remove_photo">Fotoğrafı kaldır</string>
+    <string name="profile_photo_failed">Bu fotoğraf kullanılamadı</string>
+    <string name="edit_name">Adınız</string>
+    <string name="about_shift">Shift hakkında</string>
+    <string name="shift_up_to_date">Shift güncel</string>
+    <string name="checking_for_updates">Güncellemeler denetleniyor…</string>
+    <string name="update_available_version">Güncelleme var — v%1$s</string>
+    <string name="update_check_failed">Güncellemeler denetlenemedi</string>
+    <string name="release_notes_unavailable">Yenilikler yüklenemedi</string>
+    <string name="earlier_updates">Önceki güncellemeler</string>
+    <string name="also_in_this_update">Bu güncellemede de var</string>
+    <string name="updates">Güncellemeler</string>
+    <string name="links">Bağlantılar</string>
+    <string name="licence">Lisans</string>
+    <string name="view_on_github">GitHub\'da gör</string>
+    <string name="where_to_find_it">Nerede bulunur: %1$s</string>
+    <string name="version_and_build">Sürüm %1$s · derleme %2$s</string>
+    <string name="version_only">Sürüm %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift, GPL-3.0 lisansı altında özgür bir yazılımdır.</string>
 </resources>

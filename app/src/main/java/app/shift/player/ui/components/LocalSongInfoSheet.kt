@@ -93,266 +93,7 @@ internal data class LocalSongDetails(
     val dateModifiedSec: Long?,
 )
 
-@Composable
-internal fun LocalSongInfoDialog(
-    song: Song,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    var currentSong by remember(song) { mutableStateOf(song) }
-    var editingTags by remember { mutableStateOf(false) }
-    val details by produceState(initialValue = initialDetails(currentSong), key1 = currentSong) {
-        value = withContext(Dispatchers.IO) { loadLocalSongDetails(context, currentSong) }
-    }
-
-    if (editingTags) {
-        LocalTagEditorDialog(
-            song = currentSong,
-            onSaved = { updated -> currentSong = updated },
-            onDismiss = { editingTags = false },
-        )
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val isLandscape = maxWidth >= 560.dp && maxHeight < maxWidth
-            val dialogWidth = if (isLandscape) (maxWidth * 0.90f).coerceAtMost(640.dp) else maxWidth.coerceAtMost(480.dp)
-            val dialogMaxHeight = (maxHeight * 0.92f).coerceAtMost(if (isLandscape) 480.dp else 700.dp)
-
-            val edge = if (LocalThinEdges.current) BorderStroke(1.dp, scheme.outline) else null
-            Surface(
-                modifier = Modifier
-                    .width(dialogWidth)
-                    .heightIn(max = dialogMaxHeight),
-                shape = RoundedCornerShape(24.dp),
-                // Told from the page by an edge over the player, and by its fill elsewhere.
-                color = if (LocalThinEdges.current) scheme.surface else scheme.surfaceContainerHigh,
-                contentColor = scheme.onSurface,
-                border = edge,
-                tonalElevation = 0.dp,
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    // Header
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.song_info),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = scheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (details.isHiRes) {
-                                    HiResBadge(tint = scheme.onSurface)
-                                }
-                            }
-                            Text(
-                                text = details.title,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.cancel),
-                                tint = scheme.onSurface,
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(color = lineColor().copy(alpha = 0.6f))
-                    Spacer(Modifier.height(8.dp))
-
-                    // Scrollable detail sections
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        InfoSectionCard(title = stringResource(R.string.local_info_section_audio)) {
-                            InfoRow(stringResource(R.string.local_info_format), details.format)
-                            InfoRow(
-                                stringResource(R.string.local_info_sample_rate),
-                                details.sampleRateHz?.let(::formatSampleRate),
-                            )
-                            InfoRow(
-                                stringResource(R.string.local_info_bit_depth),
-                                details.bitsPerSample?.let { "$it-bit" },
-                            )
-                            InfoRow(
-                                stringResource(R.string.local_info_channels),
-                                details.channels?.let(::formatChannels),
-                            )
-                            InfoRow(
-                                stringResource(R.string.local_info_bitrate),
-                                details.bitrateKbps?.let { "$it kbps" },
-                            )
-                            InfoRow(stringResource(R.string.local_info_duration), details.durationText)
-                        }
-
-                        InfoSectionCard(title = stringResource(R.string.local_info_section_tags)) {
-                            InfoRow(stringResource(R.string.songs), details.title)
-                            InfoRow(stringResource(R.string.artist), details.artist.takeIf { it.isNotBlank() })
-                            InfoRow(stringResource(R.string.song_info_album), details.album)
-                            InfoRow(stringResource(R.string.local_info_album_artist), details.albumArtist)
-                            InfoRow(stringResource(R.string.local_info_track_number), details.trackNumber?.toString())
-                            InfoRow(stringResource(R.string.local_info_disc_number), details.discNumber?.toString())
-                            InfoRow(stringResource(R.string.local_info_genre), details.genre)
-                            InfoRow(stringResource(R.string.local_info_year), details.year)
-                            InfoRow(
-                                stringResource(R.string.local_info_embedded_art),
-                                details.hasEmbeddedArt?.let {
-                                    if (it) stringResource(R.string.local_info_yes) else stringResource(R.string.local_info_no)
-                                },
-                            )
-                        }
-
-                        InfoSectionCard(title = stringResource(R.string.local_info_section_file)) {
-                            InfoRow(stringResource(R.string.local_info_filename), details.fileName)
-                            InfoRow(stringResource(R.string.local_info_folder), details.folderPath)
-                            InfoRow(stringResource(R.string.local_info_path), details.fullPath)
-                            InfoRow(
-                                stringResource(R.string.local_info_size),
-                                details.fileSizeBytes?.let(::formatFileSize),
-                            )
-                            InfoRow(
-                                stringResource(R.string.local_info_date_added),
-                                details.dateAddedSec?.takeIf { it > 0L }?.let(::formatTimestamp),
-                            )
-                            InfoRow(
-                                stringResource(R.string.local_info_date_modified),
-                                details.dateModifiedSec?.takeIf { it > 0L }?.let(::formatTimestamp),
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    // Bottom action bar
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val copyTarget = details.fullPath ?: currentSong.localUri
-                        if (!copyTarget.isNullOrBlank()) {
-                            IconButton(
-                                onClick = {
-                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("path", copyTarget))
-                                    Toast.makeText(context, R.string.local_info_path_copied, Toast.LENGTH_SHORT).show()
-                                },
-                            ) {
-                                Icon(
-                                    Icons.Rounded.ContentCopy,
-                                    contentDescription = stringResource(R.string.local_info_copy_path),
-                                    tint = scheme.onSurface,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                        IconButton(onClick = { shareLocalSongs(context, listOf(currentSong)) }) {
-                            Icon(
-                                Icons.Rounded.Share,
-                                contentDescription = stringResource(R.string.local_share_files),
-                                tint = scheme.onSurface,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = { editingTags = true },
-                            shape = CircleShape,
-                            border = edge,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = scheme.onSurface.copy(alpha = 0.06f),
-                                contentColor = scheme.onSurface,
-                            ),
-                            modifier = Modifier.heightIn(min = 44.dp),
-                        ) {
-                            Text(stringResource(R.string.local_edit_tags), maxLines = 1)
-                        }
-                        TextButton(
-                            onClick = onDismiss,
-                            colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface),
-                            modifier = Modifier.heightIn(min = 44.dp),
-                        ) {
-                            Text(stringResource(R.string.close), fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InfoSectionCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(scheme.onSurface.copy(alpha = 0.06f))
-            .thinEdge(1.dp, scheme.outline.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = scheme.onSurfaceVariant,
-        )
-        content()
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String?) {
-    if (value.isNullOrBlank()) return
-    val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = scheme.onSurface,
-        )
-    }
-}
-
-private fun initialDetails(song: Song): LocalSongDetails {
+internal fun initialDetails(song: Song): LocalSongDetails {
     val file = song.localPath?.let(::File)
     val ext = song.localFormat ?: file?.extension?.takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT)
     return LocalSongDetails(
@@ -381,7 +122,7 @@ private fun initialDetails(song: Song): LocalSongDetails {
     )
 }
 
-private fun loadLocalSongDetails(context: Context, song: Song): LocalSongDetails {
+internal fun loadLocalSongDetails(context: Context, song: Song): LocalSongDetails {
     val base = initialDetails(song)
     val file = song.localPath?.let(::File)?.takeIf { it.exists() && it.canRead() }
     val ext = file?.extension?.lowercase(Locale.ROOT)
@@ -595,12 +336,12 @@ private fun resolveShareUri(
     }.getOrNull()
 }
 
-private fun formatSampleRate(hz: Int): String {
+internal fun formatSampleRate(hz: Int): String {
     val khz = hz / 1_000.0
     return if (hz % 1_000 == 0) "${hz / 1_000} kHz" else String.format(Locale.US, "%.1f kHz", khz)
 }
 
-private fun formatChannels(ch: Int): String = when (ch) {
+internal fun formatChannels(ch: Int): String = when (ch) {
     1 -> "Mono (1 ch)"
     2 -> "Stereo (2 ch)"
     6 -> "5.1 (6 ch)"
@@ -608,7 +349,7 @@ private fun formatChannels(ch: Int): String = when (ch) {
     else -> "$ch ch"
 }
 
-private fun formatFileSize(bytes: Long): String {
+internal fun formatFileSize(bytes: Long): String {
     val kb = 1024.0
     val mb = kb * 1024.0
     val gb = mb * 1024.0
@@ -620,6 +361,6 @@ private fun formatFileSize(bytes: Long): String {
     }
 }
 
-private fun formatTimestamp(seconds: Long): String = runCatching {
+internal fun formatTimestamp(seconds: Long): String = runCatching {
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(seconds * 1_000L))
 }.getOrDefault("")

@@ -199,4 +199,7 @@
         <item quantity="other">%1$d ट्रैक</item>
     </plurals>
     <string name="player_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
+    <string name="back">वापस</string>
+    <string name="close">बंद करें</string>
+    <string name="audio_pipeline_subtitle">डीकोडर से आउटपुट तक लाइव सिग्नल पाथ</string>
 </resources>

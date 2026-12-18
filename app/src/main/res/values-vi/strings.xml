@@ -1542,4 +1542,34 @@
     <plurals name="liked_count">
         <item quantity="other">%1$d bài hát đã thích</item>
     </plurals>
+    <string name="song_info_section_track">Bài hát</string>
+    <string name="song_info_section_source">Nguồn</string>
+    <string name="song_info_title">Tiêu đề</string>
+    <string name="song_info_artist">Nghệ sĩ</string>
+    <string name="source_addon_named">%1$s (tiện ích mở rộng)</string>
+    <string name="source_this_device">Thiết bị này</string>
+    <string name="add_count">Thêm (%1$d)</string>
+    <string name="profile">Hồ sơ</string>
+    <string name="edit_profile">Chỉnh sửa hồ sơ</string>
+    <string name="choose_photo">Chọn ảnh</string>
+    <string name="remove_photo">Xóa ảnh</string>
+    <string name="profile_photo_failed">Không thể dùng ảnh này</string>
+    <string name="edit_name">Tên của bạn</string>
+    <string name="about_shift">Giới thiệu về Shift</string>
+    <string name="shift_up_to_date">Shift đã là bản mới nhất</string>
+    <string name="checking_for_updates">Đang kiểm tra bản cập nhật…</string>
+    <string name="update_available_version">Có bản cập nhật — v%1$s</string>
+    <string name="update_check_failed">Không thể kiểm tra bản cập nhật</string>
+    <string name="release_notes_unavailable">Không thể tải phần có gì mới</string>
+    <string name="earlier_updates">Các bản cập nhật trước</string>
+    <string name="also_in_this_update">Cũng có trong bản cập nhật này</string>
+    <string name="updates">Cập nhật</string>
+    <string name="links">Liên kết</string>
+    <string name="licence">Giấy phép</string>
+    <string name="view_on_github">Xem trên GitHub</string>
+    <string name="where_to_find_it">Tìm ở: %1$s</string>
+    <string name="version_and_build">Phiên bản %1$s · bản dựng %2$s</string>
+    <string name="version_only">Phiên bản %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift là phần mềm miễn phí theo giấy phép GPL-3.0.</string>
 </resources>

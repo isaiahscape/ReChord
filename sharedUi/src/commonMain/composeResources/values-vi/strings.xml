@@ -198,4 +198,7 @@
         <item quantity="other">%1$d bản nhạc</item>
     </plurals>
     <string name="player_add_to_playlist">Thêm vào danh sách phát</string>
+    <string name="back">Quay lại</string>
+    <string name="close">Đóng</string>
+    <string name="audio_pipeline_subtitle">Đường tín hiệu trực tiếp, từ bộ giải mã đến đầu ra</string>
 </resources>

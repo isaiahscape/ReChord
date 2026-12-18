@@ -343,6 +343,12 @@ import app.shift.player.ui.performance.resolvePerformanceRefreshRate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import app.shift.player.ui.components.TopBarProfileButton
+import app.shift.player.ui.screens.ProfileActions
+import app.shift.player.ui.screens.ProfileSheet
+import app.shift.player.ui.screens.SettingsCategory
 import java.util.Locale
 
 /** How much of an artist page's header scrolls away before the top fade begins. */
@@ -675,7 +681,6 @@ private fun ShiftApp(
     // rides out configuration changes on rememberSaveable so a rotation
     // doesn't bring it back — only a fresh launch does.
     var updateDialogShown by rememberSaveable { mutableStateOf(false) }
-    var showUpdateDialog by remember { mutableStateOf(false) }
     val updateAvailable by viewModel.updateAvailable.collectAsStateWithLifecycle()
 
     /**
@@ -2774,8 +2779,10 @@ private fun ShiftApp(
                             }
                             // Not on a release page, whose pill already carries
                             // three of its own controls.
+                            // The listener's picture: opens the profile sheet, the way
+                            // into Settings, history, Replay and About.
                             if (!isReleaseDetail) {
-                                TopBarSettingsButton(onClick = { navigator.push(AppRoute.Settings) })
+                                TopBarProfileButton(onClick = { profileOpen = true })
                             }
                         }
                     },
@@ -2970,9 +2977,10 @@ private fun ShiftApp(
                 // The sheet stays up for a rating: it shows the new state
                 // in place, and people often thumb a song and then queue it.
                 onToggleLike = { OfflinePlaylists.toggleLike(song) },
-                onAddToPlaylist = {
+                // Added from the menu's own page; the notice waits for it to close.
+                onPlaylistNotice = { message ->
                     songActions = null
-                    offlinePlaylistTarget = listOf(song)
+                    showQueueNotice(message)
                 },
                 onRemoveFromPlaylist = detail?.browseId
                     ?.takeIf { !fromPlayer && song.localUri != null && OfflinePlaylists.isOfflinePlaylist(it) }
@@ -3752,6 +3760,16 @@ private fun ShiftApp(
             )
         }
 
+        // ---- Profile sheet (from the top bar's picture) ----
+        ProfileSheetHost(
+            modals = chromeModals,
+            viewModel = viewModel,
+            onOpenReplay = {
+                replayLandingPage = ReplayStoryPage.INTRO
+                navigator.push(AppRoute.Replay)
+            },
+        )
+
         // ---- Update available (once per launch; held until the welcome is done) ----
         if (showUpdateDialog && onboardingComplete) {
             updateNotice?.let { update ->
@@ -4133,6 +4151,59 @@ private fun ShiftApp(
 }
 
 /**
+ * Mounts the profile sheet while it is wanted, and brings it back when the
+ * listener comes back from a page it grew into. Kept out of [ShiftApp], which
+ * is at its register budget.
+ */
+@Composable
+private fun ProfileSheetHost(
+    modals: AppChromeModals,
+    viewModel: MainViewModel,
+    onOpenReplay: () -> Unit,
+) {
+    val navigator = viewModel.navigator
+    val pending = modals.profileReturn
+    if (pending != null) {
+        LaunchedEffect(pending) {
+            val (opened, below) = pending
+            snapshotFlow { navigator.entries.any { it.id == opened } }.first { !it }
+            modals.profileReturn = null
+            // Only straight back to where the sheet was, not when the stack was
+            // cleared for another tab or page.
+            if (navigator.entries.lastOrNull()?.id == below) modals.profileOpen = true
+        }
+    }
+    if (!modals.profileOpen) return
+    val actions = remember(modals, viewModel, onOpenReplay) {
+        // What was on top before the page is pushed, then the page's own entry.
+        // The first entry pushed, so back through all of them (Credits, then
+        // Settings) is what brings the sheet back.
+        val pushed: (() -> Unit) -> Unit = { push ->
+            val before = navigator.entries.size
+            val below = navigator.entries.lastOrNull()?.id
+            push()
+            navigator.entries.getOrNull(before)?.id?.let { modals.profileReturn = it to below }
+        }
+        ProfileActions(
+            openSettings = { pushed { navigator.push(AppRoute.Settings) } },
+            openHistory = {
+                pushed { navigator.push(AppRoute.History) }
+                viewModel.loadHistory()
+            },
+            openReplay = { pushed(onOpenReplay) },
+            openCredits = {
+                pushed { navigator.pushAll(AppRoute.Settings, AppRoute.SettingsSection(SettingsCategory.CREDITS)) }
+            },
+            openUpdate = {
+                modals.profileOpen = false
+                modals.showUpdateDialog = true
+            },
+        )
+    }
+    ProfileSheet(onDismiss = { modals.profileOpen = false }, actions = actions)
+}
+
+/**
  * What is open over the pages, and where it was opened from. Here and not in
  * [ShiftApp], where every value takes a register for the whole of it: what that
  * function holds and what it hands the pages in one go have to fit in 240.
@@ -4147,6 +4218,22 @@ private class AppChromeModals {
     var showLocalFolderPicker by mutableStateOf(false)
     var showClearLocalConfirm by mutableStateOf(false)
     var creatingOfflinePlaylist by mutableStateOf(false)
+
+    /** The profile sheet, opened from the top bar's picture. */
+    var profileOpen by mutableStateOf(false)
+
+    /**
+     * The update dialog: once per launch on its own, or from the top bar's icon
+     * or the profile sheet's updater row. Here rather than a local of
+     * [ShiftApp], which is at its register budget.
+     */
+    var showUpdateDialog by mutableStateOf(false)
+
+    /**
+     * The page the profile sheet grew into, and the one under it: back from that
+     * page, to that one, brings the sheet back up. Null when it was opened any other way.
+     */
+    var profileReturn by mutableStateOf<Pair<Long, Long?>?>(null)
 
     /** How each device folder is sorted and laid out: the page and the top bar's menu both read it. */
     val folderViews = FolderViews()

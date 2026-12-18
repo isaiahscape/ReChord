@@ -1632,4 +1632,34 @@
         <item quantity="one">%1$d música curtida</item>
         <item quantity="other">%1$d músicas curtidas</item>
     </plurals>
+    <string name="song_info_section_track">Faixa</string>
+    <string name="song_info_section_source">Origem</string>
+    <string name="song_info_title">Título</string>
+    <string name="song_info_artist">Artista</string>
+    <string name="source_addon_named">%1$s (extensão)</string>
+    <string name="source_this_device">Este dispositivo</string>
+    <string name="add_count">Adicionar (%1$d)</string>
+    <string name="profile">Perfil</string>
+    <string name="edit_profile">Editar perfil</string>
+    <string name="choose_photo">Escolher foto</string>
+    <string name="remove_photo">Remover foto</string>
+    <string name="profile_photo_failed">Não foi possível usar essa foto</string>
+    <string name="edit_name">Seu nome</string>
+    <string name="about_shift">Sobre o Shift</string>
+    <string name="shift_up_to_date">O Shift está atualizado</string>
+    <string name="checking_for_updates">Verificando atualizações…</string>
+    <string name="update_available_version">Atualização disponível — v%1$s</string>
+    <string name="update_check_failed">Não foi possível verificar atualizações</string>
+    <string name="release_notes_unavailable">Não foi possível carregar as novidades</string>
+    <string name="earlier_updates">Atualizações anteriores</string>
+    <string name="also_in_this_update">Também nesta atualização</string>
+    <string name="updates">Atualizações</string>
+    <string name="links">Links</string>
+    <string name="licence">Licença</string>
+    <string name="view_on_github">Ver no GitHub</string>
+    <string name="where_to_find_it">Onde encontrar: %1$s</string>
+    <string name="version_and_build">Versão %1$s · build %2$s</string>
+    <string name="version_only">Versão %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">O Shift é um software livre sob a licença GPL-3.0.</string>
 </resources>

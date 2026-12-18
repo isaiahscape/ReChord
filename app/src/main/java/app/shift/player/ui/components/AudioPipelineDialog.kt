@@ -173,22 +173,19 @@ internal fun bitExactVerdict(
 }
 
 /**
- * Full audio playback pipeline inspection surface, opened from the "Audio Pipeline"
- * row at the bottom of [app.shift.player.ui.player.AudioOutputSheet].
+ * Full audio playback pipeline inspection surface: a page of the output drawer,
+ * [app.shift.player.ui.player.AudioOutputSheet], opened from its "Audio pipeline"
+ * row and shown in place of the outputs.
  *
  * Displays live, authoritative details for each stage in the audio pipeline:
  * Track Info -> Decoder -> Resampler -> DSP -> Output Device.
  *
- * Same frosted card shape as [LyricsSourcesDialog] and [UpdateAvailableDialog] —
- * header with a title and subtitle, hairline-separated groups, a full-width
- * closing action — fixed to this player's own dark palette rather than the
- * theme-adaptive one those settings dialogs use, since everything else on this
+ * The body alone: the drawer draws the header, the frost and the way back.
+ * Fixed to this player's own dark palette, since everything else on this
  * screen is drawn in [Color.White] alphas regardless of the app's light/dark theme.
  */
 @Composable
-fun AudioPipelineDialog(
-    hazeState: HazeState,
-    onDismiss: () -> Unit,
+fun AudioPipelineContent(
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false,
 ) {
@@ -264,14 +261,7 @@ fun AudioPipelineDialog(
         if (stageCenters[idx] != center) stageCenters[idx] = center
     }
 
-    AudioPopupCard(
-        hazeState = hazeState,
-        title = stringResource(R.string.audio_pipeline),
-        subtitle = stringResource(R.string.audio_pipeline_subtitle),
-        doneLabel = stringResource(R.string.done),
-        onDismiss = onDismiss,
-        modifier = modifier,
-    ) {
+    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
         // The signal flow redraws every frame while playing. On its own
         // layer, each frame re-records just these lines rather than every
         // stage row and the frosted card they sit on.

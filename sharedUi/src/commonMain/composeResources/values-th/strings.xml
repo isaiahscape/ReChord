@@ -198,4 +198,7 @@
         <item quantity="other">%1$d แทร็ก</item>
     </plurals>
     <string name="player_add_to_playlist">เพิ่มลงเพลย์ลิสต์</string>
+    <string name="back">กลับ</string>
+    <string name="close">ปิด</string>
+    <string name="audio_pipeline_subtitle">เส้นทางสัญญาณแบบเรียลไทม์ จากตัวถอดรหัสถึงเอาต์พุต</string>
 </resources>

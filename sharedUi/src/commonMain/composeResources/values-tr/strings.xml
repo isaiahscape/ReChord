@@ -199,4 +199,7 @@
         <item quantity="other">%1$d parça</item>
     </plurals>
     <string name="player_add_to_playlist">Çalma listesine ekle</string>
+    <string name="back">Geri</string>
+    <string name="close">Kapat</string>
+    <string name="audio_pipeline_subtitle">Kod çözücüden çıkışa canlı sinyal yolu</string>
 </resources>

@@ -210,4 +210,7 @@
         <item quantity="other">%1$d tracks</item>
     </plurals>
     <string name="player_add_to_playlist">Add to playlist</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="audio_pipeline_subtitle">Live signal path, decoder to output</string>
 </resources>

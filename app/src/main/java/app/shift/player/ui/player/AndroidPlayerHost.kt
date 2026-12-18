@@ -3,7 +3,7 @@ package app.shift.player.ui.player
 import android.os.Build
 import app.shift.player.playback.audio.LyricsAutoSyncEngine
 import app.shift.player.playback.audio.PosterSpectrumTap
-import app.shift.player.ui.components.AudioPipelineDialog as AppAudioPipelineDialog
+import app.shift.player.ui.components.AudioPipelineContent as AppAudioPipelineContent
 import app.shift.player.ui.components.CastDialog as AppCastDialog
 import app.shift.player.ui.components.rememberRemoteArtworkUrl as rememberAppRemoteArtworkUrl
 import app.shift.player.ui.replay.year.BestPartStart
@@ -315,12 +315,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         AppCastDialog(hazeState = hazeState, onDismiss = onDismiss)
 
     @Composable
-    override fun AudioPipelineDialog(hazeState: HazeState, isPlaying: Boolean, onDismiss: () -> Unit) =
-        AppAudioPipelineDialog(
-            hazeState = hazeState,
-            onDismiss = onDismiss,
-            isPlaying = isPlaying,
-        )
+    override fun AudioPipelineContent(isPlaying: Boolean) =
+        AppAudioPipelineContent(isPlaying = isPlaying)
 
     // The ⋯ menu's own material: a still of the player, blurred under each
     // panel exactly as [menuBackdropFrost] blurs it under the menu. Below

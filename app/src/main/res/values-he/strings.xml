@@ -1632,4 +1632,34 @@
         <item quantity="one">%1$d שיר שאהבת</item>
         <item quantity="other">%1$d שירים שאהבת</item>
     </plurals>
+    <string name="song_info_section_track">רצועה</string>
+    <string name="song_info_section_source">מקור</string>
+    <string name="song_info_title">כותרת</string>
+    <string name="song_info_artist">אמן</string>
+    <string name="source_addon_named">%1$s (תוסף)</string>
+    <string name="source_this_device">המכשיר הזה</string>
+    <string name="add_count">הוספה (%1$d)</string>
+    <string name="profile">פרופיל</string>
+    <string name="edit_profile">עריכת פרופיל</string>
+    <string name="choose_photo">בחירת תמונה</string>
+    <string name="remove_photo">הסרת תמונה</string>
+    <string name="profile_photo_failed">לא ניתן להשתמש בתמונה הזו</string>
+    <string name="edit_name">השם שלך</string>
+    <string name="about_shift">אודות Shift</string>
+    <string name="shift_up_to_date">Shift מעודכן</string>
+    <string name="checking_for_updates">בודק עדכונים…</string>
+    <string name="update_available_version">עדכון זמין — גרסה %1$s</string>
+    <string name="update_check_failed">לא ניתן לבדוק עדכונים</string>
+    <string name="release_notes_unavailable">לא ניתן לטעון את מה שחדש</string>
+    <string name="earlier_updates">עדכונים קודמים</string>
+    <string name="also_in_this_update">גם בעדכון הזה</string>
+    <string name="updates">עדכונים</string>
+    <string name="links">קישורים</string>
+    <string name="licence">רישיון</string>
+    <string name="view_on_github">הצגה ב-GitHub</string>
+    <string name="where_to_find_it">איפה למצוא: %1$s</string>
+    <string name="version_and_build">גרסה %1$s · בנייה %2$s</string>
+    <string name="version_only">גרסה %1$s</string>
+    <string name="flavor_dev">פיתוח</string>
+    <string name="about_licence_line">Shift היא תוכנה חופשית ברישיון GPL-3.0.</string>
 </resources>

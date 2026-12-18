@@ -1475,4 +1475,36 @@
         <item quantity="one">%1$d liked song</item>
         <item quantity="other">%1$d liked songs</item>
     </plurals>
+    <!-- Song menu pages -->
+    <string name="song_info_section_track">Track</string>
+    <string name="song_info_section_source">Source</string>
+    <string name="song_info_title">Title</string>
+    <string name="song_info_artist">Artist</string>
+    <string name="source_addon_named">%1$s (add-on)</string>
+    <string name="source_this_device">This device</string>
+    <string name="add_count">Add (%1$d)</string>
+    <!-- Profile sheet -->
+    <string name="profile">Profile</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="choose_photo">Choose photo</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="profile_photo_failed">Couldn’t use that photo</string>
+    <string name="edit_name">Your name</string>
+    <string name="about_shift">About Shift</string>
+    <string name="shift_up_to_date">Shift is up to date</string>
+    <string name="checking_for_updates">Checking for updates…</string>
+    <string name="update_available_version">Update available — v%1$s</string>
+    <string name="update_check_failed">Couldn’t check for updates</string>
+    <string name="release_notes_unavailable">Couldn’t load what’s new</string>
+    <string name="earlier_updates">Earlier updates</string>
+    <string name="also_in_this_update">Also in this update</string>
+    <string name="updates">Updates</string>
+    <string name="links">Links</string>
+    <string name="licence">Licence</string>
+    <string name="view_on_github">View on GitHub</string>
+    <string name="where_to_find_it">Where to find it: %1$s</string>
+    <string name="version_and_build">Version %1$s · build %2$s</string>
+    <string name="version_only">Version %1$s</string>
+    <string name="flavor_dev">Dev</string>
+    <string name="about_licence_line">Shift is free software under the GPL-3.0 licence.</string>
 </resources>
