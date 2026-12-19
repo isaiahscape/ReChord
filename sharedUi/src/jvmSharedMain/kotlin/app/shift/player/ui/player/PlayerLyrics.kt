@@ -3322,8 +3322,9 @@ private fun CurrentLyricLine(
         animationSpec = if (reduceAnimation) snap() else tween(220),
         label = "stripWdAlpha",
     )
-    val stripTint = remember(LocalPlayerAccent.current, wdConfig.matchAlbumColors) {
-        if (wdConfig.matchAlbumColors) winDiffuseLightTint(LocalPlayerAccent.current) else LocalPlayerAccent.current
+    val playerAccent = LocalPlayerAccent.current
+    val stripTint = remember(playerAccent, wdConfig.matchAlbumColors) {
+        if (wdConfig.matchAlbumColors) winDiffuseLightTint(playerAccent) else playerAccent
     }
     val glowing = !reduceAnimation && !lessBlur && lyricsBlur && renderEffectBlurSupported
     val stripGlowTarget = when {
