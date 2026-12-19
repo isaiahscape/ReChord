@@ -592,9 +592,10 @@ private fun StageFullLyricsPane(
                     args.lyricsPane(true)
                 }
             }
+            val fallbackReveal = remember { Animatable(1f) }
             SlidingPlayerDeck(
                 visible = args.deckVisible,
-                reveal = args.deckReveal,
+                reveal = args.deckReveal ?: fallbackReveal,
                 reduced = args.reduceAnimation,
                 blockBehindTouches = true,
                 modifier = Modifier.clipToBounds(),
