@@ -144,6 +144,7 @@ import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.haptics.Haptic
 import app.shift.player.ui.haptics.rememberHaptics
 import app.shift.player.ui.icons.ShiftIcons
+import app.shift.player.ui.theme.isPerceptuallyNeutral
 import app.shift.player.ui.theme.stableStatusBarInsets
 import coil3.compose.AsyncImage
 import kotlin.math.PI
@@ -180,9 +181,9 @@ internal class StageNowPlayingData(
     val diffuseBackdrop: @Composable () -> Unit = {},
 )
 
-/** Palette derived strictly from the active artwork color so Stage never uses hardcoded purple. */
+/** Palette derived strictly from the active artwork color, keeping neutral covers true gray. */
 @Immutable
-private class StagePalette(
+internal class StagePalette(
     val base: Color,
     val accentPill: Color,
     val onAccentPill: Color,
@@ -195,11 +196,27 @@ private class StagePalette(
     val dimText: Color,
 )
 
-private fun stagePaletteFrom(raw: Color, solidPills: Boolean): StagePalette {
-    val usable = raw.takeUnless { it == Color.Unspecified || it == Color.Transparent } ?: Color(0xFFC46D61)
-    val deep = lerp(Color(0xFF0A0505), usable, 0.14f)
-    val accent = lerp(usable, Color(0xFFFFD8D1), 0.68f)
-    val onAccent = if (accent.luminance() > 0.45f) Color(0xFF2D110E) else Color.White
+internal fun stagePaletteFrom(raw: Color, solidPills: Boolean): StagePalette {
+    val usable = raw.takeUnless { it == Color.Unspecified || it == Color.Transparent } ?: Color(0xFF9A9AA2)
+    if (isPerceptuallyNeutral(usable)) {
+        val neutralBase = Color(0xFF121214)
+        val neutralAccent = Color(0xFFE6E6EA)
+        return StagePalette(
+            base = neutralBase,
+            accentPill = neutralAccent,
+            onAccentPill = Color(0xFF18181B),
+            tonalButton = Color(0xFF2B2B30).copy(alpha = if (solidPills) 1f else 0.78f),
+            onTonalButton = Color.White.copy(alpha = 0.94f),
+            subtlePill = if (solidPills) Color(0xFF26262A) else Color.White.copy(alpha = 0.12f),
+            subtleText = Color.White.copy(alpha = 0.88f),
+            activeTrack = neutralAccent,
+            inactiveTrack = Color.White.copy(alpha = 0.22f),
+            dimText = Color.White.copy(alpha = 0.70f),
+        )
+    }
+    val deep = lerp(Color(0xFF0A0A0D), usable, 0.16f)
+    val accent = lerp(usable, Color.White, 0.66f)
+    val onAccent = if (accent.luminance() > 0.45f) Color(0xFF141418) else Color.White
     val tonal = lerp(deep, usable, 0.34f).copy(alpha = if (solidPills) 1f else 0.72f)
     val subtle = if (solidPills) lerp(deep, Color.White, 0.14f) else Color.White.copy(alpha = 0.12f)
     return StagePalette(
