@@ -256,7 +256,7 @@ private fun QueueSheetOverlay(
             QueuePanel(
                 player = player,
                 controller = controller,
-                controlsLocked = controlsLocked,
+                locked = controlsLocked,
                 overPlayer = overPlayer,
                 reduceAnimation = reduceAnimation,
                 onDragFraction = { dragFraction = it },
