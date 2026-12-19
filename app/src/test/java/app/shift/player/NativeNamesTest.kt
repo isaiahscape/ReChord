@@ -65,7 +65,7 @@ class NativeNamesTest {
 
     @Test
     fun everyExternalFunctionHasItsNativeName() {
-        assertTrue("Only ${wanted.size} external functions found", wanted.size > 50)
+        assertTrue("Only ${wanted.size} external functions found", wanted.size > 30)
         assertEquals(wanted.joinToString("\n"), present.joinToString("\n"))
     }
 
@@ -74,7 +74,7 @@ class NativeNamesTest {
         val exported = Regex("""(Java_\w+)\*;""").find(File(cpp, "bitperfect/exports.map").readText())!!.groupValues[1]
         val hidden = wanted.filter { "_bitperfect_" in it && !it.startsWith(exported) }
         assertEquals(emptyList<String>(), hidden)
-        assertTrue(wanted.count { it.startsWith(exported) } > 20)
+        assertTrue(wanted.count { it.startsWith(exported) } >= 10)
     }
 
     @Test

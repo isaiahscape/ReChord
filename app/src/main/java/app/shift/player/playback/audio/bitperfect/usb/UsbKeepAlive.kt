@@ -41,11 +41,12 @@ internal object SilentKeepAlive {
     }
 
     fun start(speaker: AudioDeviceInfo?) {
-        if (!shouldStartProactively(android.os.Build.VERSION.SDK_INT, android.os.Build.MANUFACTURER) &&
-            !stallDetected
+        if (speaker == null || unsupported) return
+        if (!shouldStartProactively(
+                android.os.Build.VERSION.SDK_INT,
+                android.os.Build.MANUFACTURER.orEmpty(),
+            ) && !stallDetected
         ) return
-        if (unsupported) return
-        if (speaker == null) return
         executor.execute {
             runCatching {
                 if (unsupported) return@execute
