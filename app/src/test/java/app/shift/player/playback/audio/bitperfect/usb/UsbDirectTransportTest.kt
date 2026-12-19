@@ -99,7 +99,7 @@ class UsbDirectTransportTest {
         var openError: DacException? = null,
     ) : DacSessionPort {
         val stateFlow = MutableStateFlow(StreamState.BUFFERING)
-        val eventsFlow = MutableSharedFlow<DacEvent>(extraBufferCapacity = 8)
+        val eventsFlow = MutableSharedFlow<DacEvent>(replay = 1, extraBufferCapacity = 8)
         override val events: Flow<DacEvent> = eventsFlow
         var closed = false
         var lastRestoreOriginal: Boolean? = null
@@ -219,8 +219,12 @@ class UsbDirectTransportTest {
             requests = listOf(StreamRequest.pcm(48_000, 2, 24)),
         )
         session.eventsFlow.tryEmit(DacEvent.DeviceLost)
-        Thread.sleep(50)
-        val snap = transport.healthCheck()
+        var snap = transport.healthCheck()
+        val deadline = System.currentTimeMillis() + 1_000L
+        while (snap.state != TransportState.FAILED && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10)
+            snap = transport.healthCheck()
+        }
         assertEquals(TransportState.FAILED, snap.state)
         assertEquals(FailureKind.ROUTE_CHANGED, snap.failureReason?.kind)
         transport.close()

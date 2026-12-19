@@ -2797,6 +2797,8 @@ private class SettingsSearch(
     // away from every word typed.
     private val needle = query.trim()
 
+    val isFiltering: Boolean get() = needle.isNotEmpty()
+
     var anyMatch = false
         private set
 
@@ -2946,6 +2948,7 @@ private inline fun SearchableSettingsGroup(
     header: String? = null,
     footer: String? = null,
     topSpacing: Dp = 26.dp,
+    keepHeader: Boolean = false,
     content: @Composable SettingsGroupScope.() -> Unit,
 ) {
     val scope = SettingsGroupScope(search, header)
@@ -2954,7 +2957,7 @@ private inline fun SearchableSettingsGroup(
     // A category's page is titled by its large heading; the header over its
     // first card would only say the same word again. The card takes the
     // header's place, straight under the heading, as on Account's page.
-    val inPageHeader = header != null && search.inPage
+    val inPageHeader = !keepHeader && header != null && search.inPage
     SettingsGroup(
         header = header.takeUnless { inPageHeader },
         footer = footer,
@@ -4246,7 +4249,6 @@ private fun UsbDacSettingsSection(
     SearchableSettingsGroup(
         search,
         header = stringResource(R.string.usb_dac_settings),
-        footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady },
     ) {
         val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
         row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect", "uac2") {
@@ -4411,10 +4413,11 @@ private fun UsbDacSettingsSection(
         }
     }
 
-    SearchableSettingsGroup(
+    if ((bitPerfectEnabled && bitPerfectMode == BitPerfectMode.USB_DIRECT) || search.isFiltering) SearchableSettingsGroup(
         search,
         header = stringResource(R.string.usb_uac2_section),
         footer = stringResource(R.string.usb_uac2_footer),
+        keepHeader = true,
     ) {
         val queueTitle = stringResource(R.string.usb_queue_profile)
         row(queueTitle, "uac2", "usb", "queue", "latency", "buffer", "cpu") {
