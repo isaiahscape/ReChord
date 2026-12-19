@@ -5,6 +5,7 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
@@ -15,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,14 +57,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +80,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.zIndex
@@ -99,6 +108,7 @@ import app.shift.player.ui.theme.CoverColors
 import coil3.compose.AsyncImage
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Whether the queue is up over the page. Opened and closed by the mini
@@ -210,6 +220,10 @@ private fun QueueSheetOverlay(
 ) {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
+    var dragFraction by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(open) {
+        if (!open) dragFraction = 0f
+    }
     BackHandler(enabled = open, onBack = onDismiss)
     Box(modifier) {
         AnimatedVisibility(
@@ -220,6 +234,7 @@ private fun QueueSheetOverlay(
             Box(
                 Modifier
                     .fillMaxSize()
+                    .graphicsLayer { alpha = (1f - dragFraction * 0.7f).coerceIn(0f, 1f) }
                     .background(Color.Black.copy(alpha = 0.36f))
                     .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             )
@@ -238,7 +253,15 @@ private fun QueueSheetOverlay(
                 slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec())
             },
         ) {
-            QueuePanel(player, controller, controlsLocked, overPlayer = overPlayer, onDismiss = onDismiss)
+            QueuePanel(
+                player = player,
+                controller = controller,
+                controlsLocked = controlsLocked,
+                overPlayer = overPlayer,
+                reduceAnimation = reduceAnimation,
+                onDragFraction = { dragFraction = it },
+                onDismiss = onDismiss,
+            )
         }
     }
 }
@@ -249,11 +272,76 @@ private fun QueuePanel(
     controller: MediaController?,
     locked: Boolean,
     overPlayer: Boolean,
+    reduceAnimation: Boolean,
+    onDragFraction: (Float) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val song = player.song ?: return
     val colors = rememberCoverColors(song, deep = true)
     val scope = rememberCoroutineScope()
+    val motion = MaterialTheme.motionScheme
+    val density = LocalDensity.current
+    val dismissCapPx = with(density) { 140.dp.toPx() }
+    val flingVelocityPx = with(density) { 720.dp.toPx() }
+    val dragOffset = remember { Animatable(0f) }
+    var panelHeightPx by remember { mutableFloatStateOf(1f) }
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val currentOnDragFraction by rememberUpdatedState(onDragFraction)
+
+    fun updateDragFraction(px: Float) {
+        currentOnDragFraction((px / panelHeightPx).coerceIn(0f, 1f))
+    }
+
+    fun settleDrag(velocityY: Float) {
+        val threshold = minOf(panelHeightPx * 0.22f, dismissCapPx)
+        if (dragOffset.value >= threshold || velocityY >= flingVelocityPx) {
+            currentOnDragFraction(0f)
+            currentOnDismiss()
+        } else {
+            scope.launch {
+                if (reduceAnimation) {
+                    dragOffset.snapTo(0f)
+                } else {
+                    dragOffset.animateTo(0f, motion.defaultSpatialSpec())
+                }
+                currentOnDragFraction(0f)
+            }
+        }
+    }
+
+    val pullToDismissScroll = remember(reduceAnimation) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < 0f && dragOffset.value > 0f) {
+                    val consumed = available.y.coerceAtLeast(-dragOffset.value)
+                    val next = (dragOffset.value + consumed).coerceAtLeast(0f)
+                    scope.launch { dragOffset.snapTo(next) }
+                    updateDragFraction(next)
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                    val next = (dragOffset.value + available.y).coerceAtLeast(0f)
+                    scope.launch { dragOffset.snapTo(next) }
+                    updateDragFraction(next)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (dragOffset.value > 0f) {
+                    settleDrag(available.y)
+                    return available
+                }
+                return Velocity.Zero
+            }
+        }
+    }
+
     val queue = player.queue
     val index = player.queueIndex
     val upcoming = remember(queue, index) { if (index < 0) emptyList() else queue.drop(index + 1) }
@@ -263,10 +351,35 @@ private fun QueuePanel(
             .fillMaxHeight(
                 if (LocalConfiguration.current.screenHeightDp < SHORT_WINDOW_DP) PANEL_HEIGHT_SHORT else PANEL_HEIGHT,
             )
+            .onSizeChanged { panelHeightPx = it.height.toFloat().coerceAtLeast(1f) }
+            .graphicsLayer { translationY = dragOffset.value }
+            .nestedScroll(pullToDismissScroll)
             .clip(PANEL_SHAPE)
             .drawBehind { drawRect(panelFill(colors.value)) }
             // A tap on the panel is the panel's, not the dimmed page's under it.
             .pointerInput(Unit) { detectTapGestures { } }
+            .pointerInput(reduceAnimation) {
+                val tracker = VelocityTracker()
+                var totalDragY = 0f
+                detectVerticalDragGestures(
+                    onDragStart = {
+                        totalDragY = 0f
+                        tracker.resetTracking()
+                    },
+                    onDragCancel = { settleDrag(0f) },
+                    onDragEnd = { settleDrag(tracker.calculateVelocity().y) },
+                    onVerticalDrag = { change, dragAmount ->
+                        val next = (dragOffset.value + dragAmount).coerceAtLeast(0f)
+                        if (next != dragOffset.value || dragAmount > 0f) {
+                            change.consume()
+                            totalDragY += dragAmount
+                            tracker.addPosition(change.uptimeMillis, Offset(0f, totalDragY))
+                            scope.launch { dragOffset.snapTo(next) }
+                            updateDragFraction(next)
+                        }
+                    },
+                )
+            }
             // As padding, not as insets to take: the bars this is called from
             // have taken those already, and the panel is not inside them.
             .padding(horizontalSafeInsets.asPaddingValues())
