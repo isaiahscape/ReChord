@@ -93,22 +93,40 @@ import kotlinx.coroutines.withContext
 
 /**
  * Tight poster display typography with vertical glyph padding trimmed so stacked
- * rows sit close together like a concert poster.
+ * rows sit close together like a concert poster. Uses natural shaping metrics
+ * (no negative letter spacing, no font-padding trim, generous line height, and
+ * [TextMotion.Static]) for complex/non-Latin scripts like Bengali so HarfBuzz
+ * ligatures and trailing vowel signs are never dropped or clipped.
  */
 internal fun posterExpressiveType(
     size: TextUnit,
     fontFamily: FontFamily?,
     weight: FontWeight = FontWeight.Bold,
-): TextStyle = TextStyle(
-    fontFamily = fontFamily,
-    fontSize = size,
-    lineHeight = size * 0.96f,
-    fontWeight = weight,
-    letterSpacing = (-0.035).em,
-    platformStyle = posterPlatformTextStyle(),
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-    textMotion = TextMotion.Animated,
-)
+    naturalShaping: Boolean = false,
+): TextStyle = if (naturalShaping) {
+    TextStyle(
+        fontFamily = fontFamily,
+        fontSize = size,
+        lineHeight = size * 1.25f,
+        fontWeight = weight,
+        letterSpacing = TextUnit.Unspecified,
+        textMotion = TextMotion.Static,
+    )
+} else {
+    TextStyle(
+        fontFamily = fontFamily,
+        fontSize = size,
+        lineHeight = size * 0.96f,
+        fontWeight = weight,
+        letterSpacing = (-0.035).em,
+        platformStyle = posterPlatformTextStyle(),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+        textMotion = TextMotion.Animated,
+    )
+}
+
+/** True when [text] uses shaped/complex scripts that must not receive negative letter spacing or trimmed font padding. */
+internal fun posterNeedsNaturalShaping(text: String): Boolean = !posterSplitsIntoLetters(text)
 
 /** First-strong LTR directionality check matching Mochy's poster RTL detection. */
 internal fun posterIsRtlText(text: CharSequence): Boolean {
@@ -216,8 +234,13 @@ private object PosterTitleFitCache {
     }
 }
 
-private fun titleWordStyle(size: TextUnit, scale: Float, fontFamily: FontFamily?): TextStyle =
-    posterExpressiveType(size * scale, fontFamily, if (scale > 1f) FontWeight.Black else FontWeight.Bold)
+private fun titleWordStyle(size: TextUnit, scale: Float, fontFamily: FontFamily?, word: String): TextStyle =
+    posterExpressiveType(
+        size * scale,
+        fontFamily,
+        if (scale > 1f) FontWeight.Black else FontWeight.Bold,
+        naturalShaping = posterNeedsNaturalShaping(word),
+    )
 
 private fun fitPosterTitle(
     measurer: TextMeasurer,
@@ -258,9 +281,10 @@ private fun posterTitleFits(
     words.forEachIndexed { i, word ->
         val layout = measurer.measure(
             word,
-            titleWordStyle(size, scales[i], fontFamily),
+            titleWordStyle(size, scales[i], fontFamily, word),
             maxLines = 1,
             softWrap = false,
+            overflow = TextOverflow.Visible,
             constraints = Constraints(),
         )
         val w = layout.size.width.toFloat()
@@ -338,9 +362,10 @@ internal fun PosterExpressiveTitle(
                     Text(
                         text = word,
                         color = color,
-                        style = titleWordStyle(fitted, scales[index], fontFamily),
+                        style = titleWordStyle(fitted, scales[index], fontFamily, word),
                         maxLines = 1,
                         softWrap = false,
+                        overflow = TextOverflow.Visible,
                         modifier = Modifier.graphicsLayer {
                             if (!reduceMotion) {
                                 val delay = index * 0.09f
@@ -778,15 +803,16 @@ private fun measurePosterLine(
     val fitWidth = (maxWidth * 0.91f).coerceAtLeast(1f)
     val subWidth = fitWidth.roundToInt().coerceAtLeast(1)
     val subs = listOfNotNull(entry.subText?.let { it to entry.subAlpha }).map { (text, alpha) ->
+        val natural = posterNeedsNaturalShaping(text)
         val style = TextStyle(
             fontFamily = fontFamily,
             fontSize = with(density) { subPx.toSp() },
-            lineHeight = with(density) { (subPx * 1.22f).toSp() },
+            lineHeight = with(density) { (subPx * 1.25f).toSp() },
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-0.02).em,
+            letterSpacing = if (natural) TextUnit.Unspecified else (-0.02).em,
             color = color,
             textAlign = align,
-            textMotion = TextMotion.Animated,
+            textMotion = if (natural) TextMotion.Static else TextMotion.Animated,
         )
         val layout = measurer.measure(
             text = text,
@@ -801,15 +827,26 @@ private fun measurePosterLine(
     val lineHeightBudget = (maxHeight - subsHeight).coerceAtLeast(maxHeight * 0.60f)
 
     val scales = posterWordScales(words.map { it.text })
-    fun style(i: Int, base: Float) =
-        posterExpressiveType(with(density) { (base * scales[i]).toSp() }, fontFamily, FontWeight.Bold).copy(color = color)
+    fun style(i: Int, base: Float) = posterExpressiveType(
+        with(density) { (base * scales[i]).toSp() },
+        fontFamily,
+        FontWeight.Bold,
+        naturalShaping = posterNeedsNaturalShaping(words[i].text),
+    ).copy(color = color)
 
     val minBasePx = minOf(basePx, with(density) { 12.sp.toPx() })
     var base = basePx
     var attempt = 0
     while (true) {
         val wholes = words.mapIndexed { i, w ->
-            measurer.measure(w.text, style(i, base), maxLines = 1, softWrap = false, constraints = Constraints())
+            measurer.measure(
+                w.text,
+                style(i, base),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Visible,
+                constraints = Constraints(),
+            )
         }
         val space = base * 0.26f
         val rows = IntArray(words.size)
@@ -847,6 +884,7 @@ private fun measurePosterLine(
                         st,
                         maxLines = 1,
                         softWrap = false,
+                        overflow = TextOverflow.Visible,
                         constraints = Constraints(),
                     )
                 }
