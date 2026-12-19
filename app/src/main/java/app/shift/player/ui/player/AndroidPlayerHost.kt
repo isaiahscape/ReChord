@@ -43,8 +43,6 @@ import app.shift.player.data.settings.NowPlayingLayout
 import app.shift.player.data.settings.LastPlayerScreen
 import app.shift.player.playback.AudioOutputStatus
 import app.shift.player.playback.AudioRouting
-import app.shift.player.playback.AudioOutputStatus
-import app.shift.player.playback.AudioRouting
 import app.shift.player.playback.AutoMixVisualFeed
 import app.shift.player.playback.audio.bitperfect.BitPerfectOutput
 import app.shift.player.playback.audio.bitperfect.DacVolume

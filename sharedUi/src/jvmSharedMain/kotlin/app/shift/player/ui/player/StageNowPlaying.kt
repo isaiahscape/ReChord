@@ -51,6 +51,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -289,8 +290,10 @@ internal fun StageNowPlaying(
             artworkSource = coords
         }
     }
+    val isFullLyrics = args.pane == PlayerPane.Lyrics
     if (dock != null) {
-        val ready = dockRestOrigin != null && artworkSource?.isAttached == true && !inlineLyricsOpen && args.pane == PlayerPane.Main
+        val ready = dockRestOrigin != null && artworkSource?.isAttached == true &&
+            (isFullLyrics || (!inlineLyricsOpen && args.pane == PlayerPane.Main))
         SideEffect { if (dock.attached != ready) dock.attached = ready }
     }
     fun liveCoverAlpha(): Float {
@@ -298,11 +301,7 @@ internal fun StageNowPlaying(
         return ((dock.openFraction() - 0.96f) / 0.04f).coerceIn(0f, 1f)
     }
 
-    // Respect full-screen lyrics / queue panes when opened from long-press or Shift controls.
-    if (args.pane == PlayerPane.Lyrics) {
-        StageFullLyricsPane(args = args, data = data, palette = palette, reduceDynamicBlur = reduceDynamicBlur)
-        return@StageMotionWrap
-    }
+    // Respect full-screen queue pane when opened from Shift controls.
     if (args.pane == PlayerPane.Queue) {
         Box(Modifier.fillMaxSize().background(palette.base)) {
             args.queuePane(true)
@@ -355,7 +354,20 @@ internal fun StageNowPlaying(
                 this@BoxWithConstraints.maxWidth
             }
 
-            if (isWideLandscape) {
+            if (isFullLyrics) {
+                StageFullLyricsPane(
+                    args = args,
+                    data = data,
+                    palette = palette,
+                    safeInsets = safeInsets,
+                    gutter = gutter,
+                    compactLandscape = isCompactLandscape,
+                    frameWidth = frameWidth,
+                    reduceDynamicBlur = reduceDynamicBlur,
+                    liveCoverAlpha = ::liveCoverAlpha,
+                    onReportArtwork = reportArtwork,
+                )
+            } else if (isWideLandscape) {
                 StageLandscapeLayout(
                     args = args,
                     data = data,
@@ -404,7 +416,7 @@ internal fun StageNowPlaying(
         }
 
         // Flying cover layer that morphs smoothly into the mini player bar during pull-down.
-        if (dock != null && !inlineLyricsOpen) {
+        if (dock != null && (isFullLyrics || !inlineLyricsOpen)) {
             StageDockFlyingCover(
                 dock = dock,
                 dockRoot = dockRoot,
@@ -412,6 +424,7 @@ internal fun StageNowPlaying(
                 artworkSource = artworkSource,
                 artwork = args.artwork,
                 songId = args.song.videoId,
+                endCorner = if (isFullLyrics) 7.dp else 0.dp,
                 liveCoverAlpha = ::liveCoverAlpha,
             )
         }
@@ -426,6 +439,7 @@ private fun StageDockFlyingCover(
     artworkSource: LayoutCoordinates?,
     artwork: Any?,
     songId: String,
+    endCorner: Dp,
     liveCoverAlpha: () -> Float,
 ) {
     LayoutArtwork(
@@ -466,7 +480,7 @@ private fun StageDockFlyingCover(
             }
             .graphicsLayer {
                 val fraction = dock.openFraction()
-                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(dock.miniArtCorner(), 0.dp, fraction))
+                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(dock.miniArtCorner(), endCorner, fraction))
                 clip = true
                 alpha = 1f - liveCoverAlpha()
             },
@@ -533,9 +547,18 @@ private fun StageFullLyricsPane(
     args: AlternateNowPlayingArgs,
     data: StageNowPlayingData,
     palette: StagePalette,
+    safeInsets: WindowInsets,
+    gutter: Dp,
+    compactLandscape: Boolean,
+    frameWidth: Dp,
     reduceDynamicBlur: Boolean,
+    liveCoverAlpha: () -> Float,
+    onReportArtwork: (LayoutCoordinates) -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(palette.base)) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.base),
+        contentAlignment = Alignment.Center,
+    ) {
         StageDiffuseBackdrop(
             data = data,
             palette = palette,
@@ -543,7 +566,48 @@ private fun StageFullLyricsPane(
             reduceAnimation = args.reduceAnimation,
             strong = true,
         )
-        args.lyricsPane(true)
+        Column(
+            modifier = Modifier
+                .widthIn(max = frameWidth)
+                .fillMaxSize(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clipToBounds()
+                    .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(
+                        start = gutter,
+                        end = gutter,
+                        top = if (compactLandscape) 6.dp else DISMISS_STRIP_HEIGHT,
+                    ),
+            ) {
+                args.lyricsChrome(
+                    Modifier
+                        .onGloballyPositioned(onReportArtwork)
+                        .graphicsLayer { alpha = liveCoverAlpha() },
+                )
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    args.lyricsPane(true)
+                }
+            }
+            SlidingPlayerDeck(
+                visible = args.deckVisible,
+                reveal = args.deckReveal,
+                reduced = args.reduceAnimation,
+                blockBehindTouches = true,
+                modifier = Modifier.clipToBounds(),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+                ) {
+                    args.lyricsChrome(null)
+                }
+            }
+        }
     }
 }
 
@@ -1145,41 +1209,65 @@ private fun StageInlineLyrics(
             modifier = Modifier.fillMaxSize(),
         )
 
-        val toggleTranslation = data.onToggleTranslation
-        if (toggleTranslation != null) {
-            val haptics = rememberHaptics()
-            val bg by animateColorAsState(
-                targetValue = if (data.showingTranslation) palette.accentPill else palette.subtlePill,
-                animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
-                label = "stageTranslateBg",
-            )
+        val haptics = rememberHaptics()
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = gutter, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val toggleTranslation = data.onToggleTranslation
+            if (toggleTranslation != null) {
+                val bg by animateColorAsState(
+                    targetValue = if (data.showingTranslation) palette.accentPill else palette.subtlePill,
+                    animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
+                    label = "stageTranslateBg",
+                )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(bg)
+                        .clickable(role = Role.Button) {
+                            haptics.play(Haptic.Tap)
+                            toggleTranslation()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (data.translationLoading) {
+                        CircularProgressIndicator(
+                            color = if (data.showingTranslation) palette.onAccentPill else palette.subtleText,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = stringResource(Res.string.translate_lyrics),
+                            tint = if (data.showingTranslation) palette.onAccentPill else palette.subtleText,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = gutter, bottom = 10.dp)
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(bg)
+                    .background(palette.subtlePill)
                     .clickable(role = Role.Button) {
-                        haptics.play(Haptic.Tap)
-                        toggleTranslation()
+                        haptics.play(Haptic.Expand)
+                        data.onOpenFullLyrics()
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (data.translationLoading) {
-                    CircularProgressIndicator(
-                        color = if (data.showingTranslation) palette.onAccentPill else palette.subtleText,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(18.dp),
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Translate,
-                        contentDescription = stringResource(Res.string.translate_lyrics),
-                        tint = if (data.showingTranslation) palette.onAccentPill else palette.subtleText,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Rounded.OpenInFull,
+                    contentDescription = stringResource(Res.string.open_lyrics),
+                    tint = palette.subtleText,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }
