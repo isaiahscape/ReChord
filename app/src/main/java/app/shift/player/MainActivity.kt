@@ -78,6 +78,7 @@ import app.shift.player.data.listentogether.ServerConnectionState
 import app.shift.player.ui.expressive.ExpressiveBars
 import app.shift.player.ui.expressive.MiniPlayerControls
 import app.shift.player.ui.expressive.MiniQueueSheet
+import app.shift.player.ui.expressive.PlayerQueueSheet
 import app.shift.player.ui.haptics.Haptic
 import app.shift.player.ui.haptics.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -3284,6 +3285,9 @@ private fun ShiftApp(
                         LocalOverscrollFactory provides rememberIosOverscrollFactory(),
                     ) {
                         nowPlaying(playerSong)
+                    }
+                    Isolated {
+                        PlayerQueueSheet(player = player, controller = controller, controlsLocked = controlsLocked)
                     }
                     ExpressiveMenuPopover(
                         item = songActions?.takeIf { songMenuOrigin == null && menuFromPlayer },

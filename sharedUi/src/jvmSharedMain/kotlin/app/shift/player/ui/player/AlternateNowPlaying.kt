@@ -254,6 +254,8 @@ internal fun AlternateNowPlaying(
     lyricsBackdrop: @Composable () -> Unit = {},
     /** The header over the upright lyrics, given what its cover needs to dock; with null, the controls under them. */
     lyricsChrome: @Composable (headerCover: Modifier?) -> Unit = {},
+    /** Extra controls and inline lyrics data supplied only for [NowPlayingLayout.STAGE]. */
+    stageData: StageNowPlayingData? = null,
 ) {
     AlternateNowPlayingBody(
         AlternateNowPlayingArgs(
@@ -313,11 +315,12 @@ internal fun AlternateNowPlaying(
             artPx = artPx,
             lyricsBackdrop = lyricsBackdrop,
             lyricsChrome = lyricsChrome,
+            stageData = stageData,
         ),
     )
 }
 
-private class AlternateNowPlayingArgs(
+internal class AlternateNowPlayingArgs(
     val layout: NowPlayingLayout,
     val song: Song,
     val previousSong: Song?,
@@ -374,10 +377,15 @@ private class AlternateNowPlayingArgs(
     val artPx: Int,
     val lyricsBackdrop: @Composable () -> Unit,
     val lyricsChrome: @Composable (Modifier?) -> Unit,
+    val stageData: StageNowPlayingData?,
 )
 
 @Composable
 private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(args) {
+    if (layout == NowPlayingLayout.STAGE && stageData != null) {
+        StageNowPlaying(args = args, data = stageData)
+        return
+    }
     val vinyl = layout == NowPlayingLayout.VINYL
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()

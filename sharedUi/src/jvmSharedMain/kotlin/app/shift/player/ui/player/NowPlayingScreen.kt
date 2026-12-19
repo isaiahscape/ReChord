@@ -2421,6 +2421,34 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             )
                         }
                     },
+                    stageData = if (layout == NowPlayingLayout.STAGE) {
+                        StageNowPlayingData(
+                            shuffleEnabled = shuffleEnabled,
+                            repeatMode = repeatMode,
+                            onToggleShuffle = onToggleShuffle,
+                            onCycleRepeat = onCycleRepeat,
+                            onOpenOutput = openAudioOutput,
+                            onOpenFullLyrics = openLyrics,
+                            onSeekMs = { target -> if (durationMs > 0L && !controlsLocked) onSeek(target) },
+                            volumeLevel = { volume.level.value },
+                            onVolumeChange = onVolumeChange,
+                            onVolumeChangeFinished = onVolumeChangeFinished,
+                            showVolumeBar = !hideVolumeBar,
+                            lyricsLines = lyricsTranslation.displayedLyrics,
+                            lyricsSubLines = lyricsTranslation.subLines,
+                            lyricsPlayhead = lyricsPlayhead,
+                            lyricsAdvancing = isPlaying && position.advancing,
+                            lyricsUnavailable = lyricsUnavailable,
+                            lyricsLoadingText = lyricsLoadingText,
+                            showingTranslation = lyricsTranslation.showingTranslation,
+                            translationLoading = lyricsTranslation.translationState is LyricsTranslationUiState.Loading,
+                            onToggleTranslation = lyricsTranslation.toggleTranslation.takeIf {
+                                lyricsTranslation.displayedLyrics.isNotEmpty()
+                            },
+                        )
+                    } else {
+                        null
+                    },
                 )
             }
         } else if (landscape) {

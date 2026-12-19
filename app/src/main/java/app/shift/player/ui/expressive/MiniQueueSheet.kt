@@ -1,6 +1,7 @@
 package app.shift.player.ui.expressive
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -18,7 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.runtime.DisposableEffect
+import app.shift.player.ui.components.PlayerQueueBridge
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -103,6 +108,8 @@ import kotlinx.coroutines.delay
  */
 internal object MiniQueue {
     var open by mutableStateOf(false)
+    /** Separate state for the same queue panel when opened above the expanded player. */
+    var playerOpen by mutableStateOf(false)
 }
 
 /** How much of the window's height the queue takes, and on a window too short for that to leave a list. */
@@ -143,10 +150,68 @@ internal fun MiniQueueSheet(
     controlsLocked: Boolean,
 ) {
     val open = MiniQueue.open && player.song != null
+    QueueSheetOverlay(
+        open = open,
+        onDismiss = { MiniQueue.open = false },
+        player = player,
+        controller = controller,
+        controlsLocked = controlsLocked,
+        overPlayer = false,
+        modifier = Modifier.acrossWindow(),
+    )
+}
+
+/**
+ * Same pop-up queue sheet mounted inside the expanded player window so skins
+ * like Stage reuse the exact same panel without leaving the mini-bar gap.
+ */
+@Composable
+internal fun PlayerQueueSheet(
+    player: PlayerReads,
+    controller: MediaController?,
+    controlsLocked: Boolean,
+) {
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    DisposableEffect(backDispatcher) {
+        PlayerQueueBridge.attach(
+            onOpen = { MiniQueue.playerOpen = true },
+            onClose = { MiniQueue.playerOpen = false },
+            onDismissPlayer = { backDispatcher?.onBackPressed() },
+        )
+        onDispose {
+            PlayerQueueBridge.detach()
+            MiniQueue.playerOpen = false
+        }
+    }
+    LaunchedEffect(player.song == null) {
+        if (player.song == null) MiniQueue.playerOpen = false
+    }
+    val open = MiniQueue.playerOpen && player.song != null
+    QueueSheetOverlay(
+        open = open,
+        onDismiss = { MiniQueue.playerOpen = false },
+        player = player,
+        controller = controller,
+        controlsLocked = controlsLocked,
+        overPlayer = true,
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+@Composable
+private fun QueueSheetOverlay(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    player: PlayerReads,
+    controller: MediaController?,
+    controlsLocked: Boolean,
+    overPlayer: Boolean,
+    modifier: Modifier,
+) {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
-    BackHandler(enabled = open) { MiniQueue.open = false }
-    Box(Modifier.acrossWindow()) {
+    BackHandler(enabled = open, onBack = onDismiss)
+    Box(modifier) {
         AnimatedVisibility(
             visible = open,
             enter = if (reduceAnimation) EnterTransition.None else fadeIn(motion.defaultEffectsSpec()),
@@ -156,7 +221,7 @@ internal fun MiniQueueSheet(
                 Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.36f))
-                    .pointerInput(Unit) { detectTapGestures { MiniQueue.open = false } },
+                    .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             )
         }
         AnimatedVisibility(
@@ -173,13 +238,19 @@ internal fun MiniQueueSheet(
                 slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec())
             },
         ) {
-            QueuePanel(player, controller, controlsLocked)
+            QueuePanel(player, controller, controlsLocked, overPlayer = overPlayer, onDismiss = onDismiss)
         }
     }
 }
 
 @Composable
-private fun QueuePanel(player: PlayerReads, controller: MediaController?, locked: Boolean) {
+private fun QueuePanel(
+    player: PlayerReads,
+    controller: MediaController?,
+    locked: Boolean,
+    overPlayer: Boolean,
+    onDismiss: () -> Unit,
+) {
     val song = player.song ?: return
     val colors = rememberCoverColors(song, deep = true)
     val scope = rememberCoroutineScope()
@@ -224,7 +295,7 @@ private fun QueuePanel(player: PlayerReads, controller: MediaController?, locked
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .clickable { MiniQueue.open = false },
+                    .clickable { onDismiss() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -257,7 +328,12 @@ private fun QueuePanel(player: PlayerReads, controller: MediaController?, locked
             onDragActive = { active -> controller?.setQueueDragActive(active) },
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.height(MINI_PLAYER_ROOM + floatingBarInsets.asPaddingValues().calculateBottomPadding()))
+        val bottomRoom = if (overPlayer) {
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
+        } else {
+            MINI_PLAYER_ROOM + floatingBarInsets.asPaddingValues().calculateBottomPadding()
+        }
+        Spacer(Modifier.height(bottomRoom))
     }
 }
 

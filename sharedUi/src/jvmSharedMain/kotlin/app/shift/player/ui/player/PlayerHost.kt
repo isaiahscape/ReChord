@@ -184,6 +184,15 @@ interface PlayerHost {
      */
     @Composable
     fun LyricsShareSheet(hazeState: HazeState, request: LyricsShareRequest, onDismiss: () -> Unit) = Unit
+
+    /** Opens the shared pop-up queue sheet over the expanded player, where the host provides one. */
+    fun openPlayerQueue(): Boolean = false
+
+    /** Dismisses any open pop-up queue sheet that sits over the expanded player. */
+    fun closePlayerQueue() = Unit
+
+    /** Collapses the expanded player through the host's normal close curve. */
+    fun dismissPlayer() = Unit
 }
 
 private val NoCast = MutableStateFlow(CastUi())

@@ -50,6 +50,7 @@ import app.shift.player.playback.cast.CastController
 import app.shift.player.ui.components.backdrop.backdrops.SnapshotBackdrop
 import app.shift.player.ui.components.backdrop.backdrops.rememberSnapshotBackdrop
 import app.shift.player.ui.components.backdrop.backdrops.snapshotBackdropSource
+import app.shift.player.ui.components.PlayerQueueBridge
 import app.shift.player.ui.components.menuBackdropFrost
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CoroutineScope
@@ -127,6 +128,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             NowPlayingLayout.DEFAULT -> AppSettings.hideVolumeBar
             NowPlayingLayout.VINYL -> AppSettings.hideVinylVolumeBar
             NowPlayingLayout.POSTER -> AppSettings.hidePosterVolumeBar
+            NowPlayingLayout.STAGE -> AppSettings.hideStageVolumeBar
         }
         override val hideStatusBar get() = AppSettings.hideStatusBarInPlayer
         override val lastPlayerScreen get() = AppSettings.lastPlayerScreen
@@ -264,6 +266,12 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             LyricsTranslation.RomanizationResult.AlreadyRomanized -> LyricsRomanizationResult.AlreadyRomanized
             LyricsTranslation.RomanizationResult.Unavailable -> LyricsRomanizationResult.Unavailable
         }
+
+    override fun openPlayerQueue(): Boolean = PlayerQueueBridge.open()
+
+    override fun closePlayerQueue() = PlayerQueueBridge.close()
+
+    override fun dismissPlayer() = PlayerQueueBridge.dismissPlayer()
 
     override fun showMessage(message: String) {
         main.post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }

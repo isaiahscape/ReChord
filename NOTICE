@@ -111,6 +111,10 @@ Bit-perfect USB DAC and exclusive AAudio output files adapted in:
   - app/src/main/cpp/bitperfect/**
 Each adapted file preserves its upstream source reference and license header.
 
+Design inspiration for the Stage Now Playing layout
+(sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/player/StageNowPlaying.kt),
+implemented independently in Jetpack Compose / Compose Multiplatform.
+
 ================================================================================
 Echo Music — GNU GPL-3.0
 ================================================================================

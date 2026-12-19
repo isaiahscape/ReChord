@@ -1220,7 +1220,7 @@ fun SettingsScreen(
                     }
                 }
                 val layoutTitle = stringResource(R.string.now_playing_layout)
-                row(layoutTitle, "player", "skin", "vinyl", "poster", "default") {
+                row(layoutTitle, "player", "skin", "vinyl", "poster", "stage", "default") {
                     SettingsRow(
                         icon = SfIcons.Appearance,
                         title = layoutTitle,
@@ -1275,6 +1275,7 @@ fun SettingsScreen(
                         NowPlayingLayout.DEFAULT to SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS,
                         NowPlayingLayout.VINYL to SettingsChoiceKind.VINYL_LAYOUT_SETTINGS,
                         NowPlayingLayout.POSTER to SettingsChoiceKind.POSTER_LAYOUT_SETTINGS,
+                        NowPlayingLayout.STAGE to SettingsChoiceKind.STAGE_LAYOUT_SETTINGS,
                     )) {
                         val label = stringResource(R.string.hide_volume_bar)
                         val skin = nowPlayingLayoutLabel(layout)
@@ -3577,6 +3578,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     DEFAULT_LAYOUT_SETTINGS(R.string.now_playing_layout),
     VINYL_LAYOUT_SETTINGS(R.string.now_playing_layout),
     POSTER_LAYOUT_SETTINGS(R.string.now_playing_layout),
+    STAGE_LAYOUT_SETTINGS(R.string.now_playing_layout),
     VINYL_APPEARANCE(R.string.vinyl_appearance),
     LYRICS_STYLE(R.string.lyrics_style),
     MOTION_ART_WIFI(R.string.motion_art_wifi),
@@ -3897,6 +3899,7 @@ fun SettingsChoicePage(
             SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS,
             SettingsChoiceKind.VINYL_LAYOUT_SETTINGS,
             SettingsChoiceKind.POSTER_LAYOUT_SETTINGS,
+            SettingsChoiceKind.STAGE_LAYOUT_SETTINGS,
         )
         )
     val pageScroll = rememberScrollState()
@@ -4023,11 +4026,13 @@ fun SettingsChoicePage(
             SettingsChoiceKind.NOW_PLAYING_LAYOUT,
             SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS,
             SettingsChoiceKind.VINYL_LAYOUT_SETTINGS,
-            SettingsChoiceKind.POSTER_LAYOUT_SETTINGS -> {
+            SettingsChoiceKind.POSTER_LAYOUT_SETTINGS,
+            SettingsChoiceKind.STAGE_LAYOUT_SETTINGS -> {
                 val layout by AppSettings.nowPlayingLayout.collectAsStateWithLifecycle()
                 var defaultHide by rememberSaveable { mutableStateOf(AppSettings.hideVolumeBar.value) }
                 var vinylHide by rememberSaveable { mutableStateOf(AppSettings.hideVinylVolumeBar.value) }
                 var posterHide by rememberSaveable { mutableStateOf(AppSettings.hidePosterVolumeBar.value) }
+                var stageHide by rememberSaveable { mutableStateOf(AppSettings.hideStageVolumeBar.value) }
                 var fullBleed by rememberSaveable { mutableStateOf(AppSettings.fullBleedArtwork.value) }
                 var theme by rememberSaveable { mutableStateOf(AppSettings.playerTheme.value) }
                 val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
@@ -4039,6 +4044,7 @@ fun SettingsChoicePage(
                         NowPlayingLayout.DEFAULT -> defaultHide
                         NowPlayingLayout.VINYL -> vinylHide
                         NowPlayingLayout.POSTER -> posterHide
+                        NowPlayingLayout.STAGE -> stageHide
                     }
                 }
                 NowPlayingLayoutPicker(
@@ -4047,11 +4053,12 @@ fun SettingsChoicePage(
                         SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS -> NowPlayingLayout.DEFAULT
                         SettingsChoiceKind.VINYL_LAYOUT_SETTINGS -> NowPlayingLayout.VINYL
                         SettingsChoiceKind.POSTER_LAYOUT_SETTINGS -> NowPlayingLayout.POSTER
+                        SettingsChoiceKind.STAGE_LAYOUT_SETTINGS -> NowPlayingLayout.STAGE
                         else -> layout
                     },
                     onApply = {
                         AppSettings.applyNowPlayingLayoutSettings(
-                            it, defaultHide, vinylHide, posterHide, fullBleed, theme,
+                            it, defaultHide, vinylHide, posterHide, fullBleed, theme, stageHideVolume = stageHide,
                         )
                         onChosen()
                     },
@@ -4079,6 +4086,7 @@ fun SettingsChoicePage(
                                     NowPlayingLayout.DEFAULT -> defaultHide = hidden
                                     NowPlayingLayout.VINYL -> vinylHide = hidden
                                     NowPlayingLayout.POSTER -> posterHide = hidden
+                                    NowPlayingLayout.STAGE -> stageHide = hidden
                                 }
                             }
                             SettingsRow(
