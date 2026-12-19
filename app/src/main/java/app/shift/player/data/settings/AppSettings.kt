@@ -798,7 +798,7 @@ object AppSettings {
     val syncedLyrics = MutableStateFlow(true)
 
     /** The databases [syncedLyrics] may ask. Empty is the same as off. */
-    val lyricsSources = MutableStateFlow(LyricsSource.offered.toSet())
+    val lyricsSources = MutableStateFlow(LyricsSource.defaultEnabled)
 
     /**
      * The order [lyricsSources] are asked in — see [LyricsRepository][app.shift.player.data.lyrics.LyricsRepository]:
@@ -2083,7 +2083,7 @@ object AppSettings {
      */
     private fun readLyricsSources(): Set<LyricsSource> {
         val stored = prefs.getString(KEY_LYRICS_SOURCES, null)
-            ?: return LyricsSource.offered.toSet()
+            ?: return LyricsSource.defaultEnabled
         val chosen = stored.split(",").toSources()
         val seen = prefs.getString(KEY_LYRICS_SOURCES_SEEN, null)
             ?.split(",")?.toSources()
@@ -2133,7 +2133,7 @@ object AppSettings {
      * this is "start over on *which* lyrics", not "turn lyrics off".
      */
     fun resetLyricsSourceSettings() {
-        setLyricsSources(LyricsSource.offered.toSet())
+        setLyricsSources(LyricsSource.defaultEnabled)
         setLyricsSourceOrder(LyricsSource.offered)
     }
 
