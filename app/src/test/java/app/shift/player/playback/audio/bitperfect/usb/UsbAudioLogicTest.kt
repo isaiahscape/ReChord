@@ -165,7 +165,6 @@ class UsbAudioLogicTest {
     // ---- Format ordering & feature discovery ----------------------------------------------
 
     @Test
-    @Test
     fun topologySelectsPlaybackNotCapture() {
         val raw = bytes(
             9, 4, 0, 0, 0, 1, 1, 0x20, 0, 18, 0x24, 6, 2, 1, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
