@@ -126,6 +126,7 @@ android {
             dimension = "env"
             applicationId = "app.shift.player.preview"
             resValue("string", "app_name", "Shift Preview")
+            buildConfigField("String", "UPDATE_APK_PREFIX", "\"Shift-Preview-\"")
         }
         create("prod") {
             dimension = "env"
