@@ -225,6 +225,7 @@ import app.shift.player.ui.components.ReorderPlaylistPage
 import app.shift.player.ui.components.LongPressOrigin
 import app.shift.player.ui.components.MenuAnchor
 import app.shift.player.ui.components.menuAnchor
+import app.shift.player.ui.components.LyricsProviderMenuState
 import app.shift.player.ui.components.SongActionsMenu
 import app.shift.player.ui.expressive.ExpressiveMenuPopover
 import app.shift.player.ui.expressive.PlayerQuickActions
@@ -2925,6 +2926,8 @@ private fun ShiftApp(
             // once the track has gone.
             val automixOn by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
             val cacheVersion by AudioCache.contentsChanged.collectAsStateWithLifecycle()
+            val activeLyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
+            val activeLyricsProviderStates by viewModel.lyricsProviderStates.collectAsStateWithLifecycle()
             val inCache by produceState(false, song.videoId, cacheVersion) {
                 value = song.localUri == null &&
                     withContext(Dispatchers.IO) { AudioCache.holds(song.videoId) }
@@ -3108,6 +3111,15 @@ private fun ShiftApp(
                         songActions = null
                         showLyricsOffset = true
                     }
+                } else {
+                    null
+                },
+                lyricsProvider = if (fromPlayer && !fromQueue) {
+                    LyricsProviderMenuState(
+                        currentSource = activeLyricsSource,
+                        states = activeLyricsProviderStates,
+                        onSelect = viewModel::selectLyricsProvider,
+                    )
                 } else {
                     null
                 },
