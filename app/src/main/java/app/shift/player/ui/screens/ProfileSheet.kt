@@ -1,7 +1,6 @@
 package app.shift.player.ui.screens
 
 import android.content.Intent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.shift.player.ui.theme.rememberArtworkPalette
 import android.net.Uri
