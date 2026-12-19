@@ -621,7 +621,7 @@ fun DetailScreen(
     // lookups live in rememberAppleMusicInfo (this composable is register-bound).
     val appleInfo = rememberAppleMusicInfo(page, rawSongs, nameSettled, localArtistPage || page.type == BrowseType.ARTIST)
     // An artist photo from Apple beats an album cover standing in for one.
-    val effectiveLocalArtistHero = page.thumbnailUrl ?: appleInfo.artistImage ?: localArtistFallbackCover
+    val effectiveLocalArtistHero = appleInfo.artistImage ?: page.thumbnailUrl ?: localArtistFallbackCover
     val isLocalPlaylist = OfflinePlaylists.isOfflinePlaylist(page.browseId) && !OfflinePlaylists.isLikedPage(page.browseId)
     val isLocalDirectory = localDirectoryPath != null
     val hasCustomPlaylistCover = isLocalPlaylist && OfflinePlaylists.get(page.browseId)?.customCoverUrl() != null
@@ -640,7 +640,7 @@ fun DetailScreen(
         else (effectiveLocalArtistHero ?: localBestCover)
     val paletteState = rememberDetailPalette(
         imageUrl = detailArtworkUrl,
-        canUseMesh = !isLocalHub && (localArtistPage || page.type == BrowseType.ALBUM || isLocalAlbum),
+        canUseMesh = !isLocalHub && (localArtistPage || page.type == BrowseType.ALBUM || page.type == BrowseType.ARTIST || isLocalAlbum),
         page = page,
     )
     val palette = paletteState.palette
@@ -2582,8 +2582,10 @@ internal fun coverTintsPage(background: AppBackground, page: DetailPage): Boolea
 @Composable
 internal fun rememberDetailChromePalette(page: DetailPage?): ArtworkPalette {
     val background by AppSettings.appBackground.collectAsStateWithLifecycle()
-    val art = remember(page?.browseId, page?.thumbnailUrl, page?.songs) {
-        page?.thumbnailUrl?.takeIf(String::isNotBlank)
+    val artistPhoto = app.shift.player.ui.applemusic.rememberAppleArtistPhoto(page)
+    val art = remember(page?.browseId, page?.thumbnailUrl, page?.songs, artistPhoto) {
+        artistPhoto?.takeIf(String::isNotBlank)
+            ?: page?.thumbnailUrl?.takeIf(String::isNotBlank)
             ?: (page?.songs as? UiState.Success)?.data?.let(LocalGroups::bestCover)
     }
     return rememberArtworkPalette(imageUrl = art.takeIf { page != null && coverTintsPage(background, page) })

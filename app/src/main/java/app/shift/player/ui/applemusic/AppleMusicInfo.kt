@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.shift.player.R
@@ -78,6 +79,25 @@ data class AppleMusicPageInfo(
     }
 }
 
+private val artistPhotoVersion = MutableStateFlow(0)
+
+/**
+ * The cached Apple Music main photo for an artist page, reactive when a lookup
+ * completes so chrome palettes match the artist photo instead of an album cover.
+ */
+@Composable
+fun rememberAppleArtistPhoto(page: DetailPage?): String? {
+    val enabled by AppSettings.appleMusicInfo.collectAsStateWithLifecycle()
+    val version by artistPhotoVersion.collectAsStateWithLifecycle()
+    if (!enabled || page == null) return null
+    val isArtist = page.type == BrowseType.ARTIST || LocalGroups.isArtist(page.browseId)
+    if (!isArtist) return null
+    return remember(page.browseId, page.title, version) {
+        val storefront = AppleMusicRepository.storefrontFor()
+        AppleMusicRepository.cachedArtist(page.title, storefront)?.info?.imageUrl
+    }
+}
+
 /**
  * Looks up the page's artist or album once its name is settled. Everything
  * the page needs is collected here, so the page itself gains one value and no
@@ -110,6 +130,9 @@ fun rememberAppleMusicInfo(page: DetailPage, songs: List<Song>, nameSettled: Boo
             albumArtist != null -> AppleMusicPageInfo(album = AppleMusicRepository.album(page.title, albumArtist, storefront) ?: info.album)
             else -> AppleMusicPageInfo.NONE
         }
+        if (artistPage && loaded.artistImage != null && loaded.artistImage != info.artistImage) {
+            artistPhotoVersion.value += 1
+        }
         // Matching runs the title parser over every song on the page: off the main thread.
         info = withContext(Dispatchers.Default) {
             val top = loaded.artist?.topSongs?.let { matchAll(it, songs) }
@@ -135,10 +158,15 @@ internal fun albumArtistOf(page: DetailPage, songs: List<Song>): String? {
 private val KIND_WORDS = setOf("album", "single", "ep", "compilation", "playlist", "artist", "folder")
 
 /**
- * The page's own cover first; then its songs' covers (as the header already
- * does); Apple's only when neither exists.
+ * For artist pages, prefers Apple Music's main artist photo over an album
+ * cover standing in for one. For albums, keeps the page's own cover first,
+ * then its songs' covers, and uses Apple's only when neither exists.
  */
 fun DetailPage.withAppleCover(info: AppleMusicPageInfo, songs: List<Song>): DetailPage {
+    val isArtist = type == BrowseType.ARTIST || LocalGroups.isArtist(browseId)
+    if (isArtist && info.artistImage != null) {
+        return copy(thumbnailUrl = info.artistImage)
+    }
     if (thumbnailUrl != null || info.albumCover == null) return this
     if (LocalGroups.bestCover(songs) != null) return this
     return copy(thumbnailUrl = info.albumCover)
