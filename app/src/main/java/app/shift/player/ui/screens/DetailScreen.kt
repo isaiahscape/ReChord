@@ -2568,11 +2568,15 @@ private class DetailPaletteState(
 
 /**
  * Whether [page] is painted in its cover's colour. A black and white background
- * is one everywhere but on an album: its cover would only fade out into black,
- * so the album keeps one flat colour of the cover from top to bottom.
+ * is one everywhere except on an album or artist profile: their artwork would
+ * otherwise fade straight into black, so both keep the cover's colour.
  */
 internal fun coverTintsPage(background: AppBackground, page: DetailPage): Boolean =
-    background == AppBackground.COLOURFUL || page.type == BrowseType.ALBUM || LocalGroups.isAlbum(page.browseId)
+    background == AppBackground.COLOURFUL ||
+        page.type == BrowseType.ALBUM ||
+        page.type == BrowseType.ARTIST ||
+        LocalGroups.isAlbum(page.browseId) ||
+        LocalGroups.isArtist(page.browseId)
 
 /** The colours the bars over [page] fade into: the page's own, or the theme's where no cover tints it. */
 @Composable

@@ -1320,10 +1320,11 @@ object AppSettings {
         hideVinylVolumeBar.value = prefs.getBoolean(KEY_HIDE_VINYL_VOLUME_BAR, false)
         hidePosterVolumeBar.value = prefs.getBoolean(KEY_HIDE_POSTER_VOLUME_BAR, false)
         hideStageVolumeBar.value = prefs.getBoolean(KEY_HIDE_STAGE_VOLUME_BAR, false)
-        showDefaultAudioInfo.value = prefs.getBoolean(KEY_SHOW_DEFAULT_AUDIO_INFO, false)
-        showVinylAudioInfo.value = prefs.getBoolean(KEY_SHOW_VINYL_AUDIO_INFO, false)
-        showPosterAudioInfo.value = prefs.getBoolean(KEY_SHOW_POSTER_AUDIO_INFO, false)
-        showStageAudioInfo.value = prefs.getBoolean(KEY_SHOW_STAGE_AUDIO_INFO, false)
+        val legacyAudioInfoDefault = prefs.getBoolean(KEY_NERD_STATS, false)
+        showDefaultAudioInfo.value = prefs.getBoolean(KEY_SHOW_DEFAULT_AUDIO_INFO, legacyAudioInfoDefault)
+        showVinylAudioInfo.value = prefs.getBoolean(KEY_SHOW_VINYL_AUDIO_INFO, legacyAudioInfoDefault)
+        showPosterAudioInfo.value = prefs.getBoolean(KEY_SHOW_POSTER_AUDIO_INFO, legacyAudioInfoDefault)
+        showStageAudioInfo.value = prefs.getBoolean(KEY_SHOW_STAGE_AUDIO_INFO, legacyAudioInfoDefault)
         playerAmoledBlack.value = prefs.getBoolean(KEY_PLAYER_AMOLED_BLACK, false)
         posterVisualizer.value = prefs.getBoolean(KEY_POSTER_VISUALIZER, false)
         posterInteractiveLyrics.value = prefs.getBoolean(KEY_POSTER_INTERACTIVE_LYRICS, true)
@@ -2246,6 +2247,28 @@ object AppSettings {
         fullBleedArtwork.value = fullBleed
         playerTheme.value = theme
         nowPlayingLayout.value = layout
+    }
+
+    fun setShowAudioInfo(layout: NowPlayingLayout, value: Boolean) {
+        val key = when (layout) {
+            NowPlayingLayout.DEFAULT -> {
+                showDefaultAudioInfo.value = value
+                KEY_SHOW_DEFAULT_AUDIO_INFO
+            }
+            NowPlayingLayout.VINYL -> {
+                showVinylAudioInfo.value = value
+                KEY_SHOW_VINYL_AUDIO_INFO
+            }
+            NowPlayingLayout.POSTER -> {
+                showPosterAudioInfo.value = value
+                KEY_SHOW_POSTER_AUDIO_INFO
+            }
+            NowPlayingLayout.STAGE -> {
+                showStageAudioInfo.value = value
+                KEY_SHOW_STAGE_AUDIO_INFO
+            }
+        }
+        prefs.edit().putBoolean(key, value).apply()
     }
 
     fun setPlayerAmoledBlack(value: Boolean) {

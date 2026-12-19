@@ -4017,6 +4017,7 @@ fun SettingsChoicePage(
                                     NowPlayingLayout.POSTER -> posterAudioInfo = shown
                                     NowPlayingLayout.STAGE -> stageAudioInfo = shown
                                 }
+                                AppSettings.setShowAudioInfo(skin, shown)
                             }
                             SettingsRow(
                                 icon = SfIcons.GraphicEq,
@@ -4029,8 +4030,20 @@ fun SettingsChoicePage(
                                 icon = SfIcons.Appearance,
                                 title = stringResource(R.string.player_amoled_black),
                                 subtitle = stringResource(R.string.player_amoled_black_subtitle),
-                                trailing = { ExpressiveSwitch(checked = amoledBlack, onCheckedChange = { amoledBlack = it }) },
-                                onClick = { amoledBlack = !amoledBlack },
+                                trailing = {
+                                    ExpressiveSwitch(
+                                        checked = amoledBlack,
+                                        onCheckedChange = {
+                                            amoledBlack = it
+                                            AppSettings.setPlayerAmoledBlack(it)
+                                        },
+                                    )
+                                },
+                                onClick = {
+                                    val next = !amoledBlack
+                                    amoledBlack = next
+                                    AppSettings.setPlayerAmoledBlack(next)
+                                },
                             )
                             if (skin == NowPlayingLayout.VINYL) {
                                 SettingsRow(

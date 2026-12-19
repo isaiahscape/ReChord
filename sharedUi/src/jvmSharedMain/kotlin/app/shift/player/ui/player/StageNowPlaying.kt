@@ -291,7 +291,6 @@ internal fun StageNowPlaying(
     val showStageAudioInfo by remember {
         PlayerSettings.showAudioInfoFor(app.shift.player.data.settings.NowPlayingLayout.STAGE)
     }.collectAsStateWithLifecycle()
-    val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
     val palette = remember(args.artworkBackdrop, reduceDynamicBlur, amoledPlayer) {
         val base = stagePaletteFrom(args.artworkBackdrop, solidPills = reduceDynamicBlur)
@@ -340,8 +339,7 @@ internal fun StageNowPlaying(
     val openQueue: () -> Unit = { PlayerPlatform.host.openPlayerQueue() }
     val dismiss: () -> Unit = { PlayerPlatform.host.dismissPlayer() }
     val fallbackQualityLabel = remember(nerdStats) { formatStageQualityLabel(nerdStats) }
-    val showAudioLine = showStageAudioInfo || showNerdStats
-    val qualityLabel = if (showAudioLine) {
+    val qualityLabel = if (showStageAudioInfo) {
         nerdStats?.describe() ?: fallbackQualityLabel
     } else {
         ""

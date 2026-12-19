@@ -369,7 +369,7 @@ internal fun SleeveNerdStats(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        if (showNerdStats || showAudioInfo) {
+        if (showAudioInfo || showNerdStats) {
             val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
             val smartFadeOn by PlayerSettings.smartFadeEnabled.collectAsStateWithLifecycle()
             val smartAnalysis by PlayerSettings.smartAnalysis.collectAsStateWithLifecycle()
@@ -384,17 +384,19 @@ internal fun SleeveNerdStats(
                     blurRadius = 4f,
                 ),
             )
-            val stats = nerdStats?.describe()
-            if (stats != null || reserveSpace) {
-                Text(
-                    text = stats.orEmpty(),
-                    modifier = if (stats == null) Modifier.clearAndSetSemantics {} else Modifier,
-                    style = nerdStyle,
-                    color = Color.White.copy(alpha = 0.65f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
+            if (showAudioInfo) {
+                val stats = nerdStats?.describe()
+                if (stats != null || reserveSpace) {
+                    Text(
+                        text = stats.orEmpty(),
+                        modifier = if (stats == null) Modifier.clearAndSetSemantics {} else Modifier,
+                        style = nerdStyle,
+                        color = Color.White.copy(alpha = 0.65f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
             if (showNerdStats && smartFadeOn) {
                 val summary = when {
