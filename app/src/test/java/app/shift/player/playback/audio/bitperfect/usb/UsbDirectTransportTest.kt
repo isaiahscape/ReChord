@@ -63,7 +63,7 @@ class UsbDirectTransportTest {
         override val bitPerfect: StateFlow<BitPerfectState> = bitPerfectFlow
         var closed = false
         var flushed = false
-        var drained = false
+        var drainRequested = false
         var lastWrittenBytes = 0
 
         override fun write(buffer: ByteBuffer): Int {
@@ -83,7 +83,7 @@ class UsbDirectTransportTest {
         }
 
         override fun drain() {
-            drained = true
+            drainRequested = true
         }
 
         override fun close() {
@@ -186,7 +186,7 @@ class UsbDirectTransportTest {
         assertEquals(WriteResult.Accepted(4), transport.write(buf, transport.generation, 0L))
         transport.play()
         transport.requestDrain(4L)
-        assertTrue(output.drained)
+        assertTrue(output.drainRequested)
         output.playedFrames = 4L
         output.isDrained = true
         session.stateFlow.value = StreamState.DRAINED
