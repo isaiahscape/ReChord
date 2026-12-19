@@ -273,6 +273,9 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override fun dismissPlayer() = PlayerQueueBridge.dismissPlayer()
 
+    @Composable
+    override fun StageMotionWrap(content: @Composable () -> Unit) = PlayerQueueBridge.WrapWithAppMotion(content)
+
     override fun showMessage(message: String) {
         main.post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
     }

@@ -193,6 +193,10 @@ interface PlayerHost {
 
     /** Collapses the expanded player through the host's normal close curve. */
     fun dismissPlayer() = Unit
+
+    /** Applies the host app's live motion scheme inside skins that opt into it. */
+    @Composable
+    fun StageMotionWrap(content: @Composable () -> Unit) = content()
 }
 
 private val NoCast = MutableStateFlow(CastUi())

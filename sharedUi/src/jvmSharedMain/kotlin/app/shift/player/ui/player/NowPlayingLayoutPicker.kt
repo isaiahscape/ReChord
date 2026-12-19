@@ -383,6 +383,7 @@ private fun LayoutPreview(
                                 showingTranslation = false,
                                 translationLoading = false,
                                 onToggleTranslation = null,
+                                diffuseBackdrop = {},
                             )
                         } else {
                             null

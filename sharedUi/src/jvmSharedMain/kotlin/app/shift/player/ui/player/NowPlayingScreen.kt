@@ -1765,7 +1765,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         if (layoutPreview) return@LaunchedEffect
         // Let the current track's transition animation finish before using CPU for neighbor prewarm.
         delay(350L)
-        val needFullBlur = layout == NowPlayingLayout.DEFAULT
+        val needFullBlur = layout == NowPlayingLayout.DEFAULT || layout == NowPlayingLayout.STAGE
         if (prewarmNextRawUrl != null) {
             prewarmTrackBackdrop(prewarmContext, prewarmNextRawUrl, artPx, includeFullBlur = needFullBlur)
         }
@@ -2054,7 +2054,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         seed = blurSeed,
         currentSelectionOnly = ambient.direct != null,
         prepare = playerTheme == PlayerTheme.SIMPLE || landscape || tabletArtworkBackdrop ||
-            lyricsOpen || queueOpen || playerPrewarmStage >= 1,
+            lyricsOpen || queueOpen || playerPrewarmStage >= 1 || layout == NowPlayingLayout.STAGE,
     )
     val blurMix = ambient.mixFor(blurSeed != null)
     val heldBlurAvailable = remember(blurMix) {
@@ -2445,6 +2445,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             onToggleTranslation = lyricsTranslation.toggleTranslation.takeIf {
                                 lyricsTranslation.displayedLyrics.isNotEmpty()
                             },
+                            diffuseBackdrop = { fullArtworkBlurContent(Modifier.fillMaxSize()) },
                         )
                     } else {
                         null

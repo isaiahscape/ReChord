@@ -7,18 +7,20 @@
 package app.shift.player.ui.player
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -70,38 +72,54 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,14 +144,20 @@ import app.shift.player.sharedui.resources.repeat_one
 import app.shift.player.sharedui.resources.shuffle_off
 import app.shift.player.sharedui.resources.shuffle_on
 import app.shift.player.sharedui.resources.translate_lyrics
+import app.shift.player.ui.components.ExplicitSongTitle
 import app.shift.player.ui.components.menuAnchor
 import app.shift.player.ui.haptics.Haptic
 import app.shift.player.ui.haptics.rememberHaptics
 import app.shift.player.ui.icons.ShiftIcons
 import app.shift.player.ui.theme.stableStatusBarInsets
 import coil3.compose.AsyncImage
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** Extra state supplied only when [NowPlayingLayout.STAGE] is active. */
@@ -159,6 +183,7 @@ internal class StageNowPlayingData(
     val showingTranslation: Boolean,
     val translationLoading: Boolean,
     val onToggleTranslation: (() -> Unit)?,
+    val diffuseBackdrop: @Composable () -> Unit = {},
 )
 
 /** Palette derived strictly from the active artwork color so Stage never uses hardcoded purple. */
@@ -182,8 +207,7 @@ private fun stagePaletteFrom(raw: Color, solidPills: Boolean): StagePalette {
     val accent = lerp(usable, Color(0xFFFFD8D1), 0.68f)
     val onAccent = if (accent.luminance() > 0.45f) Color(0xFF2D110E) else Color.White
     val tonal = lerp(deep, usable, 0.34f).copy(alpha = if (solidPills) 1f else 0.72f)
-    val subtleAlpha = if (solidPills) 1f else 0.12f
-    val subtle = if (solidPills) lerp(deep, Color.White, 0.14f) else Color.White.copy(alpha = subtleAlpha)
+    val subtle = if (solidPills) lerp(deep, Color.White, 0.14f) else Color.White.copy(alpha = 0.12f)
     return StagePalette(
         base = deep,
         accentPill = accent,
@@ -237,102 +261,270 @@ private const val COMPACT_LANDSCAPE_HEIGHT_DP = 440
 private const val SCROLL_FALLBACK_HEIGHT_DP = 360
 private const val COMPACT_PORTRAIT_WIDTH_DP = 360
 private const val TABLET_MAX_WIDTH_DP = 1100
+private const val SWIPE_COMMIT_FRACTION = 0.26f
+private const val WAVE_CYCLES_PER_SEC = 0.72f
+private const val PAUSED_ART_SCALE = 0.965f
 
 /**
- * Full-bleed Now Playing skin with a single shared horizontal margin grid,
- * clean title-free header, tonal pill transport, live audio badge, and inline
- * diffuse-backdrop synced lyrics.
+ * Full-bleed Now Playing skin adopting Shift's live motion scheme, pull-down
+ * mini-bar dock handoff, diffuse blurred artwork backdrop, wavy progress bar,
+ * horizontal swipe-to-skip, morphing play/pause glyph, and inline synced lyrics.
  */
 @Composable
 internal fun StageNowPlaying(
     args: AlternateNowPlayingArgs,
     data: StageNowPlayingData,
-) {
+) = PlayerPlatform.host.StageMotionWrap {
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val showTotalDuration by PlayerSettings.showTotalDuration.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
     val palette = remember(args.artworkBackdrop, reduceDynamicBlur) {
         stagePaletteFrom(args.artworkBackdrop, solidPills = reduceDynamicBlur)
     }
+    val playPauseMotion = rememberPlayerPlayPauseMotion(
+        isPlaying = args.isPlaying,
+        active = !args.preview && !args.isLoading && args.pane == PlayerPane.Main,
+        reduceMotion = args.reduceAnimation,
+    )
     var inlineLyricsOpen by remember(args.song.videoId) { mutableStateOf(false) }
     val safeInsets = WindowInsets.safeDrawing.union(stableStatusBarInsets())
     PlayerBackHandler(enabled = inlineLyricsOpen && args.pane == PlayerPane.Main) {
         inlineLyricsOpen = false
     }
 
+    // Dock coordination so pulling down smoothly morphs Stage back into the mini player bar.
+    val dock = args.dock
+    var dockRoot by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var dockRestOrigin by remember { mutableStateOf<Offset?>(null) }
+    var artworkSource by remember(args.pane, inlineLyricsOpen) { mutableStateOf<LayoutCoordinates?>(null) }
+    val reportArtwork: (LayoutCoordinates) -> Unit = { coords ->
+        if (dock != null && coords.isAttached && coords.size.width > 0 && coords.size.height > 0) {
+            artworkSource = coords
+        }
+    }
+    if (dock != null) {
+        val ready = dockRestOrigin != null && artworkSource?.isAttached == true && !inlineLyricsOpen && args.pane == PlayerPane.Main
+        SideEffect { if (dock.attached != ready) dock.attached = ready }
+    }
+    fun liveCoverAlpha(): Float {
+        if (dock == null || !dock.hasMiniArt() || artworkSource?.isAttached != true) return 1f
+        return ((dock.openFraction() - 0.96f) / 0.04f).coerceIn(0f, 1f)
+    }
+
     // Respect full-screen lyrics / queue panes when opened from long-press or Shift controls.
     if (args.pane == PlayerPane.Lyrics) {
-        StageFullLyricsPane(args = args, palette = palette)
-        return
+        StageFullLyricsPane(args = args, data = data, palette = palette, reduceDynamicBlur = reduceDynamicBlur)
+        return@StageMotionWrap
     }
     if (args.pane == PlayerPane.Queue) {
         Box(Modifier.fillMaxSize().background(palette.base)) {
             args.queuePane(true)
         }
-        return
+        return@StageMotionWrap
     }
 
-    val openQueue: () -> Unit = {
-        if (!PlayerPlatform.host.openPlayerQueue()) {
-            // Preview / non-host fallback does nothing silently.
-        }
-    }
-    val dismiss: () -> Unit = {
-        PlayerPlatform.host.dismissPlayer()
-    }
+    val openQueue: () -> Unit = { PlayerPlatform.host.openPlayerQueue() }
+    val dismiss: () -> Unit = { PlayerPlatform.host.dismissPlayer() }
     val qualityLabel = remember(nerdStats) { formatStageQualityLabel(nerdStats) }
+    val prevArtUrl = rememberRemoteArtworkUrl(args.previousSong)
+    val nextArtUrl = rememberRemoteArtworkUrl(args.nextSong)
 
     BoxWithConstraints(
         modifier = args.modifier
             .fillMaxSize()
-            .background(palette.base)
+            .onGloballyPositioned { coordinates ->
+                val offset = dock?.offset()?.toInt()?.toFloat() ?: return@onGloballyPositioned
+                val origin = coordinates.localToScreen(Offset.Zero)
+                if (origin.isSpecified) {
+                    dockRoot = coordinates
+                    dockRestOrigin = origin - Offset(0f, offset)
+                }
+            }
             .openLayoutOnHold(args.onOpenPicker),
     ) {
-        val isWideLandscape = maxWidth > maxHeight && maxWidth >= WIDE_LANDSCAPE_MIN_WIDTH_DP.dp
-        val isCompactPortrait = !isWideLandscape && maxWidth < COMPACT_PORTRAIT_WIDTH_DP.dp
-        val isCompactLandscape = isWideLandscape && maxHeight < COMPACT_LANDSCAPE_HEIGHT_DP.dp
-        val needsVerticalScroll = maxHeight < SCROLL_FALLBACK_HEIGHT_DP.dp
-        val gutter = when {
-            isWideLandscape -> 20.dp
-            isCompactPortrait -> 16.dp
-            else -> 24.dp
-        }
-        val frameWidth = if (maxWidth > TABLET_MAX_WIDTH_DP.dp) TABLET_MAX_WIDTH_DP.dp else maxWidth
+        // Background fades cleanly with the pull-down dock fraction.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val fraction = dock?.openFraction() ?: 1f
+                    alpha = ((fraction - 0.14f) / 0.86f).coerceIn(0f, 1f)
+                }
+                .background(palette.base),
+        ) {
+            val isWideLandscape = this@BoxWithConstraints.maxWidth > this@BoxWithConstraints.maxHeight &&
+                this@BoxWithConstraints.maxWidth >= WIDE_LANDSCAPE_MIN_WIDTH_DP.dp
+            val isCompactPortrait = !isWideLandscape && this@BoxWithConstraints.maxWidth < COMPACT_PORTRAIT_WIDTH_DP.dp
+            val isCompactLandscape = isWideLandscape && this@BoxWithConstraints.maxHeight < COMPACT_LANDSCAPE_HEIGHT_DP.dp
+            val needsVerticalScroll = this@BoxWithConstraints.maxHeight < SCROLL_FALLBACK_HEIGHT_DP.dp
+            val gutter = when {
+                isWideLandscape -> 20.dp
+                isCompactPortrait -> 16.dp
+                else -> 24.dp
+            }
+            val frameWidth = if (this@BoxWithConstraints.maxWidth > TABLET_MAX_WIDTH_DP.dp) {
+                TABLET_MAX_WIDTH_DP.dp
+            } else {
+                this@BoxWithConstraints.maxWidth
+            }
 
-        if (isWideLandscape) {
-            StageLandscapeLayout(
-                args = args,
-                data = data,
-                palette = palette,
-                safeInsets = safeInsets,
-                gutter = gutter,
-                compact = isCompactLandscape,
-                scrollable = needsVerticalScroll,
-                frameWidth = frameWidth,
-                inlineLyricsOpen = inlineLyricsOpen,
-                onToggleInlineLyrics = { inlineLyricsOpen = !inlineLyricsOpen },
-                qualityLabel = qualityLabel,
-                showTotalDuration = showTotalDuration,
-                reduceDynamicBlur = reduceDynamicBlur,
-                onDismiss = dismiss,
-                onOpenQueue = openQueue,
+            if (isWideLandscape) {
+                StageLandscapeLayout(
+                    args = args,
+                    data = data,
+                    palette = palette,
+                    safeInsets = safeInsets,
+                    gutter = gutter,
+                    compact = isCompactLandscape,
+                    scrollable = needsVerticalScroll,
+                    frameWidth = frameWidth,
+                    inlineLyricsOpen = inlineLyricsOpen,
+                    onToggleInlineLyrics = { inlineLyricsOpen = !inlineLyricsOpen },
+                    qualityLabel = qualityLabel,
+                    showTotalDuration = showTotalDuration,
+                    reduceDynamicBlur = reduceDynamicBlur,
+                    prevArtUrl = prevArtUrl,
+                    nextArtUrl = nextArtUrl,
+                    playPauseMotion = playPauseMotion,
+                    liveCoverAlpha = ::liveCoverAlpha,
+                    onReportArtwork = reportArtwork,
+                    onDismiss = dismiss,
+                    onOpenQueue = openQueue,
+                )
+            } else {
+                StagePortraitLayout(
+                    args = args,
+                    data = data,
+                    palette = palette,
+                    safeInsets = safeInsets,
+                    gutter = gutter,
+                    compact = isCompactPortrait,
+                    scrollable = needsVerticalScroll,
+                    inlineLyricsOpen = inlineLyricsOpen,
+                    onToggleInlineLyrics = { inlineLyricsOpen = !inlineLyricsOpen },
+                    qualityLabel = qualityLabel,
+                    showTotalDuration = showTotalDuration,
+                    reduceDynamicBlur = reduceDynamicBlur,
+                    prevArtUrl = prevArtUrl,
+                    nextArtUrl = nextArtUrl,
+                    playPauseMotion = playPauseMotion,
+                    liveCoverAlpha = ::liveCoverAlpha,
+                    onReportArtwork = reportArtwork,
+                    onDismiss = dismiss,
+                    onOpenQueue = openQueue,
+                )
+            }
+        }
+
+        // Flying cover layer that morphs smoothly into the mini player bar during pull-down.
+        if (dock != null && !inlineLyricsOpen) {
+            StageDockFlyingCover(
+                dock = dock,
+                dockRoot = dockRoot,
+                dockRestOrigin = dockRestOrigin,
+                artworkSource = artworkSource,
+                artwork = args.artwork,
+                songId = args.song.videoId,
+                liveCoverAlpha = ::liveCoverAlpha,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StageDockFlyingCover(
+    dock: PlayerDock,
+    dockRoot: LayoutCoordinates?,
+    dockRestOrigin: Offset?,
+    artworkSource: LayoutCoordinates?,
+    artwork: Any?,
+    songId: String,
+    liveCoverAlpha: () -> Float,
+) {
+    LayoutArtwork(
+        artwork = artwork,
+        modifier = Modifier
+            .clearAndSetSemantics {}
+            .layout { measurable, constraints ->
+                val root = dockRoot
+                val source = artworkSource
+                val atRest = dockRestOrigin
+                val offset = dock.offset()?.toInt()?.toFloat()
+                val fraction = dock.openFraction()
+                val frame = if (root != null && source != null && root.isAttached && source.isAttached &&
+                    atRest != null && offset != null && fraction < 1f
+                ) {
+                    val sourceInRoot = root.localPositionOf(source, Offset.Zero)
+                    val origin = atRest + sourceInRoot
+                    val size = Size(source.size.width.toFloat(), source.size.height.toFloat())
+                    dock.artworkInFlight(Rect(origin, size))
+                } else {
+                    null
+                }
+                if (frame == null || atRest == null || offset == null) {
+                    val invisible = measurable.measure(Constraints.fixed(0, 0))
+                    layout(0, 0) { invisible.place(0, 0) }
+                } else {
+                    val at = frame.topLeft - atRest - Offset(0f, offset)
+                    val work = measurable.measure(
+                        Constraints.fixed(
+                            frame.width.roundToInt().coerceAtLeast(1),
+                            frame.height.roundToInt().coerceAtLeast(1),
+                        ),
+                    )
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        work.place(at.x.roundToInt(), at.y.roundToInt())
+                    }
+                }
+            }
+            .graphicsLayer {
+                val fraction = dock.openFraction()
+                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(dock.miniArtCorner(), 0.dp, fraction))
+                clip = true
+                alpha = 1f - liveCoverAlpha()
+            },
+        placeholder = dock.miniPainterFor(songId),
+        trackId = songId,
+    )
+}
+
+@Composable
+private fun StageDiffuseBackdrop(
+    data: StageNowPlayingData,
+    palette: StagePalette,
+    reduceDynamicBlur: Boolean,
+    reduceAnimation: Boolean,
+    strong: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.fillMaxSize()) {
+        if (!reduceDynamicBlur) {
+            data.diffuseBackdrop()
+            if (!reduceAnimation && strong) {
+                PlayerPlatform.host.FluidBackdrop(Modifier.fillMaxSize())
+            }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to palette.base.copy(alpha = if (strong) 0.24f else 0.56f),
+                            0.55f to palette.base.copy(alpha = if (strong) 0.52f else 0.78f),
+                            0.74f to palette.base.copy(alpha = if (strong) 0.88f else 0.94f),
+                            1.0f to palette.base,
+                        ),
+                    ),
             )
         } else {
-            StagePortraitLayout(
-                args = args,
-                data = data,
-                palette = palette,
-                safeInsets = safeInsets,
-                gutter = gutter,
-                compact = isCompactPortrait,
-                scrollable = needsVerticalScroll,
-                inlineLyricsOpen = inlineLyricsOpen,
-                onToggleInlineLyrics = { inlineLyricsOpen = !inlineLyricsOpen },
-                qualityLabel = qualityLabel,
-                showTotalDuration = showTotalDuration,
-                reduceDynamicBlur = reduceDynamicBlur,
-                onDismiss = dismiss,
-                onOpenQueue = openQueue,
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to lerp(palette.base, palette.accentPill, if (strong) 0.16f else 0.08f),
+                            1f to palette.base,
+                        ),
+                    ),
             )
         }
     }
@@ -341,10 +533,18 @@ internal fun StageNowPlaying(
 @Composable
 private fun StageFullLyricsPane(
     args: AlternateNowPlayingArgs,
+    data: StageNowPlayingData,
     palette: StagePalette,
+    reduceDynamicBlur: Boolean,
 ) {
     Box(Modifier.fillMaxSize().background(palette.base)) {
-        args.lyricsBackdrop()
+        StageDiffuseBackdrop(
+            data = data,
+            palette = palette,
+            reduceDynamicBlur = reduceDynamicBlur,
+            reduceAnimation = args.reduceAnimation,
+            strong = true,
+        )
         args.lyricsPane(true)
     }
 }
@@ -363,6 +563,11 @@ private fun StagePortraitLayout(
     qualityLabel: String,
     showTotalDuration: Boolean,
     reduceDynamicBlur: Boolean,
+    prevArtUrl: String?,
+    nextArtUrl: String?,
+    playPauseMotion: PlayerPlayPauseMotion,
+    liveCoverAlpha: () -> Float,
+    onReportArtwork: (LayoutCoordinates) -> Unit,
     onDismiss: () -> Unit,
     onOpenQueue: () -> Unit,
 ) {
@@ -370,50 +575,46 @@ private fun StagePortraitLayout(
         .fillMaxSize()
         .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
         .let { if (scrollable) it.verticalScroll(rememberScrollState()) else it }
+    val motion = MaterialTheme.motionScheme
 
     Box(Modifier.fillMaxSize()) {
-        // Diffuse full-screen blurred artwork behind lyrics mode; solid deep fade behind artwork mode.
-        if (inlineLyricsOpen && !reduceDynamicBlur) {
-            args.lyricsBackdrop()
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to palette.base.copy(alpha = 0.25f),
-                            0.55f to palette.base.copy(alpha = 0.65f),
-                            0.72f to palette.base.copy(alpha = 0.94f),
-                            1.0f to palette.base,
-                        ),
-                    ),
-            )
-        } else {
-            Crossfade(
-                targetState = inlineLyricsOpen,
-                animationSpec = if (args.reduceAnimation) snap() else tween(260),
-                label = "stageUpperArt",
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.60f),
-            ) { showingLyrics ->
-                if (showingLyrics) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to lerp(palette.base, palette.accentPill, 0.14f),
-                                    1f to palette.base,
-                                ),
-                            ),
-                    )
-                } else {
-                    StageArtworkHero(
-                        song = args.song,
-                        artwork = args.artwork,
-                        baseColor = palette.base,
-                        fadeFromRight = false,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+        // Real diffuse blurred artwork sits behind the whole Stage screen and lifts up in lyrics mode.
+        StageDiffuseBackdrop(
+            data = data,
+            palette = palette,
+            reduceDynamicBlur = reduceDynamicBlur,
+            reduceAnimation = args.reduceAnimation,
+            strong = inlineLyricsOpen,
+        )
+
+        Crossfade(
+            targetState = inlineLyricsOpen,
+            animationSpec = if (args.reduceAnimation) snap() else motion.defaultEffectsSpec(),
+            label = "stageUpperArt",
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.60f),
+        ) { showingLyrics ->
+            if (showingLyrics) {
+                Spacer(Modifier.fillMaxSize())
+            } else {
+                StageSwipeableArtwork(
+                    song = args.song,
+                    artwork = args.artwork,
+                    prevArtUrl = prevArtUrl,
+                    nextArtUrl = nextArtUrl,
+                    previousEnabled = args.previousEnabled,
+                    nextEnabled = args.nextEnabled,
+                    controlsLocked = args.controlsLocked,
+                    isPlaying = args.isPlaying,
+                    reduceAnimation = args.reduceAnimation,
+                    baseColor = palette.base,
+                    fadeFromRight = false,
+                    liveCoverAlpha = liveCoverAlpha,
+                    onPrevious = args.onSwipePrevious,
+                    onNext = args.onNext,
+                    onBlockedControl = args.onBlockedControl,
+                    onReportArtwork = onReportArtwork,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
 
@@ -426,7 +627,7 @@ private fun StagePortraitLayout(
                 onMenu = args.onMenu,
                 modifier = Modifier.fillMaxWidth(),
             )
-            // Upper flexible stage: open artwork breathing room or inline synced lyrics.
+            // Upper stage: swipeable artwork pass-through when closed, or inline diffuse synced lyrics when open.
             Box(
                 modifier = if (scrollable) {
                     Modifier.fillMaxWidth().height(180.dp)
@@ -436,7 +637,7 @@ private fun StagePortraitLayout(
             ) {
                 Crossfade(
                     targetState = inlineLyricsOpen,
-                    animationSpec = if (args.reduceAnimation) snap() else tween(240),
+                    animationSpec = if (args.reduceAnimation) snap() else motion.defaultEffectsSpec(),
                     label = "stageLyricsSlot",
                     modifier = Modifier.fillMaxSize(),
                 ) { showingLyrics ->
@@ -458,12 +659,12 @@ private fun StagePortraitLayout(
                 args = args,
                 data = data,
                 palette = palette,
-                gutter = gutter,
                 compact = compact,
                 inlineLyricsOpen = inlineLyricsOpen,
                 onToggleInlineLyrics = onToggleInlineLyrics,
                 qualityLabel = qualityLabel,
                 showTotalDuration = showTotalDuration,
+                playPauseMotion = playPauseMotion,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = gutter)
@@ -488,24 +689,32 @@ private fun StageLandscapeLayout(
     qualityLabel: String,
     showTotalDuration: Boolean,
     reduceDynamicBlur: Boolean,
+    prevArtUrl: String?,
+    nextArtUrl: String?,
+    playPauseMotion: PlayerPlayPauseMotion,
+    liveCoverAlpha: () -> Float,
+    onReportArtwork: (LayoutCoordinates) -> Unit,
     onDismiss: () -> Unit,
     onOpenQueue: () -> Unit,
 ) {
+    val motion = MaterialTheme.motionScheme
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        if (inlineLyricsOpen && !reduceDynamicBlur) {
-            args.lyricsBackdrop()
-            Box(Modifier.fillMaxSize().background(palette.base.copy(alpha = 0.55f)))
-        }
+        StageDiffuseBackdrop(
+            data = data,
+            palette = palette,
+            reduceDynamicBlur = reduceDynamicBlur,
+            reduceAnimation = args.reduceAnimation,
+            strong = inlineLyricsOpen,
+        )
         Row(
             modifier = Modifier
                 .widthIn(max = frameWidth)
                 .fillMaxSize()
                 .windowInsetsPadding(safeInsets.only(WindowInsetsSides.Horizontal)),
         ) {
-            // Left visual stage: artwork or inline synced lyrics.
             Box(
                 modifier = Modifier
                     .weight(0.45f)
@@ -513,7 +722,7 @@ private fun StageLandscapeLayout(
             ) {
                 Crossfade(
                     targetState = inlineLyricsOpen,
-                    animationSpec = if (args.reduceAnimation) snap() else tween(240),
+                    animationSpec = if (args.reduceAnimation) snap() else motion.defaultEffectsSpec(),
                     label = "stageLandscapeVisual",
                     modifier = Modifier.fillMaxSize(),
                 ) { showingLyrics ->
@@ -530,11 +739,23 @@ private fun StageLandscapeLayout(
                                 .padding(top = if (compact) 40.dp else 52.dp),
                         )
                     } else {
-                        StageArtworkHero(
+                        StageSwipeableArtwork(
                             song = args.song,
                             artwork = args.artwork,
+                            prevArtUrl = prevArtUrl,
+                            nextArtUrl = nextArtUrl,
+                            previousEnabled = args.previousEnabled,
+                            nextEnabled = args.nextEnabled,
+                            controlsLocked = args.controlsLocked,
+                            isPlaying = args.isPlaying,
+                            reduceAnimation = args.reduceAnimation,
                             baseColor = palette.base,
                             fadeFromRight = true,
+                            liveCoverAlpha = liveCoverAlpha,
+                            onPrevious = args.onSwipePrevious,
+                            onNext = args.onNext,
+                            onBlockedControl = args.onBlockedControl,
+                            onReportArtwork = onReportArtwork,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -552,7 +773,6 @@ private fun StageLandscapeLayout(
                     )
                 }
             }
-            // Right aligned control stack.
             Column(
                 modifier = Modifier
                     .weight(0.55f)
@@ -587,12 +807,12 @@ private fun StageLandscapeLayout(
                     args = args,
                     data = data,
                     palette = palette,
-                    gutter = gutter,
                     compact = compact,
                     inlineLyricsOpen = inlineLyricsOpen,
                     onToggleInlineLyrics = onToggleInlineLyrics,
                     qualityLabel = qualityLabel,
                     showTotalDuration = showTotalDuration,
+                    playPauseMotion = playPauseMotion,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = if (compact) 10.dp else 18.dp),
@@ -603,33 +823,181 @@ private fun StageLandscapeLayout(
     }
 }
 
+/**
+ * Full-bleed artwork stage with horizontal swipe-to-skip track animation, subtle
+ * pause breathing scale on Shift's live motion scheme, top scrim, edge fade, and
+ * dock artwork reporting.
+ */
 @Composable
-private fun StageArtworkHero(
+private fun StageSwipeableArtwork(
     song: Song,
     artwork: Any?,
+    prevArtUrl: String?,
+    nextArtUrl: String?,
+    previousEnabled: Boolean,
+    nextEnabled: Boolean,
+    controlsLocked: Boolean,
+    isPlaying: Boolean,
+    reduceAnimation: Boolean,
     baseColor: Color,
     fadeFromRight: Boolean,
+    liveCoverAlpha: () -> Float,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onBlockedControl: () -> Unit,
+    onReportArtwork: (LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier) {
-        if (artwork != null) {
+    val haptics = rememberHaptics()
+    val scope = rememberCoroutineScope()
+    val motion = MaterialTheme.motionScheme
+    val dragX = remember { Animatable(0f) }
+    var stageWidthPx by remember { mutableFloatStateOf(1f) }
+
+    val artScale by animateFloatAsState(
+        targetValue = if (isPlaying || reduceAnimation) 1f else PAUSED_ART_SCALE,
+        animationSpec = if (reduceAnimation) snap() else motion.defaultSpatialSpec(),
+        label = "stageArtScale",
+    )
+
+    val currentPrevEnabled by rememberUpdatedState(previousEnabled)
+    val currentNextEnabled by rememberUpdatedState(nextEnabled)
+    val currentLocked by rememberUpdatedState(controlsLocked)
+    val currentOnPrev by rememberUpdatedState(onPrevious)
+    val currentOnNext by rememberUpdatedState(onNext)
+    val currentOnBlocked by rememberUpdatedState(onBlockedControl)
+
+    LaunchedEffect(song.videoId) {
+        dragX.snapTo(0f)
+    }
+
+    Box(
+        modifier = modifier
+            .clipToBounds()
+            .onSizeChanged { stageWidthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(song.videoId, reduceAnimation) {
+                detectHorizontalDragGestures(
+                    onDragCancel = {
+                        scope.launch {
+                            if (reduceAnimation) dragX.snapTo(0f)
+                            else dragX.animateTo(0f, motion.defaultSpatialSpec())
+                        }
+                    },
+                    onDragEnd = {
+                        val threshold = stageWidthPx * SWIPE_COMMIT_FRACTION
+                        val dx = dragX.value
+                        scope.launch {
+                            when {
+                                dx <= -threshold && (currentNextEnabled || currentLocked) -> {
+                                    if (currentLocked) {
+                                        currentOnBlocked()
+                                        if (reduceAnimation) dragX.snapTo(0f)
+                                        else dragX.animateTo(0f, motion.defaultSpatialSpec())
+                                    } else {
+                                        haptics.play(Haptic.SkipNext)
+                                        if (!reduceAnimation) {
+                                            dragX.animateTo(-stageWidthPx, motion.fastSpatialSpec())
+                                        }
+                                        currentOnNext()
+                                        dragX.snapTo(0f)
+                                    }
+                                }
+                                dx >= threshold && (currentPrevEnabled || currentLocked) -> {
+                                    if (currentLocked) {
+                                        currentOnBlocked()
+                                        if (reduceAnimation) dragX.snapTo(0f)
+                                        else dragX.animateTo(0f, motion.defaultSpatialSpec())
+                                    } else {
+                                        haptics.play(Haptic.SkipPrevious)
+                                        if (!reduceAnimation) {
+                                            dragX.animateTo(stageWidthPx, motion.fastSpatialSpec())
+                                        }
+                                        currentOnPrev()
+                                        dragX.snapTo(0f)
+                                    }
+                                }
+                                else -> {
+                                    if (reduceAnimation) dragX.snapTo(0f)
+                                    else dragX.animateTo(0f, motion.defaultSpatialSpec())
+                                }
+                            }
+                        }
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        val target = (dragX.value + dragAmount).let { raw ->
+                            when {
+                                raw > 0f && !currentPrevEnabled && !currentLocked -> raw * 0.25f
+                                raw < 0f && !currentNextEnabled && !currentLocked -> raw * 0.25f
+                                else -> raw
+                            }
+                        }
+                        scope.launch { dragX.snapTo(target) }
+                    },
+                )
+            },
+    ) {
+        // Incoming previous artwork peeking from left during right swipe.
+        if (prevArtUrl != null) {
             AsyncImage(
-                model = artwork,
+                model = prevArtUrl,
                 contentDescription = null,
                 alignment = Alignment.TopCenter,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationX = -stageWidthPx + dragX.value
+                        alpha = if (dragX.value > 0f) 1f else 0f
+                    },
             )
-            PlayerPlatform.host.CoverMotion(
-                song = song,
-                tall = true,
-                alignment = Alignment.TopCenter,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Box(Modifier.fillMaxSize().background(lerp(baseColor, Color.White, 0.08f)))
         }
-        // Soft top scrim so collapse/queue/menu icons remain legible over bright covers.
+        // Incoming next artwork peeking from right during left swipe.
+        if (nextArtUrl != null) {
+            AsyncImage(
+                model = nextArtUrl,
+                contentDescription = null,
+                alignment = Alignment.TopCenter,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationX = stageWidthPx + dragX.value
+                        alpha = if (dragX.value < 0f) 1f else 0f
+                    },
+            )
+        }
+        // Current active cover + motion art.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onGloballyPositioned(onReportArtwork)
+                .graphicsLayer {
+                    translationX = dragX.value
+                    scaleX = artScale
+                    scaleY = artScale
+                    alpha = liveCoverAlpha()
+                },
+        ) {
+            if (artwork != null) {
+                AsyncImage(
+                    model = artwork,
+                    contentDescription = null,
+                    alignment = Alignment.TopCenter,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                PlayerPlatform.host.CoverMotion(
+                    song = song,
+                    tall = true,
+                    alignment = Alignment.TopCenter,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Box(Modifier.fillMaxSize().background(lerp(baseColor, Color.White, 0.08f)))
+            }
+        }
+        // Soft top scrim for icon legibility over bright covers.
         Box(
             Modifier
                 .fillMaxWidth()
@@ -643,7 +1011,7 @@ private fun StageArtworkHero(
                     ),
                 ),
         )
-        // Edge fade into the deep artwork-matched background.
+        // Edge fade into the deep diffuse artwork background.
         Box(
             Modifier
                 .fillMaxSize()
@@ -676,7 +1044,6 @@ private fun StageTopHeader(
     modifier: Modifier = Modifier,
 ) {
     val touchSize = if (compact) 44.dp else 48.dp
-    // Offset touch box so the 24dp glyph center aligns visually with the shared gutter line.
     val edgePad = (gutter - 12.dp).coerceAtLeast(0.dp)
     Row(
         modifier = modifier
@@ -717,11 +1084,15 @@ private fun StageIconTap(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = rememberHaptics()
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button) {
+                haptics.play(Haptic.Tap)
+                onClick()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -744,6 +1115,7 @@ private fun StageInlineLyrics(
     modifier: Modifier = Modifier,
 ) {
     val lines = data.lyricsLines
+    val motion = MaterialTheme.motionScheme
     if (lines.isEmpty()) {
         Box(modifier.padding(horizontal = gutter), contentAlignment = Alignment.CenterStart) {
             Text(
@@ -770,11 +1142,7 @@ private fun StageInlineLyrics(
             val pos = playhead.positionMs
             val idx = lines.indexOfLast { it.timeMs <= pos }
             if (idx != activeIndex) activeIndex = idx
-            if (!data.lyricsAdvancing) {
-                delay(400L)
-            } else {
-                delay(120L)
-            }
+            delay(if (data.lyricsAdvancing) 120L else 400L)
         }
     }
     LaunchedEffect(activeIndex) {
@@ -787,12 +1155,7 @@ private fun StageInlineLyrics(
     Box(modifier) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(
-                start = gutter,
-                end = gutter,
-                top = 28.dp,
-                bottom = 52.dp,
-            ),
+            contentPadding = PaddingValues(start = gutter, end = gutter, top = 28.dp, bottom = 52.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
             modifier = Modifier
                 .fillMaxSize()
@@ -822,7 +1185,7 @@ private fun StageInlineLyrics(
                         isPast -> 0.34f
                         else -> 0.56f
                     },
-                    animationSpec = if (reduceAnimation) snap() else tween(220),
+                    animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
                     label = "stageLyricAlpha",
                 )
                 val sub = data.lyricsSubLines?.getOrNull(index)?.text?.takeIf { it.isNotBlank() }
@@ -855,17 +1218,25 @@ private fun StageInlineLyrics(
             }
         }
 
-        // Bottom-right circular translate button aligned to the shared gutter.
         val toggleTranslation = data.onToggleTranslation
         if (toggleTranslation != null) {
+            val haptics = rememberHaptics()
+            val bg by animateColorAsState(
+                targetValue = if (data.showingTranslation) palette.accentPill else palette.subtlePill,
+                animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
+                label = "stageTranslateBg",
+            )
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = gutter, bottom = 10.dp)
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(if (data.showingTranslation) palette.accentPill else palette.subtlePill)
-                    .clickable(role = Role.Button, onClick = toggleTranslation),
+                    .background(bg)
+                    .clickable(role = Role.Button) {
+                        haptics.play(Haptic.Tap)
+                        toggleTranslation()
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 if (data.translationLoading) {
@@ -892,28 +1263,27 @@ private fun StageControlDeck(
     args: AlternateNowPlayingArgs,
     data: StageNowPlayingData,
     palette: StagePalette,
-    gutter: Dp,
     compact: Boolean,
     inlineLyricsOpen: Boolean,
     onToggleInlineLyrics: () -> Unit,
     qualityLabel: String,
     showTotalDuration: Boolean,
+    playPauseMotion: PlayerPlayPauseMotion,
     modifier: Modifier = Modifier,
 ) {
-    val gap = if (compact) 10.dp else 14.dp
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
     ) {
-        // Title & artist aligned strictly to the gutter.
+        // Title (with Shift explicit badge) & artist aligned strictly to the gutter.
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = args.song.title,
-                style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+            ExplicitSongTitle(
+                song = args.song,
+                style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall)
+                    .copy(fontWeight = FontWeight.Bold),
                 color = Color.White.copy(alpha = 0.96f),
-                maxLines = if (compact) 1 else 2,
-                overflow = TextOverflow.Ellipsis,
+                badgeColor = palette.dimText,
+                fadeOverflow = true,
                 modifier = Modifier.clickable(enabled = !args.song.albumId.isNullOrBlank()) {
                     args.song.albumId?.let(args.onOpenAlbum)
                 },
@@ -932,11 +1302,12 @@ private fun StageControlDeck(
             }
         }
 
-        // Scrubber + timestamps + measured format pill.
         StageScrubberBlock(
             shown = args.shown,
             durationMs = args.durationMs,
             canSeek = args.canSeek,
+            isPlaying = args.isPlaying,
+            reduceAnimation = args.reduceAnimation,
             onScrub = args.onScrub,
             onScrubFinished = args.onScrubFinished,
             onScrubCanceled = args.onScrubCanceled,
@@ -947,7 +1318,6 @@ private fun StageControlDeck(
             onBlockedControl = args.onBlockedControl,
         )
 
-        // Large tonal pill transport row.
         StageTransportRow(
             isPlaying = args.isPlaying,
             isLoading = args.isLoading,
@@ -956,24 +1326,27 @@ private fun StageControlDeck(
             controlsLocked = args.controlsLocked,
             onBlockedControl = args.onBlockedControl,
             onPrevious = args.onPrevious,
-            onPlayPause = args.onPlayPause,
+            onPlayPause = {
+                playPauseMotion.onTap()
+                args.onPlayPause()
+            },
             onNext = args.onNext,
             compact = compact,
             reduceAnimation = args.reduceAnimation,
             palette = palette,
+            playPauseMotion = playPauseMotion,
         )
 
-        // Optional volume bar aligned edge-to-edge with speaker glyphs.
         if (data.showVolumeBar) {
             StageVolumeRow(
                 volumeLevel = data.volumeLevel,
+                reduceAnimation = args.reduceAnimation,
                 onVolumeChange = data.onVolumeChange,
                 onVolumeChangeFinished = data.onVolumeChangeFinished,
                 palette = palette,
             )
         }
 
-        // Bottom pill action bar (Lyrics | Shuffle + Repeat | Audio output).
         StageBottomBar(
             compact = compact,
             inlineLyricsOpen = inlineLyricsOpen,
@@ -999,6 +1372,8 @@ private fun StageScrubberBlock(
     shown: () -> Float,
     durationMs: Long,
     canSeek: Boolean,
+    isPlaying: Boolean,
+    reduceAnimation: Boolean,
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
     onScrubCanceled: () -> Unit,
@@ -1020,6 +1395,8 @@ private fun StageScrubberBlock(
         StagePillSlider(
             value = fraction,
             enabled = canSeek,
+            wavy = isPlaying && !reduceAnimation,
+            reduceAnimation = reduceAnimation,
             onValueChange = { if (controlsLocked) onBlockedControl() else onScrub(it) },
             onValueChangeFinished = onScrubFinished,
             onValueChangeCanceled = onScrubCanceled,
@@ -1078,10 +1455,17 @@ private fun StageScrubberBlock(
     }
 }
 
+/**
+ * Interactive seek/volume slider with a Material 3 Expressive squiggly active
+ * track (animating smoothly to flat when paused, dragging, or reduced motion)
+ * and a clamped vertical pill thumb aligned edge-to-edge with the shared gutter.
+ */
 @Composable
 private fun StagePillSlider(
     value: Float,
     enabled: Boolean,
+    wavy: Boolean,
+    reduceAnimation: Boolean,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
     activeColor: Color,
@@ -1091,17 +1475,49 @@ private fun StagePillSlider(
     modifier: Modifier = Modifier,
     onValueChangeCanceled: () -> Unit = {},
 ) {
+    val motion = MaterialTheme.motionScheme
     val currentOnChange by rememberUpdatedState(onValueChange)
     val currentOnFinish by rememberUpdatedState(onValueChangeFinished)
     val currentOnCancel by rememberUpdatedState(onValueChangeCanceled)
     var dragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(value) }
     val shownValue = if (dragging) dragFraction else value.coerceIn(0f, 1f)
+
+    // Smooth wave amplitude driven by Shift's live motion scheme.
+    val waveAmplitude by animateFloatAsState(
+        targetValue = if (wavy && !dragging) 1f else 0f,
+        animationSpec = if (reduceAnimation) snap() else motion.fastEffectsSpec(),
+        label = "stageWaveAmp",
+    )
+    var phase by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(wavy && !dragging && !reduceAnimation, waveAmplitude > 0.005f) {
+        if (!wavy || dragging || reduceAnimation) return@LaunchedEffect
+        var lastNanos = 0L
+        while (true) {
+            withInfiniteAnimationFrameNanos { frameNanos ->
+                if (lastNanos != 0L) {
+                    val dt = (frameNanos - lastNanos) / 1_000_000_000f
+                    phase = (phase + dt * WAVE_CYCLES_PER_SEC * 2f * PI.toFloat()) % (2f * PI.toFloat())
+                }
+                lastNanos = frameNanos
+            }
+        }
+    }
+
+    val thumbScale by animateFloatAsState(
+        targetValue = if (dragging) 1.2f else 1f,
+        animationSpec = if (reduceAnimation) snap() else motion.fastSpatialSpec(),
+        label = "stageThumbScale",
+    )
+
     val density = LocalDensity.current
     val thumbWidthPx = with(density) { 4.dp.toPx() }
-    val thumbGapPx = with(density) { 3.dp.toPx() }
-    val thumbHeightPx = with(density) { (if (dragging) 26.dp else 22.dp).toPx() }
+    val thumbGapPx = with(density) { 3.5.dp.toPx() }
+    val baseThumbHeightPx = with(density) { 22.dp.toPx() }
     val trackHeightPx = with(density) { 4.dp.toPx() }
+    val wavelengthPx = with(density) { 34.dp.toPx() }
+    val peakAmpPx = with(density) { 3.2.dp.toPx() }
+    val wavePath = remember { Path() }
 
     Canvas(
         modifier = modifier
@@ -1142,7 +1558,7 @@ private fun StagePillSlider(
                             currentOnChange(dragFraction)
                         }
                         currentOnFinish()
-                    } catch (e: kotlinx.coroutines.CancellationException) {
+                    } catch (e: CancellationException) {
                         currentOnCancel()
                         throw e
                     } finally {
@@ -1158,8 +1574,9 @@ private fun StagePillSlider(
         val thumbCenter = (halfW + shownValue * usable).coerceIn(halfW, w - halfW)
         val trackTop = cy - trackHeightPx / 2f
         val trackRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
+        val thumbHeightPx = baseThumbHeightPx * thumbScale
 
-        // Inactive right track.
+        // Inactive right track + trailing end dot.
         val rightStart = (thumbCenter + halfW + thumbGapPx).coerceAtMost(w)
         if (w - rightStart > 1f) {
             drawRoundRect(
@@ -1168,7 +1585,6 @@ private fun StagePillSlider(
                 size = Size(w - rightStart, trackHeightPx),
                 cornerRadius = trackRadius,
             )
-            // Subtle end dot matching the pill slider language.
             drawCircle(
                 color = activeColor.copy(alpha = 0.7f),
                 radius = trackHeightPx / 2f,
@@ -1176,15 +1592,33 @@ private fun StagePillSlider(
             )
         }
 
-        // Active left track.
+        // Active left track: Material 3 Expressive wavy path while playing, flat pill otherwise.
         val leftEnd = (thumbCenter - halfW - thumbGapPx).coerceAtLeast(0f)
         if (leftEnd > 1f) {
-            drawRoundRect(
-                color = activeColor,
-                topLeft = Offset(0f, trackTop),
-                size = Size(leftEnd, trackHeightPx),
-                cornerRadius = trackRadius,
-            )
+            val amp = peakAmpPx * waveAmplitude
+            if (amp > 0.15f && leftEnd > trackHeightPx * 2f) {
+                wavePath.reset()
+                val step = 3f
+                val k = (2f * PI.toFloat()) / wavelengthPx
+                var x = halfW
+                wavePath.moveTo(x, cy + sin(x * k - phase) * amp)
+                while (x < leftEnd - halfW) {
+                    x = (x + step).coerceAtMost(leftEnd - halfW)
+                    wavePath.lineTo(x, cy + sin(x * k - phase) * amp)
+                }
+                drawPath(
+                    path = wavePath,
+                    color = activeColor,
+                    style = Stroke(width = trackHeightPx, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+            } else {
+                drawRoundRect(
+                    color = activeColor,
+                    topLeft = Offset(0f, trackTop),
+                    size = Size(leftEnd, trackHeightPx),
+                    cornerRadius = trackRadius,
+                )
+            }
         }
 
         // Vertical pill thumb with crisp cutout ring.
@@ -1217,6 +1651,7 @@ private fun StageTransportRow(
     compact: Boolean,
     reduceAnimation: Boolean,
     palette: StagePalette,
+    playPauseMotion: PlayerPlayPauseMotion,
 ) {
     val haptics = rememberHaptics()
     val height = if (compact) 54.dp else 72.dp
@@ -1226,8 +1661,6 @@ private fun StageTransportRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StagePillTransportButton(
-            icon = Icons.Rounded.SkipPrevious,
-            description = "Previous",
             containerColor = palette.tonalButton,
             contentColor = palette.onTonalButton,
             height = height,
@@ -1240,14 +1673,18 @@ private fun StageTransportRow(
                 }
             },
             modifier = Modifier.weight(1f),
-        )
+        ) { tint ->
+            Icon(
+                imageVector = Icons.Rounded.SkipPrevious,
+                contentDescription = "Previous",
+                tint = tint,
+                modifier = Modifier.size(26.dp),
+            )
+        }
         StagePillTransportButton(
-            icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            description = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
             containerColor = palette.accentPill,
             contentColor = palette.onAccentPill,
             height = height,
-            iconSize = if (compact) 28.dp else 34.dp,
             loading = isLoading,
             enabled = true,
             reduceAnimation = reduceAnimation,
@@ -1258,10 +1695,19 @@ private fun StageTransportRow(
                 }
             },
             modifier = Modifier.weight(1.48f),
-        )
+        ) { tint ->
+            PlayerPlayPauseGlyph(
+                motion = playPauseMotion,
+                play = Icons.Rounded.PlayArrow,
+                pause = Icons.Rounded.Pause,
+                playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
+                pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
+                contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                tint = tint,
+                modifier = Modifier.size(if (compact) 28.dp else 34.dp),
+            )
+        }
         StagePillTransportButton(
-            icon = Icons.Rounded.SkipNext,
-            description = "Next",
             containerColor = palette.tonalButton,
             contentColor = palette.onTonalButton,
             height = height,
@@ -1274,14 +1720,19 @@ private fun StageTransportRow(
                 }
             },
             modifier = Modifier.weight(1f),
-        )
+        ) { tint ->
+            Icon(
+                imageVector = Icons.Rounded.SkipNext,
+                contentDescription = "Next",
+                tint = tint,
+                modifier = Modifier.size(26.dp),
+            )
+        }
     }
 }
 
 @Composable
 private fun StagePillTransportButton(
-    icon: ImageVector,
-    description: String,
     containerColor: Color,
     contentColor: Color,
     height: Dp,
@@ -1289,19 +1740,29 @@ private fun StagePillTransportButton(
     reduceAnimation: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    iconSize: Dp = 26.dp,
     loading: Boolean = false,
+    glyph: @Composable (Color) -> Unit,
 ) {
+    val motion = MaterialTheme.motionScheme
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
         targetValue = if (pressed) 16.dp else height / 2f,
-        animationSpec = if (reduceAnimation) snap() else spring(dampingRatio = 0.72f, stiffness = 500f),
+        animationSpec = if (reduceAnimation) snap() else motion.fastSpatialSpec(),
         label = "stageTransportCorner",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && !reduceAnimation) 0.96f else 1f,
+        animationSpec = if (reduceAnimation) snap() else motion.fastSpatialSpec(),
+        label = "stageTransportScale",
     )
     Box(
         modifier = modifier
             .height(height)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(RoundedCornerShape(corner))
             .background(containerColor.copy(alpha = if (enabled) containerColor.alpha else containerColor.alpha * 0.45f))
             .clickable(
@@ -1320,12 +1781,7 @@ private fun StagePillTransportButton(
                 modifier = Modifier.size(22.dp),
             )
         } else {
-            Icon(
-                imageVector = icon,
-                contentDescription = description,
-                tint = contentColor.copy(alpha = if (enabled) 1f else 0.45f),
-                modifier = Modifier.size(iconSize),
-            )
+            glyph(contentColor.copy(alpha = if (enabled) 1f else 0.45f))
         }
     }
 }
@@ -1333,6 +1789,7 @@ private fun StagePillTransportButton(
 @Composable
 private fun StageVolumeRow(
     volumeLevel: () -> Float,
+    reduceAnimation: Boolean,
     onVolumeChange: (Float) -> Unit,
     onVolumeChangeFinished: () -> Unit,
     palette: StagePalette,
@@ -1352,6 +1809,8 @@ private fun StageVolumeRow(
         StagePillSlider(
             value = level,
             enabled = true,
+            wavy = false,
+            reduceAnimation = reduceAnimation,
             onValueChange = onVolumeChange,
             onValueChangeFinished = onVolumeChangeFinished,
             activeColor = palette.activeTrack,
@@ -1384,10 +1843,32 @@ private fun StageBottomBar(
     onOpenOutput: () -> Unit,
 ) {
     val haptics = rememberHaptics()
+    val motion = MaterialTheme.motionScheme
     val height = if (compact) 40.dp else 46.dp
     val sideWidth = if (compact) 46.dp else 52.dp
     val midWidth = if (compact) 46.dp else 54.dp
-    val lyricsBg by animateDpAsState(if (inlineLyricsOpen) 16.dp else height / 2f, if (reduceAnimation) snap() else tween(180), label = "stageLyricsCorner")
+
+    val lyricsCorner by animateDpAsState(
+        targetValue = if (inlineLyricsOpen) 14.dp else height / 2f,
+        animationSpec = if (reduceAnimation) snap() else motion.fastSpatialSpec(),
+        label = "stageLyricsCorner",
+    )
+    val lyricsBg by animateColorAsState(
+        targetValue = if (inlineLyricsOpen) palette.tonalButton else palette.subtlePill,
+        animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
+        label = "stageLyricsBg",
+    )
+    val shuffleBg by animateColorAsState(
+        targetValue = if (shuffleEnabled) palette.tonalButton else palette.subtlePill,
+        animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
+        label = "stageShuffleBg",
+    )
+    val repeatActive = repeatMode != REPEAT_MODE_OFF
+    val repeatBg by animateColorAsState(
+        targetValue = if (repeatActive) palette.tonalButton else palette.subtlePill,
+        animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
+        label = "stageRepeatBg",
+    )
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1397,8 +1878,8 @@ private fun StageBottomBar(
         Box(
             modifier = Modifier
                 .size(width = sideWidth, height = height)
-                .clip(RoundedCornerShape(lyricsBg))
-                .background(if (inlineLyricsOpen) palette.tonalButton else palette.subtlePill)
+                .clip(RoundedCornerShape(lyricsCorner))
+                .background(lyricsBg)
                 .clickable(role = Role.Button) {
                     haptics.play(Haptic.Tap)
                     onToggleLyrics()
@@ -1413,7 +1894,6 @@ private fun StageBottomBar(
             )
         }
 
-        // Joined Shuffle + Repeat split pill pair.
         Row(
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1423,8 +1903,8 @@ private fun StageBottomBar(
                 modifier = Modifier
                     .size(width = midWidth, height = height)
                     .clip(shuffleShape)
-                    .background(if (shuffleEnabled) palette.tonalButton else palette.subtlePill)
-                    .clickable(enabled = true, role = Role.Button) {
+                    .background(shuffleBg)
+                    .clickable(role = Role.Button) {
                         haptics.play(Haptic.Tap)
                         onToggleShuffle()
                     },
@@ -1439,14 +1919,13 @@ private fun StageBottomBar(
                 )
             }
 
-            val repeatActive = repeatMode != REPEAT_MODE_OFF
             val repeatShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = height / 2f, bottomEnd = height / 2f)
             Box(
                 modifier = Modifier
                     .size(width = midWidth, height = height)
                     .clip(repeatShape)
-                    .background(if (repeatActive) palette.tonalButton else palette.subtlePill)
-                    .clickable(enabled = true, role = Role.Button) {
+                    .background(repeatBg)
+                    .clickable(role = Role.Button) {
                         haptics.play(Haptic.Tap)
                         onCycleRepeat()
                     },
