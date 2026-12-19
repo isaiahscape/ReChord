@@ -351,6 +351,8 @@ internal fun StageNowPlaying(
             }
             .openLayoutOnHold(args.onOpenPicker),
     ) {
+        val isWideLandscape = this@BoxWithConstraints.maxWidth > this@BoxWithConstraints.maxHeight &&
+            this@BoxWithConstraints.maxWidth >= WIDE_LANDSCAPE_MIN_WIDTH_DP.dp
         // Background fades cleanly with the pull-down dock fraction.
         Box(
             Modifier
@@ -361,8 +363,6 @@ internal fun StageNowPlaying(
                 }
                 .background(palette.base),
         ) {
-            val isWideLandscape = this@BoxWithConstraints.maxWidth > this@BoxWithConstraints.maxHeight &&
-                this@BoxWithConstraints.maxWidth >= WIDE_LANDSCAPE_MIN_WIDTH_DP.dp
             val isCompactPortrait = !isWideLandscape && this@BoxWithConstraints.maxWidth < COMPACT_PORTRAIT_WIDTH_DP.dp
             val isCompactLandscape = isWideLandscape && this@BoxWithConstraints.maxHeight < COMPACT_LANDSCAPE_HEIGHT_DP.dp
             val needsVerticalScroll = this@BoxWithConstraints.maxHeight < SCROLL_FALLBACK_HEIGHT_DP.dp
@@ -470,6 +470,9 @@ internal fun StageNowPlaying(
                 artworkSource = artworkSource,
                 artwork = args.artwork,
                 songId = args.song.videoId,
+                isFullLyrics = isFullLyrics,
+                isLandscape = isWideLandscape,
+                baseColor = palette.base,
                 endCorner = if (isFullLyrics) 7.dp else 0.dp,
                 liveCoverAlpha = ::liveCoverAlpha,
             )
@@ -485,54 +488,132 @@ private fun StageDockFlyingCover(
     artworkSource: LayoutCoordinates?,
     artwork: Any?,
     songId: String,
+    isFullLyrics: Boolean,
+    isLandscape: Boolean,
+    baseColor: Color,
     endCorner: Dp,
     liveCoverAlpha: () -> Float,
 ) {
-    LayoutArtwork(
-        artwork = artwork,
-        modifier = Modifier
-            .clearAndSetSemantics {}
-            .layout { measurable, constraints ->
-                val root = dockRoot
-                val source = artworkSource
-                val atRest = dockRestOrigin
-                val offset = dock.offset()?.toInt()?.toFloat()
-                val fraction = dock.openFraction()
-                val frame = if (root != null && source != null && root.isAttached && source.isAttached &&
-                    atRest != null && offset != null && fraction < 1f
-                ) {
-                    val sourceInRoot = root.localPositionOf(source, Offset.Zero)
-                    val origin = atRest + sourceInRoot
-                    val size = Size(source.size.width.toFloat(), source.size.height.toFloat())
-                    dock.artworkInFlight(Rect(origin, size))
+    val coverModifier = Modifier
+        .clearAndSetSemantics {}
+        .layout { measurable, constraints ->
+            val root = dockRoot
+            val source = artworkSource
+            val atRest = dockRestOrigin
+            val offset = dock.offset()?.toInt()?.toFloat()
+            val fraction = dock.openFraction()
+            val frame = if (root != null && source != null && root.isAttached && source.isAttached &&
+                atRest != null && offset != null && fraction < 1f
+            ) {
+                val sourceInRoot = root.localPositionOf(source, Offset.Zero)
+                val origin = atRest + sourceInRoot
+                val size = Size(source.size.width.toFloat(), source.size.height.toFloat())
+                val expanded = Rect(origin, size)
+                if (isFullLyrics) {
+                    dock.artworkInFlight(expanded)
                 } else {
-                    null
-                }
-                if (frame == null || atRest == null || offset == null) {
-                    val invisible = measurable.measure(Constraints.fixed(0, 0))
-                    layout(0, 0) { invisible.place(0, 0) }
-                } else {
-                    val at = frame.topLeft - atRest - Offset(0f, offset)
-                    val work = measurable.measure(
-                        Constraints.fixed(
-                            frame.width.roundToInt().coerceAtLeast(1),
-                            frame.height.roundToInt().coerceAtLeast(1),
-                        ),
-                    )
-                    layout(constraints.maxWidth, constraints.maxHeight) {
-                        work.place(at.x.roundToInt(), at.y.roundToInt())
+                    // Track the pull-down gesture 1:1 instead of cubic ease-out so the
+                    // full-bleed cover shrinks immediately into a floating card instead of
+                    // staying pinned across the screen over the underlying library view.
+                    dock.miniArtOnScreen()?.let { mini ->
+                        androidx.compose.ui.geometry.lerp(mini, expanded.translate(0f, offset), fraction)
                     }
                 }
+            } else {
+                null
             }
-            .graphicsLayer {
-                val fraction = dock.openFraction()
-                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(dock.miniArtCorner(), endCorner, fraction))
-                clip = true
-                alpha = 1f - liveCoverAlpha()
-            },
-        placeholder = dock.miniPainterFor(songId),
-        trackId = songId,
-    )
+            if (frame == null || atRest == null || offset == null) {
+                val invisible = measurable.measure(Constraints.fixed(0, 0))
+                layout(0, 0) { invisible.place(0, 0) }
+            } else {
+                val at = frame.topLeft - atRest - Offset(0f, offset)
+                val work = measurable.measure(
+                    Constraints.fixed(
+                        frame.width.roundToInt().coerceAtLeast(1),
+                        frame.height.roundToInt().coerceAtLeast(1),
+                    ),
+                )
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    work.place(at.x.roundToInt(), at.y.roundToInt())
+                }
+            }
+        }
+        .graphicsLayer {
+            val fraction = dock.openFraction()
+            val midFlightRound = if (isFullLyrics) 0.dp else (sin(fraction * PI).toFloat().coerceAtLeast(0f) * 20f).dp
+            shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(dock.miniArtCorner(), endCorner, fraction) + midFlightRound)
+            clip = true
+            alpha = 1f - liveCoverAlpha()
+        }
+
+    if (isFullLyrics) {
+        LayoutArtwork(
+            artwork = artwork,
+            modifier = coverModifier,
+            placeholder = dock.miniPainterFor(songId),
+            trackId = songId,
+        )
+    } else {
+        // Match StageSwipeableArtwork's TopCenter crop, top scrim, and edge fade so
+        // starting a pull-down never causes a vertical jump or slices the title text.
+        Box(coverModifier.background(baseColor)) {
+            AsyncImage(
+                model = artwork,
+                contentDescription = null,
+                placeholder = dock.miniPainterFor(songId),
+                alignment = Alignment.TopCenter,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = ((dock.openFraction() - 0.55f) / 0.45f).coerceIn(0f, 1f)
+                    },
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(136.dp)
+                        .align(Alignment.TopCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.60f),
+                                0.48f to Color.Black.copy(alpha = 0.42f),
+                                0.80f to Color.Black.copy(alpha = 0.14f),
+                                1f to Color.Transparent,
+                            ),
+                        ),
+                )
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            if (isLandscape) {
+                                Brush.horizontalGradient(
+                                    0.50f to Color.Transparent,
+                                    0.68f to baseColor.copy(alpha = 0.24f),
+                                    0.82f to baseColor.copy(alpha = 0.64f),
+                                    0.92f to baseColor.copy(alpha = 0.90f),
+                                    0.97f to baseColor,
+                                    1.0f to baseColor,
+                                )
+                            } else {
+                                Brush.verticalGradient(
+                                    0.44f to Color.Transparent,
+                                    0.62f to baseColor.copy(alpha = 0.22f),
+                                    0.78f to baseColor.copy(alpha = 0.60f),
+                                    0.90f to baseColor.copy(alpha = 0.88f),
+                                    0.97f to baseColor,
+                                    1.0f to baseColor,
+                                )
+                            },
+                        ),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -1178,16 +1259,17 @@ private fun StageSwipeableArtwork(
                 Box(Modifier.fillMaxSize().background(lerp(baseColor, Color.White, 0.08f)))
             }
         }
-        // Soft top scrim for icon legibility over bright covers.
+        // Stronger top scrim so header icons stay crisp even on bright white/cream covers.
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(112.dp)
+                .height(136.dp)
                 .align(Alignment.TopCenter)
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.56f),
-                        0.6f to Color.Black.copy(alpha = 0.20f),
+                        0f to Color.Black.copy(alpha = 0.60f),
+                        0.48f to Color.Black.copy(alpha = 0.42f),
+                        0.80f to Color.Black.copy(alpha = 0.14f),
                         1f to Color.Transparent,
                     ),
                 ),
