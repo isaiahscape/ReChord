@@ -274,7 +274,6 @@ private const val COMPACT_PORTRAIT_WIDTH_DP = 360
 private const val TABLET_MAX_WIDTH_DP = 1100
 private const val SWIPE_COMMIT_FRACTION = 0.26f
 private const val WAVE_CYCLES_PER_SEC = 0.72f
-private const val PAUSED_ART_SCALE = 0.965f
 
 /**
  * Full-bleed Now Playing skin adopting Shift's live motion scheme, pull-down
@@ -1086,9 +1085,9 @@ private fun StageLandscapeLayout(
 }
 
 /**
- * Full-bleed artwork stage with horizontal swipe-to-skip track animation, subtle
- * pause breathing scale on Shift's live motion scheme, top scrim, edge fade, and
- * dock artwork reporting.
+ * Full-bleed artwork stage with horizontal swipe-to-skip track animation, top
+ * scrim, edge fade, and dock artwork reporting. Keeps the cover edge-to-edge
+ * while paused so no dark gutters appear along the top or sides.
  */
 @Composable
 private fun StageSwipeableArtwork(
@@ -1115,12 +1114,6 @@ private fun StageSwipeableArtwork(
     val motion = MaterialTheme.motionScheme
     val dragX = remember { Animatable(0f) }
     var stageWidthPx by remember { mutableFloatStateOf(1f) }
-
-    val artScale by animateFloatAsState(
-        targetValue = if (isPlaying || reduceAnimation) 1f else PAUSED_ART_SCALE,
-        animationSpec = if (reduceAnimation) snap() else motion.defaultSpatialSpec(),
-        label = "stageArtScale",
-    )
 
     val currentPrevEnabled by rememberUpdatedState(previousEnabled)
     val currentNextEnabled by rememberUpdatedState(nextEnabled)
@@ -1236,8 +1229,6 @@ private fun StageSwipeableArtwork(
                 .onGloballyPositioned(onReportArtwork)
                 .graphicsLayer {
                     translationX = dragX.value
-                    scaleX = artScale
-                    scaleY = artScale
                     alpha = liveCoverAlpha()
                 },
         ) {
