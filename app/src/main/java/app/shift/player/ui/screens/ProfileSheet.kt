@@ -1,6 +1,9 @@
 package app.shift.player.ui.screens
 
 import android.content.Intent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import app.shift.player.ui.theme.rememberArtworkPalette
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -187,10 +190,18 @@ private enum class ProfilePage { Main, Edit, About }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ProfileSheet(onDismiss: () -> Unit, actions: ProfileActions) {
+internal fun ProfileSheet(
+    onDismiss: () -> Unit,
+    actions: ProfileActions,
+    artworkUrl: String? = null,
+) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     val scope = rememberCoroutineScope()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val darkScheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val tintFromArtwork = darkScheme && !artworkUrl.isNullOrBlank()
+    val palette = rememberArtworkPalette(imageUrl = artworkUrl.takeIf { tintFromArtwork }, dark = true)
+    val sheetContainerColor = if (tintFromArtwork) palette.background else MaterialTheme.colorScheme.surfaceContainerLow
     var page by rememberSaveable { mutableStateOf(ProfilePage.Main) }
     var whatsNewOpen by rememberSaveable { mutableStateOf(false) }
     val contentAlpha = remember { Animatable(1f) }
@@ -216,7 +227,7 @@ internal fun ProfileSheet(onDismiss: () -> Unit, actions: ProfileActions) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = sheetContainerColor,
     ) {
         BackHandler(enabled = page != ProfilePage.Main) { page = ProfilePage.Main }
         Column(
@@ -264,7 +275,7 @@ internal fun ProfileSheet(onDismiss: () -> Unit, actions: ProfileActions) {
     }
 
     if (whatsNewOpen) {
-        WhatsNewSheet(onDismiss = { whatsNewOpen = false })
+        WhatsNewSheet(onDismiss = { whatsNewOpen = false }, containerColor = sheetContainerColor)
     }
 }
 
@@ -663,7 +674,10 @@ private fun FoldingGroup(title: String, content: @Composable () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun WhatsNewSheet(onDismiss: () -> Unit) {
+private fun WhatsNewSheet(
+    onDismiss: () -> Unit,
+    containerColor: Color = Color.Unspecified,
+) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -680,7 +694,7 @@ private fun WhatsNewSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (containerColor != Color.Unspecified) containerColor else MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             Modifier

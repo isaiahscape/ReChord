@@ -191,7 +191,7 @@ internal fun HomeDashboard(
                 onOpenSettings = {
                     viewModel.navigator.pushAll(
                         AppRoute.Settings,
-                        AppRoute.SettingsSection(SettingsCategory.PLAYBACK),
+                        AppRoute.SettingsSection(SettingsCategory.USB_DAC),
                     )
                 },
                 modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 16.dp).fillMaxWidth(),

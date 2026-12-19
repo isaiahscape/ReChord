@@ -564,65 +564,25 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
         Box(Modifier.fillMaxSize().graphicsLayer {
             val fraction = dock?.openFraction() ?: 1f
             alpha = ((fraction - 0.18f) / 0.82f).coerceIn(0f, 1f)
-        }.drawWithCache {
-            fun colors(tone: Color): Brush {
-                val tint = tone.takeUnless { it == Color.Unspecified || it == Color.White } ?: Color(0xFF3E4147)
-                return if (vinyl) {
-                    Brush.verticalGradient(listOf(lerp(base, tint, 0.30f), base))
-                } else {
-                    Brush.linearGradient(
-                        0f to lerp(base, tint, 0.26f),
-                        0.37f to lerp(base, tint, 0.49f),
-                        1f to lerp(base, tint, 0.12f),
-                    )
-                }
-            }
-            val currentTone = if (swipe.isSwipeCommittedPending(song.swipeIdentity)) backdropTarget else smoothBackdrop
-            val current = colors(currentTone)
-            val previous = colors(if (prevColor == Color.Unspecified && !prevAnalysis.unavailable) currentTone else prevColor)
-            val next = colors(if (nextColor == Color.Unspecified && !nextAnalysis.unavailable) currentTone else nextColor)
-            onDrawBehind {
-                drawRect(current)
-                val offset = swipe.artworkOffset(song)
-                val toward = if (offset > 0f) previous else next
-                val strength = kotlin.math.abs(offset)
-                if (strength > 0.001f) drawRect(toward, alpha = strength.coerceAtMost(1f))
-            }
         }) {
-            if (!vinyl) {
-                // Keep slot 0's ArtworkMeshBackdrop mounted and unkeyed so track changes
-                // crossfade directly from the previous mesh to the new mesh without unmounting.
-                val currentMesh = rememberArtworkMesh(artworkUrl, artPx = artPx)
-                var hadPosterMesh by remember { mutableStateOf(false) }
-                if (currentMesh != null) hadPosterMesh = true
-                ArtworkMeshBackdrop(
-                    currentMesh,
-                    Modifier.graphicsLayer {
-                        alpha = if (hadPosterMesh || currentMesh != null) {
-                            0.36f * (1f - abs(swipe.artworkOffset(song))).coerceIn(0f, 1f)
-                        } else 0f
-                    },
-                    fallback = Color.Transparent,
-                    hasArtwork = isArtworkMeshLoading(artworkUrl),
-                    snapImmediate = swipe.isSwipeCommittedPending(song.swipeIdentity),
-                )
-                if (swipingNow) {
-                    for ((slot, track) in tracks) {
-                        if (slot == 0) continue
-                        key(track.swipeIdentity) {
-                            val mesh = rememberArtworkMesh(if (slot == -1) prevArt else nextArt, artPx = artPx)
-                            if (mesh != null) {
-                                ArtworkMeshBackdrop(
-                                    mesh,
-                                    Modifier.graphicsLayer {
-                                        alpha = 0.36f * (1f - abs(slot + swipe.artworkOffset(song))).coerceIn(0f, 1f)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            AlternateBackdropLayers(
+                vinyl = vinyl,
+                base = base,
+                artworkUrl = artworkUrl,
+                artPx = artPx,
+                song = song,
+                swipe = swipe,
+                backdropTarget = backdropTarget,
+                smoothBackdrop = smoothBackdrop,
+                prevColor = prevColor,
+                prevAnalysisUnavailable = prevAnalysis.unavailable,
+                nextColor = nextColor,
+                nextAnalysisUnavailable = nextAnalysis.unavailable,
+                swipingNow = swipingNow,
+                tracks = tracks,
+                prevArt = prevArt,
+                nextArt = nextArt,
+            )
             lyricsBackdrop()
             val playerSafeInsets = WindowInsets.navigationBars
                 .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
@@ -932,7 +892,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                             ) {
                                                                 previous(); play(); next(); favorite(); menu(); rotatePill?.invoke()
                                                             }
-                                                            if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = false)
+                                                            if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = false, layout = layout)
                                                             volume?.invoke()
                                                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                                 quality()
@@ -1355,7 +1315,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                     .padding(horizontal = 20.dp),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                             ) {
-                                                if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = true)
+                                                if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = true, layout = layout)
                                                 volume?.invoke()
                                                 quality()
                                                 actions(false)
@@ -2223,6 +2183,93 @@ internal fun Modifier.seekArtwork(
                 if (dragging) {
                     reportDragging(false)
                     if (!committed) cancel()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlternateBackdropLayers(
+    vinyl: Boolean,
+    base: Color,
+    artworkUrl: String?,
+    artPx: Int,
+    song: Song,
+    swipe: AlternateTrackSwipe,
+    backdropTarget: Color,
+    smoothBackdrop: Color,
+    prevColor: Color,
+    prevAnalysisUnavailable: Boolean,
+    nextColor: Color,
+    nextAnalysisUnavailable: Boolean,
+    swipingNow: Boolean,
+    tracks: List<Pair<Int, Song>>,
+    prevArt: String?,
+    nextArt: String?,
+) {
+    val amoled by PlayerSettings.playerAmoledBlack.collectAsStateWithLifecycle()
+    if (amoled) {
+        Box(Modifier.fillMaxSize().background(Color.Black))
+        return
+    }
+    Box(
+        Modifier.fillMaxSize().drawWithCache {
+            fun colors(tone: Color): Brush {
+                val tint = tone.takeUnless { it == Color.Unspecified || it == Color.White } ?: Color(0xFF3E4147)
+                return if (vinyl) {
+                    Brush.verticalGradient(listOf(lerp(base, tint, 0.30f), base))
+                } else {
+                    Brush.linearGradient(
+                        0f to lerp(base, tint, 0.26f),
+                        0.37f to lerp(base, tint, 0.49f),
+                        1f to lerp(base, tint, 0.12f),
+                    )
+                }
+            }
+            val currentTone = if (swipe.isSwipeCommittedPending(song.swipeIdentity)) backdropTarget else smoothBackdrop
+            val current = colors(currentTone)
+            val previous = colors(if (prevColor == Color.Unspecified && !prevAnalysisUnavailable) currentTone else prevColor)
+            val next = colors(if (nextColor == Color.Unspecified && !nextAnalysisUnavailable) currentTone else nextColor)
+            onDrawBehind {
+                drawRect(current)
+                val offset = swipe.artworkOffset(song)
+                val toward = if (offset > 0f) previous else next
+                val strength = kotlin.math.abs(offset)
+                if (strength > 0.001f) drawRect(toward, alpha = strength.coerceAtMost(1f))
+            }
+        },
+    )
+    if (!vinyl) {
+        // Keep slot 0's ArtworkMeshBackdrop mounted and unkeyed so track changes
+        // crossfade directly from the previous mesh to the new mesh without unmounting.
+        val currentMesh = rememberArtworkMesh(artworkUrl, artPx = artPx)
+        var hadPosterMesh by remember { mutableStateOf(false) }
+        if (currentMesh != null) hadPosterMesh = true
+        ArtworkMeshBackdrop(
+            currentMesh,
+            Modifier.graphicsLayer {
+                alpha = if (hadPosterMesh || currentMesh != null) {
+                    0.36f * (1f - abs(swipe.artworkOffset(song))).coerceIn(0f, 1f)
+                } else 0f
+            },
+            fallback = Color.Transparent,
+            hasArtwork = isArtworkMeshLoading(artworkUrl),
+            snapImmediate = swipe.isSwipeCommittedPending(song.swipeIdentity),
+        )
+        if (swipingNow) {
+            for ((slot, track) in tracks) {
+                if (slot == 0) continue
+                key(track.swipeIdentity) {
+                    val mesh = rememberArtworkMesh(if (slot == -1) prevArt else nextArt, artPx = artPx)
+                    if (mesh != null) {
+                        ArtworkMeshBackdrop(
+                            mesh,
+                            Modifier.graphicsLayer {
+                                alpha = 0.36f * (1f - abs(slot + swipe.artworkOffset(song))).coerceIn(0f, 1f)
+                            },
+                        )
+                    }
                 }
             }
         }

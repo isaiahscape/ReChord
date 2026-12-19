@@ -183,6 +183,7 @@ internal object BitPerfectOutput {
         val generation: Long? = null,
         val selectedVolumeMode: UsbVolumeMode? = null,
         val appliedGain: Float = 1f,
+        val blocker: String? = null,
     )
 
     private val _status = MutableStateFlow(Status())
@@ -1661,7 +1662,7 @@ internal object BitPerfectOutput {
         var asked: VolumeKind? = null
         try {
             return UsbDirectTransport.open(
-                manager = usb,
+                context = context,
                 device = device,
                 rate = format.sampleRate,
                 channels = format.channels,
@@ -1683,10 +1684,10 @@ internal object BitPerfectOutput {
                 )
                 prefs.edit().putBoolean("usb_hw_vol_$devKey", direct.volume != null).apply()
                 val kind = directKind(direct)
-                // Restore DAC hardware volume to 0 dB on Direct USB close so Android's
-                // mixer / media paths are never double-attenuated — unless Android refused
-                // to control media volume on this DAC, in which case release at a safe
-                // MEDIA_DEFAULT level instead of full-scale 0 dB.
+                // Hand back the DAC's original pre-open hardware volume on close
+                // (usbdac HandBack.RESTORE_ORIGINAL) — unless Android refused to
+                // control media volume on this DAC, in which case leave it at a
+                // safe MEDIA_DEFAULT level instead of restoring full scale.
                 direct.releaseLevel = DacMemory.MEDIA_DEFAULT.takeIf { memory.volumeRefused(id) }
                 // An old level moves only to a control that actually took it.
                 if (kind == asked) {
@@ -2368,7 +2369,6 @@ internal object BitPerfectOutput {
             routeExhausted = false
             leadHeard = null
             forgetMediaVolume()
-            UsbDirectTransport.resetLearnedRingCeiling()
         }
         closeParkedAsync(clearedParked)
         // Outside the lock: DacVolume calls back into this object while holding its own.

@@ -130,6 +130,13 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             NowPlayingLayout.POSTER -> AppSettings.hidePosterVolumeBar
             NowPlayingLayout.STAGE -> AppSettings.hideStageVolumeBar
         }
+        override fun showAudioInfoFor(layout: NowPlayingLayout) = when (layout) {
+            NowPlayingLayout.DEFAULT -> AppSettings.showDefaultAudioInfo
+            NowPlayingLayout.VINYL -> AppSettings.showVinylAudioInfo
+            NowPlayingLayout.POSTER -> AppSettings.showPosterAudioInfo
+            NowPlayingLayout.STAGE -> AppSettings.showStageAudioInfo
+        }
+        override val playerAmoledBlack get() = AppSettings.playerAmoledBlack
         override val hideStatusBar get() = AppSettings.hideStatusBarInPlayer
         override val lastPlayerScreen get() = AppSettings.lastPlayerScreen
         override val lyricsStyle get() = AppSettings.lyricsStyle

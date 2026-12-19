@@ -486,6 +486,12 @@ object AppSettings {
      */
     val usbSoftwareVolume = MutableStateFlow(false)
     val usbAllowFixedVolume = MutableStateFlow(false)
+    val usbQueueProfile = MutableStateFlow("BALANCED")
+    val usbAdaptiveQueue = MutableStateFlow(true)
+    val usbCancelInFlightOnFlush = MutableStateFlow(true)
+    val usbPadded24Bit = MutableStateFlow(false)
+    val usbExtendedQuirks = MutableStateFlow(false)
+    val usbAllowUnverifiedClock = MutableStateFlow(false)
 
     /**
      * Lets the exclusive output convert a track its DAC can't take as it is, to
@@ -661,6 +667,11 @@ object AppSettings {
     val hideVinylVolumeBar = MutableStateFlow(false)
     val hidePosterVolumeBar = MutableStateFlow(false)
     val hideStageVolumeBar = MutableStateFlow(false)
+    val showDefaultAudioInfo = MutableStateFlow(false)
+    val showVinylAudioInfo = MutableStateFlow(false)
+    val showPosterAudioInfo = MutableStateFlow(false)
+    val showStageAudioInfo = MutableStateFlow(false)
+    val playerAmoledBlack = MutableStateFlow(false)
     val posterVisualizer = MutableStateFlow(false)
     val posterInteractiveLyrics = MutableStateFlow(true)
     val vinylLandscapeFullDisc = MutableStateFlow(false)
@@ -1224,6 +1235,12 @@ object AppSettings {
         }.getOrDefault(WiredHiResDriver.AUTO)
         usbSoftwareVolume.value = prefs.getBoolean("usb_software_volume", false)
         usbAllowFixedVolume.value = prefs.getBoolean(KEY_USB_ALLOW_FIXED_VOLUME, false)
+        usbQueueProfile.value = prefs.getString(KEY_USB_QUEUE_PROFILE, "BALANCED") ?: "BALANCED"
+        usbAdaptiveQueue.value = prefs.getBoolean(KEY_USB_ADAPTIVE_QUEUE, true)
+        usbCancelInFlightOnFlush.value = prefs.getBoolean(KEY_USB_CANCEL_ON_FLUSH, true)
+        usbPadded24Bit.value = prefs.getBoolean(KEY_USB_PADDED_24_BIT, false)
+        usbExtendedQuirks.value = prefs.getBoolean(KEY_USB_EXTENDED_QUIRKS, false)
+        usbAllowUnverifiedClock.value = prefs.getBoolean(KEY_USB_ALLOW_UNVERIFIED_CLOCK, false)
         convertForLimitedDac.value = prefs.getBoolean(KEY_CONVERT_FOR_LIMITED_DAC, true)
         replayGainMode.value = prefs.getString(KEY_REPLAYGAIN_MODE, null)
             ?.let { raw -> ReplayGainMode.entries.firstOrNull { it.name == raw } }
@@ -1303,6 +1320,11 @@ object AppSettings {
         hideVinylVolumeBar.value = prefs.getBoolean(KEY_HIDE_VINYL_VOLUME_BAR, false)
         hidePosterVolumeBar.value = prefs.getBoolean(KEY_HIDE_POSTER_VOLUME_BAR, false)
         hideStageVolumeBar.value = prefs.getBoolean(KEY_HIDE_STAGE_VOLUME_BAR, false)
+        showDefaultAudioInfo.value = prefs.getBoolean(KEY_SHOW_DEFAULT_AUDIO_INFO, false)
+        showVinylAudioInfo.value = prefs.getBoolean(KEY_SHOW_VINYL_AUDIO_INFO, false)
+        showPosterAudioInfo.value = prefs.getBoolean(KEY_SHOW_POSTER_AUDIO_INFO, false)
+        showStageAudioInfo.value = prefs.getBoolean(KEY_SHOW_STAGE_AUDIO_INFO, false)
+        playerAmoledBlack.value = prefs.getBoolean(KEY_PLAYER_AMOLED_BLACK, false)
         posterVisualizer.value = prefs.getBoolean(KEY_POSTER_VISUALIZER, false)
         posterInteractiveLyrics.value = prefs.getBoolean(KEY_POSTER_INTERACTIVE_LYRICS, true)
         vinylLandscapeFullDisc.value = prefs.getBoolean(KEY_VINYL_LANDSCAPE_FULL_DISC, false)
@@ -2192,6 +2214,11 @@ object AppSettings {
         fullBleed: Boolean,
         theme: PlayerTheme,
         stageHideVolume: Boolean = hideStageVolumeBar.value,
+        defaultAudioInfo: Boolean = showDefaultAudioInfo.value,
+        vinylAudioInfo: Boolean = showVinylAudioInfo.value,
+        posterAudioInfo: Boolean = showPosterAudioInfo.value,
+        stageAudioInfo: Boolean = showStageAudioInfo.value,
+        amoledBlack: Boolean = playerAmoledBlack.value,
     ) {
         prefs.edit()
             .putString(KEY_NOW_PLAYING_LAYOUT, layout.name)
@@ -2199,6 +2226,11 @@ object AppSettings {
             .putBoolean(KEY_HIDE_VINYL_VOLUME_BAR, vinylHideVolume)
             .putBoolean(KEY_HIDE_POSTER_VOLUME_BAR, posterHideVolume)
             .putBoolean(KEY_HIDE_STAGE_VOLUME_BAR, stageHideVolume)
+            .putBoolean(KEY_SHOW_DEFAULT_AUDIO_INFO, defaultAudioInfo)
+            .putBoolean(KEY_SHOW_VINYL_AUDIO_INFO, vinylAudioInfo)
+            .putBoolean(KEY_SHOW_POSTER_AUDIO_INFO, posterAudioInfo)
+            .putBoolean(KEY_SHOW_STAGE_AUDIO_INFO, stageAudioInfo)
+            .putBoolean(KEY_PLAYER_AMOLED_BLACK, amoledBlack)
             .putBoolean(KEY_FULL_BLEED_ARTWORK, fullBleed)
             .putString(KEY_PLAYER_THEME, theme.name)
             .apply()
@@ -2206,9 +2238,19 @@ object AppSettings {
         hideVinylVolumeBar.value = vinylHideVolume
         hidePosterVolumeBar.value = posterHideVolume
         hideStageVolumeBar.value = stageHideVolume
+        showDefaultAudioInfo.value = defaultAudioInfo
+        showVinylAudioInfo.value = vinylAudioInfo
+        showPosterAudioInfo.value = posterAudioInfo
+        showStageAudioInfo.value = stageAudioInfo
+        playerAmoledBlack.value = amoledBlack
         fullBleedArtwork.value = fullBleed
         playerTheme.value = theme
         nowPlayingLayout.value = layout
+    }
+
+    fun setPlayerAmoledBlack(value: Boolean) {
+        playerAmoledBlack.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_AMOLED_BLACK, value).apply()
     }
 
     fun setNowPlayingLayout(value: NowPlayingLayout) {
@@ -2364,6 +2406,36 @@ object AppSettings {
     fun setUsbAllowFixedVolume(value: Boolean) {
         usbAllowFixedVolume.value = value
         prefs.edit().putBoolean(KEY_USB_ALLOW_FIXED_VOLUME, value).apply()
+    }
+
+    fun setUsbQueueProfile(value: String) {
+        usbQueueProfile.value = value
+        prefs.edit().putString(KEY_USB_QUEUE_PROFILE, value).apply()
+    }
+
+    fun setUsbAdaptiveQueue(value: Boolean) {
+        usbAdaptiveQueue.value = value
+        prefs.edit().putBoolean(KEY_USB_ADAPTIVE_QUEUE, value).apply()
+    }
+
+    fun setUsbCancelInFlightOnFlush(value: Boolean) {
+        usbCancelInFlightOnFlush.value = value
+        prefs.edit().putBoolean(KEY_USB_CANCEL_ON_FLUSH, value).apply()
+    }
+
+    fun setUsbPadded24Bit(value: Boolean) {
+        usbPadded24Bit.value = value
+        prefs.edit().putBoolean(KEY_USB_PADDED_24_BIT, value).apply()
+    }
+
+    fun setUsbExtendedQuirks(value: Boolean) {
+        usbExtendedQuirks.value = value
+        prefs.edit().putBoolean(KEY_USB_EXTENDED_QUIRKS, value).apply()
+    }
+
+    fun setUsbAllowUnverifiedClock(value: Boolean) {
+        usbAllowUnverifiedClock.value = value
+        prefs.edit().putBoolean(KEY_USB_ALLOW_UNVERIFIED_CLOCK, value).apply()
     }
 
     fun setConvertForLimitedDac(value: Boolean) {
@@ -3241,6 +3313,17 @@ object AppSettings {
     private const val KEY_HIDE_VINYL_VOLUME_BAR = "hide_vinyl_volume_bar"
     private const val KEY_HIDE_POSTER_VOLUME_BAR = "hide_poster_volume_bar"
     private const val KEY_HIDE_STAGE_VOLUME_BAR = "hide_stage_volume_bar"
+    private const val KEY_SHOW_DEFAULT_AUDIO_INFO = "show_default_audio_info"
+    private const val KEY_SHOW_VINYL_AUDIO_INFO = "show_vinyl_audio_info"
+    private const val KEY_SHOW_POSTER_AUDIO_INFO = "show_poster_audio_info"
+    private const val KEY_SHOW_STAGE_AUDIO_INFO = "show_stage_audio_info"
+    private const val KEY_PLAYER_AMOLED_BLACK = "player_amoled_black"
+    private const val KEY_USB_QUEUE_PROFILE = "usb_queue_profile"
+    private const val KEY_USB_ADAPTIVE_QUEUE = "usb_adaptive_queue"
+    private const val KEY_USB_CANCEL_ON_FLUSH = "usb_cancel_in_flight_on_flush"
+    private const val KEY_USB_PADDED_24_BIT = "usb_padded_24_bit"
+    private const val KEY_USB_EXTENDED_QUIRKS = "usb_extended_quirks"
+    private const val KEY_USB_ALLOW_UNVERIFIED_CLOCK = "usb_allow_unverified_clock"
     private const val KEY_POSTER_VISUALIZER = "poster_visualizer"
     private const val KEY_POSTER_INTERACTIVE_LYRICS = "poster_interactive_lyrics"
     private const val KEY_VINYL_LANDSCAPE_FULL_DISC = "vinyl_landscape_full_disc"

@@ -287,9 +287,15 @@ internal fun StageNowPlaying(
 ) = PlayerPlatform.host.StageMotionWrap {
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val showTotalDuration by PlayerSettings.showTotalDuration.collectAsStateWithLifecycle()
+    val amoledPlayer by PlayerSettings.playerAmoledBlack.collectAsStateWithLifecycle()
+    val showStageAudioInfo by remember {
+        PlayerSettings.showAudioInfoFor(app.shift.player.data.settings.NowPlayingLayout.STAGE)
+    }.collectAsStateWithLifecycle()
+    val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
-    val palette = remember(args.artworkBackdrop, reduceDynamicBlur) {
-        stagePaletteFrom(args.artworkBackdrop, solidPills = reduceDynamicBlur)
+    val palette = remember(args.artworkBackdrop, reduceDynamicBlur, amoledPlayer) {
+        val base = stagePaletteFrom(args.artworkBackdrop, solidPills = reduceDynamicBlur)
+        if (amoledPlayer) base.copy(base = Color.Black) else base
     }
     val playPauseMotion = rememberPlayerPlayPauseMotion(
         isPlaying = args.isPlaying,
@@ -333,7 +339,13 @@ internal fun StageNowPlaying(
 
     val openQueue: () -> Unit = { PlayerPlatform.host.openPlayerQueue() }
     val dismiss: () -> Unit = { PlayerPlatform.host.dismissPlayer() }
-    val qualityLabel = remember(nerdStats) { formatStageQualityLabel(nerdStats) }
+    val fallbackQualityLabel = remember(nerdStats) { formatStageQualityLabel(nerdStats) }
+    val showAudioLine = showStageAudioInfo || showNerdStats
+    val qualityLabel = if (showAudioLine) {
+        nerdStats?.describe() ?: fallbackQualityLabel
+    } else {
+        ""
+    }
     val prevArtUrl = rememberRemoteArtworkUrl(args.previousSong)
     val nextArtUrl = rememberRemoteArtworkUrl(args.nextSong)
 
@@ -632,7 +644,9 @@ private fun StageDiffuseBackdrop(
         label = "stageBackdropLift",
     )
     Box(modifier.fillMaxSize()) {
-        if (!reduceDynamicBlur) {
+        if (palette.base == Color.Black) {
+            Box(Modifier.fillMaxSize().background(Color.Black))
+        } else if (!reduceDynamicBlur) {
             data.diffuseBackdrop()
             if (!reduceAnimation && (strong || lift > 0.01f)) {
                 PlayerPlatform.host.FluidBackdrop(

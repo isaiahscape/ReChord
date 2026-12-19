@@ -3777,6 +3777,7 @@ private fun ShiftApp(
         ProfileSheetHost(
             modals = chromeModals,
             viewModel = viewModel,
+            currentSong = player.song,
             onOpenReplay = {
                 replayLandingPage = ReplayStoryPage.INTRO
                 navigator.push(AppRoute.Replay)
@@ -4133,6 +4134,7 @@ private fun ShiftApp(
 private fun ProfileSheetHost(
     modals: AppChromeModals,
     viewModel: MainViewModel,
+    currentSong: app.shift.player.data.model.Song?,
     onOpenReplay: () -> Unit,
 ) {
     val navigator = viewModel.navigator
@@ -4174,7 +4176,12 @@ private fun ProfileSheetHost(
             },
         )
     }
-    ProfileSheet(onDismiss = { modals.profileOpen = false }, actions = actions)
+    val artworkUrl = app.shift.player.ui.components.rememberRemoteArtworkUrl(currentSong)
+    ProfileSheet(
+        onDismiss = { modals.profileOpen = false },
+        actions = actions,
+        artworkUrl = artworkUrl,
+    )
 }
 
 /**

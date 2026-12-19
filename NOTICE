@@ -209,8 +209,9 @@ See native/third_party/README.md and app/src/main/cpp/dsd/dst/NOTICE.md:
     https://github.com/Signalsmith-Audio/linear
   - Oboe (v1.11.0, fetched at build time) — Apache-2.0
     https://github.com/google/oboe
-  - libusb (v1.0.30, fetched at build time) — LGPL-2.1-or-later
-    https://github.com/libusb/libusb
+  - usbdac (v0.2.6, vendored in third_party/maven/) — GPL-3.0-only
+    https://github.com/johnneerdael/usbdac
+    Copyright (c) John Neerdael and usbdac contributors (bundles libusb, LGPL-2.1-or-later)
   - DSD-Nexus / FFmpeg DST decoder — LGPL-2.1-or-later
     https://github.com/wichers/dsd-nexus (app/src/main/cpp/dsd/dst/COPYING.LGPL-2.1)
 

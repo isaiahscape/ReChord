@@ -608,6 +608,27 @@ fun SettingsScreen(
             }
         }
 
+        if (shows(SettingsCategory.USB_DAC)) {
+            UsbDacSettingsSection(
+                search = search,
+                context = context,
+                bitPerfectMode = bitPerfectMode,
+                bitPerfectStatus = bitPerfectStatus,
+                bitPerfectReady = bitPerfectReady,
+                outputStatus = outputStatus,
+                usbBitPerfectDriver = usbBitPerfectDriver,
+                dacVolume = dacVolume,
+                usbHasHardwareVolume = usbHasHardwareVolume,
+                fixedVolumeDevice = fixedVolumeDevice,
+                softwareVolume = softwareVolume,
+                softwareVolumeEnabled = softwareVolumeEnabled,
+                dacAttached = dacAttached,
+                reconnectOnRateChange = reconnectOnRateChange,
+                leadInChoice = leadInChoice,
+                convertForLimitedDac = convertForLimitedDac,
+                onConfirmResetDac = { confirmResetDacSettings = true },
+            )
+        }
         if (shows(SettingsCategory.PLAYBACK)) {
             var advancedAudioExpanded by rememberSaveable { mutableStateOf(false) }
             val showAdvancedAudio = advancedAudioExpanded || searching
@@ -616,85 +637,6 @@ fun SettingsScreen(
                 header = stringResource(R.string.playback),
                 footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady },
             ) {
-                val bitPerfectEnabled = bitPerfectMode != BitPerfectMode.OFF
-                val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
-                row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = bitPerfectTitle,
-                        subtitle = bitPerfectSummary(
-                            bitPerfectMode, bitPerfectStatus, softwareVolume != null, outputStatus.deviceName,
-                        ),
-                        trailing = {
-                            ExpressiveSwitch(
-                                checked = bitPerfectEnabled,
-                                onCheckedChange = AppSettings::setBitPerfectEnabled,
-                            )
-                        },
-                        onClick = { AppSettings.setBitPerfectEnabled(!bitPerfectEnabled) },
-                    )
-                }
-                val hasVerifiedUsbHardwareVolume = dacVolume != null || usbHasHardwareVolume
-                if ((fixedVolumeDevice != null || outputStatus.isUsb) && !hasVerifiedUsbHardwareVolume) {
-                    val level = softwareVolume
-                    val title = stringResource(R.string.dac_volume)
-                    row(title, "volume", "usb", "dac", divided = false) {
-                        if (level != null) {
-                            SliderRow(
-                                icon = SfIcons.VolumeUp,
-                                title = title,
-                                subtitle = stringResource(
-                                    if (bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label) {
-                                        R.string.usb_volume_software_active
-                                    } else {
-                                        R.string.dac_volume_software
-                                    },
-                                ),
-                                value = "${(level * 100).toInt()}%",
-                                sliderValue = level,
-                                onSliderValue = { app.shift.player.playback.audio.bitperfect.DacVolume.set(it) },
-                                valueRange = 0f..1f,
-                                steps = 0,
-                            )
-                        } else {
-                            SettingsRow(
-                                icon = SfIcons.VolumeUp,
-                                title = title,
-                                subtitle = stringResource(when {
-                                    bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label &&
-                                        bitPerfectStatus.active -> R.string.usb_volume_fixed
-                                    bitPerfectStatus.active -> R.string.usb_volume_android
-                                    bitPerfectMode == BitPerfectMode.USB_DIRECT -> R.string.usb_volume_waiting
-                                    else -> R.string.usb_volume_android
-                                }),
-                            )
-                        }
-                    }
-                }
-                if (bitPerfectMode == BitPerfectMode.USB_DIRECT && fixedVolumeDevice != null && !hasVerifiedUsbHardwareVolume) {
-                    val title = stringResource(R.string.usb_software_volume)
-                    row(title, "volume", "usb", "dac", divided = false) {
-                        SettingsSubRow(
-                            icon = SfIcons.VolumeUp,
-                            title = title,
-                            subtitle = stringResource(R.string.usb_software_volume_subtitle),
-                            checked = softwareVolumeEnabled,
-                            onCheckedChange = AppSettings::setUsbSoftwareVolume,
-                        )
-                    }
-                }
-                if (dacAttached) {
-                    val resetDacTitle = stringResource(R.string.reset_dac_settings)
-                    row(resetDacTitle, "usb", "dac", "volume", "reset", divided = false) {
-                        SettingsRow(
-                            icon = SfIcons.Usb,
-                            title = resetDacTitle,
-                            subtitle = stringResource(R.string.reset_dac_settings_subtitle),
-                            onClick = { confirmResetDacSettings = true },
-                            titleMaxLines = 2,
-                        )
-                    }
-                }
                 val advancedAudioTitle = stringResource(R.string.advanced_audio)
                 val advancedChevronRotation by animateFloatAsState(
                     targetValue = if (showAdvancedAudio) 90f else 0f,
@@ -703,10 +645,6 @@ fun SettingsScreen(
                 )
                 row(
                     advancedAudioTitle,
-                    "usb",
-                    "driver",
-                    "android 14",
-                    "direct",
                     "headphone",
                     "jack",
                     "dap",
@@ -716,16 +654,6 @@ fun SettingsScreen(
                     "pcm",
                     "bit depth",
                     "sample rate",
-                    "dac",
-                    "convert",
-                    "resample",
-                    "bitperfect",
-                    "lead-in",
-                    "rate",
-                    "pop",
-                    "silence",
-                    "delay",
-                    "start",
                 ) {
                     SettingsRow(
                         icon = SfIcons.Tune,
@@ -747,67 +675,6 @@ fun SettingsScreen(
                         exit = if (reduceAnimation) ExitTransition.None else shrinkVertically(tween(200)) + fadeOut(tween(140)),
                     ) {
                         Column {
-                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                val usbDriverTitle = stringResource(R.string.usb_dac_driver)
-                                SettingsRow(
-                                    icon = SfIcons.Usb,
-                                    title = usbDriverTitle,
-                                    subtitle = stringResource(
-                                        if (dacAttached) R.string.usb_dac_driver_subtitle else R.string.usb_dac_driver_default_subtitle,
-                                    ),
-                                )
-                                val usbDrivers = listOf(BitPerfectMode.USB_ANDROID, BitPerfectMode.USB_DIRECT)
-                                val usbDriverLabels = listOf(
-                                    stringResource(R.string.usb_dac_driver_android_14),
-                                    stringResource(R.string.usb_dac_driver_direct),
-                                )
-                                SegmentedControl(
-                                    options = usbDriverLabels,
-                                    selectedIndex = usbDrivers.indexOf(usbBitPerfectDriver).coerceAtLeast(0),
-                                    onSelect = { BitPerfectOutput.chooseUsbDriver(context, usbDrivers[it]) },
-                                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                                )
-                            }
-                            val reconnect = reconnectOnRateChange
-                            if (bitPerfectEnabled && bitPerfectMode == BitPerfectMode.USB_DIRECT && reconnect != null) {
-                                SettingsRow(
-                                    icon = SfIcons.Usb,
-                                    title = stringResource(R.string.sample_rate_switching),
-                                    subtitle = stringResource(R.string.sample_rate_switching_subtitle),
-                                )
-                                SegmentedControl(
-                                    options = listOf(
-                                        stringResource(R.string.sample_rate_keep_dac),
-                                        stringResource(R.string.sample_rate_reconnect),
-                                    ),
-                                    selectedIndex = if (reconnect) 1 else 0,
-                                    onSelect = { BitPerfectOutput.chooseRateSwitching(context, it == 1) },
-                                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                                )
-                            }
-                            val leadIn = leadInChoice
-                            if (bitPerfectEnabled && leadIn != null) {
-                                SettingsRow(
-                                    icon = SfIcons.Usb,
-                                    title = stringResource(R.string.lead_in_silence),
-                                    subtitle = stringResource(R.string.lead_in_silence_subtitle),
-                                )
-                                val offLabel = stringResource(R.string.off)
-                                SegmentedControl(
-                                    options = DacMemory.LEAD_IN_CHOICES_MS.map { millis ->
-                                        when {
-                                            millis == 0 -> offLabel
-                                            millis % 1_000 == 0 -> "${millis / 1_000} s"
-                                            else -> "%.1f s".format(millis / 1_000f)
-                                        }
-                                    },
-                                    selectedIndex = DacMemory.LEAD_IN_CHOICES_MS.indexOf(leadIn).coerceAtLeast(0),
-                                    onSelect = {
-                                        BitPerfectOutput.chooseLeadIn(context, DacMemory.LEAD_IN_CHOICES_MS[it])
-                                    },
-                                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                                )
-                            }
                             val wiredHiResTitle = stringResource(R.string.wired_hires_output)
                             SettingsRow(
                                 icon = SfIcons.VolumeUp,
@@ -852,16 +719,6 @@ fun SettingsScreen(
                                     selectedIndex = OutputPcmMode.entries.indexOf(outputPcmMode),
                                     onSelect = { AppSettings.setOutputPcmMode(OutputPcmMode.entries[it]) },
                                     modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                                )
-                            }
-                            if (bitPerfectEnabled && bitPerfectMode.isSupported) {
-                                val convertTitle = stringResource(R.string.convert_for_limited_dac)
-                                SettingsSubRow(
-                                    icon = SfIcons.Tune,
-                                    title = convertTitle,
-                                    subtitle = stringResource(R.string.convert_for_limited_dac_subtitle),
-                                    checked = convertForLimitedDac,
-                                    onCheckedChange = AppSettings::setConvertForLimitedDac,
                                 )
                             }
                         }
@@ -1287,6 +1144,24 @@ fun SettingsScreen(
                                 onClick = { onOpenChoice(page) },
                             )
                         }
+                        val audioInfoLabel = stringResource(R.string.show_audio_info)
+                        row(audioInfoLabel, skin, "flac", "bitrate", "sample rate", "bit depth", "channels") {
+                            SettingsRow(
+                                icon = SfIcons.GraphicEq,
+                                title = audioInfoLabel,
+                                subtitle = skin,
+                                onClick = { onOpenChoice(page) },
+                            )
+                        }
+                    }
+                    val amoledPlayerLabel = stringResource(R.string.player_amoled_black)
+                    row(amoledPlayerLabel, "amoled", "oled", "black", "player", "now playing") {
+                        SettingsRow(
+                            icon = SfIcons.Appearance,
+                            title = amoledPlayerLabel,
+                            subtitle = stringResource(R.string.player_amoled_black_subtitle),
+                            onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },
+                        )
                     }
                 }
                 val showTotalDurationTitle = stringResource(R.string.show_total_duration)
@@ -3544,6 +3419,7 @@ internal fun SegmentedControl(
 enum class SettingsCategory(@param:StringRes val title: Int) {
     AUDIO_QUALITY(R.string.audio_quality),
     PLAYBACK(R.string.playback),
+    USB_DAC(R.string.usb_dac_settings),
     DOWNLOADS(R.string.downloads),
     APPEARANCE(R.string.appearance),
     PERFORMANCE(R.string.performance),
@@ -3561,6 +3437,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             AUDIO_QUALITY -> SfIcons.Tune
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
+            USB_DAC -> SfIcons.Usb
             APPEARANCE -> SfIcons.Appearance
             PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
@@ -3634,8 +3511,10 @@ private fun categorySummary(category: SettingsCategory, prefs: SettingsPrefs): S
             prefs.crossfade > 0 -> "${stringResource(R.string.crossfade)} ${prefs.crossfade} s"
             else -> null
         },
-        prefs.bitPerfectMode.takeIf { it != BitPerfectMode.OFF }?.localizedLabel(),
-    ) ?: summaryOf(stringResource(R.string.crossfade), stringResource(R.string.equalizer))
+        stringResource(R.string.equalizer),
+    )
+    SettingsCategory.USB_DAC -> prefs.bitPerfectMode.takeIf { it != BitPerfectMode.OFF }?.localizedLabel()
+        ?: stringResource(R.string.usb_dac_settings_summary)
     SettingsCategory.DOWNLOADS -> summaryOf(
         prefs.downloadQuality.localizedLabel(),
         if (prefs.wifiOnlyDownloads) stringResource(R.string.download_wifi_only) else null,
@@ -4044,6 +3923,11 @@ fun SettingsChoicePage(
                 var vinylHide by rememberSaveable { mutableStateOf(AppSettings.hideVinylVolumeBar.value) }
                 var posterHide by rememberSaveable { mutableStateOf(AppSettings.hidePosterVolumeBar.value) }
                 var stageHide by rememberSaveable { mutableStateOf(AppSettings.hideStageVolumeBar.value) }
+                var defaultAudioInfo by rememberSaveable { mutableStateOf(AppSettings.showDefaultAudioInfo.value) }
+                var vinylAudioInfo by rememberSaveable { mutableStateOf(AppSettings.showVinylAudioInfo.value) }
+                var posterAudioInfo by rememberSaveable { mutableStateOf(AppSettings.showPosterAudioInfo.value) }
+                var stageAudioInfo by rememberSaveable { mutableStateOf(AppSettings.showStageAudioInfo.value) }
+                var amoledBlack by rememberSaveable { mutableStateOf(AppSettings.playerAmoledBlack.value) }
                 var fullBleed by rememberSaveable { mutableStateOf(AppSettings.fullBleedArtwork.value) }
                 var theme by rememberSaveable { mutableStateOf(AppSettings.playerTheme.value) }
                 val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
@@ -4058,6 +3942,14 @@ fun SettingsChoicePage(
                         NowPlayingLayout.STAGE -> stageHide
                     }
                 }
+                val audioInfoFor: (NowPlayingLayout) -> Boolean = { skin ->
+                    when (skin) {
+                        NowPlayingLayout.DEFAULT -> defaultAudioInfo
+                        NowPlayingLayout.VINYL -> vinylAudioInfo
+                        NowPlayingLayout.POSTER -> posterAudioInfo
+                        NowPlayingLayout.STAGE -> stageAudioInfo
+                    }
+                }
                 NowPlayingLayoutPicker(
                     selected = layout,
                     initialPage = when (choice) {
@@ -4069,7 +3961,18 @@ fun SettingsChoicePage(
                     },
                     onApply = {
                         AppSettings.applyNowPlayingLayoutSettings(
-                            it, defaultHide, vinylHide, posterHide, fullBleed, theme, stageHideVolume = stageHide,
+                            it,
+                            defaultHide,
+                            vinylHide,
+                            posterHide,
+                            fullBleed,
+                            theme,
+                            stageHideVolume = stageHide,
+                            defaultAudioInfo = defaultAudioInfo,
+                            vinylAudioInfo = vinylAudioInfo,
+                            posterAudioInfo = posterAudioInfo,
+                            stageAudioInfo = stageAudioInfo,
+                            amoledBlack = amoledBlack,
                         )
                         onChosen()
                     },
@@ -4105,6 +4008,29 @@ fun SettingsChoicePage(
                                 title = stringResource(R.string.hide_volume_bar),
                                 trailing = { ExpressiveSwitch(checked = volumeHidden, onCheckedChange = setVolumeHidden) },
                                 onClick = { setVolumeHidden(!volumeHidden) },
+                            )
+                            val audioInfoShown = audioInfoFor(skin)
+                            val setAudioInfoShown: (Boolean) -> Unit = { shown ->
+                                when (skin) {
+                                    NowPlayingLayout.DEFAULT -> defaultAudioInfo = shown
+                                    NowPlayingLayout.VINYL -> vinylAudioInfo = shown
+                                    NowPlayingLayout.POSTER -> posterAudioInfo = shown
+                                    NowPlayingLayout.STAGE -> stageAudioInfo = shown
+                                }
+                            }
+                            SettingsRow(
+                                icon = SfIcons.GraphicEq,
+                                title = stringResource(R.string.show_audio_info),
+                                subtitle = stringResource(R.string.show_audio_info_subtitle),
+                                trailing = { ExpressiveSwitch(checked = audioInfoShown, onCheckedChange = setAudioInfoShown) },
+                                onClick = { setAudioInfoShown(!audioInfoShown) },
+                            )
+                            SettingsRow(
+                                icon = SfIcons.Appearance,
+                                title = stringResource(R.string.player_amoled_black),
+                                subtitle = stringResource(R.string.player_amoled_black_subtitle),
+                                trailing = { ExpressiveSwitch(checked = amoledBlack, onCheckedChange = { amoledBlack = it }) },
+                                onClick = { amoledBlack = !amoledBlack },
                             )
                             if (skin == NowPlayingLayout.VINYL) {
                                 SettingsRow(
@@ -4271,6 +4197,305 @@ internal fun <T> ChoiceGroup(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun UsbDacSettingsSection(
+    search: SettingsSearch,
+    context: android.content.Context,
+    bitPerfectMode: BitPerfectMode,
+    bitPerfectStatus: BitPerfectOutput.Status,
+    bitPerfectReady: Boolean,
+    outputStatus: AudioOutputStatus.Snapshot,
+    usbBitPerfectDriver: BitPerfectMode,
+    dacVolume: app.shift.player.playback.audio.bitperfect.usb.UsbVolume.Snapshot?,
+    usbHasHardwareVolume: Boolean,
+    fixedVolumeDevice: BitPerfectOutput.FixedVolumeDevice?,
+    softwareVolume: Float?,
+    softwareVolumeEnabled: Boolean,
+    dacAttached: Boolean,
+    reconnectOnRateChange: Boolean?,
+    leadInChoice: Int?,
+    convertForLimitedDac: Boolean,
+    onConfirmResetDac: () -> Unit,
+) {
+    val bitPerfectEnabled = bitPerfectMode != BitPerfectMode.OFF
+    val hasVerifiedUsbHardwareVolume = dacVolume != null || usbHasHardwareVolume
+    val queueProfile by AppSettings.usbQueueProfile.collectAsStateWithLifecycle()
+    val adaptiveQueue by AppSettings.usbAdaptiveQueue.collectAsStateWithLifecycle()
+    val cancelOnFlush by AppSettings.usbCancelInFlightOnFlush.collectAsStateWithLifecycle()
+    val padded24Bit by AppSettings.usbPadded24Bit.collectAsStateWithLifecycle()
+    val extendedQuirks by AppSettings.usbExtendedQuirks.collectAsStateWithLifecycle()
+    val allowUnverifiedClock by AppSettings.usbAllowUnverifiedClock.collectAsStateWithLifecycle()
+
+    SearchableSettingsGroup(
+        search,
+        header = stringResource(R.string.usb_dac_settings),
+        footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady },
+    ) {
+        val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
+        row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect", "uac2") {
+            SettingsRow(
+                icon = SfIcons.Usb,
+                title = bitPerfectTitle,
+                subtitle = bitPerfectSummary(
+                    bitPerfectMode, bitPerfectStatus, softwareVolume != null, outputStatus.deviceName,
+                ),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = bitPerfectEnabled,
+                        onCheckedChange = AppSettings::setBitPerfectEnabled,
+                    )
+                },
+                onClick = { AppSettings.setBitPerfectEnabled(!bitPerfectEnabled) },
+            )
+        }
+        if ((fixedVolumeDevice != null || outputStatus.isUsb) && !hasVerifiedUsbHardwareVolume) {
+            val level = softwareVolume
+            val title = stringResource(R.string.dac_volume)
+            row(title, "volume", "usb", "dac", divided = false) {
+                if (level != null) {
+                    SliderRow(
+                        icon = SfIcons.VolumeUp,
+                        title = title,
+                        subtitle = stringResource(
+                            if (bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label) {
+                                R.string.usb_volume_software_active
+                            } else {
+                                R.string.dac_volume_software
+                            },
+                        ),
+                        value = "${(level * 100).toInt()}%",
+                        sliderValue = level,
+                        onSliderValue = { app.shift.player.playback.audio.bitperfect.DacVolume.set(it) },
+                        valueRange = 0f..1f,
+                        steps = 0,
+                    )
+                } else {
+                    SettingsRow(
+                        icon = SfIcons.VolumeUp,
+                        title = title,
+                        subtitle = stringResource(when {
+                            bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label &&
+                                bitPerfectStatus.active -> R.string.usb_volume_fixed
+                            bitPerfectStatus.active -> R.string.usb_volume_android
+                            bitPerfectMode == BitPerfectMode.USB_DIRECT -> R.string.usb_volume_waiting
+                            else -> R.string.usb_volume_android
+                        }),
+                    )
+                }
+            }
+        }
+        if (bitPerfectMode == BitPerfectMode.USB_DIRECT && fixedVolumeDevice != null && !hasVerifiedUsbHardwareVolume) {
+            val title = stringResource(R.string.usb_software_volume)
+            row(title, "volume", "usb", "dac", divided = false) {
+                SettingsSubRow(
+                    icon = SfIcons.VolumeUp,
+                    title = title,
+                    subtitle = stringResource(R.string.usb_software_volume_subtitle),
+                    checked = softwareVolumeEnabled,
+                    onCheckedChange = AppSettings::setUsbSoftwareVolume,
+                )
+            }
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val usbDriverTitle = stringResource(R.string.usb_dac_driver)
+            row(usbDriverTitle, "usb", "dac", "driver", "android 14", "direct") {
+                SettingsRow(
+                    icon = SfIcons.Usb,
+                    title = usbDriverTitle,
+                    subtitle = stringResource(
+                        if (dacAttached) R.string.usb_dac_driver_subtitle else R.string.usb_dac_driver_default_subtitle,
+                    ),
+                )
+                val usbDrivers = listOf(BitPerfectMode.USB_ANDROID, BitPerfectMode.USB_DIRECT)
+                val usbDriverLabels = listOf(
+                    stringResource(R.string.usb_dac_driver_android_14),
+                    stringResource(R.string.usb_dac_driver_direct),
+                )
+                SegmentedControl(
+                    options = usbDriverLabels,
+                    selectedIndex = usbDrivers.indexOf(usbBitPerfectDriver).coerceAtLeast(0),
+                    onSelect = { BitPerfectOutput.chooseUsbDriver(context, usbDrivers[it]) },
+                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+        }
+        val reconnect = reconnectOnRateChange
+        if (bitPerfectEnabled && bitPerfectMode == BitPerfectMode.USB_DIRECT && reconnect != null) {
+            val rateSwitchTitle = stringResource(R.string.sample_rate_switching)
+            row(rateSwitchTitle, "usb", "dac", "rate", "reconnect", "switching") {
+                SettingsRow(
+                    icon = SfIcons.Usb,
+                    title = rateSwitchTitle,
+                    subtitle = stringResource(R.string.sample_rate_switching_subtitle),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(R.string.sample_rate_keep_dac),
+                        stringResource(R.string.sample_rate_reconnect),
+                    ),
+                    selectedIndex = if (reconnect) 1 else 0,
+                    onSelect = { BitPerfectOutput.chooseRateSwitching(context, it == 1) },
+                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+        }
+        val leadIn = leadInChoice
+        if (bitPerfectEnabled && leadIn != null) {
+            val leadInTitle = stringResource(R.string.lead_in_silence)
+            row(leadInTitle, "usb", "dac", "lead-in", "pop", "silence", "delay") {
+                SettingsRow(
+                    icon = SfIcons.Usb,
+                    title = leadInTitle,
+                    subtitle = stringResource(R.string.lead_in_silence_subtitle),
+                )
+                val offLabel = stringResource(R.string.off)
+                SegmentedControl(
+                    options = DacMemory.LEAD_IN_CHOICES_MS.map { millis ->
+                        when {
+                            millis == 0 -> offLabel
+                            millis % 1_000 == 0 -> "${millis / 1_000} s"
+                            else -> "%.1f s".format(millis / 1_000f)
+                        }
+                    },
+                    selectedIndex = DacMemory.LEAD_IN_CHOICES_MS.indexOf(leadIn).coerceAtLeast(0),
+                    onSelect = { BitPerfectOutput.chooseLeadIn(context, DacMemory.LEAD_IN_CHOICES_MS[it]) },
+                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+        }
+        if (bitPerfectEnabled && bitPerfectMode.isSupported) {
+            val convertTitle = stringResource(R.string.convert_for_limited_dac)
+            row(convertTitle, "usb", "dac", "convert", "resample") {
+                SettingsRow(
+                    icon = SfIcons.Tune,
+                    title = convertTitle,
+                    subtitle = stringResource(R.string.convert_for_limited_dac_subtitle),
+                    trailing = {
+                        ExpressiveSwitch(
+                            checked = convertForLimitedDac,
+                            onCheckedChange = AppSettings::setConvertForLimitedDac,
+                        )
+                    },
+                    onClick = { AppSettings.setConvertForLimitedDac(!convertForLimitedDac) },
+                )
+            }
+        }
+        if (dacAttached) {
+            val resetDacTitle = stringResource(R.string.reset_dac_settings)
+            row(resetDacTitle, "usb", "dac", "volume", "reset") {
+                SettingsRow(
+                    icon = SfIcons.Usb,
+                    title = resetDacTitle,
+                    subtitle = stringResource(R.string.reset_dac_settings_subtitle),
+                    onClick = onConfirmResetDac,
+                    titleMaxLines = 2,
+                )
+            }
+        }
+    }
+
+    SearchableSettingsGroup(
+        search,
+        header = stringResource(R.string.usb_uac2_section),
+        footer = stringResource(R.string.usb_uac2_footer),
+    ) {
+        val queueTitle = stringResource(R.string.usb_queue_profile)
+        row(queueTitle, "uac2", "usb", "queue", "latency", "buffer", "cpu") {
+            SettingsRow(
+                icon = SfIcons.Tune,
+                title = queueTitle,
+                subtitle = stringResource(R.string.usb_queue_profile_subtitle),
+            )
+            val profiles = listOf("LOW_LATENCY", "BALANCED", "LOW_CPU")
+            SegmentedControl(
+                options = listOf(
+                    stringResource(R.string.usb_queue_low_latency),
+                    stringResource(R.string.usb_queue_balanced),
+                    stringResource(R.string.usb_queue_low_cpu),
+                ),
+                selectedIndex = profiles.indexOf(queueProfile).coerceAtLeast(1),
+                onSelect = { AppSettings.setUsbQueueProfile(profiles[it]) },
+                modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+            )
+        }
+        val adaptiveTitle = stringResource(R.string.usb_adaptive_queue)
+        row(adaptiveTitle, "uac2", "usb", "adaptive", "queue", "dropout") {
+            SettingsRow(
+                icon = SfIcons.GraphicEq,
+                title = adaptiveTitle,
+                subtitle = stringResource(R.string.usb_adaptive_queue_subtitle),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = adaptiveQueue,
+                        onCheckedChange = AppSettings::setUsbAdaptiveQueue,
+                    )
+                },
+                onClick = { AppSettings.setUsbAdaptiveQueue(!adaptiveQueue) },
+            )
+        }
+        val cancelTitle = stringResource(R.string.usb_cancel_on_flush)
+        row(cancelTitle, "uac2", "usb", "flush", "seek", "cancel") {
+            SettingsRow(
+                icon = SfIcons.Usb,
+                title = cancelTitle,
+                subtitle = stringResource(R.string.usb_cancel_on_flush_subtitle),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = cancelOnFlush,
+                        onCheckedChange = AppSettings::setUsbCancelInFlightOnFlush,
+                    )
+                },
+                onClick = { AppSettings.setUsbCancelInFlightOnFlush(!cancelOnFlush) },
+            )
+        }
+        val paddedTitle = stringResource(R.string.usb_padded_24bit)
+        row(paddedTitle, "uac2", "usb", "24-bit", "32-bit", "container", "subslot") {
+            SettingsRow(
+                icon = SfIcons.Tune,
+                title = paddedTitle,
+                subtitle = stringResource(R.string.usb_padded_24bit_subtitle),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = padded24Bit,
+                        onCheckedChange = AppSettings::setUsbPadded24Bit,
+                    )
+                },
+                onClick = { AppSettings.setUsbPadded24Bit(!padded24Bit) },
+            )
+        }
+        val quirksTitle = stringResource(R.string.usb_extended_quirks)
+        row(quirksTitle, "uac2", "usb", "quirks", "compatibility", "dac") {
+            SettingsRow(
+                icon = SfIcons.Tune,
+                title = quirksTitle,
+                subtitle = stringResource(R.string.usb_extended_quirks_subtitle),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = extendedQuirks,
+                        onCheckedChange = AppSettings::setUsbExtendedQuirks,
+                    )
+                },
+                onClick = { AppSettings.setUsbExtendedQuirks(!extendedQuirks) },
+            )
+        }
+        val clockTitle = stringResource(R.string.usb_allow_unverified_clock)
+        row(clockTitle, "uac2", "usb", "clock", "readback", "sample rate") {
+            SettingsRow(
+                icon = SfIcons.Clock,
+                title = clockTitle,
+                subtitle = stringResource(R.string.usb_allow_unverified_clock_subtitle),
+                trailing = {
+                    ExpressiveSwitch(
+                        checked = allowUnverifiedClock,
+                        onCheckedChange = AppSettings::setUsbAllowUnverifiedClock,
+                    )
+                },
+                onClick = { AppSettings.setUsbAllowUnverifiedClock(!allowUnverifiedClock) },
+            )
         }
     }
 }

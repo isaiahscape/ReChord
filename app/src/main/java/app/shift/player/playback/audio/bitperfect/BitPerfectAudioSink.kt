@@ -881,7 +881,13 @@ internal class BitPerfectAudioSink(
                 outputBits = active.outputBits,
                 channelCount = active.channelCount,
                 validOutputBits = active.validBits,
-                dacOutputVerified = active.driver == BitPerfectDriver.USB_DIRECT && advancingReported,
+                dacOutputVerified = active.driver == BitPerfectDriver.USB_DIRECT &&
+                    advancingReported && active.bitPerfectVerified,
+                blocker = if (active.driver == BitPerfectDriver.USB_DIRECT && advancingReported) {
+                    active.bitPerfectBlocker
+                } else {
+                    null
+                },
                 androidMixerOutputVerified = androidStatusPublished,
                 exclusiveOutputVerified = (active.driver == BitPerfectDriver.AAUDIO_EXCLUSIVE ||
                     active.driver == BitPerfectDriver.DIRECT_PCM) && advancingReported,

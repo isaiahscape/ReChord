@@ -249,6 +249,8 @@ interface PlayerSettingsSource {
     val showQueueHistory: StateFlow<Boolean>
     val hideVolumeBar: StateFlow<Boolean>
     fun hideVolumeBarFor(layout: NowPlayingLayout): StateFlow<Boolean> = hideVolumeBar
+    fun showAudioInfoFor(layout: NowPlayingLayout): StateFlow<Boolean> = DefaultFalse
+    val playerAmoledBlack: StateFlow<Boolean> get() = DefaultFalse
     /** Hide the device status bar while the player is up. Always false where there is none. */
     val hideStatusBar: StateFlow<Boolean>
     val lastPlayerScreen: StateFlow<LastPlayerScreen>

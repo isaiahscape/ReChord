@@ -360,14 +360,16 @@ internal fun SleeveNerdStats(
     song: Song,
     modifier: Modifier = Modifier,
     reserveSpace: Boolean = false,
+    layout: app.shift.player.data.settings.NowPlayingLayout = app.shift.player.data.settings.NowPlayingLayout.DEFAULT,
     bestPart: @Composable () -> Unit = {},
 ) {
     val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
+    val showAudioInfo by remember(layout) { PlayerSettings.showAudioInfoFor(layout) }.collectAsStateWithLifecycle()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        if (showNerdStats) {
+        if (showNerdStats || showAudioInfo) {
             val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
             val smartFadeOn by PlayerSettings.smartFadeEnabled.collectAsStateWithLifecycle()
             val smartAnalysis by PlayerSettings.smartAnalysis.collectAsStateWithLifecycle()
@@ -394,7 +396,7 @@ internal fun SleeveNerdStats(
                     textAlign = TextAlign.Center,
                 )
             }
-            if (smartFadeOn) {
+            if (showNerdStats && smartFadeOn) {
                 val summary = when {
                     inParty -> stringResource(Res.string.automix_stopped_in_party)
                     song.isVideoOrigin ->
@@ -1915,7 +1917,7 @@ private fun ShimmerText(
  * about the copy being played.
  */
 @Composable
-private fun NerdStats.Snapshot.describe(): String? {
+internal fun NerdStats.Snapshot.describe(): String? {
     val parts = buildList {
         codecLabel(mimeType)?.let(::add)
         bitDepth?.let { add(stringResource(Res.string.bit_depth, it)) }

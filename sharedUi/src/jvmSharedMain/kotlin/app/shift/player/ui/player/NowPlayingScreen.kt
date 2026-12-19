@@ -385,6 +385,19 @@ private fun PlayerMeshBackdrop(
 
 /** The legacy theme's backdrop, in a scope of its own for the same reason. */
 @Composable
+private fun AmoledBackdropGate(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val amoled by PlayerSettings.playerAmoledBlack.collectAsStateWithLifecycle()
+    Box(
+        modifier = if (amoled) modifier.background(Color.Black) else modifier,
+    ) {
+        if (!amoled) content()
+    }
+}
+
+@Composable
 private fun LegacyMeshBackdrop(
     imageUrl: String?,
     trackKey: String,
@@ -2520,15 +2533,17 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     background = { backgroundModifier ->
                         // The whole screen is the sheets' frost source: there is
                         // no full-bleed banner here to be it instead.
-                        fullArtworkBlurContent(
-                            backgroundModifier
-                                .recordBackdrop(backdropLayer)
-                                .then(
-                                    if (frostOff) Modifier else Modifier
-                                        .hazeSource(playerHaze)
-                                        .hazeSource(queueHaze, zIndex = -1f),
-                                ),
-                        )
+                        AmoledBackdropGate(backgroundModifier) {
+                            fullArtworkBlurContent(
+                                backgroundModifier
+                                    .recordBackdrop(backdropLayer)
+                                    .then(
+                                        if (frostOff) Modifier else Modifier
+                                            .hazeSource(playerHaze)
+                                            .hazeSource(queueHaze, zIndex = -1f),
+                                    ),
+                            )
+                        }
                         LyricsBackdrop(visible = lyricsOpen && !layoutPreview, reduceAnimation = reduceAnimation, still = null)
                     },
                     artwork = { artworkModifier ->
@@ -2725,7 +2740,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
                     label = "fullArtworkBackdropCrossfade",
                 )
-                Box(
+                AmoledBackdropGate(
                     Modifier
                         .fillMaxSize()
                         .recordBackdrop(backdropLayer)
