@@ -1163,6 +1163,15 @@ fun SettingsScreen(
                             onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },
                         )
                     }
+                    val stageDiffuseLabel = stringResource(R.string.stage_diffuse_background)
+                    row(stageDiffuseLabel, "stage", "diffuse", "blur", "background", "glow", "amoled") {
+                        SettingsRow(
+                            icon = SfIcons.Gradient,
+                            title = stageDiffuseLabel,
+                            subtitle = nowPlayingLayoutLabel(NowPlayingLayout.STAGE),
+                            onClick = { onOpenChoice(SettingsChoiceKind.STAGE_LAYOUT_SETTINGS) },
+                        )
+                    }
                 }
                 val showTotalDurationTitle = stringResource(R.string.show_total_duration)
                 row(showTotalDurationTitle, "seek bar", "remaining time", "duration", "song length") {
@@ -4048,6 +4057,9 @@ fun SettingsChoicePage(
                                     AppSettings.setPlayerAmoledBlack(next)
                                 },
                             )
+                            if (skin == NowPlayingLayout.STAGE) {
+                                StageDiffuseOptionRow()
+                            }
                             if (skin == NowPlayingLayout.VINYL) {
                                 SettingsRow(
                                     icon = SfIcons.Album,
@@ -4215,6 +4227,23 @@ internal fun <T> ChoiceGroup(
             }
         }
     }
+}
+
+@Composable
+private fun StageDiffuseOptionRow() {
+    val enabled by AppSettings.stageDiffuseBackground.collectAsStateWithLifecycle()
+    SettingsRow(
+        icon = SfIcons.Gradient,
+        title = stringResource(R.string.stage_diffuse_background),
+        subtitle = stringResource(R.string.stage_diffuse_background_subtitle),
+        trailing = {
+            ExpressiveSwitch(
+                checked = enabled,
+                onCheckedChange = AppSettings::setStageDiffuseBackground,
+            )
+        },
+        onClick = { AppSettings.setStageDiffuseBackground(!enabled) },
+    )
 }
 
 @Composable

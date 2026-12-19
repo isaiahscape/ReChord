@@ -672,6 +672,7 @@ object AppSettings {
     val showPosterAudioInfo = MutableStateFlow(false)
     val showStageAudioInfo = MutableStateFlow(false)
     val playerAmoledBlack = MutableStateFlow(false)
+    val stageDiffuseBackground = MutableStateFlow(false)
     val posterVisualizer = MutableStateFlow(false)
     val posterInteractiveLyrics = MutableStateFlow(true)
     val vinylLandscapeFullDisc = MutableStateFlow(false)
@@ -1326,6 +1327,7 @@ object AppSettings {
         showPosterAudioInfo.value = prefs.getBoolean(KEY_SHOW_POSTER_AUDIO_INFO, legacyAudioInfoDefault)
         showStageAudioInfo.value = prefs.getBoolean(KEY_SHOW_STAGE_AUDIO_INFO, legacyAudioInfoDefault)
         playerAmoledBlack.value = prefs.getBoolean(KEY_PLAYER_AMOLED_BLACK, false)
+        stageDiffuseBackground.value = prefs.getBoolean(KEY_STAGE_DIFFUSE_BACKGROUND, false)
         posterVisualizer.value = prefs.getBoolean(KEY_POSTER_VISUALIZER, false)
         posterInteractiveLyrics.value = prefs.getBoolean(KEY_POSTER_INTERACTIVE_LYRICS, true)
         vinylLandscapeFullDisc.value = prefs.getBoolean(KEY_VINYL_LANDSCAPE_FULL_DISC, false)
@@ -2274,6 +2276,11 @@ object AppSettings {
     fun setPlayerAmoledBlack(value: Boolean) {
         playerAmoledBlack.value = value
         prefs.edit().putBoolean(KEY_PLAYER_AMOLED_BLACK, value).apply()
+    }
+
+    fun setStageDiffuseBackground(value: Boolean) {
+        stageDiffuseBackground.value = value
+        prefs.edit().putBoolean(KEY_STAGE_DIFFUSE_BACKGROUND, value).apply()
     }
 
     fun setNowPlayingLayout(value: NowPlayingLayout) {
@@ -3341,6 +3348,7 @@ object AppSettings {
     private const val KEY_SHOW_POSTER_AUDIO_INFO = "show_poster_audio_info"
     private const val KEY_SHOW_STAGE_AUDIO_INFO = "show_stage_audio_info"
     private const val KEY_PLAYER_AMOLED_BLACK = "player_amoled_black"
+    private const val KEY_STAGE_DIFFUSE_BACKGROUND = "stage_diffuse_background"
     private const val KEY_USB_QUEUE_PROFILE = "usb_queue_profile"
     private const val KEY_USB_ADAPTIVE_QUEUE = "usb_adaptive_queue"
     private const val KEY_USB_CANCEL_ON_FLUSH = "usb_cancel_in_flight_on_flush"

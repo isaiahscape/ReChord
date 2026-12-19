@@ -137,6 +137,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             NowPlayingLayout.STAGE -> AppSettings.showStageAudioInfo
         }
         override val playerAmoledBlack get() = AppSettings.playerAmoledBlack
+        override val stageDiffuseBackground get() = AppSettings.stageDiffuseBackground
         override val hideStatusBar get() = AppSettings.hideStatusBarInPlayer
         override val lastPlayerScreen get() = AppSettings.lastPlayerScreen
         override val lyricsStyle get() = AppSettings.lyricsStyle

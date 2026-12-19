@@ -288,6 +288,7 @@ internal fun StageNowPlaying(
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val showTotalDuration by PlayerSettings.showTotalDuration.collectAsStateWithLifecycle()
     val amoledPlayer by PlayerSettings.playerAmoledBlack.collectAsStateWithLifecycle()
+    val stageDiffuse by PlayerSettings.stageDiffuseBackground.collectAsStateWithLifecycle()
     val showStageAudioInfo by remember {
         PlayerSettings.showAudioInfoFor(app.shift.player.data.settings.NowPlayingLayout.STAGE)
     }.collectAsStateWithLifecycle()
@@ -418,6 +419,8 @@ internal fun StageNowPlaying(
                         compactLandscape = isCompactLandscape,
                         frameWidth = frameWidth,
                         reduceDynamicBlur = reduceDynamicBlur,
+                        alwaysDiffuse = stageDiffuse,
+                        amoled = amoledPlayer,
                         liveCoverAlpha = ::liveCoverAlpha,
                         onReportArtwork = reportArtwork,
                     )
@@ -436,6 +439,8 @@ internal fun StageNowPlaying(
                         qualityLabel = qualityLabel,
                         showTotalDuration = showTotalDuration,
                         reduceDynamicBlur = reduceDynamicBlur,
+                        alwaysDiffuse = stageDiffuse,
+                        amoled = amoledPlayer,
                         prevArtUrl = prevArtUrl,
                         nextArtUrl = nextArtUrl,
                         playPauseMotion = playPauseMotion,
@@ -458,6 +463,8 @@ internal fun StageNowPlaying(
                         qualityLabel = qualityLabel,
                         showTotalDuration = showTotalDuration,
                         reduceDynamicBlur = reduceDynamicBlur,
+                        alwaysDiffuse = stageDiffuse,
+                        amoled = amoledPlayer,
                         prevArtUrl = prevArtUrl,
                         nextArtUrl = nextArtUrl,
                         playPauseMotion = playPauseMotion,
@@ -633,27 +640,41 @@ private fun StageDiffuseBackdrop(
     reduceAnimation: Boolean,
     strong: Boolean,
     landscape: Boolean = false,
+    alwaysDiffuse: Boolean = false,
+    amoled: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
     val lift by animateFloatAsState(
-        targetValue = if (strong) 1f else 0f,
+        targetValue = if (strong || alwaysDiffuse) 1f else 0f,
         animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
         label = "stageBackdropLift",
     )
     Box(modifier.fillMaxSize()) {
-        if (palette.base == Color.Black) {
+        if (amoled && !alwaysDiffuse) {
             Box(Modifier.fillMaxSize().background(Color.Black))
         } else if (!reduceDynamicBlur) {
             data.diffuseBackdrop()
-            if (!reduceAnimation && (strong || lift > 0.01f)) {
+            if (!reduceAnimation && (strong || alwaysDiffuse || lift > 0.01f)) {
                 PlayerPlatform.host.FluidBackdrop(
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { alpha = lift },
+                        .graphicsLayer { alpha = if (alwaysDiffuse && !strong) 0.72f else lift },
                 )
             }
             val scrim = when {
+                amoled && alwaysDiffuse -> Brush.verticalGradient(
+                    0.0f to Color.Black.copy(alpha = 0.28f),
+                    0.48f to Color.Black.copy(alpha = 0.48f),
+                    0.78f to Color.Black.copy(alpha = 0.80f),
+                    1.0f to Color.Black,
+                )
+                alwaysDiffuse && !strong -> Brush.verticalGradient(
+                    0.0f to palette.base.copy(alpha = 0.26f),
+                    0.50f to palette.base.copy(alpha = 0.46f),
+                    0.80f to palette.base.copy(alpha = 0.72f),
+                    1.0f to palette.base.copy(alpha = 0.86f),
+                )
                 lift >= 0.999f -> Brush.verticalGradient(
                     0.0f to palette.base.copy(alpha = 0.24f),
                     0.55f to palette.base.copy(alpha = 0.52f),
@@ -712,6 +733,8 @@ private fun StageFullLyricsPane(
     compactLandscape: Boolean,
     frameWidth: Dp,
     reduceDynamicBlur: Boolean,
+    alwaysDiffuse: Boolean,
+    amoled: Boolean,
     liveCoverAlpha: () -> Float,
     onReportArtwork: (LayoutCoordinates) -> Unit,
 ) {
@@ -725,6 +748,8 @@ private fun StageFullLyricsPane(
             reduceDynamicBlur = reduceDynamicBlur,
             reduceAnimation = args.reduceAnimation,
             strong = true,
+            alwaysDiffuse = alwaysDiffuse,
+            amoled = amoled,
         )
         Column(
             modifier = Modifier
@@ -786,6 +811,8 @@ private fun StagePortraitLayout(
     qualityLabel: String,
     showTotalDuration: Boolean,
     reduceDynamicBlur: Boolean,
+    alwaysDiffuse: Boolean,
+    amoled: Boolean,
     prevArtUrl: String?,
     nextArtUrl: String?,
     playPauseMotion: PlayerPlayPauseMotion,
@@ -808,6 +835,8 @@ private fun StagePortraitLayout(
             reduceDynamicBlur = reduceDynamicBlur,
             reduceAnimation = args.reduceAnimation,
             strong = inlineLyricsOpen,
+            alwaysDiffuse = alwaysDiffuse,
+            amoled = amoled,
         )
 
         AnimatedContent(
@@ -936,6 +965,8 @@ private fun StageLandscapeLayout(
     qualityLabel: String,
     showTotalDuration: Boolean,
     reduceDynamicBlur: Boolean,
+    alwaysDiffuse: Boolean,
+    amoled: Boolean,
     prevArtUrl: String?,
     nextArtUrl: String?,
     playPauseMotion: PlayerPlayPauseMotion,
@@ -956,6 +987,8 @@ private fun StageLandscapeLayout(
             reduceAnimation = args.reduceAnimation,
             strong = inlineLyricsOpen,
             landscape = true,
+            alwaysDiffuse = alwaysDiffuse,
+            amoled = amoled,
         )
         Row(
             modifier = Modifier
