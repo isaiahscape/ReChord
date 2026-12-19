@@ -482,6 +482,7 @@ private fun StageDiffuseBackdrop(
     reduceDynamicBlur: Boolean,
     reduceAnimation: Boolean,
     strong: Boolean,
+    landscape: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.fillMaxSize()) {
@@ -490,29 +491,39 @@ private fun StageDiffuseBackdrop(
             if (!reduceAnimation && strong) {
                 PlayerPlatform.host.FluidBackdrop(Modifier.fillMaxSize())
             }
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to palette.base.copy(alpha = if (strong) 0.24f else 0.56f),
-                            0.55f to palette.base.copy(alpha = if (strong) 0.52f else 0.78f),
-                            0.74f to palette.base.copy(alpha = if (strong) 0.88f else 0.94f),
-                            1.0f to palette.base,
-                        ),
-                    ),
-            )
+            val scrim = when {
+                strong -> Brush.verticalGradient(
+                    0.0f to palette.base.copy(alpha = 0.24f),
+                    0.55f to palette.base.copy(alpha = 0.52f),
+                    0.74f to palette.base.copy(alpha = 0.88f),
+                    1.0f to palette.base,
+                )
+                // Reach solid palette.base before the artwork box edge (0.45f) so no
+                // blurred artwork bleeds back into the controls column.
+                landscape -> Brush.horizontalGradient(
+                    0.0f to palette.base.copy(alpha = 0.44f),
+                    0.26f to palette.base.copy(alpha = 0.72f),
+                    0.40f to palette.base,
+                    1.0f to palette.base,
+                )
+                // Reach solid palette.base before the portrait artwork box edge (0.60f)
+                // so no seam or blurred artwork reappears behind the title/controls.
+                else -> Brush.verticalGradient(
+                    0.0f to palette.base.copy(alpha = 0.48f),
+                    0.34f to palette.base.copy(alpha = 0.72f),
+                    0.56f to palette.base,
+                    1.0f to palette.base,
+                )
+            }
+            Box(Modifier.fillMaxSize().background(scrim))
         } else {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0f to lerp(palette.base, palette.accentPill, if (strong) 0.16f else 0.08f),
-                            1f to palette.base,
-                        ),
-                    ),
-            )
+            val topTint = lerp(palette.base, palette.accentPill, if (strong) 0.16f else 0.08f)
+            val fallback = when {
+                strong -> Brush.verticalGradient(0f to topTint, 1f to palette.base)
+                landscape -> Brush.horizontalGradient(0f to topTint, 0.40f to palette.base, 1f to palette.base)
+                else -> Brush.verticalGradient(0f to topTint, 0.56f to palette.base, 1f to palette.base)
+            }
+            Box(Modifier.fillMaxSize().background(fallback))
         }
     }
 }
@@ -697,6 +708,7 @@ private fun StageLandscapeLayout(
             reduceDynamicBlur = reduceDynamicBlur,
             reduceAnimation = args.reduceAnimation,
             strong = inlineLyricsOpen,
+            landscape = true,
         )
         Row(
             modifier = Modifier
@@ -1002,21 +1014,28 @@ private fun StageSwipeableArtwork(
                     ),
                 ),
         )
-        // Edge fade into the deep diffuse artwork background.
+        // Edge fade into the solid base color before the artwork box boundary so
+        // there is never a hard seam or ghosted artwork below/beside the cover.
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     if (fadeFromRight) {
                         Brush.horizontalGradient(
-                            0.55f to Color.Transparent,
-                            0.85f to baseColor.copy(alpha = 0.72f),
+                            0.50f to Color.Transparent,
+                            0.68f to baseColor.copy(alpha = 0.24f),
+                            0.82f to baseColor.copy(alpha = 0.64f),
+                            0.92f to baseColor.copy(alpha = 0.90f),
+                            0.97f to baseColor,
                             1.0f to baseColor,
                         )
                     } else {
                         Brush.verticalGradient(
-                            0.48f to Color.Transparent,
-                            0.78f to baseColor.copy(alpha = 0.74f),
+                            0.44f to Color.Transparent,
+                            0.62f to baseColor.copy(alpha = 0.22f),
+                            0.78f to baseColor.copy(alpha = 0.60f),
+                            0.90f to baseColor.copy(alpha = 0.88f),
+                            0.97f to baseColor,
                             1.0f to baseColor,
                         )
                     },
