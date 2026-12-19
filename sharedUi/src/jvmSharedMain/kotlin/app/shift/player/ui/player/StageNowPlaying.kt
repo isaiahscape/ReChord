@@ -183,7 +183,7 @@ internal class StageNowPlayingData(
 
 /** Palette derived strictly from the active artwork color, keeping neutral covers true gray. */
 @Immutable
-internal class StagePalette(
+internal data class StagePalette(
     val base: Color,
     val accentPill: Color,
     val onAccentPill: Color,
