@@ -1709,4 +1709,22 @@
         <item quantity="many">עוד %d שירים באלבום הזה</item>
         <item quantity="other">עוד %d שירים באלבום הזה</item>
     </plurals>
+    <string name="wd_lyrics_appearance">מראה מילות השיר</string>
+    <string name="wd_lyrics_appearance_subtitle">גודל, ריווח, זוהר, צבע אלבום וסנכרון כללי</string>
+    <string name="wd_lyrics_size">גודל טקסט</string>
+    <string name="wd_lyrics_opacity">שקיפות</string>
+    <string name="wd_lyrics_position">מיקום אנכי</string>
+    <string name="wd_lyrics_glow">עוצמת זוהר</string>
+    <string name="wd_lyrics_offset">הסטת סנכרון כללית</string>
+    <string name="wd_lyrics_offset_subtitle">ערך חיובי מעכב; ערך שלילי מקדים</string>
+    <string name="wd_lyrics_context">שורות גלויות</string>
+    <string name="wd_lyrics_alignment">יישור</string>
+    <string name="wd_align_left">שמאל</string>
+    <string name="wd_align_center">מרכז</string>
+    <string name="wd_align_right">ימין</string>
+    <string name="wd_lyrics_weight">משקל גופן</string>
+    <string name="wd_lyrics_word_sweep">הדגשה מילה אחר מילה</string>
+    <string name="wd_lyrics_match_album">התאמה לצבעי האלבום</string>
+    <string name="wd_lyrics_shadow">צל טקסט</string>
+    <string name="wd_lyrics_hide_paused">הסתר בהשהיה</string>
 </resources>

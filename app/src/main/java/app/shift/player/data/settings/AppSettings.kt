@@ -699,6 +699,9 @@ object AppSettings {
     /** Positive values delay synced lyrics; negative values bring them forward. */
     val lyricsOffsetMs = MutableStateFlow(0)
 
+    /** Shared WinDiffuse lyrics appearance settings across Default, Vinyl, and Stage. */
+    val winDiffuseLyrics = MutableStateFlow(app.shift.player.data.settings.WinDiffuseLyricsConfig())
+
     /**
      * Which language the lyrics translate button translates *into*.
      *
@@ -1315,6 +1318,27 @@ object AppSettings {
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
         lyricsOffsetMs.value = prefs.getInt(KEY_LYRICS_OFFSET_MS, 0)
             .coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS)
+        winDiffuseLyrics.value = app.shift.player.data.settings.WinDiffuseLyricsConfig(
+            textSizeSp = prefs.getFloat(KEY_WD_LYRICS_SIZE, 24f).coerceIn(14f, 40f),
+            opacity = prefs.getFloat(KEY_WD_LYRICS_OPACITY, 1f).coerceIn(0.2f, 1f),
+            verticalPosition = prefs.getFloat(KEY_WD_LYRICS_POSITION, 0.5f).coerceIn(0.1f, 0.9f),
+            contextLines = prefs.getInt(KEY_WD_LYRICS_CONTEXT, 1).coerceIn(0, 2),
+            alignment = runCatching {
+                app.shift.player.data.settings.LyricsAlignment.valueOf(
+                    prefs.getString(KEY_WD_LYRICS_ALIGN, null) ?: app.shift.player.data.settings.LyricsAlignment.LEFT.name,
+                )
+            }.getOrDefault(app.shift.player.data.settings.LyricsAlignment.LEFT),
+            wordSweep = prefs.getBoolean(KEY_WD_LYRICS_WORD_SWEEP, true),
+            matchAlbumColors = prefs.getBoolean(KEY_WD_LYRICS_MATCH_ALBUM, false),
+            textShadow = prefs.getBoolean(KEY_WD_LYRICS_SHADOW, true),
+            fontWeight = runCatching {
+                app.shift.player.data.settings.LyricsWeight.valueOf(
+                    prefs.getString(KEY_WD_LYRICS_WEIGHT, null) ?: app.shift.player.data.settings.LyricsWeight.BOLD.name,
+                )
+            }.getOrDefault(app.shift.player.data.settings.LyricsWeight.BOLD),
+            glowStrength = prefs.getFloat(KEY_WD_LYRICS_GLOW, 0.6f).coerceIn(0f, 1f),
+            hideWhenPaused = prefs.getBoolean(KEY_WD_LYRICS_HIDE_PAUSED, false),
+        )
         translationLanguage.value = prefs.getString(KEY_TRANSLATION_LANGUAGE, "").orEmpty()
         autoRomanizeLyrics.value = prefs.getBoolean(KEY_AUTO_ROMANIZE_LYRICS, false)
         if (highPerformanceMode.value) {
@@ -1988,6 +2012,31 @@ object AppSettings {
         if (lyricsOffsetMs.value == normalized) return
         lyricsOffsetMs.value = normalized
         prefs.edit().putInt(KEY_LYRICS_OFFSET_MS, normalized).apply()
+    }
+
+    fun setWinDiffuseLyrics(config: app.shift.player.data.settings.WinDiffuseLyricsConfig) {
+        val clean = config.copy(
+            textSizeSp = config.textSizeSp.coerceIn(14f, 40f),
+            opacity = config.opacity.coerceIn(0.2f, 1f),
+            verticalPosition = config.verticalPosition.coerceIn(0.1f, 0.9f),
+            contextLines = config.contextLines.coerceIn(0, 2),
+            glowStrength = config.glowStrength.coerceIn(0f, 1f),
+        )
+        if (winDiffuseLyrics.value == clean) return
+        winDiffuseLyrics.value = clean
+        prefs.edit()
+            .putFloat(KEY_WD_LYRICS_SIZE, clean.textSizeSp)
+            .putFloat(KEY_WD_LYRICS_OPACITY, clean.opacity)
+            .putFloat(KEY_WD_LYRICS_POSITION, clean.verticalPosition)
+            .putInt(KEY_WD_LYRICS_CONTEXT, clean.contextLines)
+            .putString(KEY_WD_LYRICS_ALIGN, clean.alignment.name)
+            .putBoolean(KEY_WD_LYRICS_WORD_SWEEP, clean.wordSweep)
+            .putBoolean(KEY_WD_LYRICS_MATCH_ALBUM, clean.matchAlbumColors)
+            .putBoolean(KEY_WD_LYRICS_SHADOW, clean.textShadow)
+            .putString(KEY_WD_LYRICS_WEIGHT, clean.fontWeight.name)
+            .putFloat(KEY_WD_LYRICS_GLOW, clean.glowStrength)
+            .putBoolean(KEY_WD_LYRICS_HIDE_PAUSED, clean.hideWhenPaused)
+            .apply()
     }
 
     /** Blank restores "follow the app language"; see [translationLanguage]. */
@@ -3206,6 +3255,17 @@ object AppSettings {
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
+    private const val KEY_WD_LYRICS_SIZE = "wd_lyrics_size_sp"
+    private const val KEY_WD_LYRICS_OPACITY = "wd_lyrics_opacity"
+    private const val KEY_WD_LYRICS_POSITION = "wd_lyrics_position"
+    private const val KEY_WD_LYRICS_CONTEXT = "wd_lyrics_context_lines"
+    private const val KEY_WD_LYRICS_ALIGN = "wd_lyrics_alignment"
+    private const val KEY_WD_LYRICS_WORD_SWEEP = "wd_lyrics_word_sweep"
+    private const val KEY_WD_LYRICS_MATCH_ALBUM = "wd_lyrics_match_album"
+    private const val KEY_WD_LYRICS_SHADOW = "wd_lyrics_shadow"
+    private const val KEY_WD_LYRICS_WEIGHT = "wd_lyrics_weight"
+    private const val KEY_WD_LYRICS_GLOW = "wd_lyrics_glow"
+    private const val KEY_WD_LYRICS_HIDE_PAUSED = "wd_lyrics_hide_paused"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"
     private const val KEY_AUTO_ROMANIZE_LYRICS = "auto_romanize_lyrics"
     private const val KEY_SIGNATURE_API_ENABLED = "signature_api_enabled"

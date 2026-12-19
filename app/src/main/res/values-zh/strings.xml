@@ -1676,4 +1676,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">此专辑还有 %d 首歌曲</item>
     </plurals>
+    <string name="wd_lyrics_appearance">歌词外观</string>
+    <string name="wd_lyrics_appearance_subtitle">字号、间距、发光、专辑配色与全局时间偏移</string>
+    <string name="wd_lyrics_size">字号</string>
+    <string name="wd_lyrics_opacity">不透明度</string>
+    <string name="wd_lyrics_position">垂直位置</string>
+    <string name="wd_lyrics_glow">发光强度</string>
+    <string name="wd_lyrics_offset">全局同步偏移</string>
+    <string name="wd_lyrics_offset_subtitle">正值延后歌词，负值提前歌词</string>
+    <string name="wd_lyrics_context">显示行数</string>
+    <string name="wd_lyrics_alignment">对齐方式</string>
+    <string name="wd_align_left">左对齐</string>
+    <string name="wd_align_center">居中</string>
+    <string name="wd_align_right">右对齐</string>
+    <string name="wd_lyrics_weight">字重</string>
+    <string name="wd_lyrics_word_sweep">逐词高亮</string>
+    <string name="wd_lyrics_match_album">匹配专辑颜色</string>
+    <string name="wd_lyrics_shadow">文字阴影</string>
+    <string name="wd_lyrics_hide_paused">暂停时隐藏</string>
 </resources>

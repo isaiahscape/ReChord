@@ -1705,4 +1705,22 @@
         <item quantity="one">इस एल्बम पर %d और गाना</item>
         <item quantity="other">इस एल्बम पर %d और गाने</item>
     </plurals>
+    <string name="wd_lyrics_appearance">लिरिक्स दिखावट</string>
+    <string name="wd_lyrics_appearance_subtitle">आकार, अंतराल, चमक, एल्बम रंग और ग्लोबल सिंक</string>
+    <string name="wd_lyrics_size">टेक्स्ट आकार</string>
+    <string name="wd_lyrics_opacity">अपारदर्शिता</string>
+    <string name="wd_lyrics_position">ऊर्ध्वाधर स्थिति</string>
+    <string name="wd_lyrics_glow">चमक की तीव्रता</string>
+    <string name="wd_lyrics_offset">ग्लोबल सिंक ऑफ़सेट</string>
+    <string name="wd_lyrics_offset_subtitle">पॉज़िटिव देर करता है; नेगेटिव पहले लाता है</string>
+    <string name="wd_lyrics_context">दिखने वाली पंक्तियाँ</string>
+    <string name="wd_lyrics_alignment">संरेखण</string>
+    <string name="wd_align_left">बाएँ</string>
+    <string name="wd_align_center">केंद्र</string>
+    <string name="wd_align_right">दाएँ</string>
+    <string name="wd_lyrics_weight">फ़ॉन्ट वेट</string>
+    <string name="wd_lyrics_word_sweep">शब्द-दर-शब्द हाइलाइट</string>
+    <string name="wd_lyrics_match_album">एल्बम रंगों से मिलाएँ</string>
+    <string name="wd_lyrics_shadow">टेक्स्ट शैडो</string>
+    <string name="wd_lyrics_hide_paused">पॉज़ होने पर छिपाएँ</string>
 </resources>

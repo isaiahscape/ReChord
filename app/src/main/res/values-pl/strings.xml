@@ -1756,4 +1756,22 @@
         <item quantity="many">%d kolejnych utworów na tym albumie</item>
         <item quantity="other">%d kolejnych utworów na tym albumie</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Wygląd tekstu</string>
+    <string name="wd_lyrics_appearance_subtitle">Rozmiar, odstępy, poświata, kolory albumu i synchronizacja globalna</string>
+    <string name="wd_lyrics_size">Rozmiar tekstu</string>
+    <string name="wd_lyrics_opacity">Przezroczystość</string>
+    <string name="wd_lyrics_position">Pozycja pionowa</string>
+    <string name="wd_lyrics_glow">Siła poświaty</string>
+    <string name="wd_lyrics_offset">Globalne przesunięcie</string>
+    <string name="wd_lyrics_offset_subtitle">Dodatnie opóźnia tekst; ujemne przyspiesza</string>
+    <string name="wd_lyrics_context">Widoczne linie</string>
+    <string name="wd_lyrics_alignment">Wyrównanie</string>
+    <string name="wd_align_left">Lewo</string>
+    <string name="wd_align_center">Środek</string>
+    <string name="wd_align_right">Prawo</string>
+    <string name="wd_lyrics_weight">Grubość czcionki</string>
+    <string name="wd_lyrics_word_sweep">Podświetlanie słowo po słowie</string>
+    <string name="wd_lyrics_match_album">Dopasuj do kolorów albumu</string>
+    <string name="wd_lyrics_shadow">Cień tekstu</string>
+    <string name="wd_lyrics_hide_paused">Ukryj po wstrzymaniu</string>
 </resources>

@@ -140,6 +140,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val playerTheme get() = AppSettings.playerTheme
         override val lyricsBlur get() = AppSettings.lyricsBlur
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
+        override val winDiffuseLyrics get() = AppSettings.winDiffuseLyrics
         override val perSongLyricsOffsets get() = AppSettings.perSongLyricsOffsets
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
         override val reduceAnimation get() = AppSettings.reduceAnimation
@@ -275,6 +276,13 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     @Composable
     override fun StageMotionWrap(content: @Composable () -> Unit) = PlayerQueueBridge.WrapWithAppMotion(content)
+
+    override val audioRouteLatencyMs: StateFlow<Int> by lazy {
+        app.shift.player.playback.AudioOutputStatus.current
+            .map { snap -> estimateAudioRouteLatencyMs(snap) }
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, 0)
+    }
 
     override fun showMessage(message: String) {
         main.post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
@@ -504,3 +512,19 @@ private class BackdropPlayerFrost(private val backdrop: SnapshotBackdrop) : Play
 
     override fun Modifier.frostPanel(shape: Shape, fill: Color): Modifier = menuBackdropFrost(backdrop, shape, fill)
 }
+
+/**
+ * Safe output-route latency estimate (ms) so Bluetooth A2DP, HDMI, and buffered
+ * USB DAC paths stay visually aligned with synced lyrics without touching audio timing.
+ */
+private fun estimateAudioRouteLatencyMs(snapshot: app.shift.player.playback.AudioOutputStatus.Snapshot): Int =
+    when (snapshot.routeKind) {
+        app.shift.player.playback.AudioRouting.Kind.BLUETOOTH -> 180
+        app.shift.player.playback.AudioRouting.Kind.HDMI -> 80
+        app.shift.player.playback.AudioRouting.Kind.USB -> {
+            val frames = snapshot.bufferSize ?: return 40
+            val rate = snapshot.actualSampleRateHz?.takeIf { it > 0 } ?: 48_000
+            ((frames.toLong() * 1_000L) / rate).toInt().coerceIn(0, 160)
+        }
+        else -> 0
+    }

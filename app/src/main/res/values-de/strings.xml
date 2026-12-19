@@ -1705,4 +1705,22 @@
         <item quantity="one">%d weiterer Song auf diesem Album</item>
         <item quantity="other">%d weitere Songs auf diesem Album</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Liedtext-Darstellung</string>
+    <string name="wd_lyrics_appearance_subtitle">Größe, Abstand, Leuchten, Albumfarbe und globale Synchronisation</string>
+    <string name="wd_lyrics_size">Textgröße</string>
+    <string name="wd_lyrics_opacity">Deckkraft</string>
+    <string name="wd_lyrics_position">Vertikale Position</string>
+    <string name="wd_lyrics_glow">Leuchtstärke</string>
+    <string name="wd_lyrics_offset">Globaler Sync-Versatz</string>
+    <string name="wd_lyrics_offset_subtitle">Positiv verzögert Liedtexte; negativ zieht sie vor</string>
+    <string name="wd_lyrics_context">Sichtbare Zeilen</string>
+    <string name="wd_lyrics_alignment">Ausrichtung</string>
+    <string name="wd_align_left">Links</string>
+    <string name="wd_align_center">Mitte</string>
+    <string name="wd_align_right">Rechts</string>
+    <string name="wd_lyrics_weight">Schriftstärke</string>
+    <string name="wd_lyrics_word_sweep">Wortweise Hervorhebung</string>
+    <string name="wd_lyrics_match_album">An Albumfarben anpassen</string>
+    <string name="wd_lyrics_shadow">Textschatten</string>
+    <string name="wd_lyrics_hide_paused">Bei Pause ausblenden</string>
 </resources>

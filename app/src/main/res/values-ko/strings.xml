@@ -1538,4 +1538,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">이 앨범에 %d곡 더</item>
     </plurals>
+    <string name="wd_lyrics_appearance">가사 모양</string>
+    <string name="wd_lyrics_appearance_subtitle">크기, 간격, 발광, 앨범 색상 및 전체 싱크</string>
+    <string name="wd_lyrics_size">글자 크기</string>
+    <string name="wd_lyrics_opacity">투명도</string>
+    <string name="wd_lyrics_position">세로 위치</string>
+    <string name="wd_lyrics_glow">발광 강도</string>
+    <string name="wd_lyrics_offset">전체 싱크 오프셋</string>
+    <string name="wd_lyrics_offset_subtitle">양수는 지연, 음수는 앞당김</string>
+    <string name="wd_lyrics_context">표시 줄 수</string>
+    <string name="wd_lyrics_alignment">정렬</string>
+    <string name="wd_align_left">왼쪽</string>
+    <string name="wd_align_center">가운데</string>
+    <string name="wd_align_right">오른쪽</string>
+    <string name="wd_lyrics_weight">글꼴 굵기</string>
+    <string name="wd_lyrics_word_sweep">단어별 하이라이트</string>
+    <string name="wd_lyrics_match_album">앨범 색상에 맞추기</string>
+    <string name="wd_lyrics_shadow">텍스트 그림자</string>
+    <string name="wd_lyrics_hide_paused">일시정지 시 숨기기</string>
 </resources>

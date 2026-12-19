@@ -1128,7 +1128,9 @@ private fun rememberNowPlayingPrefs(args: NowPlayingArgs): NowPlayingPrefs {
         hideStatusBar = hideStatusBar,
         syncedLyricsEnabled = syncedLyricsEnabled,
         hideLyricsPreview = hideLyricsPreview,
-        lyricsOffsetMs = perSongOffsets[args.song.videoId] ?: 0,
+        lyricsOffsetMs = PlayerSettings.lyricsOffsetMs.collectAsStateWithLifecycle().value +
+            (perSongOffsets[args.song.videoId] ?: 0) +
+            PlayerPlatform.host.audioRouteLatencyMs.collectAsStateWithLifecycle().value,
         lyricsStyle = lyricsStyle,
         reduceAnimation = reduceAnimation,
         hideVolumeBar = args.previewHideVolume ?: savedHideVolumeBar,

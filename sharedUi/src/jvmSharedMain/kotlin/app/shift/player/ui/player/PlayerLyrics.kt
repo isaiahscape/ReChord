@@ -819,6 +819,8 @@ internal class LyricPlayhead(
 ) {
     val positionMs: Long get() = adjustedLyricsPosition(position.positionMs, offsetMs.value)
 
+    val offsetMsValue: Int get() = offsetMs.value
+
     val sampledAtNanos: Long get() = position.sampledAtNanos
 
     /**
@@ -842,9 +844,11 @@ internal class LyricPlayhead(
 
 @Composable
 internal fun rememberLyricPlayhead(position: PlaybackPosition, songId: String = ""): LyricPlayhead {
+    val globalOffset by PlayerSettings.lyricsOffsetMs.collectAsStateWithLifecycle()
     val perSong by PlayerSettings.perSongLyricsOffsets.collectAsStateWithLifecycle()
+    val routeLatency by PlayerPlatform.host.audioRouteLatencyMs.collectAsStateWithLifecycle()
     val offset = remember(songId) {
-        androidx.compose.runtime.derivedStateOf { perSong[songId] ?: 0 }
+        androidx.compose.runtime.derivedStateOf { globalOffset + (perSong[songId] ?: 0) + routeLatency }
     }
     return remember(position, offset) { LyricPlayhead(position, offset) }
 }
@@ -865,12 +869,16 @@ private fun nanosToMs(nanos: Long): Double = nanos / 1_000_000.0
  * whole line would recompose sixty times a second.
  */
 @Composable
-private fun rememberLyricClock(
+internal fun rememberLyricClock(
     trackKey: Any,
     playhead: LyricPlayhead,
     isPlaying: Boolean,
     active: Boolean = true,
 ): MutableLongState {
+    androidx.compose.runtime.DisposableEffect(active) {
+        if (active) LyricsClockDemand.acquire()
+        onDispose { if (active) LyricsClockDemand.release() }
+    }
     val clock = remember(trackKey) {
         mutableLongStateOf(Snapshot.withoutReadObservation { playhead.positionMs })
     }
@@ -3282,12 +3290,11 @@ private fun CurrentLyricLine(
         return
     }
 
-    val hasWordTiming = remember(lines) { lines.any { it.isWordSynced || it.sungUntilMs != null } }
-    val clock = rememberLyricClock(trackKey, playhead, isPlaying, active = hasWordTiming)
+    val clock = rememberLyricClock(trackKey, playhead, isPlaying, active = true)
 
-    val index by remember(lines, clock, playhead, hasWordTiming) {
+    val index by remember(lines, clock, playhead) {
         derivedStateOf {
-            val nowMs = if (hasWordTiming) clock.longValue else playhead.positionMs
+            val nowMs = clock.longValue
             lines.indexOfLast { it.timeMs <= nowMs }
         }
     }
@@ -3309,6 +3316,15 @@ private fun CurrentLyricLine(
 
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val lyricsBlur by PlayerSettings.lyricsBlur.collectAsStateWithLifecycle()
+    val wdConfig by PlayerSettings.winDiffuseLyrics.collectAsStateWithLifecycle()
+    val stripAlpha by animateFloatAsState(
+        targetValue = if (wdConfig.hideWhenPaused && !isPlaying) 0f else wdConfig.opacity.coerceIn(0.2f, 1f),
+        animationSpec = if (reduceAnimation) snap() else tween(220),
+        label = "stripWdAlpha",
+    )
+    val stripTint = remember(LocalPlayerAccent.current, wdConfig.matchAlbumColors) {
+        if (wdConfig.matchAlbumColors) winDiffuseLightTint(LocalPlayerAccent.current) else LocalPlayerAccent.current
+    }
     val glowing = !reduceAnimation && !lessBlur && lyricsBlur && renderEffectBlurSupported
     val stripGlowTarget = when {
         lyricsStyle == LyricsStyle.MOTION && !reduceAnimation && !lessBlur -> 0.90f
@@ -3327,6 +3343,7 @@ private fun CurrentLyricLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (stripRtl) Arrangement.End else Arrangement.Start,
         modifier = modifier
+            .graphicsLayer { alpha = stripAlpha }
             .then(if (glow > 0.01f) Modifier else Modifier.clip(RoundedCornerShape(8.dp)))
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
@@ -3348,20 +3365,25 @@ private fun CurrentLyricLine(
                 modifier = Modifier.weight(1f, fill = false),
             ) { (itemIndex, lineItem, lineText) ->
                 val itemInstrumental = lineItem == null || lineItem.isGap
-                val swept = lineItem?.takeIf { !itemInstrumental && it.isWordSynced }
+                val swept = lineItem?.takeIf { !itemInstrumental && it.isWordSynced && wdConfig.wordSweep }
                 if (swept != null) {
                     SweptLyricLine(
                         line = swept,
                         clock = clock,
-                        style = voiceStyle(stripStyle, lineText, alignEnd = false, laneLocked = false),
+                        style = voiceStyle(
+                            stripStyle.copy(fontWeight = wdConfig.fontWeight.toComposeWeight()),
+                            lineText,
+                            alignEnd = false,
+                            laneLocked = false,
+                        ),
                         dimAlpha = UNSUNG_ALPHA_STRIP,
-                        color = LocalPlayerAccent.current,
+                        color = stripTint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         rise = lyricsStyle.rises && !reduceAnimation,
                         feather = itemIndex == index || lyricsStyle == LyricsStyle.WAVE,
                         shimmer = lyricsStyle.shimmers && !reduceAnimation && !lessBlur,
-                        glowAlpha = if (itemIndex == index) glow else 0f,
+                        glowAlpha = if (itemIndex == index) glow * wdConfig.glowStrength.coerceIn(0f, 1f) else 0f,
                         glowRadius = if (lyricsStyle == LyricsStyle.MOTION) 4.dp else GLOW_RADIUS,
                         glowLayerOutset = GLOW_ROOM,
                     )
@@ -3370,7 +3392,9 @@ private fun CurrentLyricLine(
                         text = lineText,
                         style = voiceStyle(
                             stripStyle.copy(
-                                color = LocalPlayerAccent.current.copy(alpha = if (itemInstrumental) 0.5f else 1f)
+                                fontWeight = wdConfig.fontWeight.toComposeWeight(),
+                                color = stripTint.copy(alpha = if (itemInstrumental) 0.5f else 1f),
+                                shadow = if (wdConfig.textShadow) stripStyle.shadow else null,
                             ),
                             lineText,
                             alignEnd = false,

@@ -1644,4 +1644,22 @@
         <item quantity="one">%d altro brano in questo album</item>
         <item quantity="other">%d altri brani in questo album</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Aspetto testi</string>
+    <string name="wd_lyrics_appearance_subtitle">Dimensione, spaziatura, bagliore, colori album e sincronia globale</string>
+    <string name="wd_lyrics_size">Dimensione testo</string>
+    <string name="wd_lyrics_opacity">Opacità</string>
+    <string name="wd_lyrics_position">Posizione verticale</string>
+    <string name="wd_lyrics_glow">Intensità bagliore</string>
+    <string name="wd_lyrics_offset">Offset globale</string>
+    <string name="wd_lyrics_offset_subtitle">Positivo ritarda il testo; negativo lo anticipa</string>
+    <string name="wd_lyrics_context">Righe visibili</string>
+    <string name="wd_lyrics_alignment">Allineamento</string>
+    <string name="wd_align_left">Sinistra</string>
+    <string name="wd_align_center">Centro</string>
+    <string name="wd_align_right">Destra</string>
+    <string name="wd_lyrics_weight">Peso carattere</string>
+    <string name="wd_lyrics_word_sweep">Evidenziazione parola per parola</string>
+    <string name="wd_lyrics_match_album">Adatta ai colori dell’album</string>
+    <string name="wd_lyrics_shadow">Ombra testo</string>
+    <string name="wd_lyrics_hide_paused">Nascondi in pausa</string>
 </resources>

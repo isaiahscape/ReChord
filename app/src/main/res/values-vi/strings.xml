@@ -1616,4 +1616,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">Còn %d bài hát khác trong album này</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Giao diện lời bài hát</string>
+    <string name="wd_lyrics_appearance_subtitle">Cỡ chữ, khoảng cách, phát sáng, màu album và đồng bộ chung</string>
+    <string name="wd_lyrics_size">Cỡ chữ</string>
+    <string name="wd_lyrics_opacity">Độ mờ</string>
+    <string name="wd_lyrics_position">Vị trí dọc</string>
+    <string name="wd_lyrics_glow">Độ sáng</string>
+    <string name="wd_lyrics_offset">Độ lệch đồng bộ chung</string>
+    <string name="wd_lyrics_offset_subtitle">Số dương làm trễ lời; số âm đẩy sớm hơn</string>
+    <string name="wd_lyrics_context">Số dòng hiển thị</string>
+    <string name="wd_lyrics_alignment">Căn lề</string>
+    <string name="wd_align_left">Trái</string>
+    <string name="wd_align_center">Giữa</string>
+    <string name="wd_align_right">Phải</string>
+    <string name="wd_lyrics_weight">Độ đậm chữ</string>
+    <string name="wd_lyrics_word_sweep">Tô sáng từng từ</string>
+    <string name="wd_lyrics_match_album">Theo màu bìa album</string>
+    <string name="wd_lyrics_shadow">Đổ bóng chữ</string>
+    <string name="wd_lyrics_hide_paused">Ẩn khi tạm dừng</string>
 </resources>

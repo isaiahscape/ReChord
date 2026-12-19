@@ -1682,4 +1682,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">อีก %d เพลงในอัลบั้มนี้</item>
     </plurals>
+    <string name="wd_lyrics_appearance">รูปแบบเนื้อเพลง</string>
+    <string name="wd_lyrics_appearance_subtitle">ขนาด ระยะห่าง แสงเรือง สีอัลบั้ม และการซิงค์รวม</string>
+    <string name="wd_lyrics_size">ขนาดตัวอักษร</string>
+    <string name="wd_lyrics_opacity">ความทึบ</string>
+    <string name="wd_lyrics_position">ตำแหน่งแนวตั้ง</string>
+    <string name="wd_lyrics_glow">ความเข้มแสงเรือง</string>
+    <string name="wd_lyrics_offset">ชดเชยเวลาซิงค์รวม</string>
+    <string name="wd_lyrics_offset_subtitle">ค่าบวกช้าลง ค่าลบเร็วขึ้น</string>
+    <string name="wd_lyrics_context">จำนวนบรรทัดที่แสดง</string>
+    <string name="wd_lyrics_alignment">การจัดวาง</string>
+    <string name="wd_align_left">ซ้าย</string>
+    <string name="wd_align_center">กลาง</string>
+    <string name="wd_align_right">ขวา</string>
+    <string name="wd_lyrics_weight">ความหนาฟอนต์</string>
+    <string name="wd_lyrics_word_sweep">ไฮไลต์ทีละคำ</string>
+    <string name="wd_lyrics_match_album">เข้ากับสีอัลบั้ม</string>
+    <string name="wd_lyrics_shadow">เงาข้อความ</string>
+    <string name="wd_lyrics_hide_paused">ซ่อนเมื่อหยุดชั่วคราว</string>
 </resources>

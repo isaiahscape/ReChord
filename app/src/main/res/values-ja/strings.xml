@@ -1677,4 +1677,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">このアルバムの残り %d 曲</item>
     </plurals>
+    <string name="wd_lyrics_appearance">歌詞の表示</string>
+    <string name="wd_lyrics_appearance_subtitle">サイズ、間隔、発光、アルバム色、全体の同期</string>
+    <string name="wd_lyrics_size">文字サイズ</string>
+    <string name="wd_lyrics_opacity">不透明度</string>
+    <string name="wd_lyrics_position">垂直位置</string>
+    <string name="wd_lyrics_glow">発光の強さ</string>
+    <string name="wd_lyrics_offset">全体の同期オフセット</string>
+    <string name="wd_lyrics_offset_subtitle">正の値で遅らせ、負の値で早めます</string>
+    <string name="wd_lyrics_context">表示行数</string>
+    <string name="wd_lyrics_alignment">配置</string>
+    <string name="wd_align_left">左</string>
+    <string name="wd_align_center">中央</string>
+    <string name="wd_align_right">右</string>
+    <string name="wd_lyrics_weight">フォントの太さ</string>
+    <string name="wd_lyrics_word_sweep">単語ごとのハイライト</string>
+    <string name="wd_lyrics_match_album">アルバムの色に合わせる</string>
+    <string name="wd_lyrics_shadow">文字の影</string>
+    <string name="wd_lyrics_hide_paused">一時停止中に隠す</string>
 </resources>

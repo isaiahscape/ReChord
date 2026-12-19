@@ -116,6 +116,17 @@ Design inspiration for the Stage Now Playing layout
 implemented independently in Jetpack Compose / Compose Multiplatform.
 
 ================================================================================
+WinDiffuse — Synced Lyrics Rendering Concepts
+================================================================================
+Source:    https://github.com/isaiahscape/windiffuse
+Author:    @isaiahscape
+
+Chained critically-damped lyric springs, edge-melt blur, held-word glow swell,
+artwork light-palette tinting, call-and-response duet splitting, and waiting
+dots adapted in:
+  - sharedUi/src/jvmSharedMain/kotlin/app/shift/player/ui/player/WinDiffuseLyrics.kt
+
+================================================================================
 Echo Music — GNU GPL-3.0
 ================================================================================
 Source:    https://github.com/EchoMusicApp/Echo-Music

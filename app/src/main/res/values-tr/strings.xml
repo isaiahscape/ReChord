@@ -1662,4 +1662,22 @@
         <item quantity="one">Bu albümde %d şarkı daha</item>
         <item quantity="other">Bu albümde %d şarkı daha</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Şarkı sözü görünümü</string>
+    <string name="wd_lyrics_appearance_subtitle">Boyut, boşluk, parıltı, albüm rengi ve genel senkron</string>
+    <string name="wd_lyrics_size">Metin boyutu</string>
+    <string name="wd_lyrics_opacity">Opaklık</string>
+    <string name="wd_lyrics_position">Dikey konum</string>
+    <string name="wd_lyrics_glow">Parıltı gücü</string>
+    <string name="wd_lyrics_offset">Genel senkron kayması</string>
+    <string name="wd_lyrics_offset_subtitle">Pozitif geciktirir; negatif öne alır</string>
+    <string name="wd_lyrics_context">Görünür satırlar</string>
+    <string name="wd_lyrics_alignment">Hizalama</string>
+    <string name="wd_align_left">Sol</string>
+    <string name="wd_align_center">Orta</string>
+    <string name="wd_align_right">Sağ</string>
+    <string name="wd_lyrics_weight">Yazı kalınlığı</string>
+    <string name="wd_lyrics_word_sweep">Kelime kelime vurgulama</string>
+    <string name="wd_lyrics_match_album">Albüm renklerine uydur</string>
+    <string name="wd_lyrics_shadow">Metin gölgesi</string>
+    <string name="wd_lyrics_hide_paused">Duraklatılınca gizle</string>
 </resources>

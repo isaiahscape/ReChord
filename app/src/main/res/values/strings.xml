@@ -1552,4 +1552,22 @@
         <item quantity="one">%d more song on this album</item>
         <item quantity="other">%d more songs on this album</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Lyrics appearance</string>
+    <string name="wd_lyrics_appearance_subtitle">Size, spacing, glow, album tint, and global timing</string>
+    <string name="wd_lyrics_size">Text size</string>
+    <string name="wd_lyrics_opacity">Opacity</string>
+    <string name="wd_lyrics_position">Vertical position</string>
+    <string name="wd_lyrics_glow">Glow strength</string>
+    <string name="wd_lyrics_offset">Global sync offset</string>
+    <string name="wd_lyrics_offset_subtitle">Positive delays lyrics; negative brings them earlier</string>
+    <string name="wd_lyrics_context">Visible lines</string>
+    <string name="wd_lyrics_alignment">Alignment</string>
+    <string name="wd_align_left">Left</string>
+    <string name="wd_align_center">Center</string>
+    <string name="wd_align_right">Right</string>
+    <string name="wd_lyrics_weight">Font weight</string>
+    <string name="wd_lyrics_word_sweep">Word-by-word sweep</string>
+    <string name="wd_lyrics_match_album">Match album colors</string>
+    <string name="wd_lyrics_shadow">Text shadow</string>
+    <string name="wd_lyrics_hide_paused">Hide when paused</string>
 </resources>

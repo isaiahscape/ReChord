@@ -1349,6 +1349,16 @@ fun SettingsScreen(
                         onClick = { onOpenChoice(SettingsChoiceKind.LYRICS_STYLE) },
                     )
                 }
+                val lyricsAppearanceTitle = stringResource(R.string.wd_lyrics_appearance)
+                row(lyricsAppearanceTitle, "lyrics", "windiffuse", "size", "glow", "shadow", "alignment", "offset", "album") {
+                    SettingsRow(
+                        icon = SfIcons.Appearance,
+                        title = lyricsAppearanceTitle,
+                        subtitle = stringResource(R.string.wd_lyrics_appearance_subtitle),
+                        trailing = { Chevron() },
+                        onClick = { onOpenChoice(SettingsChoiceKind.LYRICS_APPEARANCE) },
+                    )
+                }
                 // Nothing to choose between while the feature is off, and the
                 // sources are third-party services being reached on the user's
                 // connection — which is the part worth being able to narrow.
@@ -3581,6 +3591,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     STAGE_LAYOUT_SETTINGS(R.string.now_playing_layout),
     VINYL_APPEARANCE(R.string.vinyl_appearance),
     LYRICS_STYLE(R.string.lyrics_style),
+    LYRICS_APPEARANCE(R.string.wd_lyrics_appearance),
     MOTION_ART_WIFI(R.string.motion_art_wifi),
     MOTION_ART_CELLULAR(R.string.motion_art_cellular),
 }
@@ -4174,6 +4185,9 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.lyrics_style_scope),
                     onSelect = AppSettings::setLyricsStyle,
                 )
+            }
+            SettingsChoiceKind.LYRICS_APPEARANCE -> {
+                LyricsAppearanceSettings(Modifier.fillMaxWidth().padding(ROW_INSET))
             }
             SettingsChoiceKind.MOTION_ART_WIFI, SettingsChoiceKind.MOTION_ART_CELLULAR ->
                 MotionArtQualityChoice(wifi = choice == SettingsChoiceKind.MOTION_ART_WIFI, onChosen = onChosen)

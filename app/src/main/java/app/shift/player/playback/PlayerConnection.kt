@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.bundleOf
@@ -531,10 +532,12 @@ fun rememberPlayerReads(controller: MediaController?): PlayerReads {
     // Nothing is lost by stopping: `sync` above runs on the controller's own
     // events, and the first thing that happens on the way back is a fresh read.
     val foreground = rememberIsForeground()
+    val fastLyricsPoll by app.shift.player.ui.player.LyricsClockDemand.active.collectAsStateWithLifecycle()
     // Watch play/pause inside the effect, so starting the poll does not invalidate the app root.
-    LaunchedEffect(controller, foreground) {
+    LaunchedEffect(controller, foreground, fastLyricsPoll) {
         if (controller == null || !foreground) return@LaunchedEffect
-        pollWhilePlaying(isPlaying = { state.isPlaying }, intervalMs = 500) {
+        val intervalMs = if (fastLyricsPoll) 250L else 500L
+        pollWhilePlaying(isPlaying = { state.isPlaying }, intervalMs = intervalMs) {
             position.report(
                 controller.currentPosition.coerceAtLeast(0L),
                 isPlaying = controller.isPlaying,

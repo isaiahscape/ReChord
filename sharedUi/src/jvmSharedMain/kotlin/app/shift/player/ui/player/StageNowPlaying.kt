@@ -14,10 +14,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -27,7 +25,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -43,9 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,7 +69,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,16 +78,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -131,9 +121,7 @@ import app.shift.player.sharedui.resources.Res
 import app.shift.player.sharedui.resources.audio_output
 import app.shift.player.sharedui.resources.close
 import app.shift.player.sharedui.resources.close_lyrics
-import app.shift.player.sharedui.resources.lyrics_not_available
 import app.shift.player.sharedui.resources.more
-import app.shift.player.sharedui.resources.no_lyrics_for_track
 import app.shift.player.sharedui.resources.open_lyrics
 import app.shift.player.sharedui.resources.pause
 import app.shift.player.sharedui.resources.play
@@ -156,7 +144,6 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -643,10 +630,12 @@ private fun StagePortraitLayout(
                 ) { showingLyrics ->
                     if (showingLyrics) {
                         StageInlineLyrics(
+                            args = args,
                             data = data,
                             gutter = gutter,
                             compact = compact,
                             reduceAnimation = args.reduceAnimation,
+                            reduceDynamicBlur = reduceDynamicBlur,
                             palette = palette,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -728,10 +717,12 @@ private fun StageLandscapeLayout(
                 ) { showingLyrics ->
                     if (showingLyrics) {
                         StageInlineLyrics(
+                            args = args,
                             data = data,
                             gutter = gutter,
                             compact = compact,
                             reduceAnimation = args.reduceAnimation,
+                            reduceDynamicBlur = reduceDynamicBlur,
                             palette = palette,
                             modifier = Modifier
                                 .fillMaxSize()
@@ -1104,119 +1095,36 @@ private fun StageIconTap(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StageInlineLyrics(
+    args: AlternateNowPlayingArgs,
     data: StageNowPlayingData,
     gutter: Dp,
     compact: Boolean,
     reduceAnimation: Boolean,
+    reduceDynamicBlur: Boolean,
     palette: StagePalette,
     modifier: Modifier = Modifier,
 ) {
-    val lines = data.lyricsLines
     val motion = MaterialTheme.motionScheme
-    if (lines.isEmpty()) {
-        Box(modifier.padding(horizontal = gutter), contentAlignment = Alignment.CenterStart) {
-            Text(
-                text = if (data.lyricsUnavailable) {
-                    stringResource(Res.string.no_lyrics_for_track)
-                } else {
-                    data.lyricsLoadingText.ifBlank { stringResource(Res.string.lyrics_not_available) }
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.dimText,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        return
-    }
-
-    val listState = rememberLazyListState()
-    var activeIndex by remember(lines) { mutableIntStateOf(-1) }
-    val playhead = data.lyricsPlayhead
-    LaunchedEffect(lines, playhead, data.lyricsAdvancing) {
-        if (playhead == null) return@LaunchedEffect
-        while (true) {
-            val pos = playhead.positionMs
-            val idx = lines.indexOfLast { it.timeMs <= pos }
-            if (idx != activeIndex) activeIndex = idx
-            delay(if (data.lyricsAdvancing) 120L else 400L)
-        }
-    }
-    LaunchedEffect(activeIndex) {
-        if (activeIndex >= 0 && !listState.isScrollInProgress) {
-            val target = (activeIndex - 2).coerceAtLeast(0)
-            if (reduceAnimation) listState.scrollToItem(target) else listState.animateScrollToItem(target)
-        }
-    }
-
     Box(modifier) {
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(start = gutter, end = gutter, top = 28.dp, bottom = 52.dp),
-            verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0.0f to Color.Transparent,
-                            0.12f to Color.Black,
-                            0.84f to Color.Black,
-                            1.0f to Color.Transparent,
-                        ),
-                        blendMode = BlendMode.DstIn,
-                    )
-                },
-        ) {
-            itemsIndexed(
-                items = lines,
-                key = { i, line -> "${line.timeMs}_$i" },
-            ) { index, line ->
-                val isCurrent = index == activeIndex
-                val isPast = activeIndex >= 0 && index < activeIndex
-                val alpha by animateFloatAsState(
-                    targetValue = when {
-                        isCurrent -> 1f
-                        isPast -> 0.34f
-                        else -> 0.56f
-                    },
-                    animationSpec = if (reduceAnimation) snap() else motion.defaultEffectsSpec(),
-                    label = "stageLyricAlpha",
-                )
-                val sub = data.lyricsSubLines?.getOrNull(index)?.text?.takeIf { it.isNotBlank() }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .combinedClickable(
-                            onClick = { data.onSeekMs(line.timeMs) },
-                            onLongClick = data.onOpenFullLyrics,
-                        ),
-                ) {
-                    Text(
-                        text = line.text,
-                        fontSize = if (compact) 19.sp else 22.sp,
-                        lineHeight = if (compact) 25.sp else 28.sp,
-                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = alpha),
-                    )
-                    if (sub != null) {
-                        Text(
-                            text = sub,
-                            fontSize = if (compact) 13.sp else 14.sp,
-                            lineHeight = if (compact) 18.sp else 20.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = (alpha * 0.78f).coerceAtLeast(0.28f)),
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                }
-            }
-        }
+        WinDiffuseLyricsView(
+            lines = data.lyricsLines,
+            subLines = data.lyricsSubLines,
+            trackKey = args.song.videoId,
+            playhead = data.lyricsPlayhead,
+            isPlaying = data.lyricsAdvancing,
+            lyricsUnavailable = data.lyricsUnavailable,
+            lyricsLoadingText = data.lyricsLoadingText,
+            artworkColor = args.artworkBackdrop,
+            gutter = gutter,
+            compact = compact,
+            reduceAnimation = reduceAnimation,
+            reduceDynamicBlur = reduceDynamicBlur,
+            onSeekMs = data.onSeekMs,
+            onLongPressLyrics = data.onOpenFullLyrics,
+            modifier = Modifier.fillMaxSize(),
+        )
 
         val toggleTranslation = data.onToggleTranslation
         if (toggleTranslation != null) {

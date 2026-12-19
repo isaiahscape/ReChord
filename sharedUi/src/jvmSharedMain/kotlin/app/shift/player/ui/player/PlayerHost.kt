@@ -12,6 +12,7 @@ import app.shift.player.data.settings.LastPlayerScreen
 import app.shift.player.data.settings.NowPlayingLayout
 import app.shift.player.data.settings.LyricsStyle
 import app.shift.player.data.settings.VinylAppearance
+import app.shift.player.data.settings.WinDiffuseLyricsConfig
 import app.shift.player.data.settings.PlayerTheme
 import app.shift.player.data.settings.SmartAnalysis
 import app.shift.player.data.settings.MixBlend
@@ -197,6 +198,9 @@ interface PlayerHost {
     /** Applies the host app's live motion scheme inside skins that opt into it. */
     @Composable
     fun StageMotionWrap(content: @Composable () -> Unit) = content()
+
+    /** Estimated output latency (Bluetooth / USB DAC / speaker) in ms for lyric sync. */
+    val audioRouteLatencyMs: StateFlow<Int> get() = DefaultZero
 }
 
 private val NoCast = MutableStateFlow(CastUi())
@@ -257,6 +261,7 @@ interface PlayerSettingsSource {
     val lyricsBlur: StateFlow<Boolean>
     val lyricsOffsetMs: StateFlow<Int>
     val perSongLyricsOffsets: StateFlow<Map<String, Int>> get() = DefaultPerSongLyricsOffsets
+    val winDiffuseLyrics: StateFlow<WinDiffuseLyricsConfig> get() = DefaultWinDiffuseLyrics
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
     val reduceAnimation: StateFlow<Boolean>
     val reduceDynamicBlur: StateFlow<Boolean>
@@ -306,6 +311,8 @@ sealed interface LyricsAutoSyncState {
 }
 
 private val DefaultFalse = MutableStateFlow(false)
+private val DefaultZero = MutableStateFlow(0)
+private val DefaultWinDiffuseLyrics = MutableStateFlow(WinDiffuseLyricsConfig())
 private val DefaultTrue = MutableStateFlow(true)
 private val DefaultLyricsStyle = MutableStateFlow(LyricsStyle.DEFAULT)
 private val DefaultVinylAppearance = MutableStateFlow(VinylAppearance())

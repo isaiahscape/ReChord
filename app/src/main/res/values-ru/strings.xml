@@ -1750,4 +1750,22 @@
         <item quantity="many">Ещё %d песен в этом альбоме</item>
         <item quantity="other">Ещё %d песен в этом альбоме</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Вид текста песни</string>
+    <string name="wd_lyrics_appearance_subtitle">Размер, отступы, свечение, цвет обложки и общая синхронизация</string>
+    <string name="wd_lyrics_size">Размер текста</string>
+    <string name="wd_lyrics_opacity">Непрозрачность</string>
+    <string name="wd_lyrics_position">Вертикальное положение</string>
+    <string name="wd_lyrics_glow">Сила свечения</string>
+    <string name="wd_lyrics_offset">Общее смещение</string>
+    <string name="wd_lyrics_offset_subtitle">Положительное задерживает текст; отрицательное ускоряет</string>
+    <string name="wd_lyrics_context">Видимые строки</string>
+    <string name="wd_lyrics_alignment">Выравнивание</string>
+    <string name="wd_align_left">Слева</string>
+    <string name="wd_align_center">По центру</string>
+    <string name="wd_align_right">Справа</string>
+    <string name="wd_lyrics_weight">Толщина шрифта</string>
+    <string name="wd_lyrics_word_sweep">Подсветка по словам</string>
+    <string name="wd_lyrics_match_album">Под цвет альбома</string>
+    <string name="wd_lyrics_shadow">Тень текста</string>
+    <string name="wd_lyrics_hide_paused">Скрывать на паузе</string>
 </resources>

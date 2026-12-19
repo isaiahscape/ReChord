@@ -1676,4 +1676,22 @@
     <plurals name="apple_music_more_tracks">
         <item quantity="other">%d lagu lain di album ini</item>
     </plurals>
+    <string name="wd_lyrics_appearance">Tampilan lirik</string>
+    <string name="wd_lyrics_appearance_subtitle">Ukuran, jarak, cahaya, warna album, dan sinkronisasi global</string>
+    <string name="wd_lyrics_size">Ukuran teks</string>
+    <string name="wd_lyrics_opacity">Opasitas</string>
+    <string name="wd_lyrics_position">Posisi vertikal</string>
+    <string name="wd_lyrics_glow">Kekuatan cahaya</string>
+    <string name="wd_lyrics_offset">Offset sinkronisasi global</string>
+    <string name="wd_lyrics_offset_subtitle">Positif menunda lirik; negatif mempercepat</string>
+    <string name="wd_lyrics_context">Baris terlihat</string>
+    <string name="wd_lyrics_alignment">Perataan</string>
+    <string name="wd_align_left">Kiri</string>
+    <string name="wd_align_center">Tengah</string>
+    <string name="wd_align_right">Kanan</string>
+    <string name="wd_lyrics_weight">Ketebalan font</string>
+    <string name="wd_lyrics_word_sweep">Sorot kata per kata</string>
+    <string name="wd_lyrics_match_album">Cocokkan warna album</string>
+    <string name="wd_lyrics_shadow">Bayangan teks</string>
+    <string name="wd_lyrics_hide_paused">Sembunyikan saat dijeda</string>
 </resources>
